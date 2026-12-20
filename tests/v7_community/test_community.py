@@ -420,3 +420,9 @@ def test_repo_templates_exist_and_parse():
     assert "VIN" in (root / ".github/pull_request_template.md").read_text("utf-8")
     assert json.loads((root / "community/recipes/index.json").read_text())["schema"] == 1
     assert (root / "community/recipes/.gitkeep").exists() and (root / "community/recipes/README.md").exists()
+
+
+def test_nrc_free_text_after_a_valid_code_is_redacted():
+    vin = "ZARFAEBN6K7612345"
+    rep = cm.build_report({"recipe": "x", "result": "werkt_niet", "nrc": f"0x33 {vin}"})
+    assert vin not in str(rep)

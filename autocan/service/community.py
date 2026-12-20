@@ -266,8 +266,7 @@ def build_report(data: dict, names: list[str] | None = None) -> dict:
     if on("result"):
         res = str(data.get("result") or "")
         nrc = str(data.get("nrc") or "").strip()
-        if nrc and not re.fullmatch(r"(?:0x)?[0-9A-Fa-f]{2}(?:\s.{0,60})?", nrc):
-            nrc = rd.text(nrc[:40])
+        nrc = rd.text(nrc[:40]) if nrc else ""   # always redacted: free text after a valid code could carry a VIN/serial
         rep["result"] = {"recipe": rd.text(str(data.get("recipe") or "")[:80]), "outcome": res if res in _RESULTS else "", "nrc": nrc[:40]}
     notes = rd.text(str(data.get("notes") or "")[:MAX_NOTES])
     if notes.strip():
