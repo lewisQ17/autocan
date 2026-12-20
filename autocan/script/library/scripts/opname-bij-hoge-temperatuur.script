@@ -1,0 +1,14 @@
+# beschrijving: Start een opname als de motor te warm wordt en stopt hem een minuut nadat het weer goed is.
+# categorie: opnames
+# moeilijkheid: gemiddeld
+# let-op: Voorbeeldgrens: 105 graden. Wordt het opnieuw te warm tijdens die minuut wachten, dan kan de opname te vroeg stoppen. Het script reageert op een OVERGANG: begint AutoCAN pas als de situatie al bestaat, dan gebeurt er niets tot ze opnieuw ontstaat.
+# bron: AutoCAN-kennisbank (kb/pids.py, bij Koelvloeistoftemperatuur): warme motor 85-105 graden.
+script "Opname bij te warme motor"
+verouderd na 10s
+
+als koelvloeistof > 105 gedurende 5s
+  start opname "Motor te warm"
+  markeer "Koelvloeistof {afgerond(koelvloeistof)} °C"
+anders
+  wacht 1m
+  stop opname

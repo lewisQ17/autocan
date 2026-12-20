@@ -1,0 +1,10 @@
+# beschrijving: Klapt de spiegels in als de motor uit is en de auto stilstaat, handig in een smalle straat.
+# categorie: comfort
+# moeilijkheid: gevorderd
+# vereist: actie:spiegels_inklappen
+# let-op: EERLIJK: werkt alleen met een actie die JIJ zelf hebt opgenomen en met de hand getest (naam: spiegels_inklappen). De snelheidsgrens van 1 km/u is een voorbeeld. Het werkt bovendien alleen zolang AutoCAN na het uitzetten van de motor nog gegevens ontvangt en de snelheid (0) nog doorkrijgt: zonder bekende snelheid weigert AutoCAN de actie. Of de auto na het uitzetten nog antwoordt, weet je pas als je het probeert. Niet getest op een echte auto. AutoCAN stuurt de actie eenmaal elke keer dat de voorwaarde waar wordt. Veel knoppen in een auto wisselen tussen aan en uit: kijk dus na of de functie echt aan staat. Begint AutoCAN pas als de situatie al bestaat, dan gebeurt er niets tot ze opnieuw ontstaat.
+# bron: AutoCAN-veiligheidsregels (docs/V2.md regel 3, 5 en 5b); bij Alfa Giulia/Stelvio zit het inklappen als menu-optie in de bodycomputer (docs/research/features.md 1.1, een forumbron).
+script "Spiegels inklappen na stoppen"
+
+als niet motor_draait en snelheid < 1 gedurende 10s cooldown 10m
+  doe spiegels_inklappen

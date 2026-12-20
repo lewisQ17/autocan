@@ -1,0 +1,9 @@
+# Waarschuwt als de koelvloeistof lang boven de grens blijft.
+# Voorbeeldgrens: kijk in je instructieboekje en pas ze aan.
+script "Koelvloeistof te heet"
+
+als koelvloeistof > 108 gedurende 10s cooldown 2m
+  melding alarm "Koelvloeistof is {koelvloeistof} °C. Stop veilig en laat de motor afkoelen."
+  markeer "Koelvloeistof te heet"
+anders
+  log "Koelvloeistof weer onder de grens: {koelvloeistof} °C"

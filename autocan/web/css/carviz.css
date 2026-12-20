@@ -1,0 +1,113 @@
+/* CarView (js/carviz.js): the digital blueprint car. Hairlines, a faint grid, colour only for meaning.
+   Tokens come from app.css, so dark and light both work. Glow exists only on the selected and the critical zone. */
+
+.cv { position: relative; width: 100%; margin-inline: auto; -webkit-tap-highlight-color: transparent; }
+.cv--full { max-width: 420px; }
+.cv--compact { max-width: 150px; }
+.cv-svg { display: block; width: 100%; height: auto; overflow: visible; user-select: none; -webkit-user-select: none; touch-action: manipulation; }
+
+/* ---------- the drawing sheet */
+.cv-grid { pointer-events: none; }
+.cv-gl { stroke: var(--line); stroke-width: 1; opacity: .7; fill: none; vector-effect: non-scaling-stroke; }
+.cv-gm { stroke: var(--line-2); stroke-width: 1; opacity: .5; fill: none; vector-effect: non-scaling-stroke; }
+.cv-axis { stroke: var(--line-2); stroke-width: 1; stroke-dasharray: 10 3 2 3; fill: none; opacity: .55; vector-effect: non-scaling-stroke; }
+.cv-ruler path { stroke: var(--line-2); stroke-width: 1; fill: none; vector-effect: non-scaling-stroke; }
+.cv-base .cv-shell { fill: var(--glass-2); stroke: none; }
+.cv-base .cv-fill-soft { fill: var(--glass); }
+.cv-base .cv-line { fill: none; stroke: var(--text-3); stroke-opacity: .62; stroke-width: 1.4; stroke-linejoin: round; vector-effect: non-scaling-stroke; }
+.cv-base .cv-roof { stroke-opacity: .4; }
+.cv-base .cv-hair { fill: none; stroke: var(--line-2); stroke-width: 1; opacity: .55; stroke-linecap: round; vector-effect: non-scaling-stroke; }
+.cv-base .cv-dash { stroke-dasharray: 4 4; }
+.cv-base .cv-glass { fill: var(--glass-3); stroke: var(--text-3); stroke-opacity: .4; stroke-width: 1.2; stroke-linejoin: round; vector-effect: non-scaling-stroke; }
+.cv--off .cv-base, .cv--off .cv-car { opacity: .55; }
+.cv--off .cv-car { filter: saturate(.4); }
+
+/* ---------- zones */
+.cv-zone { --zc: var(--text-3); --zo: .5; --zw: 1.3; outline: none; cursor: pointer; }
+.cv-zone[data-state="ok"] { --zc: var(--ok); --zo: .5; }
+.cv-zone[data-state="warn"] { --zc: var(--warn); --zo: .95; --zw: 1.6; }
+.cv-zone[data-state="crit"] { --zc: var(--crit); --zo: 1; --zw: 1.8; }
+.cv-zone[data-state="info"] { --zc: var(--info); --zo: .9; --zw: 1.5; }
+.cv-zone.is-static { cursor: default; }
+
+.cv-art { transition: opacity .2s, filter .25s; }
+.cv-art .cv-stroke, .cv-art .cv-tread {
+  fill: none; stroke: var(--zc); stroke-opacity: var(--zo); stroke-width: var(--zw);
+  stroke-linecap: round; stroke-linejoin: round; vector-effect: non-scaling-stroke; transition: stroke-opacity .2s, stroke-width .2s;
+}
+.cv-art .cv-fill { fill: var(--zc); fill-opacity: .07; transition: fill-opacity .2s; }
+.cv-art .cv-pin { fill: var(--zc); fill-opacity: var(--zo); stroke: none; }
+.cv-art .cv-tread { stroke-opacity: .28; stroke-linecap: butt; stroke-dasharray: 2.5 5.5; vector-effect: none; stroke-width: 18; }
+.cv-art .cv-flow { fill: none; stroke: var(--zc); stroke-width: 2.4; stroke-linecap: round; stroke-dasharray: .1 22; opacity: 0; vector-effect: non-scaling-stroke; }
+.cv[data-connected="true"] .cv-art .cv-flow { opacity: .85; animation: cv-flow 2.4s linear infinite; }
+
+/* hover / focus / select: brighter stroke, a touch more fill; the glow is only for the selected and the critical zone */
+.cv-zone:not(.is-static):hover .cv-art .cv-stroke, .cv-zone:focus-visible .cv-art .cv-stroke { stroke-opacity: 1; stroke-width: calc(var(--zw) + .5); }
+.cv-zone:not(.is-static):hover .cv-art .cv-fill, .cv-zone:focus-visible .cv-art .cv-fill { fill-opacity: .16; }
+.cv-zone:focus-visible .cv-art { filter: drop-shadow(0 0 3px var(--accent)); }
+.cv-zone.is-sel .cv-art .cv-stroke { stroke-opacity: 1; stroke-width: calc(var(--zw) + .9); }
+.cv-zone.is-sel .cv-art .cv-fill { fill-opacity: .2; }
+.cv-zone.is-sel .cv-art { filter: drop-shadow(0 0 5px color-mix(in srgb, var(--zc) 70%, transparent)); }
+.cv-zone[data-state="crit"] .cv-art { filter: drop-shadow(0 0 3px color-mix(in srgb, var(--crit) 55%, transparent)); animation: cv-pulse 3.6s ease-in-out infinite; }
+.cv-zone[data-state="crit"].is-sel .cv-art { filter: drop-shadow(0 0 6px color-mix(in srgb, var(--crit) 75%, transparent)); }
+.cv--sel .cv-zone:not(.is-sel) .cv-art { opacity: .72; }
+.cv--sel .cv-zone:not(.is-sel):hover .cv-art, .cv--sel .cv-zone:not(.is-sel):focus-visible .cv-art { opacity: 1; }
+
+/* touch targets: stroke widths here are screen pixels (non-scaling), so a point is a 44 px circle at any size */
+.cv-h { fill: transparent; stroke: transparent; pointer-events: all; vector-effect: non-scaling-stroke; }
+.cv-h-ring { pointer-events: stroke; }
+.cv-zone.is-static .cv-h { pointer-events: none; }
+
+/* ---------- badge (count) */
+.cv-badge circle { fill: var(--zc); stroke: var(--bg); stroke-width: 1.5; vector-effect: non-scaling-stroke; }
+.cv-badge text { fill: var(--bg); font: 700 10px/1 var(--mono); }
+.cv-zone[data-state="warn"] .cv-badge text { fill: var(--accent-ink); }
+
+/* ---------- live: wheels, doors, lights */
+.cv-zone.is-rolling .cv-tread { animation: cv-roll var(--cv-spin, .8s) linear infinite; }
+.cv-door { transition: transform .55s cubic-bezier(.3, .7, .2, 1); }
+.cv-art .cv-lamp { transition: fill-opacity .3s; }
+.cv-zone.is-on .cv-art .cv-lamp { fill-opacity: .55; stroke-opacity: 1; }
+.cv-bs { stop-color: var(--info); stop-opacity: .34; }
+.cv-bs-end { stop-opacity: 0; }
+.cv-beams-rev .cv-bs { stop-color: var(--text-2); stop-opacity: .3; }
+.cv-beams { pointer-events: none; animation: cv-fade-in .4s ease-out; }
+.cv-boot-open { animation: cv-fade-in .4s ease-out; }
+
+.cv-readout rect { fill: var(--bg); fill-opacity: .72; stroke: var(--line-2); stroke-width: 1; vector-effect: non-scaling-stroke; }
+.cv-readout text { fill: var(--text); font-family: var(--mono); }
+.cv-speed { font-size: 30px; font-weight: 600; letter-spacing: -.02em; }
+.cv-unit { font-size: 9px; fill: var(--text-3) !important; letter-spacing: .08em; }
+.cv-sub { font-size: 8.5px; fill: var(--text-2) !important; }
+.cv-off-note { font: 500 8.5px/1 var(--sans); fill: var(--text-3); paint-order: stroke; stroke: var(--bg); stroke-width: 3px; stroke-linejoin: round; letter-spacing: .02em; }
+.cv-hint { font: 500 10.5px/1 var(--sans); fill: var(--text-3); letter-spacing: .06em; text-transform: uppercase; }
+
+/* ---------- leader line + label of the selected zone */
+.cv-leader path { fill: none; stroke: var(--zc); stroke-opacity: .8; stroke-width: 1; vector-effect: non-scaling-stroke; }
+.cv-leader { --zc: var(--accent); pointer-events: none; animation: cv-fade-in .25s ease-out; }
+.cv-leader[data-state="ok"] { --zc: var(--ok); }
+.cv-leader[data-state="warn"] { --zc: var(--warn); }
+.cv-leader[data-state="crit"] { --zc: var(--crit); }
+.cv-leader[data-state="info"] { --zc: var(--info); }
+.cv-leader[data-state="none"] { --zc: var(--text-3); }
+.cv-anchor { fill: var(--zc); }
+.cv-chip { fill: var(--bg-2); stroke: var(--zc); stroke-opacity: .6; stroke-width: 1; vector-effect: non-scaling-stroke; }
+.cv-chip-dot { fill: var(--zc); }
+.cv-chip-name { fill: var(--text); font: 600 12px/1 var(--sans); }
+.cv-chip-state { fill: var(--text-2); font: 500 10.5px/1 var(--sans); }
+
+/* ---------- compact: only the car */
+.cv--compact .cv-grid, .cv--compact .cv-axis, .cv--compact .cv-ruler { display: none; }
+
+/* ---------- text list for screen readers */
+.cv-sr { position: absolute; width: 1px; height: 1px; margin: -1px; padding: 0; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0; list-style: none; }
+
+@keyframes cv-pulse { 0%, 100% { opacity: .78; } 50% { opacity: 1; } }
+@keyframes cv-flow { to { stroke-dashoffset: -22; } }
+@keyframes cv-roll { to { stroke-dashoffset: -8; } }
+@keyframes cv-fade-in { from { opacity: 0; } to { opacity: 1; } }
+
+@media (prefers-reduced-motion: reduce) {
+  .cv *, .cv *::before, .cv *::after { animation: none !important; transition: none !important; }
+  .cv .cv-flow { opacity: 0 !important; }
+}

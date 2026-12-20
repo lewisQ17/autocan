@@ -1,0 +1,114 @@
+{
+  "schema": 1,
+  "group": "bmw_screens",
+  "label": "BMW: infotainment NBT en EVO",
+  "research": "docs/research/tune-screens.md (2026-12-16)",
+  "tool_nl": "BimmerCode",
+  "hardware_nl": "",
+  "items": [
+    {
+      "requires_alignment": null,
+      "warnings_nl": [
+        "De optienaam komt uit een zoekfragment en is niet door AutoCAN gecontroleerd."
+      ],
+      "check_nl": "",
+      "id": "bmw_hu_carplay_fullscreen",
+      "name_nl": "CarPlay over het hele scherm (alleen benoemd)",
+      "what_nl": "Een forumdraad noemt een optie 'carplay_fullscreen' in de coderingsparameters van BMW. Het programma BimmerCode gebruikt eigen optienamen. De juiste waarde en de voorwaarden staan niet in onze bron.",
+      "category": "info",
+      "makes": [
+        "bmw"
+      ],
+      "models": [],
+      "head_unit_family": [
+        "nbt",
+        "evo"
+      ],
+      "reported_for": "BMW met een NBT- of EVO-scherm (forumdraad F15); jaren en modellen niet vermeld",
+      "confidence": "onbevestigd",
+      "confidence_nl": "Alleen een zoekfragment van een forumdraad; de pagina zelf is niet gelezen. De optienaam is dus niet gecontroleerd en de waarde ontbreekt.",
+      "sources": [
+        "https://f15.bimmerpost.com/forums/showthread.php?p=30895940"
+      ],
+      "hardware_needed": "Onbekend.",
+      "tool": "E-Sys of BimmerCode",
+      "risk": "hoog",
+      "safety_relevant": false,
+      "apply_mode": "tool",
+      "steps_nl": [
+        "Zoek in BimmerCode naar de optie voor schermvullend CarPlay. Bij het programma E-Sys noemt het forum een parameter met de naam carplay_fullscreen (niet gecontroleerd).",
+        "Lees eerst de huidige coderingsdata uit en bewaar die. AutoCAN geeft geen waarden en schrijft niets."
+      ],
+      "why_not_autocan_nl": "E-Sys en BimmerCode zijn eigen programma's voor BMW; AutoCAN schrijft de BMW-codering niet."
+    },
+    {
+      "requires_alignment": null,
+      "warnings_nl": [
+        "Het scherm kan vergrendelen na een wissel van het chassisnummer (volgens een fabrieksbulletin). AutoCAN wijzigt nooit het chassisnummer.",
+        "Een betaalde activatie is een dienst van een derde: AutoCAN controleert die niet."
+      ],
+      "check_nl": "",
+      "id": "bmw_hu_carplay_activation",
+      "name_nl": "CarPlay activeren: softwareniveau en activatiecode (alleen benoemd)",
+      "what_nl": "Bij CarPlay op een BMW spelen een upgrade van het softwareniveau (ID4 naar ID6) en een activatiecode (FSC) een rol. Er bestaan betaalde activatiediensten; AutoCAN automatiseert dat niet.",
+      "category": "methode",
+      "makes": [
+        "bmw"
+      ],
+      "models": [],
+      "head_unit_family": [
+        "nbt",
+        "evo"
+      ],
+      "reported_for": "BMW met een NBT- of EVO-scherm; jaren en modellen niet vermeld",
+      "confidence": "onbevestigd",
+      "confidence_nl": "Alleen een zoekfragment van een forumdraad voor de softwareniveaus en de activatiecode. Een fabrieksbulletin van NHTSA gaat over een scherm dat vergrendelt na een wissel van het chassisnummer; de details daarvan zijn niet nagelezen.",
+      "sources": [
+        "https://f15.bimmerpost.com/forums/showthread.php?p=30895940",
+        "https://static.nhtsa.gov/odi/tsbs/2018/MC-10142941-9999.pdf"
+      ],
+      "hardware_needed": "Onbekend.",
+      "tool": "E-Sys of BimmerCode",
+      "risk": "hoog",
+      "safety_relevant": false,
+      "apply_mode": "none",
+      "steps_nl": [
+        "Geen stappen: AutoCAN geeft hier niets. Vraag een erkende BMW-dealer wat bij jouw auto kan en wat het kost."
+      ],
+      "refusal_nl": "AutoCAN doet dit niet: het hangt af van activatiecodes en softwareniveaus die AutoCAN niet kan controleren."
+    },
+    {
+      "requires_alignment": null,
+      "warnings_nl": [],
+      "check_nl": "",
+      "id": "bmw_hu_video_in_motion_esys",
+      "name_nl": "Beeld tijdens het rijden op NBT en EVO (alleen benoemd)",
+      "what_nl": "Een blog beschrijft hoe je beeld tijdens het rijden codeert met een programma voor BMW-codering. Het is volgens de bronnen soms pas actief na een toetsencombinatie en niet altijd blijvend.",
+      "category": "veiligheid",
+      "makes": [
+        "bmw"
+      ],
+      "models": [],
+      "head_unit_family": [
+        "nbt",
+        "evo"
+      ],
+      "reported_for": "BMW met een NBT- of EVO-scherm; modellen en jaren niet vermeld",
+      "confidence": "onbevestigd",
+      "confidence_nl": "Eén blogpagina (ohptools.com). Geen onafhankelijke bevestiging en geen test door AutoCAN.",
+      "sources": [
+        "https://ohptools.com/blogs/news/how-to-code-the-video-in-motion-on-your-bmw-with-e-sys"
+      ],
+      "hardware_needed": "Onbekend.",
+      "tool": "E-Sys",
+      "risk": "hoog",
+      "safety_relevant": true,
+      "apply_mode": "tool",
+      "steps_nl": [
+        "Volg alleen de uitleg van de bron voor jouw eigen auto. AutoCAN geeft geen waarden en schrijft niets."
+      ],
+      "safety_note_nl": "Beeld voor de bestuurder tijdens het rijden leidt af en is in veel landen verboden. Dit komt nooit voor een programma van buitenaf in aanmerking.",
+      "why_not_autocan_nl": "Beeld tijdens het rijden is veiligheidsrelevant en alleen voor een mens, nooit voor AutoCAN of een agent."
+    }
+  ]
+}

@@ -1,0 +1,9 @@
+# beschrijving: Laat weten als de motor lang stationair draait terwijl je stilstaat. Stilstaan met draaiende motor kost brandstof zonder dat je opschiet.
+# categorie: brandstof
+# moeilijkheid: makkelijk
+# let-op: Voorbeeld: drie minuten. Voor een kort stoplicht of file zet je de motor natuurlijk niet uit.
+# bron: eigen keuze van de grens.
+script "Lang stationair draaien"
+
+zolang snelheid < 1 en toerental > 300 elke 10m gedurende 3m
+  melding "De motor draait al 3 minuten stationair. Zet hem uit als je nog lang moet wachten: dat bespaart brandstof."

@@ -1,0 +1,11 @@
+# beschrijving: Meldt als de brandstof meer ethanol bevat dan gewone benzine.
+# categorie: brandstof
+# moeilijkheid: gemiddeld
+# vereist: motor:benzine
+# let-op: Niet elke auto geeft dit door. Meer ethanol in een auto die daar niet voor gemaakt is, kan problemen geven: zie het instructieboekje.
+# bron: AutoCAN-kennisbank (kb/pids.py, bij Ethanolpercentage): gewone benzine 0-10 procent, een E85-auto tot 85 procent.
+script "Ethanol in de tank"
+verouderd na 15s
+
+zolang ethanol > 10 elke 1u gedurende 10s
+  melding waarschuwing "De brandstof bevat ongeveer {afgerond(ethanol)} % ethanol. Gewone benzine zit onder de 10 %. Controleer of jouw auto hiervoor geschikt is."

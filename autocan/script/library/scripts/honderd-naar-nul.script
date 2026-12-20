@@ -1,0 +1,11 @@
+# beschrijving: Noteert hoe lang je erover deed om van 100 km/u tot stilstand te komen.
+# categorie: track
+# moeilijkheid: gemiddeld
+# let-op: Oefen dit alleen op een afgesloten terrein of circuit, nooit op de openbare weg.
+# bron: Meting met tijd_sinds(): seconden sinds de snelheid voor het laatst boven 99 lag. Een benadering.
+# bron: De drempels in het script zijn eigen keuzes.
+script "Remtijd van 100 naar stilstand"
+
+als snelheid < 1 en tijd_sinds(snelheid > 99) < 20 gedurende 0.1s cooldown 1m
+  melding ok "Van 100 km/u tot stilstand in ongeveer {afgerond(tijd_sinds(snelheid > 99), 1)} seconden (benadering)."
+  log "100-0 in ongeveer {afgerond(tijd_sinds(snelheid > 99), 1)} s"

@@ -1,0 +1,18 @@
+# Builds the Rust extension `autocan-native` (native/) into a Linux wheel, for machines without a Rust toolchain
+# (Raspberry Pi, other Linux boxes). glibc on purpose: PyO3 abi3 wheels for Debian/Raspberry Pi OS/Ubuntu.
+#
+#   podman build --format docker -f deploy/Dockerfile.native --target wheels -o install/wheels .
+#
+# then on the target: pip install --no-index --find-links install/wheels autocan-native
+# Build on the same CPU architecture as the target (an arm64 Pi needs an arm64 build: run this on the Pi or on an arm64 host).
+FROM rust:1.99-slim AS build
+RUN apt-get update \
+ && apt-get install -y --no-install-recommends python3 python3-venv python3-pip \
+ && rm -rf /var/lib/apt/lists/* \
+ && python3 -m venv /opt/mat && /opt/mat/bin/pip install --no-cache-dir "maturin>=1.7,<2"
+WORKDIR /src
+COPY native/ native/
+RUN cd native && /opt/mat/bin/maturin build --release --out /wheels
+
+FROM scratch AS wheels
+COPY --from=build /wheels/ /

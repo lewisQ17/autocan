@@ -1,0 +1,12 @@
+{
+ "areas": [
+  "screens",
+  "nav",
+  "shell",
+  "server",
+  "data",
+  "v6v7",
+  "tune",
+  "community"
+ ]
+}

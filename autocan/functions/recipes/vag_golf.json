@@ -1,0 +1,631 @@
+{
+ "schema": 1,
+ "group": "volkswagen_golf",
+ "label": "Volkswagen Golf (Mk7)",
+ "research": "mk7hq.co.uk/coding en wolfeden.org zelf geopend op 2026-11-09",
+ "tool_nl": "VCDS of OBDeleven",
+ "hardware_nl": "VCDS (Ross-Tech) of OBDeleven. Geen Immo5, geen online-functies.",
+ "items": [
+  {
+   "id": "vag_golf_cluster_extras",
+   "name_nl": "Extra weergaven in het instrumentenpaneel",
+   "what_nl": "Het paneel kan extra gegevens tonen: rondetijd, olietemperatuur, getankte hoeveelheid, accuniveau en een schakelaanduiding.",
+   "category": "info",
+   "makes": [
+    "volkswagen"
+   ],
+   "models": [
+    "golf"
+   ],
+   "reported_for": "Golf Mk7 en Mk7.5 (de bron gaat over de Golf; voor andere modellen niet bevestigd)",
+   "confidence": "een_bron",
+   "confidence_nl": "Eén pagina (MK7HQ, geopend). Geen tweede bron die het bevestigt.",
+   "sources": [
+    "https://mk7hq.co.uk/coding"
+   ],
+   "hardware_needed": "VCDS (Ross-Tech-kabel) of OBDeleven (adapter en app). Geen extra onderdelen tenzij bij het item staat dat de auto de uitrusting moet hebben.",
+   "tool": "VCDS of OBDeleven",
+   "risk": "laag",
+   "safety_relevant": false,
+   "apply_mode": "tool",
+   "requires_alignment": null,
+   "steps_nl": [
+    "Open in VCDS of OBDeleven module 17 (instrumentenpaneel) en zoek 'de opties voor de extra weergaven'. Maak eerst een back-up van de huidige coderingswaarde (VCDS bewaart die zelf in een log).",
+    "Verander één ding tegelijk en schrijf op wat het was. De Long Coding Helper van VCDS (of de OBDeleven-app) toont per optie wat bij welk vakje hoort."
+   ],
+   "check_nl": "Open het boordcomputermenu in het paneel (stuurknoppen): de extra schermen staan er als ze aan staan."
+  },
+  {
+   "id": "vag_golf_drive_mode_cluster",
+   "name_nl": "Gekozen rijmodus in het paneel tonen",
+   "what_nl": "Het paneel laat zien welke rijmodus (bijvoorbeeld Eco of Sport) is gekozen.",
+   "category": "info",
+   "makes": [
+    "volkswagen"
+   ],
+   "models": [
+    "golf"
+   ],
+   "reported_for": "Golf Mk7 en Mk7.5 (een bron meldt dat het op de Golf R niet werkt)",
+   "confidence": "een_bron",
+   "confidence_nl": "Eén pagina (MK7HQ, geopend). Geen tweede bron die het bevestigt.",
+   "sources": [
+    "https://mk7hq.co.uk/coding"
+   ],
+   "hardware_needed": "VCDS (Ross-Tech-kabel) of OBDeleven (adapter en app). Geen extra onderdelen tenzij bij het item staat dat de auto de uitrusting moet hebben.",
+   "tool": "VCDS of OBDeleven",
+   "risk": "laag",
+   "safety_relevant": false,
+   "apply_mode": "tool",
+   "requires_alignment": null,
+   "steps_nl": [
+    "Open in VCDS of OBDeleven module 19 (gateway) en zoek 'de weergave van de rijmodus'. Maak eerst een back-up van de huidige coderingswaarde (VCDS bewaart die zelf in een log).",
+    "Verander één ding tegelijk en schrijf op wat het was. De Long Coding Helper van VCDS (of de OBDeleven-app) toont per optie wat bij welk vakje hoort."
+   ],
+   "check_nl": "Kies een andere rijmodus: het paneel toont de naam als de functie aan staat."
+  },
+  {
+   "id": "vag_golf_cluster_misc",
+   "name_nl": "Kompas, ijswaarschuwing en deur-open-melding in het paneel",
+   "what_nl": "Extra meldingen in het paneel: een kompas, de temperatuur waarbij de ijswaarschuwing komt en een melding dat een deur openstaat als het contact uit is.",
+   "category": "info",
+   "makes": [
+    "volkswagen"
+   ],
+   "models": [
+    "golf"
+   ],
+   "reported_for": "Lijst van Amerikaanse eigenaars op dezelfde pagina; model Golf Mk7",
+   "confidence": "een_bron",
+   "confidence_nl": "Eén pagina (MK7HQ), onderdeel van een lijst van eigenaars. Niet bevestigd door een tweede bron.",
+   "sources": [
+    "https://mk7hq.co.uk/coding"
+   ],
+   "hardware_needed": "VCDS (Ross-Tech-kabel) of OBDeleven (adapter en app). Geen extra onderdelen tenzij bij het item staat dat de auto de uitrusting moet hebben.",
+   "tool": "VCDS of OBDeleven",
+   "risk": "laag",
+   "safety_relevant": false,
+   "apply_mode": "tool",
+   "requires_alignment": null,
+   "steps_nl": [
+    "Open in VCDS of OBDeleven module 17 (instrumentenpaneel) en zoek 'de opties voor kompas, ijswaarschuwing en deurmelding'. Maak eerst een back-up van de huidige coderingswaarde (VCDS bewaart die zelf in een log).",
+    "Verander één ding tegelijk en schrijf op wat het was. De Long Coding Helper van VCDS (of de OBDeleven-app) toont per optie wat bij welk vakje hoort."
+   ],
+   "check_nl": "Kijk in het paneel: het kompas en de meldingen verschijnen alleen als ze aan staan.",
+   "warnings_nl": [
+    "De pagina noemt ook een snelheidsmeter-correctie. Laat die met rust: de snelheidsmeter mag nooit minder aanwijzen dan je echte snelheid."
+   ]
+  },
+  {
+   "id": "vag_golf_ambient_menu",
+   "name_nl": "Sfeerverlichting met alle zones in het menu",
+   "what_nl": "Het menu voor sfeerverlichting toont alle lichtzones en laat je elke zone apart instellen.",
+   "category": "verlichting",
+   "makes": [
+    "volkswagen"
+   ],
+   "models": [
+    "golf"
+   ],
+   "reported_for": "Golf Mk7 en Mk7.5 (op de voor-facelift andere module genoemd)",
+   "confidence": "een_bron",
+   "confidence_nl": "Eén pagina (MK7HQ, geopend). Geen tweede bron die het bevestigt.",
+   "sources": [
+    "https://mk7hq.co.uk/coding"
+   ],
+   "hardware_needed": "Auto met sfeerverlichting. Zonder die uitrusting verandert er niets.",
+   "tool": "VCDS of OBDeleven",
+   "risk": "laag",
+   "safety_relevant": false,
+   "apply_mode": "tool",
+   "requires_alignment": null,
+   "steps_nl": [
+    "Open in VCDS of OBDeleven module 09 (centrale elektronica; 5F op de voor-facelift) en zoek 'de sfeerverlichting-menu-opties'. Maak eerst een back-up van de huidige coderingswaarde (VCDS bewaart die zelf in een log).",
+    "Verander één ding tegelijk en schrijf op wat het was. De Long Coding Helper van VCDS (of de OBDeleven-app) toont per optie wat bij welk vakje hoort."
+   ],
+   "check_nl": "Open in het infotainmentscherm het menu voor auto-instellingen en kijk naar sfeerverlichting."
+  },
+  {
+   "id": "vag_golf_light_assist_memory",
+   "name_nl": "Automatisch grootlicht onthoudt zijn laatste stand",
+   "what_nl": "De grootlichtassistent staat na het afzetten van het contact weer aan of uit zoals je hem had gelaten.",
+   "category": "rijhulp",
+   "makes": [
+    "volkswagen"
+   ],
+   "models": [
+    "golf"
+   ],
+   "reported_for": "Golf Mk7 en Mk7.5 (heeft de camera aan de voorruit nodig)",
+   "confidence": "een_bron",
+   "confidence_nl": "Eén pagina (MK7HQ, geopend). Geen tweede bron die het bevestigt.",
+   "sources": [
+    "https://mk7hq.co.uk/coding"
+   ],
+   "hardware_needed": "Een camera voor de grootlichtassistent (Light Assist) in de auto.",
+   "tool": "VCDS of OBDeleven",
+   "risk": "middel",
+   "safety_relevant": true,
+   "apply_mode": "tool",
+   "requires_alignment": null,
+   "steps_nl": [
+    "Open in VCDS of OBDeleven module 09 en A5 (camera) en zoek 'de opties voor Light Assist'. Maak eerst een back-up van de huidige coderingswaarde (VCDS bewaart die zelf in een log).",
+    "Verander één ding tegelijk en schrijf op wat het was. De Long Coding Helper van VCDS (of de OBDeleven-app) toont per optie wat bij welk vakje hoort."
+   ],
+   "check_nl": "Zet de assistent uit, zet de auto af en start opnieuw: staat de assistent nog uit, dan werkt het onthouden.",
+   "safety_note_nl": "Dit raakt de verlichting en een rijhulp (automatisch grootlicht). Nederlandse en Belgische regels gelden onverminderd."
+  },
+  {
+   "id": "vag_golf_lock_feedback",
+   "name_nl": "Piep of knipper als je de auto op slot doet",
+   "what_nl": "De auto geeft een duidelijk teken (toeter of knipperlichten) bij vergrendelen en ontgrendelen.",
+   "category": "comfort",
+   "makes": [
+    "volkswagen"
+   ],
+   "models": [
+    "golf"
+   ],
+   "reported_for": "Golf Mk7 en Mk7.5 (de bron gaat over de Golf; voor andere modellen niet bevestigd)",
+   "confidence": "een_bron",
+   "confidence_nl": "Eén pagina (MK7HQ, geopend). Geen tweede bron die het bevestigt.",
+   "sources": [
+    "https://mk7hq.co.uk/coding"
+   ],
+   "hardware_needed": "VCDS (Ross-Tech-kabel) of OBDeleven (adapter en app). Geen extra onderdelen tenzij bij het item staat dat de auto de uitrusting moet hebben.",
+   "tool": "VCDS of OBDeleven",
+   "risk": "laag",
+   "safety_relevant": false,
+   "apply_mode": "tool",
+   "requires_alignment": null,
+   "steps_nl": [
+    "Open in VCDS of OBDeleven module 09 (centrale elektronica) en zoek 'de bevestiging bij vergrendelen'. Maak eerst een back-up van de huidige coderingswaarde (VCDS bewaart die zelf in een log).",
+    "Verander één ding tegelijk en schrijf op wat het was. De Long Coding Helper van VCDS (of de OBDeleven-app) toont per optie wat bij welk vakje hoort."
+   ],
+   "check_nl": "Doe de auto op slot en let op geluid en knipperlichten."
+  },
+  {
+   "id": "vag_golf_start_stop_memory",
+   "name_nl": "Start-stop onthoudt je keuze",
+   "what_nl": "Als je start-stop uitzet, blijft het uit na de volgende start. Zonder dit staat het elke rit weer aan.",
+   "category": "rijden",
+   "makes": [
+    "volkswagen"
+   ],
+   "models": [
+    "golf"
+   ],
+   "reported_for": "Golf Mk7 en Mk7.5 (de bron gaat over de Golf; voor andere modellen niet bevestigd)",
+   "confidence": "een_bron",
+   "confidence_nl": "Eén pagina (MK7HQ, geopend). Geen tweede bron die het bevestigt.",
+   "sources": [
+    "https://mk7hq.co.uk/coding"
+   ],
+   "hardware_needed": "VCDS (Ross-Tech-kabel) of OBDeleven (adapter en app). Geen extra onderdelen tenzij bij het item staat dat de auto de uitrusting moet hebben.",
+   "tool": "VCDS of OBDeleven",
+   "risk": "laag",
+   "safety_relevant": false,
+   "apply_mode": "tool",
+   "requires_alignment": null,
+   "steps_nl": [
+    "Open in VCDS of OBDeleven module 19 (gateway) en zoek 'het onthouden van start-stop'. Maak eerst een back-up van de huidige coderingswaarde (VCDS bewaart die zelf in een log).",
+    "Verander één ding tegelijk en schrijf op wat het was. De Long Coding Helper van VCDS (of de OBDeleven-app) toont per optie wat bij welk vakje hoort."
+   ],
+   "check_nl": "Zet start-stop uit met de knop, zet de auto af en start weer: blijft de knop op uit, dan werkt het."
+  },
+  {
+   "id": "vag_golf_climate_memory",
+   "name_nl": "Klimaatregeling onthoudt zitverwarming, recirculatie en ventilator",
+   "what_nl": "De klimaatregeling bewaart de stand van de stoelverwarming en de luchtrecirculatie en toont de ventilatorstand.",
+   "category": "comfort",
+   "makes": [
+    "volkswagen"
+   ],
+   "models": [
+    "golf"
+   ],
+   "reported_for": "Golf Mk7 en Mk7.5; Wolfeden beschrijft het voor de Golf R Mk7",
+   "confidence": "meerdere_bronnen",
+   "confidence_nl": "Twee pagina's (MK7HQ en Wolfeden) noemen de recirculatie-onthouding en de ventilatorweergave. Niet onafhankelijk van elkaar getoetst.",
+   "sources": [
+    "https://mk7hq.co.uk/coding",
+    "https://www.wolfeden.org/cars/golf-r/mods/vcds-tweaks.html"
+   ],
+   "hardware_needed": "VCDS (Ross-Tech-kabel) of OBDeleven (adapter en app). Geen extra onderdelen tenzij bij het item staat dat de auto de uitrusting moet hebben.",
+   "tool": "VCDS of OBDeleven",
+   "risk": "laag",
+   "safety_relevant": false,
+   "apply_mode": "tool",
+   "requires_alignment": null,
+   "steps_nl": [
+    "Open in VCDS of OBDeleven module 08 (airco/klimaat) en zoek 'de opties voor recirculatie en ventilatorweergave'. Maak eerst een back-up van de huidige coderingswaarde (VCDS bewaart die zelf in een log).",
+    "Verander één ding tegelijk en schrijf op wat het was. De Long Coding Helper van VCDS (of de OBDeleven-app) toont per optie wat bij welk vakje hoort."
+   ],
+   "check_nl": "Zet recirculatie aan, zet de auto af en start opnieuw: de stand moet gebleven zijn."
+  },
+  {
+   "id": "vag_golf_driver_profiles",
+   "name_nl": "Eigen rijprofielen per bestuurder",
+   "what_nl": "Persoonlijke instellingen (Individual-modus) die bij een bestuurder horen.",
+   "category": "rijden",
+   "makes": [
+    "volkswagen"
+   ],
+   "models": [
+    "golf"
+   ],
+   "reported_for": "Golf Mk7 en Mk7.5 (een 'Race'-stand op niet-R auto's is op de pagina als niet geverifieerd aangeduid)",
+   "confidence": "een_bron",
+   "confidence_nl": "Eén pagina (MK7HQ); een deel is door de pagina zelf als niet geverifieerd gemarkeerd.",
+   "sources": [
+    "https://mk7hq.co.uk/coding"
+   ],
+   "hardware_needed": "VCDS (Ross-Tech-kabel) of OBDeleven (adapter en app). Geen extra onderdelen tenzij bij het item staat dat de auto de uitrusting moet hebben.",
+   "tool": "VCDS of OBDeleven",
+   "risk": "middel",
+   "safety_relevant": false,
+   "apply_mode": "tool",
+   "requires_alignment": null,
+   "steps_nl": [
+    "Het gaat om meerdere modules (09, 17, 08 en 36). Zoek in VCDS of OBDeleven de profielopties per module op en wijzig ze één voor één.",
+    "Test na elke wijziging of de auto zich normaal gedraagt."
+   ],
+   "check_nl": "Het infotainmentscherm toont de beschikbare profielen als ze aan staan."
+  },
+  {
+   "id": "vag_golf_remote_alarm_extras",
+   "name_nl": "Afstandsbediening, alarm en instaphulp: extra opties",
+   "what_nl": "Extra opties voor de sleutel (bijvoorbeeld bediening terwijl de motor draait), het alarm, het automatisch op slot doen als je weggaat en een instaphulp voor de bestuurdersstoel.",
+   "category": "comfort",
+   "makes": [
+    "volkswagen"
+   ],
+   "models": [
+    "golf"
+   ],
+   "reported_for": "Lijst van Amerikaanse eigenaars op de pagina; model Golf Mk7",
+   "confidence": "een_bron",
+   "confidence_nl": "Eén pagina (MK7HQ), lijst van eigenaars. Of dit op jouw uitvoering werkt is niet bevestigd.",
+   "sources": [
+    "https://mk7hq.co.uk/coding"
+   ],
+   "hardware_needed": "VCDS (Ross-Tech-kabel) of OBDeleven (adapter en app). Geen extra onderdelen tenzij bij het item staat dat de auto de uitrusting moet hebben.",
+   "tool": "VCDS of OBDeleven",
+   "risk": "middel",
+   "safety_relevant": false,
+   "apply_mode": "tool",
+   "requires_alignment": null,
+   "steps_nl": [
+    "Het gaat om modules 09, B7 en 36. Zoek de opties op in VCDS of OBDeleven; de Long Coding Helper toont wat elke optie doet.",
+    "Wijzig het alarm alleen als je zeker weet dat je auto een fabrieksalarm heeft."
+   ],
+   "warnings_nl": [
+    "Een alarm dat je aanzet zonder de juiste sensoren geeft valse meldingen."
+   ]
+  },
+  {
+   "id": "vag_golf_rear_heater_wipers",
+   "name_nl": "Achterruitverwarming en ruitenwissers: extra opties",
+   "what_nl": "Hoe lang de achterruitverwarming blijft werken en enkele extra gedragingen van de voor- en achterwisser.",
+   "category": "comfort",
+   "makes": [
+    "volkswagen"
+   ],
+   "models": [
+    "golf"
+   ],
+   "reported_for": "Golf Mk7 en Mk7.5 (de bron gaat over de Golf; voor andere modellen niet bevestigd)",
+   "confidence": "een_bron",
+   "confidence_nl": "Eén pagina (MK7HQ, geopend). Geen tweede bron die het bevestigt.",
+   "sources": [
+    "https://mk7hq.co.uk/coding"
+   ],
+   "hardware_needed": "VCDS (Ross-Tech-kabel) of OBDeleven (adapter en app). Geen extra onderdelen tenzij bij het item staat dat de auto de uitrusting moet hebben.",
+   "tool": "VCDS of OBDeleven",
+   "risk": "laag",
+   "safety_relevant": false,
+   "apply_mode": "tool",
+   "requires_alignment": null,
+   "steps_nl": [
+    "Open in VCDS of OBDeleven module 09 en 19 en zoek 'de opties voor achterruitverwarming en wissers'. Maak eerst een back-up van de huidige coderingswaarde (VCDS bewaart die zelf in een log).",
+    "Verander één ding tegelijk en schrijf op wat het was. De Long Coding Helper van VCDS (of de OBDeleven-app) toont per optie wat bij welk vakje hoort."
+   ],
+   "check_nl": "Zet de achterruitverwarming aan en tel hoe lang hij blijft branden."
+  },
+  {
+   "id": "vag_golf_rain_closing",
+   "name_nl": "Ruiten sluiten bij regen",
+   "what_nl": "Als de regensensor regen ziet en je de auto op slot doet met de ruiten open, sluiten de ruiten.",
+   "category": "comfort",
+   "makes": [
+    "volkswagen"
+   ],
+   "models": [
+    "golf"
+   ],
+   "reported_for": "Golf Mk7 en Mk7.5 (de bron gaat over de Golf; voor andere modellen niet bevestigd)",
+   "confidence": "een_bron",
+   "confidence_nl": "Eén pagina (MK7HQ, geopend). Geen tweede bron die het bevestigt.",
+   "sources": [
+    "https://mk7hq.co.uk/coding"
+   ],
+   "hardware_needed": "Een regensensor en elektrische ruiten.",
+   "tool": "VCDS of OBDeleven",
+   "risk": "middel",
+   "safety_relevant": false,
+   "apply_mode": "tool",
+   "requires_alignment": null,
+   "steps_nl": [
+    "Open in VCDS of OBDeleven module 09 (centrale elektronica) en zoek 'ruiten sluiten bij regen'. Maak eerst een back-up van de huidige coderingswaarde (VCDS bewaart die zelf in een log).",
+    "Verander één ding tegelijk en schrijf op wat het was. De Long Coding Helper van VCDS (of de OBDeleven-app) toont per optie wat bij welk vakje hoort."
+   ],
+   "check_nl": "Alleen te zien bij echte regen; een test met een natte regensensor is niet door de bron beschreven."
+  },
+  {
+   "id": "vag_golf_sunroof_remote",
+   "name_nl": "Schuifdak mee openen of sluiten met de sleutel",
+   "what_nl": "Houd je de knop op de sleutel ingedrukt, dan kantelt of schuift het dak mee met de ruiten.",
+   "category": "comfort",
+   "makes": [
+    "volkswagen"
+   ],
+   "models": [
+    "golf"
+   ],
+   "reported_for": "Golf Mk7 en Mk7.5 (de bron gaat over de Golf; voor andere modellen niet bevestigd)",
+   "confidence": "een_bron",
+   "confidence_nl": "Eén pagina (MK7HQ, geopend). Geen tweede bron die het bevestigt.",
+   "sources": [
+    "https://mk7hq.co.uk/coding"
+   ],
+   "hardware_needed": "Een elektrisch schuifdak.",
+   "tool": "VCDS of OBDeleven",
+   "risk": "middel",
+   "safety_relevant": false,
+   "apply_mode": "tool",
+   "requires_alignment": null,
+   "steps_nl": [
+    "Open in VCDS of OBDeleven module 09 en CA (dak) en zoek 'comfortbediening schuifdak'. Maak eerst een back-up van de huidige coderingswaarde (VCDS bewaart die zelf in een log).",
+    "Verander één ding tegelijk en schrijf op wat het was. De Long Coding Helper van VCDS (of de OBDeleven-app) toont per optie wat bij welk vakje hoort."
+   ],
+   "check_nl": "Houd de ontgrendelknop op de sleutel ingedrukt en kijk of het dak beweegt."
+  },
+  {
+   "id": "vag_golf_puddle_lights",
+   "name_nl": "Instaplicht onder de spiegels of in de deuren",
+   "what_nl": "Een lampje licht de grond bij de deur op als je de auto opent. Dit werkt alleen met lampjes die je zelf aanbrengt.",
+   "category": "verlichting",
+   "makes": [
+    "volkswagen"
+   ],
+   "models": [
+    "golf"
+   ],
+   "reported_for": "Golf Mk7 en Mk7.5 (de bron gaat over de Golf; voor andere modellen niet bevestigd)",
+   "confidence": "een_bron",
+   "confidence_nl": "Eén pagina (MK7HQ, geopend). Geen tweede bron die het bevestigt.",
+   "sources": [
+    "https://mk7hq.co.uk/coding"
+   ],
+   "hardware_needed": "Extra lampjes met bedrading (nabouw). Zonder die hardware doet het coderen niets.",
+   "tool": "VCDS of OBDeleven",
+   "risk": "middel",
+   "safety_relevant": false,
+   "apply_mode": "tool",
+   "requires_alignment": null,
+   "steps_nl": [
+    "Open in VCDS of OBDeleven module 42 en 52 (deurmodules) en zoek 'de optie voor instaplicht'. Maak eerst een back-up van de huidige coderingswaarde (VCDS bewaart die zelf in een log).",
+    "Verander één ding tegelijk en schrijf op wat het was. De Long Coding Helper van VCDS (of de OBDeleven-app) toont per optie wat bij welk vakje hoort."
+   ],
+   "check_nl": "Open de auto in het donker: brandt het lampje, dan werkt het."
+  },
+  {
+   "id": "vag_golf_soundaktor_volume",
+   "name_nl": "Motorgeluid via de luidspreker zachter zetten of uit",
+   "what_nl": "De Golf R en sommige andere uitvoeringen spelen extra motorgeluid af via een kastje onder de voorruit. Je kunt het volume verlagen, tot uit.",
+   "category": "comfort",
+   "makes": [
+    "volkswagen"
+   ],
+   "models": [
+    "golf"
+   ],
+   "reported_for": "Golf Mk7 en Mk7.5 (de bron gaat over de Golf; voor andere modellen niet bevestigd)",
+   "confidence": "meerdere_bronnen",
+   "confidence_nl": "Twee pagina's (MK7HQ en Wolfeden) beschrijven het volume van de Soundaktor. Beide gaan over de Mk7.",
+   "sources": [
+    "https://mk7hq.co.uk/coding",
+    "https://www.wolfeden.org/cars/golf-r/mods/vcds-tweaks.html"
+   ],
+   "hardware_needed": "VCDS (Ross-Tech-kabel) of OBDeleven (adapter en app). Geen extra onderdelen tenzij bij het item staat dat de auto de uitrusting moet hebben.",
+   "tool": "VCDS of OBDeleven",
+   "risk": "laag",
+   "safety_relevant": false,
+   "apply_mode": "tool",
+   "requires_alignment": null,
+   "steps_nl": [
+    "Open in VCDS of OBDeleven module A9 (Soundaktor) en zoek 'het volume van de Soundaktor'. Maak eerst een back-up van de huidige coderingswaarde (VCDS bewaart die zelf in een log).",
+    "Verander één ding tegelijk en schrijf op wat het was. De Long Coding Helper van VCDS (of de OBDeleven-app) toont per optie wat bij welk vakje hoort."
+   ],
+   "check_nl": "Rijd of toeren op stilstand: het kunstmatige geluid is hoorbaar of niet."
+  },
+  {
+   "id": "vag_golf_blink_count",
+   "name_nl": "Aantal knippers bij een korte tik aan de richtingaanwijzer",
+   "what_nl": "Je kiest hoeveel keer het richtingaanwijzerlicht knippert na één tikje aan de hendel.",
+   "category": "verlichting",
+   "makes": [
+    "volkswagen"
+   ],
+   "models": [
+    "golf"
+   ],
+   "reported_for": "Golf R Mk7 (Wolfeden; jaar niet vermeld)",
+   "confidence": "een_bron",
+   "confidence_nl": "Eén pagina (Wolfeden). Het modulenummer staat niet in de bron.",
+   "sources": [
+    "https://www.wolfeden.org/cars/golf-r/mods/vcds-tweaks.html"
+   ],
+   "hardware_needed": "VCDS (Ross-Tech-kabel) of OBDeleven (adapter en app). Geen extra onderdelen tenzij bij het item staat dat de auto de uitrusting moet hebben.",
+   "tool": "VCDS of OBDeleven",
+   "risk": "middel",
+   "safety_relevant": true,
+   "apply_mode": "tool",
+   "requires_alignment": null,
+   "steps_nl": [
+    "Zoek in VCDS of OBDeleven in de centrale elektronica de optie voor het aantal knippers (Comfort Blinking Count)."
+   ],
+   "check_nl": "Tik de hendel kort aan en tel de knippers.",
+   "safety_note_nl": "Dit raakt verlichting die de wet voorschrijft (richtingaanwijzers). Kies een aantal dat in jouw land is toegestaan."
+  },
+  {
+   "id": "vag_golf_fan_display",
+   "name_nl": "Ventilatorstand tonen op de klimaatknop",
+   "what_nl": "Bij automatische klimaatregeling licht de ventilatorstand op in de ledbalk van de knop.",
+   "category": "info",
+   "makes": [
+    "volkswagen"
+   ],
+   "models": [
+    "golf"
+   ],
+   "reported_for": "Golf R Mk7 (Wolfeden; jaar niet vermeld)",
+   "confidence": "een_bron",
+   "confidence_nl": "Eén pagina (Wolfeden, geopend). Geen tweede bron die het bevestigt.",
+   "sources": [
+    "https://www.wolfeden.org/cars/golf-r/mods/vcds-tweaks.html"
+   ],
+   "hardware_needed": "VCDS (Ross-Tech-kabel) of OBDeleven (adapter en app). Geen extra onderdelen tenzij bij het item staat dat de auto de uitrusting moet hebben.",
+   "tool": "VCDS of OBDeleven",
+   "risk": "laag",
+   "safety_relevant": false,
+   "apply_mode": "tool",
+   "requires_alignment": null,
+   "steps_nl": [
+    "Open in VCDS of OBDeleven module 08 (airco) en zoek 'de weergave van de ventilatorstand'. Maak eerst een back-up van de huidige coderingswaarde (VCDS bewaart die zelf in een log).",
+    "Verander één ding tegelijk en schrijf op wat het was. De Long Coding Helper van VCDS (of de OBDeleven-app) toont per optie wat bij welk vakje hoort."
+   ],
+   "check_nl": "Draai de ventilatorknop en kijk naar de ledbalk."
+  },
+  {
+   "id": "vag_golf_traffic_signs",
+   "name_nl": "Verkeersborden tonen in het paneel",
+   "what_nl": "De camera herkent snelheidsborden en toont ze in het paneel of op het scherm.",
+   "category": "rijhulp",
+   "makes": [
+    "volkswagen"
+   ],
+   "models": [
+    "golf"
+   ],
+   "reported_for": "Golf Mk7 en Mk7.5 (de bron gaat over de Golf; voor andere modellen niet bevestigd)",
+   "confidence": "een_bron",
+   "confidence_nl": "Eén pagina (MK7HQ, geopend). Geen tweede bron die het bevestigt.",
+   "sources": [
+    "https://mk7hq.co.uk/coding"
+   ],
+   "hardware_needed": "Een camera voor verkeersbordherkenning in de auto.",
+   "tool": "VCDS of OBDeleven",
+   "risk": "middel",
+   "safety_relevant": true,
+   "apply_mode": "tool",
+   "requires_alignment": null,
+   "steps_nl": [
+    "Open in VCDS of OBDeleven module 5F, A5 en 17 en zoek 'de opties voor verkeersbordherkenning'. Maak eerst een back-up van de huidige coderingswaarde (VCDS bewaart die zelf in een log).",
+    "Verander één ding tegelijk en schrijf op wat het was. De Long Coding Helper van VCDS (of de OBDeleven-app) toont per optie wat bij welk vakje hoort."
+   ],
+   "check_nl": "Rijd langs een snelheidsbord: het paneel toont het bord als de functie aan staat.",
+   "safety_note_nl": "Dit is een rijhulp. Het bord in het paneel is een hulp, geen garantie. Kijk zelf naar de borden."
+  },
+  {
+   "id": "vag_golf_app_connect",
+   "name_nl": "CarPlay, Android Auto en MirrorLink aanzetten (infotainment MIB2)",
+   "what_nl": "Vrijgavecodes in het infotainment zetten telefoonkoppelingen aan die op sommige auto's uitstaan.",
+   "category": "info",
+   "makes": [
+    "volkswagen"
+   ],
+   "models": [
+    "golf"
+   ],
+   "reported_for": "Golf Mk7 en Mk7.5 met MIB2-infotainment",
+   "confidence": "een_bron",
+   "confidence_nl": "Eén pagina (MK7HQ) noemt de vrijgavecodes. Het gaat om softwarecodes van de fabrikant, de licentievoorwaarden zijn niet onderzocht.",
+   "sources": [
+    "https://mk7hq.co.uk/coding"
+   ],
+   "hardware_needed": "VCDS (Ross-Tech-kabel) of OBDeleven (adapter en app). Geen extra onderdelen tenzij bij het item staat dat de auto de uitrusting moet hebben.",
+   "tool": "VCDS of OBDeleven",
+   "risk": "middel",
+   "safety_relevant": false,
+   "apply_mode": "tool",
+   "requires_alignment": null,
+   "steps_nl": [
+    "Open module 5F (infotainment) in VCDS of OBDeleven en zoek de vrijgavecodes (Feature Enablement Codes) voor je telefoonkoppeling.",
+    "Lees de versie van de software van het infotainment eerst af. VCDS meldt dat voor MIB2 een recente versie nodig is."
+   ],
+   "check_nl": "Sluit een telefoon aan met een kabel: het scherm toont het CarPlay- of Android Auto-pictogram als het aan staat.",
+   "warnings_nl": [
+    "Gebruik alleen codes voor functies waar de auto de hardware voor heeft."
+   ]
+  },
+  {
+   "id": "vag_golf_infotainment_extras",
+   "name_nl": "Extra schermen in het infotainment (prestatiemonitor, offroad-kompas, verkeersinformatie)",
+   "what_nl": "Extra pagina's in het infotainmentscherm, zoals een prestatiemonitor en een offroad-kompas.",
+   "category": "info",
+   "makes": [
+    "volkswagen"
+   ],
+   "models": [
+    "golf"
+   ],
+   "reported_for": "Golf Mk7 en Mk7.5 (prestatiemonitor genoemd voor MIB2)",
+   "confidence": "een_bron",
+   "confidence_nl": "Eén pagina (MK7HQ, geopend). Geen tweede bron die het bevestigt.",
+   "sources": [
+    "https://mk7hq.co.uk/coding"
+   ],
+   "hardware_needed": "VCDS (Ross-Tech-kabel) of OBDeleven (adapter en app). Geen extra onderdelen tenzij bij het item staat dat de auto de uitrusting moet hebben.",
+   "tool": "VCDS of OBDeleven",
+   "risk": "middel",
+   "safety_relevant": false,
+   "apply_mode": "tool",
+   "requires_alignment": null,
+   "steps_nl": [
+    "Open in VCDS of OBDeleven module 5F (infotainment) en zoek 'de opties voor extra schermen'. Maak eerst een back-up van de huidige coderingswaarde (VCDS bewaart die zelf in een log).",
+    "Verander één ding tegelijk en schrijf op wat het was. De Long Coding Helper van VCDS (of de OBDeleven-app) toont per optie wat bij welk vakje hoort."
+   ],
+   "check_nl": "Blader door het menu van het infotainment: de extra schermen staan er als ze aan staan."
+  },
+  {
+   "id": "vag_golf_display_tweaks",
+   "name_nl": "Opstartlogo, microfoongevoeligheid en rijschoolmenu",
+   "what_nl": "Kleine weergave-opties in het infotainment: het logo bij het opstarten, hoe gevoelig de microfoon is en een rijschoolmenu.",
+   "category": "info",
+   "makes": [
+    "volkswagen"
+   ],
+   "models": [
+    "golf"
+   ],
+   "reported_for": "Golf Mk7 en Mk7.5 en lijst van Amerikaanse eigenaars",
+   "confidence": "een_bron",
+   "confidence_nl": "Eén pagina (MK7HQ, geopend). Geen tweede bron die het bevestigt.",
+   "sources": [
+    "https://mk7hq.co.uk/coding"
+   ],
+   "hardware_needed": "VCDS (Ross-Tech-kabel) of OBDeleven (adapter en app). Geen extra onderdelen tenzij bij het item staat dat de auto de uitrusting moet hebben.",
+   "tool": "VCDS of OBDeleven",
+   "risk": "laag",
+   "safety_relevant": false,
+   "apply_mode": "tool",
+   "requires_alignment": null,
+   "steps_nl": [
+    "Open in VCDS of OBDeleven module 5F (infotainment) en zoek 'de weergave-opties'. Maak eerst een back-up van de huidige coderingswaarde (VCDS bewaart die zelf in een log).",
+    "Verander één ding tegelijk en schrijf op wat het was. De Long Coding Helper van VCDS (of de OBDeleven-app) toont per optie wat bij welk vakje hoort."
+   ],
+   "check_nl": "Start de auto: het logo bij het opstarten toont de gekozen versie."
+  }
+ ]
+}

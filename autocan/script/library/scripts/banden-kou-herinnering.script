@@ -1,0 +1,13 @@
+# beschrijving: Herinnert je bij het begin van een koude rit eraan dat de bandenspanning bij kou zakt.
+# categorie: onderhoud
+# moeilijkheid: makkelijk
+# let-op: Meet bij koude banden (niet na een lange rit) en vergelijk met de waarde in je instructieboekje of op de deurstijl.
+# bron: Natuurkunde (gaswet): de druk in een band volgt de absolute temperatuur. Bij 2,2 bar overdruk geeft 10 graden kouder ongeveer 0,1 bar minder.
+# bron: 5 graden is een eigen keuze voor 'koud genoeg om te letten'.
+script "Bandenspanning bij kou"
+verouderd na 30s
+
+bij start rit
+  wacht 15s
+  als buitentemperatuur < 5
+    melding "Het is {afgerond(buitentemperatuur)} °C buiten. Per 10 graden kouder zakt de spanning van een band ongeveer 0,1 bar. Controleer de bandenspanning, zeker voor een lange rit."

@@ -1,0 +1,76 @@
+{
+  "schema": 1,
+  "group": "fca_other",
+  "label": "Fiat, Jeep, Ram, Dodge, Chrysler",
+  "research": "docs/research/features.md hoofdstuk 2 en 1.2 (Ram-vergelijking)",
+  "tool_nl": "AlfaOBD",
+  "hardware_nl": "AlfaOBD met OBDLink MX+/EX voor high-speed CAN op pin 6/14 en middle-speed op 3/11 (Chrysler/Jeep/Ram vanaf ongeveer 2012, Tipo). Renegade/Compass (MP), 500X en Ducato S8 hebben de 'grey' adapter nodig. Bron: https://alfaobd.com/ . Met Security Gateway (vanaf modeljaar 2018) is een bypass nodig.",
+  "items": [
+    {
+      "id": "fca_ram_tilt_reverse", "name_nl": "Spiegels kantelen omlaag bij achteruit (Ram)",
+      "what_nl": "De spiegel(s) kantelen naar beneden als je in achteruit zet.",
+      "category": "spiegels", "makes": ["ram"], "models": [],
+      "reported_for": "Ram (forumthread; jaar niet vermeld in het verslag)",
+      "confidence": "een_bron",
+      "confidence_nl": "Eén forumthread (ramforum). Het werkt alleen als de auto spiegels met geheugen heeft (tweede connector/extra draad). Een optie in de lijst bewijst niet dat de hardware het kan.",
+      "sources": ["https://www.ramforum.com/threads/mirror-tilt-in-reverse.155679/"],
+      "hardware_needed": "Spiegels met geheugen (tweede connector of extra draad).",
+      "tool": "AlfaOBD", "risk": "middel", "safety_relevant": false, "apply_mode": "tool", "requires_alignment": null,
+      "steps_nl": [
+        "In AlfaOBD: 'Memory mirror passenger/driver' (deurmodule) aanzetten.",
+        "Daarna 'Tilt mirrors in reverse' (sectie CSM) aanzetten.",
+        "'Mirror Tilt Distance' bepaalt hoe ver de spiegel kantelt."
+      ]
+    },
+    {
+      "id": "fca_ram_drl", "name_nl": "Dagrijlicht-instellingen (Ram)",
+      "what_nl": "Waar het dagrijlicht zit en hoe het werkt.",
+      "category": "verlichting", "makes": ["ram"], "models": [],
+      "reported_for": "Ram (zoekfragment; niet zelf geopend)",
+      "confidence": "onbevestigd",
+      "confidence_nl": "Alleen een zoekfragment: 'CBC Features DRL Lamp Location - DEDICATED'. Niet overdraagbaar naar een Renegade. Dagrijlicht is wettelijk geregeld.",
+      "sources": ["https://alfaobd.com/"],
+      "hardware_needed": "Onbekend.",
+      "tool": "AlfaOBD", "risk": "middel", "safety_relevant": true, "apply_mode": "none", "requires_alignment": null,
+      "safety_note_nl": "Verlichting is wettelijk geregeld.",
+      "steps_nl": ["Onbekend: de bron is een zoekfragment. Geen stappen."]
+    },
+    {
+      "id": "fca_renegade_cruise", "name_nl": "Cruise control op een Renegade na proxi-uitlijning",
+      "what_nl": "Cruise control activeren op een Renegade.",
+      "category": "rijden", "makes": ["jeep"], "models": ["renegade"],
+      "reported_for": "Renegade (anekdote in een zoekfragment)",
+      "confidence": "onbevestigd",
+      "confidence_nl": "Alleen een anekdote in een zoekfragment, niet geopend. Er is voor Jeep/Fiat geen publieke bytetabel gevonden.",
+      "sources": ["https://alfaobd.com/"],
+      "hardware_needed": "Cruise-schakelaars op het stuur (niet vermeld in de bron).",
+      "tool": "AlfaOBD", "risk": "hoog", "safety_relevant": true, "apply_mode": "none", "requires_alignment": true,
+      "safety_note_nl": "Cruise control hoort bij de rijfuncties van de auto.",
+      "steps_nl": ["Onbekend: geen recept gevonden."]
+    },
+    {
+      "id": "fca_autofold_needle_unknown", "name_nl": "Spiegels inklappen en naaldenzwaai (Renegade, Compass, 500X)",
+      "what_nl": "Auto-inklappende spiegels en naaldenzwaai.",
+      "category": "comfort", "makes": ["jeep", "fiat"], "models": ["renegade", "compass", "500x"],
+      "reported_for": "Niet gevonden",
+      "confidence": "onbevestigd",
+      "confidence_nl": "Voor deze modellen is geen bron gevonden. We weten niet of het kan.",
+      "sources": ["https://alfaobd.com/"],
+      "hardware_needed": "Onbekend.",
+      "tool": "AlfaOBD", "risk": "middel", "safety_relevant": false, "apply_mode": "none", "requires_alignment": null,
+      "steps_nl": ["Onbekend: geen recept gevonden."]
+    },
+    {
+      "id": "fca_sgw_notice", "name_nl": "Security Gateway (SGW) vanaf modeljaar 2018",
+      "what_nl": "Geen recept, een belangrijk gegeven: een Security Gateway blokkeert schrijven naar modules zonder bypass.",
+      "category": "info", "makes": ["fiat", "jeep", "ram", "dodge", "chrysler"], "models": [],
+      "reported_for": "Chrysler/Jeep/Ram/Fiat vanaf modeljaar 2018",
+      "confidence": "een_bron",
+      "confidence_nl": "AlfaOBD-website. Risico volgens het verslag: middel tot hoog.",
+      "sources": ["https://alfaobd.com/"],
+      "hardware_needed": "Een toegelaten weg langs de gateway; AutoCAN kan die niet regelen.",
+      "tool": "AlfaOBD", "risk": "middel", "safety_relevant": false, "apply_mode": "none", "requires_alignment": null,
+      "steps_nl": ["Schrijven naar modules lukt hier zonder bypass niet. AutoCAN omzeilt de gateway niet."]
+    }
+  ]
+}

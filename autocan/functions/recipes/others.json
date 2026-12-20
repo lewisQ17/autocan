@@ -1,0 +1,108 @@
+{
+  "schema": 1,
+  "group": "others",
+  "label": "Andere merken (alleen benoemd)",
+  "research": "docs/research/features.md hoofdstuk 5 en 7 tot 12",
+  "tool_nl": "per merk",
+  "hardware_nl": "Per merk verschillend, zie het item.",
+  "items": [
+    {
+      "id": "mercedes_named", "name_nl": "Mercedes: codeerfuncties (alleen benoemd)",
+      "what_nl": "Folding mirrors en het AMG-menu worden genoemd als te coderen functies. Geen recept.",
+      "category": "methode", "makes": ["mercedes"], "models": [],
+      "reported_for": "Niet vermeld",
+      "confidence": "onbevestigd",
+      "confidence_nl": "Marketingteksten van concurrerende tools (MBito/Carly): laag vertrouwen. Een bytegewijs recept is niet gevonden en SCN-coding is niet onderzocht.",
+      "sources": ["https://mbito.app/blogs/news/mercedes-coding-the-ultimate-guide-to-unlocking-your-vehicles-hidden-features", "https://obdeleven.com/mercedes-coding"],
+      "hardware_needed": "Genoemde tools: DTS Monaco/Vediamo (dealer- of ingenieursniveau), OBDeleven, MBito, Carly.",
+      "tool": "DTS Monaco/Vediamo, OBDeleven, MBito of Carly", "risk": "hoog", "safety_relevant": false, "apply_mode": "none", "requires_alignment": null,
+      "steps_nl": ["Geen stappen: er is geen verifieerbaar recept. Het risico is hoog."]
+    },
+    {
+      "id": "toyota_customize", "name_nl": "Toyota/Lexus: 'Customize Settings' in Techstream",
+      "what_nl": "Techstream heeft een menu 'Customize Settings' met benoemde opties (deurvergrendeling, beveiliging, ruiten, verlichting) en een knop om terug te zetten naar de standaard.",
+      "category": "comfort", "makes": ["toyota", "lexus"], "models": [],
+      "reported_for": "Eigenaarsvoorbeelden: dagrijlicht uit (Lexus LS 2005), gordeltoon, ruiten omlaag met de afstandsbediening",
+      "confidence": "een_bron",
+      "confidence_nl": "Eén documentfragment (Scribd) en eigenaarsfora; sommige bronnen zijn verkopers van kabels. De opties zijn benoemd, de waarden niet beschreven. Beschikbaarheid verschilt per model en versie (versie 13 verloor opties; de Hilux heeft geen Customize).",
+      "sources": ["https://www.scribd.com/document/516526341/Techstream-Part-3", "https://clublexus.com/forums/es-5th-gen-2007-2012/1024159-techstream-customizations.html", "https://clublexus.com/forums/es-6th-gen-2013-2018/735126-dealer-programmed-settings-5.html"],
+      "hardware_needed": "Techstream (dealersoftware) met een mini-VCI-kabel.",
+      "tool": "Techstream", "risk": "middel", "safety_relevant": false, "apply_mode": "tool", "requires_alignment": null,
+      "steps_nl": ["Open in Techstream het menu 'Customize Settings' voor je auto en zoek de benoemde optie. De standaardknop zet alles terug."],
+      "warnings_nl": ["Sommige opties raken de veiligheid, zoals de gordeltoon. Laat die met rust."]
+    },
+    {
+      "id": "kia_hyundai_menu", "name_nl": "Hyundai/Kia: officiële menu-instellingen",
+      "what_nl": "De meeste 'verborgen' functies zijn gewoon instellingen in het boordmenu: automatisch vergrendelen bij ongeveer 15 km/u, vergrendelen bij het schakelen uit P, welkomstspiegel.",
+      "category": "comfort", "makes": ["hyundai", "kia"], "models": [],
+      "reported_for": "Handleidingen van Hyundai (2026) en Kia; EV6-menu op een forum",
+      "confidence": "fabrikant",
+      "confidence_nl": "Staat in de handleidingen van de fabrikant. Coderen wordt voor deze merken niet bevestigd: Carly en OBDeleven werkten volgens één Ceed-eigenaar niet op een 2015 en een thread beschrijft het systeem als afgesloten. Bytes zijn niet gevonden.",
+      "sources": ["https://ownersmanual.hyundai.com/full_webhelp/MEa/2026/en_US/ide0afeb4a3e8.html", "https://ownersmanual.kia.com/docview/webhelp/Kia/eb4f9a9a-a9a9-47b7-9e8f-ab976a670538/topics/t00177.html", "https://www.kiaevforums.com/threads/auto-folding-mirrors-and-walking-past-there-car.755/", "https://www.kiaownersclub.co.uk/threads/coding-hidden-features.83446/"],
+      "hardware_needed": "Geen: het gaat via het boordmenu.",
+      "tool": "Het boordmenu van de auto", "risk": "laag", "safety_relevant": false, "apply_mode": "none", "requires_alignment": null,
+      "steps_nl": ["Zoek in het instellingenmenu van de auto (zie de handleiding). Voor deze merken raadt het verslag alleen lezen aan."]
+    },
+    {
+      "id": "renault_ddt4all", "name_nl": "Renault/Dacia: parameters via DDT4all",
+      "what_nl": "DDT4all (open source) toont benoemde parameters in de ECU-definities en laat ze aanpassen.",
+      "category": "methode", "makes": ["renault", "dacia"], "models": [],
+      "reported_for": "Voorbeeldthread: Clio Mk4; ondersteuning verschilt per versie (Clio 5 ontbrak in v3.0.1)",
+      "confidence": "een_bron",
+      "confidence_nl": "Tool en repo zijn bekend, concrete comfortrecepten niet gelezen. Een blog noemt o.a. de parameter GLASSHATCH_CF.",
+      "sources": ["https://github.com/cedricp/ddt4all", "https://cliosport.net/threads/ddt4all-modifications.826511", "https://www.github.com/cedricp/ddt4all/discussions/1087"],
+      "hardware_needed": "ELM327 of OBDLink SX op Windows, plus een ECU-database.",
+      "tool": "DDT4all", "risk": "hoog", "safety_relevant": false, "apply_mode": "none", "requires_alignment": null,
+      "steps_nl": ["Geen stappen: er is geen gelezen recept. DDT4all geeft volledige schrijfrechten zonder vangnet behalve je eigen back-up."]
+    },
+    {
+      "id": "psa_diagbox", "name_nl": "Peugeot/Citroën: klantopties in Diagbox",
+      "what_nl": "Diagbox heeft onder de BSI een menu met klantopties.",
+      "category": "methode", "makes": ["peugeot", "citroen"], "models": [],
+      "reported_for": "Niet vermeld; het menu verschilt per Diagbox-versie",
+      "confidence": "onbevestigd",
+      "confidence_nl": "Een lijst van 'customer features' staat op een verkopersblog, dat zelf zegt dat niet elke auto alles heeft. De precieze forumthread is niet vastgepind en bytes zijn niet gevonden.",
+      "sources": ["https://lexia3-pp2000.blogspot.com/2016/05/lexia-3-pp2000-diagbox-customer-service.html"],
+      "hardware_needed": "Diagbox met een Lexia/PP2000-VCI.",
+      "tool": "Diagbox", "risk": "hoog", "safety_relevant": false, "apply_mode": "none", "requires_alignment": null,
+      "steps_nl": ["Geen stappen. Het menu zou 'Configuration > Manual configuration > Customer options' heten (volgens een forum, niet bevestigd)."],
+      "warnings_nl": ["Sommige opties moeten op vaste waarden blijven. Een fout in de BSI kan betekenen dat de auto niet meer start."]
+    },
+    {
+      "id": "volvo_cem_pin", "name_nl": "Volvo (P3): configuratie van de CEM",
+      "what_nl": "Voor het wijzigen van de CEM-configuratie (verwarmde stoelen, navigatie, start-stop verwijderen, video tijdens het rijden, cruise) is een CEM-pincode nodig.",
+      "category": "methode", "makes": ["volvo"], "models": [],
+      "reported_for": "P3-platform (VIDA/DiCE/VDASH)",
+      "confidence": "een_bron",
+      "confidence_nl": "Eén artikel plus een forum. Wijzigingen worden overschreven door elke VIDA-herlaad. De PIN-methode schendt volgens de bron de VIDA-licentie (juridisch risico). Concrete byterecepten zijn niet gevonden.",
+      "sources": ["https://d5t5.com/article/volvo-cem-pin-code", "https://forum.d5t5.com/category/20/"],
+      "hardware_needed": "VIDA/DiCE of VDASH met J2534.",
+      "tool": "VIDA / DiCE / VDASH", "risk": "hoog", "safety_relevant": false, "apply_mode": "none", "requires_alignment": null,
+      "steps_nl": ["Geen stappen. AutoCAN biedt hier niets aan."]
+    },
+    {
+      "id": "tesla_read_only", "name_nl": "Tesla: alleen lezen",
+      "what_nl": "Er is geen OBD-codering gevonden. Service Mode zit in het touchscreen; betaalde functies zijn vermoedelijk aan het chassisnummer en de server gebonden.",
+      "category": "info", "makes": ["tesla"], "models": [],
+      "reported_for": "Algemeen",
+      "confidence": "onbevestigd",
+      "confidence_nl": "Service Mode is vrij vanuit het scherm met veiligheidsfuncties uit (niet rijden). 'Service Mode+' vraagt Toolbox 3 en een abonnement; de prijzen verschillen per bron en zijn niet bevestigd. 'Geheime commando's' van een webshop zijn niet bevestigd.",
+      "sources": ["https://www.notateslaapp.com/news/2046/tesla-service-mode-how-to-access-it-and-what-it-does"],
+      "hardware_needed": "Geen.",
+      "tool": "Geen", "risk": "hoog", "safety_relevant": false, "apply_mode": "none", "requires_alignment": null,
+      "steps_nl": ["Voor AutoCAN: alleen lezen (OBD/CAN), geen schrijf-functies."]
+    },
+    {
+      "id": "mini_unknown", "name_nl": "Mini: BimmerCode (niet onderzocht)",
+      "what_nl": "BimmerCode noemt zichzelf 'for BMW and MINI'. Modelspecifieke Mini-recepten zijn niet onderzocht.",
+      "category": "methode", "makes": ["mini"], "models": [],
+      "reported_for": "Niet onderzocht",
+      "confidence": "onbevestigd",
+      "confidence_nl": "Alleen de paginatitel van bimmercode.app.",
+      "sources": ["https://bimmercode.app/"],
+      "hardware_needed": "Onbekend.",
+      "tool": "BimmerCode", "risk": "middel", "safety_relevant": false, "apply_mode": "none", "requires_alignment": null,
+      "steps_nl": ["Geen stappen: niet onderzocht."]
+    }
+  ]
+}

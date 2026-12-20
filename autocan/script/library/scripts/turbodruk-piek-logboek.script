@@ -1,0 +1,21 @@
+# beschrijving: Houdt tijdens elke rit de hoogste turbodruk bij en schrijft die aan het einde in het logboek, zodat je een daling over weken ziet.
+# categorie: motor_beschermen
+# moeilijkheid: makkelijk
+# vereist: motor:turbo
+# let-op: Een tragere stijging van de piek over weken kan op een lek of een zwakke turbo wijzen, maar is geen diagnose.
+# bron: Turbodruk = inlaatdruk min luchtdruk (SAE J1979 PID 0B en 33), door AutoCAN zelf uitgerekend (session/derived.py).
+script "Hoogste turbodruk per rit"
+verouderd na 30s
+
+bij start rit
+  zet piek = turbodruk
+
+elke 2s
+  als bekend(turbodruk)
+    als bekend(piek)
+      zet piek = max(piek, turbodruk)
+    anders
+      zet piek = turbodruk
+
+bij einde rit
+  log "Einde rit. Hoogste turbodruk: {afgerond(piek)} kPa overdruk."

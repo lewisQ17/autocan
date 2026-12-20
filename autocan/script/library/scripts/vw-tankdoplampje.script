@@ -1,0 +1,13 @@
+# beschrijving: Meldt dat het tankdoplampje van de Volkswagen aan is, zodat je de dop controleert voor een code ontstaat.
+# categorie: merk
+# moeilijkheid: makkelijk
+# vereist: merk:volkswagen|audi|seat|cupra|skoda
+# let-op: Alleen lezen.
+# let-op: Laad eerst de database vw_mqb (CAN-monitor, tab DBC; of de agent-tool load_dbc) en zet de CAN-monitor aan: AutoCAN laadt hem niet vanzelf voor scripts.
+# bron: vw_mqb.dbc, bericht Motor_26: MO_Tankdeckel_Lampe. opendbc (MIT, https://github.com/commaai/opendbc), meegeleverd in AutoCAN: de signaalnaam en schaal komen uit dat bestand voor een VERWANTE auto; niet op een echte auto gecontroleerd.
+# bron: Eigen keuze: een waarde groter dan 0 betekent dat de melding of het lampje aan is.
+script "Tankdoplampje (Volkswagen)"
+verouderd na 30s
+
+zolang dbc.Motor_26.MO_Tankdeckel_Lampe > 0 elke 30m gedurende 5s
+  melding waarschuwing "De auto meldt een probleem met de tankdop. Zet de dop goed vast (klik) en rij verder."

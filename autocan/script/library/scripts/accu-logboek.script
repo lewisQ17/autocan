@@ -1,0 +1,17 @@
+# beschrijving: Noteert de spanning van de accu bij het begin van de rit, elke 10 minuten en aan het einde, zodat je een trend kunt volgen.
+# categorie: accu
+# moeilijkheid: makkelijk
+# let-op: Alleen noteren, geen melding. Je ziet de regels in het scriptlogboek.
+# bron: eigen keuze.
+script "Accu-logboek per rit"
+verouderd na 10s
+
+bij start rit
+  log "Rit begonnen, accu {afgerond(accu, 1)} V."
+
+elke 10m
+  als bekend(accu)
+    log "Accu {afgerond(accu, 1)} V."
+
+bij einde rit
+  log "Rit afgelopen, accu {afgerond(accu, 1)} V."

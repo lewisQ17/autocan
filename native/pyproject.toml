@@ -1,0 +1,13 @@
+[build-system]
+requires = ["maturin>=1.7,<2"]
+build-backend = "maturin"
+
+[project]
+name = "autocan-native"
+version = "0.1.0"
+description = "Native (Rust, PyO3) speed-ups for AutoCAN: ISO-TP frame encoding, is_diag_id, crc8_j1850"
+requires-python = ">=3.11"
+classifiers = ["Programming Language :: Rust"]
+
+[tool.maturin]
+features = ["extension-module"]

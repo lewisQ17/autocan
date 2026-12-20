@@ -1,0 +1,10 @@
+# beschrijving: Reageert op codes van de uitlaatgasterugvoer (EGR).
+# categorie: motor_beschermen
+# moeilijkheid: makkelijk
+# let-op: Een EGR-code zegt niet welk onderdeel stuk is; schoonmaken van de klep lost het vaak op, maar dat bepaalt een garage.
+# bron: SAE J1979 / J2012 (Wikipedia: 'OBD-II PIDs' en 'OBD-II diagnostic trouble codes'): P0400 = EGR-storing, P0401 = te weinig doorstroming, P0402 = te veel doorstroming, P0403 = stuurkring.
+script "EGR-code"
+
+bij foutcode P0400, P0401, P0402, P0403
+  melding waarschuwing "{foutcode}: de uitlaatgasterugvoer (EGR) meldt een storing. Vaak zit de klep vervuild. De motor kan onrustig lopen of meer uitstoten. Laat het nakijken."
+  log "{foutcode} gezien (EGR)"

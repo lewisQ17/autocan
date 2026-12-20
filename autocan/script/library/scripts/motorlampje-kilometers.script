@@ -1,0 +1,10 @@
+# beschrijving: Laat weten hoeveel kilometer je al rijdt sinds het motorlampje aanging.
+# categorie: onderhoud
+# moeilijkheid: makkelijk
+# let-op: Niet elke auto geeft dit door. De keuring let hier op.
+# bron: AutoCAN-kennisbank (kb/pids.py, bij Afstand met motorlampje aan): behoort 0 te zijn; de keuring kijkt hiernaar.
+script "Kilometers met motorlampje"
+verouderd na 30s
+
+zolang km_met_motorlampje > 0 elke 30m gedurende 10s
+  melding waarschuwing "Je rijdt al {afgerond(km_met_motorlampje)} km met het motorlampje aan. Laat de foutcodes uitlezen."

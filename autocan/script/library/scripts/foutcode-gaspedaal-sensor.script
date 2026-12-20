@@ -1,0 +1,10 @@
+# beschrijving: Reageert op codes van de gaspedaal- of gasklepsensor en raadt voorzichtig rijden aan.
+# categorie: motor_beschermen
+# moeilijkheid: makkelijk
+# let-op: Dit script stuurt niets naar het gaspedaal of de motor; het meldt alleen.
+# bron: SAE J1979 / J2012 (Wikipedia: 'OBD-II PIDs' en 'OBD-II diagnostic trouble codes'): P0121 = sensor buiten bereik, P0122 = signaal te laag, P0123 = signaal te hoog, P2135 = twee gaskleppen kloppen niet met elkaar.
+script "Gaspedaal-sensor-code"
+
+bij foutcode P0121, P0122, P0123, P2135
+  melding alarm "{foutcode}: een sensor van het gaspedaal of de gasklep geeft een gek signaal. De auto kan minder vermogen geven of onverwacht reageren. Rij voorzichtig, stop als het kan en laat het direct nakijken."
+  log "{foutcode} gezien (gaspedaal of gasklep)"

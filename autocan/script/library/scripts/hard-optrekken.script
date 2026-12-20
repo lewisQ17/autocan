@@ -1,0 +1,9 @@
+# beschrijving: Laat je weten als je heel fel optrekt. Handig om je rijstijl te leren kennen.
+# categorie: rijstijl
+# moeilijkheid: makkelijk
+# let-op: AutoCAN rekent de versnelling uit de snelheid, dus het is een schatting. Voorbeeldgrens: 0,35 g (ongeveer 3,4 m/s per seconde). Pas aan naar smaak.
+# bron: AutoCAN afgeleid signaal 'g_kracht' (session/derived.py); de grens is een eigen keuze.
+script "Hard optrekken"
+
+als g_kracht > 0.35 gedurende 1s cooldown 20s
+  melding info "Hard opgetrokken: ongeveer {afgerond(g_kracht, 2)} g."

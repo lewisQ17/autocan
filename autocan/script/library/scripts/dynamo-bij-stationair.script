@@ -1,0 +1,11 @@
+# beschrijving: Waarschuwt als de spanning bij stationair draaien twee minuten onder de 13 volt blijft.
+# categorie: accu
+# moeilijkheid: gemiddeld
+# let-op: Een slimme dynamo laadt soms bewust minder; één lage meting zegt weinig. Dit is geen diagnose.
+# bron: Eigen keuze: 13 volt, iets onder de 13,5 volt die AutoCAN-kennisbank (kb/ranges.py) voor een draaiende motor als ondergrens noemt.
+# bron: Stationair haalt een dynamo minder dan bij hogere toeren; dit script kijkt daarom apart naar die toestand.
+script "Dynamo bij stationair toerental"
+verouderd na 10s
+
+zolang snelheid < 1 en toerental > 600 en toerental < 1100 en accu < 13 elke 10m gedurende 120s
+  melding waarschuwing "Bij stationair draaien blijft de spanning onder 13 V (nu {afgerond(accu, 1)} V). Zet verwarmde ruit, verwarmde stoelen of airco uit en rij even door: zakt het niet op, laat de dynamo testen."

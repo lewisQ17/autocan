@@ -1,0 +1,12 @@
+# beschrijving: Herinnert je elke 250 draai-uren van de motor aan onderhoud. Bedoeld voor wie veel stationair draait of in de file staat.
+# categorie: onderhoud
+# moeilijkheid: gevorderd
+# vereist: motoruren_totaal
+# let-op: De meeste auto's geven deze waarde niet door; AutoCAN zegt dan dat het script niet past.
+# bron: SAE J1979 PID 7F: totale looptijd van de motor in seconden. Weinig auto's geven die door.
+# bron: 250 uur is een VOORBEELD (900.000 seconden); het interval voor jouw motor staat in het onderhoudsboekje.
+script "Onderhoud op motoruren"
+verouderd na 120s
+
+zolang motoruren_totaal % 900000 < 3600 elke 6u gedurende 10s
+  melding "De motor heeft {afgerond(motoruren_totaal / 3600)} uur gedraaid, vlak na een veelvoud van 250 uur. Kijk of er onderhoud aankomt."

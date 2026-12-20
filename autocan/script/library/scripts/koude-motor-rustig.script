@@ -1,0 +1,10 @@
+# beschrijving: Herinnert je eraan om een koude motor niet hoog in de toeren te jagen. Volgens de kennisbank van AutoCAN is een warme motor 85 tot 105 graden.
+# categorie: motor_beschermen
+# moeilijkheid: makkelijk
+# let-op: Voorbeeldgrenzen: 60 graden en 3500 toeren per minuut. Pas ze aan op jouw motor.
+# bron: AutoCAN-kennisbank (kb/pids.py, bij Koelvloeistoftemperatuur): warme motor 85-105 graden.
+script "Koude motor rustig houden"
+verouderd na 10s
+
+zolang koelvloeistof < 60 en toerental > 3500 elke 20s gedurende 3s
+  melding waarschuwing "De motor is nog koud ({afgerond(koelvloeistof)} °C). Houd de toeren laag tot hij warm is."

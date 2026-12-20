@@ -1,0 +1,44 @@
+# Third-party code and data
+
+AutoCAN itself is licensed under **GPL-3.0-or-later** (see `LICENSE`). It bundles the following third-party material. Every item
+below is compatible with GPL-3.0 for the way it is used here. Full licence texts sit next to the files, as listed.
+
+## Code
+
+| Component | Where | Licence | GPL-3.0 compatible | Licence text |
+|---|---|---|---|---|
+| Preact 10.29.8 (+ hooks) | `autocan/web/vendor/` | MIT | yes | `autocan/web/vendor/LICENSE-preact` |
+| htm 3.1.1 | `autocan/web/vendor/` | Apache-2.0 | yes (Apache-2.0 is compatible with GPL-3.0, not with GPL-2.0-only) | `autocan/web/vendor/LICENSE-htm` |
+| uPlot 1.6.32 | `autocan/web/vendor/` | MIT | yes | `autocan/web/vendor/LICENSE-uplot` |
+| three.js 0.160.0 (+ OrbitControls, RoundedBoxGeometry, BufferGeometryUtils) | `autocan/web/vendor/three/` | MIT | yes | `autocan/web/vendor/three/LICENSE` |
+| VW_Flash checksum algorithms, re-implemented in Python (Brian Ledbetter and contributors) | `autocan/tune/pro/checksum_vwflash*.py` | BSD-2-Clause | yes | notice in `docs/research/tune-pro-bronnen.md` |
+| motronic-checksum, re-implemented (Matiss Kiris) | `autocan/tune/pro/checksum_motronic.py` | MIT | yes | notice in `docs/research/tune-pro-bronnen.md` |
+| medc17-checksum-tool, re-implemented, read-only (Connor Howell) | `autocan/tune/pro/checksum_medc17.py` | MIT | yes | notice in `docs/research/tune-pro-bronnen.md` |
+
+Python dependencies (`aiohttp`, `pyserial`, `bleak`, `python-can`, `cantools`, `pywebview`, `PyInstaller`) are installed from PyPI, not
+copied into this repository. Note for the desktop build: the PyInstaller bundle contains them; `python-can` and `cantools` are LGPL-3.0,
+`PyInstaller` is GPL-2.0-or-later with a bootloader exception, `pywebview` is BSD-3-Clause, `bleak` MIT, `aiohttp` Apache-2.0 and
+`pyserial` BSD-3-Clause. All are usable in a GPL-3.0 program. The Rust module in `native/` uses `pyo3` (Apache-2.0 OR MIT).
+
+## Data
+
+| Data | Where | Licence | Notes |
+|---|---|---|---|
+| OBDb signal sets (https://github.com/OBDb) | `autocan/vehicles/data/obdb/` | CC-BY-SA-4.0 | Bundled as separate data files, not mixed into the code. CC-BY-SA-4.0 may be combined with GPL-3.0 (one-way compatible, per the FSF and Creative Commons). Attribution in `obdb/NOTICE.md` and `GET /api/attribution`. Anyone who reuses or modifies these data files must keep them under CC-BY-SA-4.0 (or GPL-3.0). |
+| opendbc DBC files (https://github.com/commaai/opendbc) | `autocan/vehicles/data/opendbc/`, `autocan/dbc/` | MIT | `autocan/dbc/LICENSE-opendbc` |
+| OBDex generic fault codes (https://github.com/foerbsnavi/OBDex) | `autocan/vehicles/data/dtc/obdex_generic.json.gz` | CC0-1.0 | `dtc/LICENSE-OBDex-CC0` |
+| Wal33D dtc-database, Chrysler/Dodge/Jeep codes | `autocan/vehicles/data/dtc/wal33d_fca.json.gz` | MIT | `dtc/LICENSE-Wal33D-MIT` |
+
+Details and revisions: `autocan/vehicles/data/SOURCES.md`.
+
+## Not bundled on purpose
+
+danardi78 PIDs, forum PID lists, BACCAble, WiCAN profiles and content from Multiecuscan or AlfaOBD. Users may import their own files.
+
+## Findings
+
+No incompatible licence was found. Open points for the maintainer:
+
+- Files in `autocan/kb/`, `autocan/recipes/` and similar are original AutoCAN content; no per-file licence headers exist (the repo
+  licence applies).
+- Trademarks (car makes, "ELM327", "Torque", etc.) are used only to name compatible products and belong to their owners.

@@ -1,0 +1,10 @@
+# beschrijving: Meldt als de accu onder 12 volt zakt, ook als je dat niet aan de motor kunt zien. Het kijkt elke 10 minuten opnieuw, dus je krijgt geen stroom van meldingen.
+# categorie: accu
+# moeilijkheid: makkelijk
+# let-op: Bij draaiende motor hoort de spanning hoger te zijn (zie Laadspanning te laag); deze melding past bij een accu die leeg raakt, met of zonder draaiende motor. Een zwakke meting direct na het starten is geen diagnose.
+# bron: AutoCAN-kennisbank (kb/pids.py): een gezonde accu staat met de motor uit rond 12,4 tot 12,8 volt; onder 12 volt is hij ver leeg. De grens is een eigen keuze.
+script "Accu onder 12 volt"
+verouderd na 10s
+
+zolang accu < 12 elke 10m gedurende 20s
+  melding waarschuwing "De accu staat op {afgerond(accu, 1)} V. Dat is laag: laad de accu op of laat hem testen."

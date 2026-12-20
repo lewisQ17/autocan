@@ -1,0 +1,10 @@
+# beschrijving: Meldt als de motor een hele minuut bijna op volle kracht draait, zodat je hem even rust kunt geven.
+# categorie: motor_beschermen
+# moeilijkheid: makkelijk
+# let-op: Voorbeeldgrens: meer dan 90 procent belasting gedurende een minuut. Op de snelweg met een caravan kan dit normaal zijn.
+# bron: AutoCAN-kennisbank (kb/pids.py, bij Motorbelasting): vol gas is 80-100 procent.
+script "Lang op volle kracht"
+verouderd na 10s
+
+zolang motorbelasting > 90 elke 10m gedurende 60s
+  melding info "De motor werkt al een minuut op {afgerond(motorbelasting)} % van zijn kracht. Gun hem even rust."

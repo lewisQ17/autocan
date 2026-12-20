@@ -1,0 +1,10 @@
+# beschrijving: Meldt het als je veel gas geeft terwijl de motor nog niet op temperatuur is.
+# categorie: motor_beschermen
+# moeilijkheid: makkelijk
+# let-op: Voorbeeldgrenzen: koelvloeistof onder 70 graden en gaspedaal meer dan 80 procent. Welk signaal AutoCAN voor het gaspedaal gebruikt, kan per auto verschillen.
+# bron: eigen keuze van grenzen; temperatuurbereik uit AutoCAN-kennisbank (kb/pids.py).
+script "Veel gas met koude motor"
+verouderd na 10s
+
+zolang koelvloeistof < 70 en gaspedaal > 80 elke 5m gedurende 2s
+  melding waarschuwing "Je geeft veel gas terwijl de motor nog niet warm is ({afgerond(koelvloeistof)} °C). Wacht met hard rijden."

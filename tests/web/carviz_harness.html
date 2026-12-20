@@ -1,0 +1,53 @@
+<!doctype html>
+<!-- Test page for autocan/web/js/carviz.js (CarView). Served from the repo root: /tests/web/carviz_harness.html?theme=dark|light&only=<scene>
+     Scenes: ok, mixed, off, moving, reverse, compact. Every select is recorded in window.__calls. -->
+<html lang="nl" data-theme="dark">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>CarView harness</title>
+<link rel="stylesheet" href="/autocan/web/css/app.css" />
+<link rel="stylesheet" href="/autocan/web/css/carviz.css" />
+<style>
+  body { margin: 0; background: var(--bg); color: var(--text); font-family: var(--sans); }
+  .wrap { padding: 16px; display: grid; gap: 24px; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); align-items: start; }
+  h2 { font: 600 12px var(--sans); color: var(--text-3); margin: 0 0 6px; text-transform: uppercase; letter-spacing: .08em; }
+</style>
+</head>
+<body>
+<div id="app" class="wrap"></div>
+<script type="module">
+import { html, render, useState } from '/autocan/web/js/lib.js';
+import { CarView, ZONE_IDS } from '/autocan/web/js/carviz.js';
+const q = new URLSearchParams(location.search);
+const theme = q.get('theme') || 'dark';
+document.documentElement.setAttribute('data-theme', theme);
+window.__calls = [];
+window.__ZONE_IDS = ZONE_IDS;
+const only = q.get('only');
+const sel0 = q.get('sel');
+
+const ALL_OK = Object.fromEntries(ZONE_IDS.map((id) => [id, { state: 'ok' }]));
+const MIXED = { ...ALL_OK, motor: { state: 'warn', count: 2 }, remmen: { state: 'crit', count: 1 }, accu: { state: 'warn' }, airbags: { state: 'info' },
+  versnellingsbak: { state: 'none' }, klimaat: { state: 'none' }, rijhulp: { state: 'crit', count: 12 }, brandstof: { state: 'warn', count: 1 }, netwerk: { state: 'info', count: 3 } };
+const NONE = {};
+const SCENES = {
+  ok: { title: 'Alles in orde', zones: ALL_OK, live: { connected: true, moving: false, speed: 0, rpm: 820, gear: 'P', doors: {}, lights: false, reverse: false } },
+  mixed: { title: 'Gemengd, met tellers', zones: MIXED, live: { connected: true, moving: false, speed: 0, rpm: null, gear: null, doors: null, lights: null, reverse: null }, sel: sel0 || 'remmen' },
+  off: { title: 'Niet verbonden', zones: NONE, live: { connected: false } },
+  moving: { title: 'Rijdt, deuren open, lichten aan', zones: MIXED, live: { connected: true, moving: true, speed: 87, rpm: 2400, gear: '4', doors: { lv: true, ra: true, boot: true }, lights: true, reverse: false } },
+  reverse: { title: 'Achteruit', zones: ALL_OK, live: { connected: true, moving: true, speed: 4, rpm: 1100, gear: 'R', doors: {}, lights: true, reverse: true } },
+  compact: { title: 'Compact', zones: MIXED, live: { connected: true, moving: true, speed: 52, rpm: null, gear: '3' }, size: 'compact' },
+};
+function Scene({ id }) {
+  const s = SCENES[id];
+  const [selected, setSelected] = useState(s.sel || null);
+  const onSelect = (z) => { window.__calls.push({ scene: id, zone: z }); setSelected(z); };
+  return html`<section id=${'scene-' + id}><h2>${s.title}</h2>
+    <${CarView} zones=${s.zones} selected=${selected} onSelect=${s.size === 'compact' ? null : onSelect} live=${s.live} size=${s.size || 'full'} /></section>`;
+}
+render(html`${Object.keys(SCENES).filter((k) => !only || k === only).map((k) => html`<${Scene} key=${k} id=${k} />`)}`, document.getElementById('app'));
+document.documentElement.dataset.ready = '1';
+</script>
+</body>
+</html>

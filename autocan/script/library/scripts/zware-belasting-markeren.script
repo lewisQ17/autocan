@@ -1,0 +1,9 @@
+# beschrijving: Zet een markering in de opname zolang je hoog in de toeren zit met het gaspedaal ver ingedrukt. Zo vind je de zware stukken in een lange opname terug.
+# categorie: track
+# moeilijkheid: makkelijk
+# let-op: Een markering werkt alleen als er een opname loopt. De grenzen (4500 toeren, 70 procent gaspedaal) zijn voorbeelden; pas ze aan aan jouw motor.
+# bron: Eigen keuze van AutoCAN, geen waarde van de fabrikant.
+script "Markering tijdens zware belasting"
+
+zolang toerental > 4500 en gaspedaal > 70 elke 2s
+  markeer "Zware belasting {afgerond(toerental)} tpm"

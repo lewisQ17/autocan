@@ -1,0 +1,15 @@
+# beschrijving: Start een opname als de motor warm en stilstaand onrustig loopt, zodat je het verschijnsel later kunt laten zien.
+# categorie: opnames
+# moeilijkheid: gemiddeld
+# let-op: Een koude of net gestarte motor kan ook schommelen. Het script wacht daarom tot de koelvloeistof boven 70 graden is.
+# let-op: Elke opname duurt een minuut en er komt hoogstens één per half uur.
+# bron: Eigen keuze: 200 toeren verschil binnen 10 seconden is veel meer dan de normale stationaire schommeling.
+# bron: AutoCAN-kennisbank (kb/ranges.py): stationair meestal 650 tot 900 toeren op een warme benzinemotor.
+script "Opname bij onrustig stationair"
+verouderd na 5s
+
+als snelheid < 1 en koelvloeistof > 70 en max(toerental, 10s) - min(toerental, 10s) > 200 gedurende 3s cooldown 30m
+  start opname "Onrustig stationair"
+  markeer "Toerental schommelt: {afgerond(min(toerental, 10s))} tot {afgerond(max(toerental, 10s))}"
+  wacht 60s
+  stop opname

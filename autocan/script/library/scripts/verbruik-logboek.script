@@ -1,0 +1,11 @@
+# beschrijving: Schrijft elke 5 minuten het gemiddelde van snelheid en toerental en het geschatte verbruik naar het logboek.
+# categorie: brandstof
+# moeilijkheid: makkelijk
+# let-op: Het verbruik is een schatting van AutoCAN, geen meting van de auto.
+# bron: eigen keuze.
+script "Verbruik elke 5 minuten noteren"
+verouderd na 10s
+
+elke 5m
+  als bekend(snelheid) en bekend(toerental)
+    log "Afgelopen 5 minuten: gemiddeld {afgerond(gem(snelheid, 5m))} km/u, {afgerond(gem(toerental, 5m))} toeren per minuut, geschat verbruik {afgerond(verbruik, 1)} l/100 km."

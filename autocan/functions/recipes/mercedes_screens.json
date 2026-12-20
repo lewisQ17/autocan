@@ -1,0 +1,46 @@
+{
+  "schema": 1,
+  "group": "mercedes_screens",
+  "label": "Mercedes: infotainment NTG5 en NTG6",
+  "research": "docs/research/tune-screens.md (2026-12-16)",
+  "tool_nl": "MBito",
+  "hardware_nl": "",
+  "items": [
+    {
+      "requires_alignment": null,
+      "warnings_nl": [
+        "Een plug-in van een verkoper die zonder codering beweert te werken, is niet bevestigd en kan met de bron conflicteren.",
+        "Volgens de bron is NTG5 aan het chassisnummer gekoppeld via de SD-kaart; een wissel van de SD-kaart kan het scherm dus raken."
+      ],
+      "check_nl": "",
+      "id": "mb_hu_ntg_carplay_coding",
+      "name_nl": "CarPlay op NTG5.1 en nieuwer: coderen met dealer-programma's (alleen benoemd)",
+      "what_nl": "CarPlay op een Mercedes met NTG5.1 of nieuwer wordt volgens een bron geactiveerd met varianten- en SCN-codering in Xentry of Vediamo. Dat zijn dealer-programma's. Volgens de bron is NTG5 via de SD-kaart aan het chassisnummer gekoppeld en NTG6 intern.",
+      "category": "info",
+      "makes": [
+        "mercedes"
+      ],
+      "models": [],
+      "head_unit_family": [
+        "ntg5",
+        "ntg6"
+      ],
+      "reported_for": "Mercedes met NTG5.1 of NTG6 (blog van een werkplaats en een forumdraad over een W205 uit 2017); modellen niet breed vermeld",
+      "confidence": "onbevestigd",
+      "confidence_nl": "Eén blog en één forumdraad. Verkopers beweren dat een plug-in zonder codering werkt, wat de codering-bron tegenspreekt; wie gelijk heeft is niet uitgezocht. De online-SCN-codering heeft geen vrij toegankelijke route.",
+      "sources": [
+        "https://kfz-dietrich.com/blog/entheiraten-kfz-carplay-android-auto-aktivieren-mercedes/",
+        "https://mbworld.org/forums/c-class-coupe-c205/927279-2017-w205-c300-coupe-oem-carplay-retrofit-questions-ntg5-ntg5-5-a.html"
+      ],
+      "hardware_needed": "Dealer-programma's (Xentry of Vediamo); voor online-SCN geen vrij toegankelijke route.",
+      "tool": "Xentry of Vediamo (dealer)",
+      "risk": "hoog",
+      "safety_relevant": false,
+      "apply_mode": "none",
+      "steps_nl": [
+        "Geen stappen: de route loopt via de dealer. AutoCAN geeft hier niets en schrijft niets."
+      ],
+      "refusal_nl": "AutoCAN doet dit niet: het vraagt dealer-programma's en een online-activatie."
+    }
+  ]
+}

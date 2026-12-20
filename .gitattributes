@@ -1,0 +1,4 @@
+# Startbestanden moeten hun regeleinden houden, anders werken ze niet op de computer van een ander.
+*.bat text eol=crlf
+*.sh text eol=lf
+*.command text eol=lf

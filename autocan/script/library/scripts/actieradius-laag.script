@@ -1,0 +1,11 @@
+# beschrijving: Waarschuwt als de geschatte actieradius onder de 80 kilometer zakt, vroeger dan het lampje van de tank.
+# categorie: brandstof
+# moeilijkheid: gemiddeld
+# let-op: Pas het getal 50 aan naar de tankinhoud van jouw auto.
+# bron: Rekensom: tankinhoud x peil / verbruik; verbruik is een schatting van AutoCAN.
+# bron: 80 kilometer is een eigen keuze, en 50 liter een VOORBEELD voor de tankinhoud.
+script "Minder dan 80 kilometer actieradius"
+verouderd na 20s
+
+zolang gem(verbruik, 10m) > 1 en brandstofniveau / 100 * 50 / gem(verbruik, 10m) * 100 < 80 elke 15m gedurende 30s
+  melding waarschuwing "Bij dit verbruik kom je nog ongeveer {afgerond(brandstofniveau / 100 * 50 / gem(verbruik, 10m) * 100)} km ver. Zoek een tankstation."

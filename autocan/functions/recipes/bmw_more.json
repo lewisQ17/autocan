@@ -1,0 +1,752 @@
+{
+ "schema": 1,
+ "group": "bmw_more",
+ "label": "BMW (meer opties)",
+ "research": "bimmerbench.com/coding/g20 en bimmercode.app/cars/g05 zelf geopend op 2026-11-09",
+ "tool_nl": "BimmerCode",
+ "hardware_nl": "BimmerCode met een ondersteunde adapter.",
+ "items": [
+  {
+   "id": "bmw_lock_beep_volume",
+   "name_nl": "Volume en duur van het slotgeluid",
+   "what_nl": "Je regelt hoe luid en hoe lang het geluid is als je de auto op slot doet of opent.",
+   "category": "comfort",
+   "makes": [
+    "bmw"
+   ],
+   "models": [
+    "g20",
+    "g05",
+    "f95"
+   ],
+   "reported_for": "G20 (3-serie); lijst van 173 opties op bimmerbench; X5 en X5 M, G05 en F95 voor de facelift (BimmerCode-autopagina; jaar niet vermeld)",
+   "confidence": "een_bron",
+   "confidence_nl": "Eén tool-bron: de optielijst op bimmerbench (die zegt zelf uit BimmerCode en Carly te komen). Namen van opties, geen waarden. Niet bevestigd door BMW.",
+   "sources": [
+    "https://bimmerbench.com/coding/g20/",
+    "https://bimmercode.app/cars/g05"
+   ],
+   "hardware_needed": "BimmerCode (iOS, Android, Windows of macOS) met een ondersteunde adapter; de adapterlijst en een autocheck staan op bimmercode.app. Geen extra onderdelen.",
+   "tool": "BimmerCode",
+   "risk": "laag",
+   "safety_relevant": false,
+   "apply_mode": "tool",
+   "requires_alignment": null,
+   "steps_nl": [
+    "Zoek in BimmerCode de optie 'volume en lengte van de slotbevestiging' (module FZD). De app toont per auto welke opties bestaan.",
+    "Laat BimmerCode eerst een back-up maken en verander één optie tegelijk."
+   ],
+   "check_nl": "Doe de auto op slot en luister."
+  },
+  {
+   "id": "bmw_alarm_siren",
+   "name_nl": "Sirene van het alarm kiezen",
+   "what_nl": "Je kiest het geluid van de alarmsirene (Europees, Brits of Amerikaans).",
+   "category": "comfort",
+   "makes": [
+    "bmw"
+   ],
+   "models": [
+    "g20",
+    "g05",
+    "f95"
+   ],
+   "reported_for": "G20 (3-serie); lijst van 173 opties op bimmerbench; X5 en X5 M, G05 en F95 voor de facelift (BimmerCode-autopagina; jaar niet vermeld)",
+   "confidence": "een_bron",
+   "confidence_nl": "Eén tool-bron: de optielijst op bimmerbench (die zegt zelf uit BimmerCode en Carly te komen). Namen van opties, geen waarden. Niet bevestigd door BMW.",
+   "sources": [
+    "https://bimmerbench.com/coding/g20/",
+    "https://bimmercode.app/cars/g05"
+   ],
+   "hardware_needed": "BimmerCode (iOS, Android, Windows of macOS) met een ondersteunde adapter; de adapterlijst en een autocheck staan op bimmercode.app. Geen extra onderdelen.",
+   "tool": "BimmerCode",
+   "risk": "laag",
+   "safety_relevant": false,
+   "apply_mode": "tool",
+   "requires_alignment": null,
+   "steps_nl": [
+    "Zoek in BimmerCode de optie 'alarmsirene'. De app toont per auto welke opties bestaan.",
+    "Laat BimmerCode eerst een back-up maken en verander één optie tegelijk."
+   ],
+   "check_nl": "Alleen te horen als het alarm afgaat."
+  },
+  {
+   "id": "bmw_interior_motion",
+   "name_nl": "Alarm met binnensensor aan of uit",
+   "what_nl": "Het alarm let ook op beweging binnenin de auto. Uitzetten helpt als een huisdier of een open dak vals alarm geeft.",
+   "category": "comfort",
+   "makes": [
+    "bmw"
+   ],
+   "models": [
+    "g20",
+    "g05",
+    "f95"
+   ],
+   "reported_for": "G20 (3-serie); lijst van 173 opties op bimmerbench (alleen als aanwezig); X5 en X5 M, G05 en F95 voor de facelift (BimmerCode-autopagina; jaar niet vermeld)",
+   "confidence": "een_bron",
+   "confidence_nl": "Eén tool-bron: de optielijst op bimmerbench (die zegt zelf uit BimmerCode en Carly te komen). Namen van opties, geen waarden. Niet bevestigd door BMW.",
+   "sources": [
+    "https://bimmerbench.com/coding/g20/",
+    "https://bimmercode.app/cars/g05"
+   ],
+   "hardware_needed": "Een auto met binnensensor.",
+   "tool": "BimmerCode",
+   "risk": "middel",
+   "safety_relevant": false,
+   "apply_mode": "tool",
+   "requires_alignment": null,
+   "steps_nl": [
+    "Zoek in BimmerCode de optie 'binnenruimtebewaking' (module FZD). De app toont per auto welke opties bestaan.",
+    "Laat BimmerCode eerst een back-up maken en verander één optie tegelijk."
+   ],
+   "check_nl": "Staat in het iDrive-menu bij de alarminstellingen.",
+   "warnings_nl": [
+    "Uitzetten verlaagt de bescherming tegen inbraak."
+   ]
+  },
+  {
+   "id": "bmw_obd_alarm",
+   "name_nl": "Alarm als er iets in de diagnosepoort wordt gestoken",
+   "what_nl": "De auto gaat in alarm als iemand een adapter in de diagnosepoort steekt. Je kunt dit aan of uit zetten.",
+   "category": "comfort",
+   "makes": [
+    "bmw"
+   ],
+   "models": [
+    "g05",
+    "f95"
+   ],
+   "reported_for": "X5 en X5 M, G05 en F95 voor de facelift (BimmerCode-autopagina; jaar niet vermeld)",
+   "confidence": "een_bron",
+   "confidence_nl": "Eén tool-bron: de optielijst op bimmerbench (die zegt zelf uit BimmerCode en Carly te komen). Namen van opties, geen waarden. Niet bevestigd door BMW.",
+   "sources": [
+    "https://bimmercode.app/cars/g05"
+   ],
+   "hardware_needed": "BimmerCode (iOS, Android, Windows of macOS) met een ondersteunde adapter; de adapterlijst en een autocheck staan op bimmercode.app. Geen extra onderdelen.",
+   "tool": "BimmerCode",
+   "risk": "middel",
+   "safety_relevant": false,
+   "apply_mode": "tool",
+   "requires_alignment": null,
+   "steps_nl": [
+    "Zoek in BimmerCode de optie 'alarm bij OBD-aansluiting'. De app toont per auto welke opties bestaan.",
+    "Laat BimmerCode eerst een back-up maken en verander één optie tegelijk."
+   ],
+   "check_nl": "Alleen te merken als je een adapter plaatst, niet getest.",
+   "warnings_nl": [
+    "Uitzetten maakt het makkelijker voor een dief om een adapter te gebruiken."
+   ]
+  },
+  {
+   "id": "bmw_horn_lock_running",
+   "name_nl": "Claxonstoot bij vergrendelen met draaiende motor",
+   "what_nl": "De auto toetert als je hem op slot doet terwijl de motor nog draait, als herinnering.",
+   "category": "comfort",
+   "makes": [
+    "bmw"
+   ],
+   "models": [
+    "g20",
+    "g05",
+    "f95"
+   ],
+   "reported_for": "G20 (3-serie); lijst van 173 opties op bimmerbench; X5 en X5 M, G05 en F95 voor de facelift (BimmerCode-autopagina; jaar niet vermeld)",
+   "confidence": "een_bron",
+   "confidence_nl": "Eén tool-bron: de optielijst op bimmerbench (die zegt zelf uit BimmerCode en Carly te komen). Namen van opties, geen waarden. Niet bevestigd door BMW.",
+   "sources": [
+    "https://bimmerbench.com/coding/g20/",
+    "https://bimmercode.app/cars/g05"
+   ],
+   "hardware_needed": "BimmerCode (iOS, Android, Windows of macOS) met een ondersteunde adapter; de adapterlijst en een autocheck staan op bimmercode.app. Geen extra onderdelen.",
+   "tool": "BimmerCode",
+   "risk": "laag",
+   "safety_relevant": false,
+   "apply_mode": "tool",
+   "requires_alignment": null,
+   "steps_nl": [
+    "Zoek in BimmerCode de optie 'claxonsignaal bij vergrendelen met draaiende motor' (module BDC_BODY3). De app toont per auto welke opties bestaan.",
+    "Laat BimmerCode eerst een back-up maken en verander één optie tegelijk."
+   ],
+   "check_nl": "Doe de auto op slot met draaiende motor en luister."
+  },
+  {
+   "id": "bmw_lock_after_pullaway",
+   "name_nl": "Auto vergrendelt zichzelf na het wegrijden",
+   "what_nl": "De deuren gaan op slot zodra je wegrijdt.",
+   "category": "comfort",
+   "makes": [
+    "bmw"
+   ],
+   "models": [
+    "g20",
+    "g05",
+    "f95"
+   ],
+   "reported_for": "G20 (3-serie); lijst van 173 opties op bimmerbench; X5 en X5 M, G05 en F95 voor de facelift (BimmerCode-autopagina; jaar niet vermeld)",
+   "confidence": "een_bron",
+   "confidence_nl": "Eén tool-bron: de optielijst op bimmerbench (die zegt zelf uit BimmerCode en Carly te komen). Namen van opties, geen waarden. Niet bevestigd door BMW.",
+   "sources": [
+    "https://bimmerbench.com/coding/g20/",
+    "https://bimmercode.app/cars/g05"
+   ],
+   "hardware_needed": "BimmerCode (iOS, Android, Windows of macOS) met een ondersteunde adapter; de adapterlijst en een autocheck staan op bimmercode.app. Geen extra onderdelen.",
+   "tool": "BimmerCode",
+   "risk": "laag",
+   "safety_relevant": false,
+   "apply_mode": "tool",
+   "requires_alignment": null,
+   "steps_nl": [
+    "Zoek in BimmerCode de optie 'vergrendelen na het wegrijden' (module HU_MGU of HU_NBT_EVO). De app toont per auto welke opties bestaan.",
+    "Laat BimmerCode eerst een back-up maken en verander één optie tegelijk."
+   ],
+   "check_nl": "Zet het in het iDrive-menu voor deursloten."
+  },
+  {
+   "id": "bmw_auto_relock_time",
+   "name_nl": "Hoe lang wachten voor de auto zichzelf weer op slot doet",
+   "what_nl": "Na ontgrendelen zonder een deur te openen gaat de auto na een ingestelde tijd weer op slot.",
+   "category": "comfort",
+   "makes": [
+    "bmw"
+   ],
+   "models": [
+    "g20",
+    "g05",
+    "f95"
+   ],
+   "reported_for": "G20 (3-serie); lijst van 173 opties op bimmerbench; X5 en X5 M, G05 en F95 voor de facelift (BimmerCode-autopagina; jaar niet vermeld) (zes tijden)",
+   "confidence": "een_bron",
+   "confidence_nl": "Eén tool-bron: de optielijst op bimmerbench (die zegt zelf uit BimmerCode en Carly te komen). Namen van opties, geen waarden. Niet bevestigd door BMW.",
+   "sources": [
+    "https://bimmerbench.com/coding/g20/",
+    "https://bimmercode.app/cars/g05"
+   ],
+   "hardware_needed": "BimmerCode (iOS, Android, Windows of macOS) met een ondersteunde adapter; de adapterlijst en een autocheck staan op bimmercode.app. Geen extra onderdelen.",
+   "tool": "BimmerCode",
+   "risk": "laag",
+   "safety_relevant": false,
+   "apply_mode": "tool",
+   "requires_alignment": null,
+   "steps_nl": [
+    "Zoek in BimmerCode de optie 'tijd tot automatisch vergrendelen' (module BDC_BODY3). De app toont per auto welke opties bestaan.",
+    "Laat BimmerCode eerst een back-up maken en verander één optie tegelijk."
+   ],
+   "check_nl": "Ontgrendel met de sleutel, open niets en tel hoe lang het duurt."
+  },
+  {
+   "id": "bmw_mirror_unfold_open",
+   "name_nl": "Spiegels klappen uit als je de auto opent",
+   "what_nl": "De spiegels klappen open bij het comfortabel openen, zodat je niet met ingeklapte spiegels naar buiten kijkt.",
+   "category": "spiegels",
+   "makes": [
+    "bmw"
+   ],
+   "models": [
+    "g20"
+   ],
+   "reported_for": "G20 (3-serie); lijst van 173 opties op bimmerbench",
+   "confidence": "een_bron",
+   "confidence_nl": "Eén tool-bron: de optielijst op bimmerbench (die zegt zelf uit BimmerCode en Carly te komen). Namen van opties, geen waarden. Niet bevestigd door BMW.",
+   "sources": [
+    "https://bimmerbench.com/coding/g20/"
+   ],
+   "hardware_needed": "Elektrisch inklapbare spiegels.",
+   "tool": "BimmerCode",
+   "risk": "laag",
+   "safety_relevant": false,
+   "apply_mode": "tool",
+   "requires_alignment": null,
+   "steps_nl": [
+    "Zoek in BimmerCode de optie 'spiegels uitklappen bij comfortabel openen' (module BDC_BODY3). De app toont per auto welke opties bestaan.",
+    "Laat BimmerCode eerst een back-up maken en verander één optie tegelijk."
+   ],
+   "check_nl": "Open de auto met de sleutel en kijk naar de spiegels."
+  },
+  {
+   "id": "bmw_mirror_tilt_auto",
+   "name_nl": "Spiegel kantelt automatisch (optienaam bekend)",
+   "what_nl": "De bron noemt een optie voor automatisch kantelen van de spiegel. Wat het precies doet en wanneer, staat niet in de bron.",
+   "category": "spiegels",
+   "makes": [
+    "bmw"
+   ],
+   "models": [
+    "g20"
+   ],
+   "reported_for": "G20 (3-serie); lijst van 173 opties op bimmerbench (alleen als de uitrusting er is)",
+   "confidence": "onbevestigd",
+   "confidence_nl": "Alleen de optienaam staat op de lijst, geen uitleg. De werking is niet bevestigd.",
+   "sources": [
+    "https://bimmerbench.com/coding/g20/"
+   ],
+   "hardware_needed": "Elektrische spiegels met kantelgeheugen.",
+   "tool": "BimmerCode",
+   "risk": "laag",
+   "safety_relevant": false,
+   "apply_mode": "tool",
+   "requires_alignment": null,
+   "steps_nl": [
+    "Zoek in BimmerCode de optie 'automatisch kantelen van de spiegel' (module BDC_BODY3). De app toont per auto welke opties bestaan.",
+    "Laat BimmerCode eerst een back-up maken en verander één optie tegelijk."
+   ]
+  },
+  {
+   "id": "bmw_drl_tail",
+   "name_nl": "Achterlichten branden met het dagrijlicht",
+   "what_nl": "De achterlichten gaan aan als het dagrijlicht aan is, zodat de auto ook achter beter zichtbaar is.",
+   "category": "verlichting",
+   "makes": [
+    "bmw"
+   ],
+   "models": [
+    "g20"
+   ],
+   "reported_for": "G20 (3-serie); lijst van 173 opties op bimmerbench",
+   "confidence": "een_bron",
+   "confidence_nl": "Eén tool-bron: de optielijst op bimmerbench (die zegt zelf uit BimmerCode en Carly te komen). Namen van opties, geen waarden. Niet bevestigd door BMW.",
+   "sources": [
+    "https://bimmerbench.com/coding/g20/"
+   ],
+   "hardware_needed": "BimmerCode (iOS, Android, Windows of macOS) met een ondersteunde adapter; de adapterlijst en een autocheck staan op bimmercode.app. Geen extra onderdelen.",
+   "tool": "BimmerCode",
+   "risk": "middel",
+   "safety_relevant": true,
+   "apply_mode": "tool",
+   "requires_alignment": null,
+   "steps_nl": [
+    "Zoek in BimmerCode de optie 'dagrijlicht achterlichten' (module BDC_BODY3). De app toont per auto welke opties bestaan.",
+    "Laat BimmerCode eerst een back-up maken en verander één optie tegelijk."
+   ],
+   "check_nl": "Zet het contact aan bij daglicht en kijk achter de auto.",
+   "safety_note_nl": "Dit raakt verlichting die door de wet geregeld is. Kijk wat in jouw land mag."
+  },
+  {
+   "id": "bmw_auto_headlights",
+   "name_nl": "Automatische koplampen: instelling",
+   "what_nl": "Je past de instelling van de automatische koplampen aan.",
+   "category": "rijhulp",
+   "makes": [
+    "bmw"
+   ],
+   "models": [
+    "g20"
+   ],
+   "reported_for": "G20 (3-serie); lijst van 173 opties op bimmerbench",
+   "confidence": "een_bron",
+   "confidence_nl": "Eén tool-bron: de optielijst op bimmerbench (die zegt zelf uit BimmerCode en Carly te komen). Namen van opties, geen waarden. Niet bevestigd door BMW.",
+   "sources": [
+    "https://bimmerbench.com/coding/g20/"
+   ],
+   "hardware_needed": "BimmerCode (iOS, Android, Windows of macOS) met een ondersteunde adapter; de adapterlijst en een autocheck staan op bimmercode.app. Geen extra onderdelen.",
+   "tool": "BimmerCode",
+   "risk": "middel",
+   "safety_relevant": true,
+   "apply_mode": "tool",
+   "requires_alignment": null,
+   "steps_nl": [
+    "Zoek in BimmerCode de optie 'automatische lichtregeling' (module BDC_BODY3). De app toont per auto welke opties bestaan.",
+    "Laat BimmerCode eerst een back-up maken en verander één optie tegelijk."
+   ],
+   "check_nl": "Het lichtschakelaartje op AUTO: de lampen gaan aan in het donker.",
+   "safety_note_nl": "Dit raakt de verlichting van de auto. Zet de koplampen met de hand aan als het donker is."
+  },
+  {
+   "id": "bmw_welcome_light_dark",
+   "name_nl": "Welkomstlicht alleen in het donker",
+   "what_nl": "Het welkomstlicht bij het ontgrendelen gaat alleen aan als het donker is.",
+   "category": "verlichting",
+   "makes": [
+    "bmw"
+   ],
+   "models": [
+    "g20"
+   ],
+   "reported_for": "G20 (3-serie); lijst van 173 opties op bimmerbench",
+   "confidence": "een_bron",
+   "confidence_nl": "Eén tool-bron: de optielijst op bimmerbench (die zegt zelf uit BimmerCode en Carly te komen). Namen van opties, geen waarden. Niet bevestigd door BMW.",
+   "sources": [
+    "https://bimmerbench.com/coding/g20/"
+   ],
+   "hardware_needed": "BimmerCode (iOS, Android, Windows of macOS) met een ondersteunde adapter; de adapterlijst en een autocheck staan op bimmercode.app. Geen extra onderdelen.",
+   "tool": "BimmerCode",
+   "risk": "laag",
+   "safety_relevant": false,
+   "apply_mode": "tool",
+   "requires_alignment": null,
+   "steps_nl": [
+    "Zoek in BimmerCode de optie 'welkomstlicht alleen bij duisternis' (module BDC_BODY3). De app toont per auto welke opties bestaan.",
+    "Laat BimmerCode eerst een back-up maken en verander één optie tegelijk."
+   ],
+   "check_nl": "Ontgrendel de auto bij daglicht en in het donker en vergelijk."
+  },
+  {
+   "id": "bmw_comfort_open_remote",
+   "name_nl": "Ruiten en dak openen of sluiten met de sleutel",
+   "what_nl": "Houd je de knop op de sleutel ingedrukt, dan gaan ruiten en dak mee open of dicht.",
+   "category": "comfort",
+   "makes": [
+    "bmw"
+   ],
+   "models": [
+    "g20"
+   ],
+   "reported_for": "G20 (3-serie); lijst van 173 opties op bimmerbench",
+   "confidence": "een_bron",
+   "confidence_nl": "Eén tool-bron: de optielijst op bimmerbench (die zegt zelf uit BimmerCode en Carly te komen). Namen van opties, geen waarden. Niet bevestigd door BMW.",
+   "sources": [
+    "https://bimmerbench.com/coding/g20/"
+   ],
+   "hardware_needed": "BimmerCode (iOS, Android, Windows of macOS) met een ondersteunde adapter; de adapterlijst en een autocheck staan op bimmercode.app. Geen extra onderdelen.",
+   "tool": "BimmerCode",
+   "risk": "laag",
+   "safety_relevant": false,
+   "apply_mode": "tool",
+   "requires_alignment": null,
+   "steps_nl": [
+    "Zoek in BimmerCode de optie 'comfortopening en comfortsluiting met de afstandsbediening' (module GBDCWINDOWS). De app toont per auto welke opties bestaan.",
+    "Laat BimmerCode eerst een back-up maken en verander één optie tegelijk."
+   ],
+   "check_nl": "Houd de ontgrendelknop ingedrukt en kijk naar de ruiten.",
+   "warnings_nl": [
+    "Sluiten via de deurgreep (Comfort Access) is volgens de bron een tweestapswijziging: dan moet ook een tweede module aangepast worden."
+   ]
+  },
+  {
+   "id": "bmw_start_stop_memory",
+   "name_nl": "Start-stop onthoudt je keuze",
+   "what_nl": "Als je start-stop uitzet, blijft het uit bij de volgende start.",
+   "category": "rijden",
+   "makes": [
+    "bmw"
+   ],
+   "models": [
+    "g20",
+    "g05",
+    "f95",
+    "g30"
+   ],
+   "reported_for": "G20 (3-serie); lijst van 173 opties op bimmerbench; X5 en X5 M, G05 en F95 voor de facelift (BimmerCode-autopagina; jaar niet vermeld); G30 volgens een eigenaar op een forum (zoekresultaat, pagina niet geopend)",
+   "confidence": "meerdere_bronnen",
+   "confidence_nl": "Twee tool-lijsten (bimmerbench en de BimmerCode-pagina) en een forumbericht noemen het. De bimmerbench-lijst komt deels uit BimmerCode, dus niet geheel onafhankelijk. Bij benzine-uitvoeringen na een latere softwarestand werkt uitzetten via codering volgens BimmerCode niet meer.",
+   "sources": [
+    "https://bimmerbench.com/coding/g20/",
+    "https://bimmercode.app/cars/g05",
+    "https://g30.bimmerpost.com/forums/showthread.php?p=25499328"
+   ],
+   "hardware_needed": "BimmerCode (iOS, Android, Windows of macOS) met een ondersteunde adapter; de adapterlijst en een autocheck staan op bimmercode.app. Geen extra onderdelen.",
+   "tool": "BimmerCode",
+   "risk": "laag",
+   "safety_relevant": false,
+   "apply_mode": "tool",
+   "requires_alignment": null,
+   "steps_nl": [
+    "Zoek in BimmerCode de optie 'geheugen voor de start-stopfunctie' (module DME). De app toont per auto welke opties bestaan.",
+    "Laat BimmerCode eerst een back-up maken en verander één optie tegelijk."
+   ],
+   "check_nl": "Zet start-stop uit met de knop, zet de auto af, start weer: blijft de knop uit?"
+  },
+  {
+   "id": "bmw_default_drive_mode",
+   "name_nl": "Standaard rijmodus bij het starten",
+   "what_nl": "De auto start in de rijmodus die jij kiest, in plaats van altijd Comfort.",
+   "category": "rijden",
+   "makes": [
+    "bmw"
+   ],
+   "models": [
+    "g20"
+   ],
+   "reported_for": "G20 (3-serie); lijst van 173 opties op bimmerbench",
+   "confidence": "een_bron",
+   "confidence_nl": "Eén tool-bron: de optielijst op bimmerbench (die zegt zelf uit BimmerCode en Carly te komen). Namen van opties, geen waarden. Niet bevestigd door BMW.",
+   "sources": [
+    "https://bimmerbench.com/coding/g20/"
+   ],
+   "hardware_needed": "BimmerCode (iOS, Android, Windows of macOS) met een ondersteunde adapter; de adapterlijst en een autocheck staan op bimmercode.app. Geen extra onderdelen.",
+   "tool": "BimmerCode",
+   "risk": "laag",
+   "safety_relevant": false,
+   "apply_mode": "tool",
+   "requires_alignment": null,
+   "steps_nl": [
+    "Zoek in BimmerCode de optie 'standaard rijmodus' (module BDC_BODY3). De app toont per auto welke opties bestaan.",
+    "Laat BimmerCode eerst een back-up maken en verander één optie tegelijk."
+   ],
+   "check_nl": "Start de auto en kijk welke modus actief is."
+  },
+  {
+   "id": "bmw_shift_indicator_sport",
+   "name_nl": "Schakeladvies in de sportstand",
+   "what_nl": "Een pijltje in het paneel raadt aan wanneer je moet op- of terugschakelen als je in de sportstand rijdt.",
+   "category": "info",
+   "makes": [
+    "bmw"
+   ],
+   "models": [
+    "g20"
+   ],
+   "reported_for": "G20 (3-serie); lijst van 173 opties op bimmerbench",
+   "confidence": "een_bron",
+   "confidence_nl": "Eén tool-bron: de optielijst op bimmerbench (die zegt zelf uit BimmerCode en Carly te komen). Namen van opties, geen waarden. Niet bevestigd door BMW.",
+   "sources": [
+    "https://bimmerbench.com/coding/g20/"
+   ],
+   "hardware_needed": "Een handgeschakelde auto of een auto met dit paneel.",
+   "tool": "BimmerCode",
+   "risk": "laag",
+   "safety_relevant": false,
+   "apply_mode": "tool",
+   "requires_alignment": null,
+   "steps_nl": [
+    "Zoek in BimmerCode de optie 'schakelindicatie in Sport' (module KOMBI). De app toont per auto welke opties bestaan.",
+    "Laat BimmerCode eerst een back-up maken en verander één optie tegelijk."
+   ],
+   "check_nl": "Rijd in de sportstand en kijk naar het paneel."
+  },
+  {
+   "id": "bmw_steering_heat_memory",
+   "name_nl": "Stuurverwarming onthoudt de stand",
+   "what_nl": "De stuurverwarming staat na het starten zoals je hem had.",
+   "category": "comfort",
+   "makes": [
+    "bmw"
+   ],
+   "models": [
+    "g20"
+   ],
+   "reported_for": "G20 (3-serie); lijst van 173 opties op bimmerbench",
+   "confidence": "een_bron",
+   "confidence_nl": "Eén tool-bron: de optielijst op bimmerbench (die zegt zelf uit BimmerCode en Carly te komen). Namen van opties, geen waarden. Niet bevestigd door BMW.",
+   "sources": [
+    "https://bimmerbench.com/coding/g20/"
+   ],
+   "hardware_needed": "Stuurverwarming.",
+   "tool": "BimmerCode",
+   "risk": "laag",
+   "safety_relevant": false,
+   "apply_mode": "tool",
+   "requires_alignment": null,
+   "steps_nl": [
+    "Zoek in BimmerCode de optie 'geheugen stuurverwarming' (module BDC_BODY3). De app toont per auto welke opties bestaan.",
+    "Laat BimmerCode eerst een back-up maken en verander één optie tegelijk."
+   ],
+   "check_nl": "Zet de stuurverwarming aan, zet de auto af, start weer."
+  },
+  {
+   "id": "bmw_ambient_colour",
+   "name_nl": "Kleur van de sfeerverlichting",
+   "what_nl": "Je kiest zelf de kleur van de sfeerverlichting, ook uit tinten die het menu niet toont.",
+   "category": "verlichting",
+   "makes": [
+    "bmw"
+   ],
+   "models": [
+    "g20",
+    "g05",
+    "f95"
+   ],
+   "reported_for": "G20 (3-serie); lijst van 173 opties op bimmerbench; X5 en X5 M, G05 en F95 voor de facelift (BimmerCode-autopagina; jaar niet vermeld) (dertien tinten voor een bepaalde stand)",
+   "confidence": "een_bron",
+   "confidence_nl": "Eén tool-bron: de optielijst op bimmerbench (die zegt zelf uit BimmerCode en Carly te komen). Namen van opties, geen waarden. Niet bevestigd door BMW.",
+   "sources": [
+    "https://bimmerbench.com/coding/g20/",
+    "https://bimmercode.app/cars/g05"
+   ],
+   "hardware_needed": "Sfeerverlichting.",
+   "tool": "BimmerCode",
+   "risk": "laag",
+   "safety_relevant": false,
+   "apply_mode": "tool",
+   "requires_alignment": null,
+   "steps_nl": [
+    "Zoek in BimmerCode de optie 'kleur van de sfeerverlichting' (module BDC_BODY3). De app toont per auto welke opties bestaan.",
+    "Laat BimmerCode eerst een back-up maken en verander één optie tegelijk."
+   ],
+   "check_nl": "Het iDrive-menu voor sfeerverlichting toont de kleur."
+  },
+  {
+   "id": "bmw_ready_chime",
+   "name_nl": "Geluid als de auto startklaar is",
+   "what_nl": "Een geluid laat horen dat de auto klaar is om te rijden. Je zet het aan of uit en kiest een van twee varianten.",
+   "category": "comfort",
+   "makes": [
+    "bmw"
+   ],
+   "models": [
+    "g05",
+    "f95"
+   ],
+   "reported_for": "X5 en X5 M, G05 en F95 voor de facelift (BimmerCode-autopagina; jaar niet vermeld)",
+   "confidence": "een_bron",
+   "confidence_nl": "Eén tool-bron: de optielijst op bimmerbench (die zegt zelf uit BimmerCode en Carly te komen). Namen van opties, geen waarden. Niet bevestigd door BMW.",
+   "sources": [
+    "https://bimmercode.app/cars/g05"
+   ],
+   "hardware_needed": "Een auto die dit signaal kent (bijvoorbeeld een hybride).",
+   "tool": "BimmerCode",
+   "risk": "laag",
+   "safety_relevant": false,
+   "apply_mode": "tool",
+   "requires_alignment": null,
+   "steps_nl": [
+    "Zoek in BimmerCode de optie 'startklaar-geluid'. De app toont per auto welke opties bestaan.",
+    "Laat BimmerCode eerst een back-up maken en verander één optie tegelijk."
+   ],
+   "check_nl": "Start de auto en luister."
+  },
+  {
+   "id": "bmw_active_sound",
+   "name_nl": "Extra motorgeluid (Active Sound Design) aan of uit",
+   "what_nl": "Je zet het kunstmatige motorgeluid aan of uit.",
+   "category": "comfort",
+   "makes": [
+    "bmw"
+   ],
+   "models": [
+    "g05",
+    "f95"
+   ],
+   "reported_for": "X5 en X5 M, G05 en F95 voor de facelift (BimmerCode-autopagina; jaar niet vermeld)",
+   "confidence": "een_bron",
+   "confidence_nl": "Eén tool-bron: de optielijst op bimmerbench (die zegt zelf uit BimmerCode en Carly te komen). Namen van opties, geen waarden. Niet bevestigd door BMW.",
+   "sources": [
+    "https://bimmercode.app/cars/g05"
+   ],
+   "hardware_needed": "BimmerCode (iOS, Android, Windows of macOS) met een ondersteunde adapter; de adapterlijst en een autocheck staan op bimmercode.app. Geen extra onderdelen.",
+   "tool": "BimmerCode",
+   "risk": "laag",
+   "safety_relevant": false,
+   "apply_mode": "tool",
+   "requires_alignment": null,
+   "steps_nl": [
+    "Zoek in BimmerCode de optie 'Active Sound Design'. De app toont per auto welke opties bestaan.",
+    "Laat BimmerCode eerst een back-up maken en verander één optie tegelijk."
+   ],
+   "check_nl": "Luister bij het optrekken."
+  },
+  {
+   "id": "bmw_battery_register",
+   "name_nl": "Accu registreren na vervangen (type en capaciteit)",
+   "what_nl": "Na een nieuwe accu vertel je de auto het type (bijvoorbeeld AGM) en de capaciteit, zodat de lading goed wordt aangestuurd.",
+   "category": "info",
+   "makes": [
+    "bmw"
+   ],
+   "models": [
+    "g05",
+    "f95"
+   ],
+   "reported_for": "X5 en X5 M, G05 en F95 voor de facelift (BimmerCode-autopagina; jaar niet vermeld)",
+   "confidence": "een_bron",
+   "confidence_nl": "Eén tool-bron: de optielijst op bimmerbench (die zegt zelf uit BimmerCode en Carly te komen). Namen van opties, geen waarden. Niet bevestigd door BMW.",
+   "sources": [
+    "https://bimmercode.app/cars/g05"
+   ],
+   "hardware_needed": "Een vervangen 12-volt-accu.",
+   "tool": "BimmerCode",
+   "risk": "middel",
+   "safety_relevant": false,
+   "apply_mode": "tool",
+   "requires_alignment": null,
+   "steps_nl": [
+    "Zoek in BimmerCode de optie 'accutype en accucapaciteit'. De app toont per auto welke opties bestaan.",
+    "Laat BimmerCode eerst een back-up maken en verander één optie tegelijk."
+   ],
+   "check_nl": "Staat niet zichtbaar in het menu.",
+   "warnings_nl": [
+    "Kies exact het type en de capaciteit die op je nieuwe accu staan."
+   ]
+  },
+  {
+   "id": "bmw_xview",
+   "name_nl": "Weergave van helling en kanteling (xView)",
+   "what_nl": "Een scherm toont de kanteling en de krachtverdeling bij vierwielaandrijving.",
+   "category": "info",
+   "makes": [
+    "bmw"
+   ],
+   "models": [
+    "g05",
+    "f95"
+   ],
+   "reported_for": "X5 en X5 M, G05 en F95 voor de facelift (BimmerCode-autopagina; jaar niet vermeld)",
+   "confidence": "een_bron",
+   "confidence_nl": "Eén tool-bron: de optielijst op bimmerbench (die zegt zelf uit BimmerCode en Carly te komen). Namen van opties, geen waarden. Niet bevestigd door BMW.",
+   "sources": [
+    "https://bimmercode.app/cars/g05"
+   ],
+   "hardware_needed": "Vierwielaandrijving (xDrive).",
+   "tool": "BimmerCode",
+   "risk": "laag",
+   "safety_relevant": false,
+   "apply_mode": "tool",
+   "requires_alignment": null,
+   "steps_nl": [
+    "Zoek in BimmerCode de optie 'xView'. De app toont per auto welke opties bestaan.",
+    "Laat BimmerCode eerst een back-up maken en verander één optie tegelijk."
+   ],
+   "check_nl": "Het scherm staat in het iDrive-menu als het aan staat."
+  },
+  {
+   "id": "bmw_cluster_layout",
+   "name_nl": "Indeling van het instrumentenpaneel",
+   "what_nl": "Je kiest uit meerdere indelingen voor het digitale paneel en past kleine weergave-opties aan, zoals de verversing van de digitale snelheid.",
+   "category": "info",
+   "makes": [
+    "bmw"
+   ],
+   "models": [
+    "g05",
+    "f95"
+   ],
+   "reported_for": "X5 en X5 M, G05 en F95 voor de facelift (BimmerCode-autopagina; jaar niet vermeld) (zeven indelingen)",
+   "confidence": "een_bron",
+   "confidence_nl": "Eén tool-bron: de optielijst op bimmerbench (die zegt zelf uit BimmerCode en Carly te komen). Namen van opties, geen waarden. Niet bevestigd door BMW.",
+   "sources": [
+    "https://bimmercode.app/cars/g05"
+   ],
+   "hardware_needed": "BimmerCode (iOS, Android, Windows of macOS) met een ondersteunde adapter; de adapterlijst en een autocheck staan op bimmercode.app. Geen extra onderdelen.",
+   "tool": "BimmerCode",
+   "risk": "laag",
+   "safety_relevant": false,
+   "apply_mode": "tool",
+   "requires_alignment": null,
+   "steps_nl": [
+    "Zoek in BimmerCode de optie 'indeling van het paneel' (module KOMBI). De app toont per auto welke opties bestaan.",
+    "Laat BimmerCode eerst een back-up maken en verander één optie tegelijk."
+   ],
+   "check_nl": "Het paneel toont de nieuwe indeling."
+  },
+  {
+   "id": "bmw_idrive_display",
+   "name_nl": "Weergave-opties in iDrive: albumhoes, volume-pop-up, startanimatie",
+   "what_nl": "Kleine weergave-opties in het iDrive-scherm, zoals de albumhoes, de pop-up bij volumeverandering en de animatie bij het opstarten.",
+   "category": "info",
+   "makes": [
+    "bmw"
+   ],
+   "models": [
+    "g05",
+    "f95"
+   ],
+   "reported_for": "X5 en X5 M, G05 en F95 voor de facelift (BimmerCode-autopagina; jaar niet vermeld)",
+   "confidence": "een_bron",
+   "confidence_nl": "Eén tool-bron: de optielijst op bimmerbench (die zegt zelf uit BimmerCode en Carly te komen). Namen van opties, geen waarden. Niet bevestigd door BMW.",
+   "sources": [
+    "https://bimmercode.app/cars/g05"
+   ],
+   "hardware_needed": "BimmerCode (iOS, Android, Windows of macOS) met een ondersteunde adapter; de adapterlijst en een autocheck staan op bimmercode.app. Geen extra onderdelen.",
+   "tool": "BimmerCode",
+   "risk": "laag",
+   "safety_relevant": false,
+   "apply_mode": "tool",
+   "requires_alignment": null,
+   "steps_nl": [
+    "Zoek in BimmerCode de optie 'weergave-opties van de hoofdeenheid (HU)' (module HU). De app toont per auto welke opties bestaan.",
+    "Laat BimmerCode eerst een back-up maken en verander één optie tegelijk."
+   ],
+   "check_nl": "Start de auto en kijk naar het scherm."
+  }
+ ]
+}

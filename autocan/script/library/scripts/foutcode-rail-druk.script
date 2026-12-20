@@ -1,0 +1,10 @@
+# beschrijving: Reageert op codes van de brandstofdruk in het inspuitsysteem (diesel en directe benzine-inspuiting).
+# categorie: diesel
+# moeilijkheid: makkelijk
+# let-op: Een druk-code kan door de pomp, de sensor of een lek komen; dit script weet niet welke.
+# bron: SAE J1979 / J2012 (Wikipedia: 'OBD-II PIDs' en 'OBD-II diagnostic trouble codes'): P0087 = druk te laag, P0088 = druk te hoog, P0190 = druksensor, P0191 = druksensor onlogisch.
+script "Brandstofdruk-code"
+
+bij foutcode P0087, P0088, P0190, P0191
+  melding waarschuwing "{foutcode}: de brandstofdruk in het inspuitsysteem klopt niet. De auto kan haperen of in een noodstand gaan. Rij voorzichtig en laat het snel nakijken."
+  log "{foutcode} gezien (brandstofdruk)"

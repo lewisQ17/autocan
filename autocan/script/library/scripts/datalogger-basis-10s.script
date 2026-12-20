@@ -1,0 +1,11 @@
+# beschrijving: Schrijft elke 10 seconden snelheid, toerental, koelvloeistof, belasting en accu in het logboek. Werkt op elke auto met standaardwaarden.
+# categorie: opnames
+# moeilijkheid: makkelijk
+# let-op: Het scriptlogboek bewaart de laatste 500 regels. Voor een lange rit gebruik je een opname.
+# bron: eigen keuze; alleen standaard-OBD-waarden (SAE J1979), dus ook op oudere auto's.
+script "Basis-datalogger elke 10 seconden"
+verouderd na 15s
+
+elke 10s
+  als bekend(snelheid)
+    log "{afgerond(snelheid)} km/u, {afgerond(toerental)} tpm, koelvloeistof {afgerond(koelvloeistof)} °C, belasting {afgerond(motorbelasting)} %, accu {afgerond(accu, 1)} V"

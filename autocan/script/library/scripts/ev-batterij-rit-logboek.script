@@ -1,0 +1,17 @@
+# beschrijving: Schrijft aan het begin en einde van elke rit de lading van de rijaccu en hoeveel procent de rit kostte.
+# categorie: elektrisch
+# moeilijkheid: makkelijk
+# vereist: hybride_accu
+# let-op: De waarde komt in stappen van ongeveer 0,4 procent binnen; kleine ritten tonen daarom geen verschil.
+# bron: SAE J1979 PID 5B (Wikipedia 'OBD-II PIDs'): resterende lading/levensduur van de hybride- of tractiebatterij, zoals de auto het opgeeft.
+script "Batterijverbruik per rit"
+verouderd na 60s
+
+bij start rit
+  wacht 10s
+  zet begin = hybride_accu
+  log "Rit begonnen met {afgerond(hybride_accu)} % in de rijaccu."
+
+bij einde rit
+  als bekend(begin)
+    log "Rit afgelopen: {afgerond(hybride_accu)} % over, deze rit kostte {afgerond(begin - hybride_accu, 1)} procentpunt."

@@ -1,0 +1,9 @@
+# beschrijving: Meldt het als je langer dan 20 seconden harder rijdt dan een snelheid die jij zelf kiest.
+# categorie: rijstijl
+# moeilijkheid: makkelijk
+# let-op: 120 is alleen een voorbeeld. AutoCAN kent de toegelaten snelheid op de weg niet en is geen snelheidsmelder. Let zelf op de borden.
+# bron: eigen keuze van de grens.
+script "Eigen snelheidsgrens"
+
+zolang snelheid > 120 elke 5m gedurende 20s
+  melding waarschuwing "Je rijdt {afgerond(snelheid)} km/u, boven jouw eigen grens."

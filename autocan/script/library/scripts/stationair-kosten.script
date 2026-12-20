@@ -1,0 +1,10 @@
+# beschrijving: Laat zien hoeveel brandstof de motor per uur gebruikt terwijl je stilstaat met draaiende motor. Handig om te voelen wat wachten kost.
+# categorie: brandstof
+# moeilijkheid: makkelijk
+# let-op: Het verbruik per uur is een schatting van AutoCAN uit motorsensoren. Voor een stoplicht is dit niet interessant, daarom begint het pas na twee minuten.
+# bron: AutoCAN afgeleid signaal 'verbruik_per_uur' (session/derived.py).
+script "Wat kost stationair draaien"
+verouderd na 10s
+
+zolang snelheid < 1 en motor_draait elke 60s gedurende 2m
+  melding info "Stilstaan met draaiende motor kost naar schatting {afgerond(verbruik_per_uur, 1)} liter per uur."

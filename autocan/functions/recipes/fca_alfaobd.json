@@ -1,0 +1,88 @@
+{
+ "schema": 1,
+ "group": "fca_alfaobd",
+ "label": "Fiat, Jeep, Ram en Alfa (AlfaOBD, meer)",
+ "research": "alfaobd.com zelf geopend op 2026-11-09; giuliaforums alleen als zoekfragment",
+ "tool_nl": "AlfaOBD",
+ "hardware_nl": "AlfaOBD en een geschikte interface.",
+ "items": [
+  {
+   "id": "fca_alfaobd_adapters",
+   "name_nl": "Welke kabel heb je nodig voor AlfaOBD?",
+   "what_nl": "Welke adapter past bij welke auto. Giulia, Stelvio, Tonale, Fiat 500X, Jeep Renegade en Compass hebben de 'grijze' verloopkabel nodig. Giulietta, MiTo, 4C, Fiat 500 (voor de elektrische), 500L en Panda (vanaf 2012) hebben de 'gele' nodig.",
+   "category": "methode",
+   "makes": [
+    "alfa_romeo",
+    "fiat",
+    "jeep",
+    "ram",
+    "dodge",
+    "chrysler"
+   ],
+   "models": [
+    "giulia",
+    "stelvio",
+    "tonale",
+    "500x",
+    "renegade",
+    "compass",
+    "giulietta",
+    "mito",
+    "panda"
+   ],
+   "reported_for": "Fiat, Alfa Romeo, Lancia (1994 tot 2025) en Chrysler, Dodge, Ram, Jeep (2005 tot 2025) volgens de site van AlfaOBD",
+   "confidence": "een_bron",
+   "confidence_nl": "De eigen website van de toolmaker (geopend). Geen onafhankelijke bevestiging; de site beschrijft de functies in het algemeen, niet per auto.",
+   "sources": [
+    "https://alfaobd.com/"
+   ],
+   "hardware_needed": "AlfaOBD (Windows of Android) met een geschikte interface. Zie het item over de kabelkleuren.",
+   "tool": "AlfaOBD",
+   "risk": "laag",
+   "safety_relevant": false,
+   "apply_mode": "tool",
+   "requires_alignment": null,
+   "steps_nl": [
+    "Kijk op alfaobd.com welke kleur kabel jouw model nodig heeft en koop die voor je begint.",
+    "Een Vgate vLinker MS en OBDLink MX+ of EX hebben volgens de site geen gekleurde kabels nodig."
+   ],
+   "warnings_nl": [
+    "Vanaf modeljaar 2018 staat een beveiligingspoort (SGW) in de weg. Voor de Tonale, de Grand Cherokee WL en de Ram uit 2025/26 bestaat volgens de site geen omzeiling."
+   ]
+  },
+  {
+   "id": "fca_service_reset",
+   "name_nl": "Onderhoudsmelding en olielampje resetten",
+   "what_nl": "Na een beurt zet je de onderhoudsmelding terug. De site van AlfaOBD noemt het resetten van het servicelampje en de olieverversing als functies.",
+   "category": "info",
+   "makes": [
+    "alfa_romeo",
+    "fiat",
+    "jeep",
+    "ram",
+    "dodge",
+    "chrysler"
+   ],
+   "models": [],
+   "reported_for": "Fiat, Alfa Romeo, Lancia (1994 tot 2025) en Chrysler, Dodge, Ram, Jeep (2005 tot 2025) volgens de site van AlfaOBD",
+   "confidence": "een_bron",
+   "confidence_nl": "De eigen website van de toolmaker (geopend). Geen onafhankelijke bevestiging; de site beschrijft de functies in het algemeen, niet per auto.",
+   "sources": [
+    "https://alfaobd.com/"
+   ],
+   "hardware_needed": "AlfaOBD (Windows of Android) met een geschikte interface. Zie het item over de kabelkleuren.",
+   "tool": "AlfaOBD",
+   "risk": "laag",
+   "safety_relevant": false,
+   "apply_mode": "tool",
+   "requires_alignment": null,
+   "steps_nl": [
+    "Open AlfaOBD, kies je model en motor en zoek het onderdeel voor het resetten van de onderhoudsmelding of olie."
+   ],
+   "check_nl": "De melding in het paneel verdwijnt na de reset.",
+   "warnings_nl": [
+    "Reset alleen nadat de beurt echt is uitgevoerd."
+   ]
+  }
+ ]
+}

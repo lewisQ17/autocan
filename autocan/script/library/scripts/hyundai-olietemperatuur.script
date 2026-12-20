@@ -1,0 +1,14 @@
+# beschrijving: Leest de olietemperatuur uit de motorcomputer-berichten van Hyundai en Kia en waarschuwt als die langdurig te hoog is.
+# categorie: merk
+# moeilijkheid: gemiddeld
+# vereist: merk:hyundai|kia|genesis
+# let-op: Dit is een waarde uit een databestand voor een verwante auto: de schaal kan afwijken.
+# let-op: Laad eerst de database hyundai_2015_ccan (CAN-monitor, tab DBC; of de agent-tool load_dbc) en zet de CAN-monitor aan: AutoCAN laadt hem niet vanzelf voor scripts.
+# bron: hyundai_2015_ccan.dbc, bericht EMS19: CR_Ems_EngOilTemp. opendbc (MIT, https://github.com/commaai/opendbc), meegeleverd in AutoCAN: de signaalnaam en schaal komen uit dat bestand voor een VERWANTE auto; niet op een echte auto gecontroleerd.
+# bron: AutoCAN-kennisbank (kb/ranges.py): olie warm 85 tot 120 graden, boven 130 graden langdurig te heet.
+script "Olietemperatuur bewaken (Hyundai en Kia)"
+verouderd na 15s
+
+zolang dbc.EMS19.CR_Ems_EngOilTemp > 130 elke 10m gedurende 30s
+  melding alarm "De olie is al een halve minuut warmer dan {afgerond(dbc.EMS19.CR_Ems_EngOilTemp)} °C. Rij rustig of stop als dat kan."
+  markeer "Olie te heet: {afgerond(dbc.EMS19.CR_Ems_EngOilTemp)} °C"

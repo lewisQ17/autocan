@@ -1,0 +1,819 @@
+{
+ "schema": 1,
+ "group": "skoda",
+ "label": "Skoda (Octavia en Scala)",
+ "research": "OBDeleven one-click-lijsten op vag-coding.net zelf geopend op 2026-11-09",
+ "tool_nl": "OBDeleven (of VCDS)",
+ "hardware_nl": "OBDeleven-adapter en app met credits, of VCDS met kabel.",
+ "items": [
+  {
+   "id": "skoda_central_lock_ign",
+   "name_nl": "Centrale vergrendeling gekoppeld aan het contact",
+   "what_nl": "De deuren gaan automatisch op slot bij het wegrijden of na het starten, en gaan weer open als je het contact uitzet.",
+   "category": "comfort",
+   "makes": [
+    "skoda"
+   ],
+   "models": [
+    "octavia",
+    "scala"
+   ],
+   "reported_for": "Octavia 3 (5E), 2013 tot 2020; Scala (NW), 2019 en later; Octavia 4 (NX), 2020 en later",
+   "confidence": "een_bron",
+   "confidence_nl": "Eén sitefamilie: lijsten met namen van OBDeleven one-click apps op vag-coding.net (geopend). De pagina's beschrijven de namen, niet wat er precies verandert. Niet bevestigd door een fabrikant of tweede site.",
+   "sources": [
+    "https://www.vag-coding.net/tutorials-information/obdeleven-one-click-apps-list/obdeleven-one-click-apps-octavia-3-5e-list/",
+    "https://www.vag-coding.net/tutorials-information/obdeleven-one-click-apps-list/obdeleven-one-click-apps-list-scala-nw/",
+    "https://www.vag-coding.net/tutorials-information/obdeleven-one-click-apps-list/obdeleven-one-click-apps-octavia-4-nx-list/"
+   ],
+   "hardware_needed": "OBDeleven (adapter en app; one-click apps kosten credits) of VCDS met Ross-Tech-kabel.",
+   "tool": "OBDeleven (of VCDS)",
+   "risk": "middel",
+   "safety_relevant": false,
+   "apply_mode": "tool",
+   "requires_alignment": null,
+   "steps_nl": [
+    "Zoek in OBDeleven de one-click app 'Central locking with IGN' voor jouw auto (of de gelijknamige aanpassing in VCDS). De app toont per auto of ze beschikbaar is.",
+    "Maak eerst een back-up van de huidige waarde in de app en verander één ding tegelijk."
+   ],
+   "check_nl": "Start de auto en rijd weg: vergrendelen de deuren vanzelf?"
+  },
+  {
+   "id": "skoda_auto_unlock_p",
+   "name_nl": "Deuren gaan open als je de automaat in P zet",
+   "what_nl": "Bij een automaat gaan de deuren automatisch open zodra je de versnellingshendel in P zet.",
+   "category": "comfort",
+   "makes": [
+    "skoda"
+   ],
+   "models": [
+    "octavia",
+    "scala"
+   ],
+   "reported_for": "Scala (NW), 2019 en later; Octavia 4 (NX), 2020 en later (automaat)",
+   "confidence": "een_bron",
+   "confidence_nl": "Eén sitefamilie: lijsten met namen van OBDeleven one-click apps op vag-coding.net (geopend). De pagina's beschrijven de namen, niet wat er precies verandert. Niet bevestigd door een fabrikant of tweede site.",
+   "sources": [
+    "https://www.vag-coding.net/tutorials-information/obdeleven-one-click-apps-list/obdeleven-one-click-apps-list-scala-nw/",
+    "https://www.vag-coding.net/tutorials-information/obdeleven-one-click-apps-list/obdeleven-one-click-apps-octavia-4-nx-list/"
+   ],
+   "hardware_needed": "Een automaat (DSG).",
+   "tool": "OBDeleven (of VCDS)",
+   "risk": "middel",
+   "safety_relevant": false,
+   "apply_mode": "tool",
+   "requires_alignment": null,
+   "steps_nl": [
+    "Zoek in OBDeleven de one-click app 'Automatic unlocking after P' voor jouw auto (of de gelijknamige aanpassing in VCDS). De app toont per auto of ze beschikbaar is.",
+    "Maak eerst een back-up van de huidige waarde in de app en verander één ding tegelijk."
+   ],
+   "check_nl": "Zet de hendel in P en kijk of de deuren ontgrendelen."
+  },
+  {
+   "id": "skoda_lock_confirm",
+   "name_nl": "Geluid of knipperlicht bij vergrendelen",
+   "what_nl": "De auto bevestigt het op slot doen met een geluid of met knipperlichten.",
+   "category": "comfort",
+   "makes": [
+    "skoda"
+   ],
+   "models": [
+    "octavia",
+    "scala"
+   ],
+   "reported_for": "Scala (NW), 2019 en later; Octavia 4 (NX), 2020 en later",
+   "confidence": "een_bron",
+   "confidence_nl": "Eén sitefamilie: lijsten met namen van OBDeleven one-click apps op vag-coding.net (geopend). De pagina's beschrijven de namen, niet wat er precies verandert. Niet bevestigd door een fabrikant of tweede site.",
+   "sources": [
+    "https://www.vag-coding.net/tutorials-information/obdeleven-one-click-apps-list/obdeleven-one-click-apps-list-scala-nw/",
+    "https://www.vag-coding.net/tutorials-information/obdeleven-one-click-apps-list/obdeleven-one-click-apps-octavia-4-nx-list/"
+   ],
+   "hardware_needed": "OBDeleven (adapter en app; one-click apps kosten credits) of VCDS met Ross-Tech-kabel.",
+   "tool": "OBDeleven (of VCDS)",
+   "risk": "laag",
+   "safety_relevant": false,
+   "apply_mode": "tool",
+   "requires_alignment": null,
+   "steps_nl": [
+    "Zoek in OBDeleven de one-click app 'Acoustic confirmation of locking/unlocking' voor jouw auto (of de gelijknamige aanpassing in VCDS). De app toont per auto of ze beschikbaar is.",
+    "Maak eerst een back-up van de huidige waarde in de app en verander één ding tegelijk."
+   ],
+   "check_nl": "Doe de auto op slot en let op geluid en lichten."
+  },
+  {
+   "id": "skoda_windows_remote",
+   "name_nl": "Ruiten sluiten of openen met de sleutel",
+   "what_nl": "Ruiten kunnen met de sleutel mee omhoog of omlaag, ook via een instelling in het menu.",
+   "category": "comfort",
+   "makes": [
+    "skoda"
+   ],
+   "models": [
+    "octavia",
+    "scala"
+   ],
+   "reported_for": "Octavia 3 (5E), 2013 tot 2020; Scala (NW), 2019 en later; Octavia 4 (NX), 2020 en later",
+   "confidence": "een_bron",
+   "confidence_nl": "Eén sitefamilie: lijsten met namen van OBDeleven one-click apps op vag-coding.net (geopend). De pagina's beschrijven de namen, niet wat er precies verandert. Niet bevestigd door een fabrikant of tweede site.",
+   "sources": [
+    "https://www.vag-coding.net/tutorials-information/obdeleven-one-click-apps-list/obdeleven-one-click-apps-octavia-3-5e-list/",
+    "https://www.vag-coding.net/tutorials-information/obdeleven-one-click-apps-list/obdeleven-one-click-apps-list-scala-nw/",
+    "https://www.vag-coding.net/tutorials-information/obdeleven-one-click-apps-list/obdeleven-one-click-apps-octavia-4-nx-list/"
+   ],
+   "hardware_needed": "OBDeleven (adapter en app; one-click apps kosten credits) of VCDS met Ross-Tech-kabel.",
+   "tool": "OBDeleven (of VCDS)",
+   "risk": "middel",
+   "safety_relevant": false,
+   "apply_mode": "tool",
+   "requires_alignment": null,
+   "steps_nl": [
+    "Zoek in OBDeleven de one-click app 'Comfort windows (menu) / Window functions from remote control' voor jouw auto (of de gelijknamige aanpassing in VCDS). De app toont per auto of ze beschikbaar is.",
+    "Maak eerst een back-up van de huidige waarde in de app en verander één ding tegelijk."
+   ],
+   "check_nl": "Houd de vergrendelknop op de sleutel ingedrukt: sluiten de ruiten?"
+  },
+  {
+   "id": "skoda_sunroof_comfort",
+   "name_nl": "Schuifdak mee met de sleutel",
+   "what_nl": "Het schuifdak beweegt mee als je de ruiten met de sleutel bedient.",
+   "category": "comfort",
+   "makes": [
+    "skoda"
+   ],
+   "models": [
+    "octavia",
+    "scala"
+   ],
+   "reported_for": "Octavia 3 (5E), 2013 tot 2020; Scala (NW), 2019 en later; Octavia 4 (NX), 2020 en later",
+   "confidence": "een_bron",
+   "confidence_nl": "Eén sitefamilie: lijsten met namen van OBDeleven one-click apps op vag-coding.net (geopend). De pagina's beschrijven de namen, niet wat er precies verandert. Niet bevestigd door een fabrikant of tweede site.",
+   "sources": [
+    "https://www.vag-coding.net/tutorials-information/obdeleven-one-click-apps-list/obdeleven-one-click-apps-octavia-3-5e-list/",
+    "https://www.vag-coding.net/tutorials-information/obdeleven-one-click-apps-list/obdeleven-one-click-apps-list-scala-nw/",
+    "https://www.vag-coding.net/tutorials-information/obdeleven-one-click-apps-list/obdeleven-one-click-apps-octavia-4-nx-list/"
+   ],
+   "hardware_needed": "Een elektrisch schuifdak.",
+   "tool": "OBDeleven (of VCDS)",
+   "risk": "middel",
+   "safety_relevant": false,
+   "apply_mode": "tool",
+   "requires_alignment": null,
+   "steps_nl": [
+    "Zoek in OBDeleven de one-click app 'Comfort operation for sunroof' voor jouw auto (of de gelijknamige aanpassing in VCDS). De app toont per auto of ze beschikbaar is.",
+    "Maak eerst een back-up van de huidige waarde in de app en verander één ding tegelijk."
+   ],
+   "check_nl": "Houd de ontgrendelknop ingedrukt en kijk naar het dak."
+  },
+  {
+   "id": "skoda_heated_seat_memory",
+   "name_nl": "Stoelverwarming onthoudt de stand",
+   "what_nl": "De stoelverwarming staat na het starten op de stand van de vorige rit.",
+   "category": "comfort",
+   "makes": [
+    "skoda"
+   ],
+   "models": [
+    "octavia",
+    "scala"
+   ],
+   "reported_for": "Octavia 3 (5E), 2013 tot 2020; Scala (NW), 2019 en later",
+   "confidence": "een_bron",
+   "confidence_nl": "Eén sitefamilie: lijsten met namen van OBDeleven one-click apps op vag-coding.net (geopend). De pagina's beschrijven de namen, niet wat er precies verandert. Niet bevestigd door een fabrikant of tweede site.",
+   "sources": [
+    "https://www.vag-coding.net/tutorials-information/obdeleven-one-click-apps-list/obdeleven-one-click-apps-octavia-3-5e-list/",
+    "https://www.vag-coding.net/tutorials-information/obdeleven-one-click-apps-list/obdeleven-one-click-apps-list-scala-nw/"
+   ],
+   "hardware_needed": "Stoelverwarming.",
+   "tool": "OBDeleven (of VCDS)",
+   "risk": "laag",
+   "safety_relevant": false,
+   "apply_mode": "tool",
+   "requires_alignment": null,
+   "steps_nl": [
+    "Zoek in OBDeleven de one-click app 'Heated seat memory' voor jouw auto (of de gelijknamige aanpassing in VCDS). De app toont per auto of ze beschikbaar is.",
+    "Maak eerst een back-up van de huidige waarde in de app en verander één ding tegelijk."
+   ],
+   "check_nl": "Zet de stoelverwarming aan, zet de auto af, start opnieuw en kijk of ze nog aan staat."
+  },
+  {
+   "id": "skoda_air_recirc_memory",
+   "name_nl": "Luchtrecirculatie en klimaatstand onthouden",
+   "what_nl": "De klimaatregeling bewaart de recirculatiestand en de instellingen na het afzetten.",
+   "category": "comfort",
+   "makes": [
+    "skoda"
+   ],
+   "models": [
+    "octavia",
+    "scala"
+   ],
+   "reported_for": "Octavia 3 (5E), 2013 tot 2020; Octavia 4 (NX), 2020 en later",
+   "confidence": "een_bron",
+   "confidence_nl": "Eén sitefamilie: lijsten met namen van OBDeleven one-click apps op vag-coding.net (geopend). De pagina's beschrijven de namen, niet wat er precies verandert. Niet bevestigd door een fabrikant of tweede site.",
+   "sources": [
+    "https://www.vag-coding.net/tutorials-information/obdeleven-one-click-apps-list/obdeleven-one-click-apps-octavia-3-5e-list/",
+    "https://www.vag-coding.net/tutorials-information/obdeleven-one-click-apps-list/obdeleven-one-click-apps-octavia-4-nx-list/"
+   ],
+   "hardware_needed": "OBDeleven (adapter en app; one-click apps kosten credits) of VCDS met Ross-Tech-kabel.",
+   "tool": "OBDeleven (of VCDS)",
+   "risk": "laag",
+   "safety_relevant": false,
+   "apply_mode": "tool",
+   "requires_alignment": null,
+   "steps_nl": [
+    "Zoek in OBDeleven de one-click app 'Air recirculation memory (Octavia 3) / Air-conditioning status memory (Octavia 4)' voor jouw auto (of de gelijknamige aanpassing in VCDS). De app toont per auto of ze beschikbaar is.",
+    "Maak eerst een back-up van de huidige waarde in de app en verander één ding tegelijk."
+   ],
+   "check_nl": "Zet recirculatie aan, zet de auto af en start weer: staat ze nog aan?"
+  },
+  {
+   "id": "skoda_easy_entry",
+   "name_nl": "Bestuurdersstoel schuift naar achteren bij het uitstappen",
+   "what_nl": "De stoel gaat een stukje naar achteren zodat je makkelijker in- en uitstapt.",
+   "category": "comfort",
+   "makes": [
+    "skoda"
+   ],
+   "models": [
+    "octavia"
+   ],
+   "reported_for": "Octavia 3 (5E), 2013 tot 2020",
+   "confidence": "een_bron",
+   "confidence_nl": "Eén sitefamilie: lijsten met namen van OBDeleven one-click apps op vag-coding.net (geopend). De pagina's beschrijven de namen, niet wat er precies verandert. Niet bevestigd door een fabrikant of tweede site.",
+   "sources": [
+    "https://www.vag-coding.net/tutorials-information/obdeleven-one-click-apps-list/obdeleven-one-click-apps-octavia-3-5e-list/"
+   ],
+   "hardware_needed": "Een elektrisch verstelbare bestuurdersstoel met geheugen.",
+   "tool": "OBDeleven (of VCDS)",
+   "risk": "middel",
+   "safety_relevant": false,
+   "apply_mode": "tool",
+   "requires_alignment": null,
+   "steps_nl": [
+    "Zoek in OBDeleven de one-click app 'Easy entry' voor jouw auto (of de gelijknamige aanpassing in VCDS). De app toont per auto of ze beschikbaar is.",
+    "Maak eerst een back-up van de huidige waarde in de app en verander één ding tegelijk."
+   ],
+   "check_nl": "Zet de auto af en open de deur: beweegt de stoel?"
+  },
+  {
+   "id": "skoda_start_stop_off",
+   "name_nl": "Start-stop uitzetten",
+   "what_nl": "De motor slaat niet meer af bij stilstaan.",
+   "category": "rijden",
+   "makes": [
+    "skoda"
+   ],
+   "models": [
+    "octavia"
+   ],
+   "reported_for": "Octavia 3 (5E), 2013 tot 2020",
+   "confidence": "een_bron",
+   "confidence_nl": "Eén sitefamilie: lijsten met namen van OBDeleven one-click apps op vag-coding.net (geopend). De pagina's beschrijven de namen, niet wat er precies verandert. Niet bevestigd door een fabrikant of tweede site.",
+   "sources": [
+    "https://www.vag-coding.net/tutorials-information/obdeleven-one-click-apps-list/obdeleven-one-click-apps-octavia-3-5e-list/"
+   ],
+   "hardware_needed": "OBDeleven (adapter en app; one-click apps kosten credits) of VCDS met Ross-Tech-kabel.",
+   "tool": "OBDeleven (of VCDS)",
+   "risk": "middel",
+   "safety_relevant": false,
+   "apply_mode": "tool",
+   "requires_alignment": null,
+   "steps_nl": [
+    "Zoek in OBDeleven de one-click app 'Disabling the Start/Stop system' voor jouw auto (of de gelijknamige aanpassing in VCDS). De app toont per auto of ze beschikbaar is.",
+    "Maak eerst een back-up van de huidige waarde in de app en verander één ding tegelijk."
+   ],
+   "check_nl": "Sta stil met de motor aan en de voet op de rem: blijft de motor draaien?",
+   "warnings_nl": [
+    "Noteer de oorspronkelijke waarde, zodat je start-stop later terug kunt zetten."
+   ]
+  },
+  {
+   "id": "skoda_puddle_lights",
+   "name_nl": "Instaplicht in de deuren",
+   "what_nl": "Een lampje in de deur verlicht de grond bij het openen.",
+   "category": "verlichting",
+   "makes": [
+    "skoda"
+   ],
+   "models": [
+    "octavia"
+   ],
+   "reported_for": "Octavia 3 (5E), 2013 tot 2020",
+   "confidence": "een_bron",
+   "confidence_nl": "Eén sitefamilie: lijsten met namen van OBDeleven one-click apps op vag-coding.net (geopend). De pagina's beschrijven de namen, niet wat er precies verandert. Niet bevestigd door een fabrikant of tweede site.",
+   "sources": [
+    "https://www.vag-coding.net/tutorials-information/obdeleven-one-click-apps-list/obdeleven-one-click-apps-octavia-3-5e-list/"
+   ],
+   "hardware_needed": "Lampjes in de deuren (uitrusting of nabouw).",
+   "tool": "OBDeleven (of VCDS)",
+   "risk": "middel",
+   "safety_relevant": false,
+   "apply_mode": "tool",
+   "requires_alignment": null,
+   "steps_nl": [
+    "Zoek in OBDeleven de one-click app 'Puddle lights' voor jouw auto (of de gelijknamige aanpassing in VCDS). De app toont per auto of ze beschikbaar is.",
+    "Maak eerst een back-up van de huidige waarde in de app en verander één ding tegelijk."
+   ],
+   "check_nl": "Open de deur in het donker."
+  },
+  {
+   "id": "skoda_static_bend",
+   "name_nl": "Bochtverlichting met de mistlampen",
+   "what_nl": "Bij het insturen schijnt een lamp de bocht in.",
+   "category": "verlichting",
+   "makes": [
+    "skoda"
+   ],
+   "models": [
+    "octavia",
+    "scala"
+   ],
+   "reported_for": "Octavia 3 (5E), 2013 tot 2020; Scala (NW), 2019 en later",
+   "confidence": "een_bron",
+   "confidence_nl": "Eén sitefamilie: lijsten met namen van OBDeleven one-click apps op vag-coding.net (geopend). De pagina's beschrijven de namen, niet wat er precies verandert. Niet bevestigd door een fabrikant of tweede site.",
+   "sources": [
+    "https://www.vag-coding.net/tutorials-information/obdeleven-one-click-apps-list/obdeleven-one-click-apps-octavia-3-5e-list/",
+    "https://www.vag-coding.net/tutorials-information/obdeleven-one-click-apps-list/obdeleven-one-click-apps-list-scala-nw/"
+   ],
+   "hardware_needed": "Mistlampen voorin.",
+   "tool": "OBDeleven (of VCDS)",
+   "risk": "middel",
+   "safety_relevant": false,
+   "apply_mode": "tool",
+   "requires_alignment": null,
+   "steps_nl": [
+    "Zoek in OBDeleven de one-click app 'Static bend lights' voor jouw auto (of de gelijknamige aanpassing in VCDS). De app toont per auto of ze beschikbaar is.",
+    "Maak eerst een back-up van de huidige waarde in de app en verander één ding tegelijk."
+   ],
+   "check_nl": "Draai in het donker met lage snelheid het stuur in en kijk of een lamp meeschijnt.",
+   "warnings_nl": [
+    "Controleer de verlichtingsregels van je land."
+   ]
+  },
+  {
+   "id": "skoda_high_beam_assist",
+   "name_nl": "Automatisch grootlicht: instelling en onthouden",
+   "what_nl": "Aan of uit zetten van het automatische grootlicht en onthouden van de laatste stand.",
+   "category": "rijhulp",
+   "makes": [
+    "skoda"
+   ],
+   "models": [
+    "octavia",
+    "scala"
+   ],
+   "reported_for": "Octavia 3 (5E), 2013 tot 2020; Scala (NW), 2019 en later (verschilt per modeljaar); Octavia 4 (NX), 2020 en later ('High beam memory')",
+   "confidence": "een_bron",
+   "confidence_nl": "Eén sitefamilie: lijsten met namen van OBDeleven one-click apps op vag-coding.net (geopend). De pagina's beschrijven de namen, niet wat er precies verandert. Niet bevestigd door een fabrikant of tweede site.",
+   "sources": [
+    "https://www.vag-coding.net/tutorials-information/obdeleven-one-click-apps-list/obdeleven-one-click-apps-octavia-3-5e-list/",
+    "https://www.vag-coding.net/tutorials-information/obdeleven-one-click-apps-list/obdeleven-one-click-apps-list-scala-nw/",
+    "https://www.vag-coding.net/tutorials-information/obdeleven-one-click-apps-list/obdeleven-one-click-apps-octavia-4-nx-list/"
+   ],
+   "hardware_needed": "Een camera voor het automatische grootlicht.",
+   "tool": "OBDeleven (of VCDS)",
+   "risk": "middel",
+   "safety_relevant": true,
+   "apply_mode": "tool",
+   "requires_alignment": null,
+   "steps_nl": [
+    "Zoek in OBDeleven de one-click app 'High beam assistance / High beam memory' voor jouw auto (of de gelijknamige aanpassing in VCDS). De app toont per auto of ze beschikbaar is.",
+    "Maak eerst een back-up van de huidige waarde in de app en verander één ding tegelijk."
+   ],
+   "check_nl": "Zet de assistent uit en start opnieuw: is de stand onthouden?",
+   "safety_note_nl": "Dit raakt de verlichting en een rijhulp. Schakel zelf met de hand over als de auto het niet doet."
+  },
+  {
+   "id": "skoda_scandi_drl",
+   "name_nl": "Dagrijlicht op Scandinavische wijze",
+   "what_nl": "Het dagrijlicht gedraagt zich op de manier die in Scandinavië gebruikelijk is.",
+   "category": "verlichting",
+   "makes": [
+    "skoda"
+   ],
+   "models": [
+    "scala",
+    "octavia"
+   ],
+   "reported_for": "Scala (NW), 2019 en later; Octavia 4 (NX), 2020 en later",
+   "confidence": "een_bron",
+   "confidence_nl": "Eén sitefamilie: lijsten met namen van OBDeleven one-click apps op vag-coding.net (geopend). De pagina's beschrijven de namen, niet wat er precies verandert. Niet bevestigd door een fabrikant of tweede site.",
+   "sources": [
+    "https://www.vag-coding.net/tutorials-information/obdeleven-one-click-apps-list/obdeleven-one-click-apps-list-scala-nw/",
+    "https://www.vag-coding.net/tutorials-information/obdeleven-one-click-apps-list/obdeleven-one-click-apps-octavia-4-nx-list/"
+   ],
+   "hardware_needed": "OBDeleven (adapter en app; one-click apps kosten credits) of VCDS met Ross-Tech-kabel.",
+   "tool": "OBDeleven (of VCDS)",
+   "risk": "middel",
+   "safety_relevant": true,
+   "apply_mode": "tool",
+   "requires_alignment": null,
+   "steps_nl": [
+    "Zoek in OBDeleven de one-click app 'Scandinavian daytime running lights' voor jouw auto (of de gelijknamige aanpassing in VCDS). De app toont per auto of ze beschikbaar is.",
+    "Maak eerst een back-up van de huidige waarde in de app en verander één ding tegelijk."
+   ],
+   "check_nl": "Zet het contact aan en kijk welke lichten branden.",
+   "safety_note_nl": "Dagrijlicht en de verlichting vallen onder de wet. Kijk wat in jouw land is toegestaan."
+  },
+  {
+   "id": "skoda_oil_temp_dis",
+   "name_nl": "Olietemperatuur in het paneel",
+   "what_nl": "De temperatuur van de motorolie wordt in het paneel getoond.",
+   "category": "info",
+   "makes": [
+    "skoda"
+   ],
+   "models": [
+    "octavia"
+   ],
+   "reported_for": "Octavia 3 (5E), 2013 tot 2020",
+   "confidence": "een_bron",
+   "confidence_nl": "Eén sitefamilie: lijsten met namen van OBDeleven one-click apps op vag-coding.net (geopend). De pagina's beschrijven de namen, niet wat er precies verandert. Niet bevestigd door een fabrikant of tweede site.",
+   "sources": [
+    "https://www.vag-coding.net/tutorials-information/obdeleven-one-click-apps-list/obdeleven-one-click-apps-octavia-3-5e-list/"
+   ],
+   "hardware_needed": "OBDeleven (adapter en app; one-click apps kosten credits) of VCDS met Ross-Tech-kabel.",
+   "tool": "OBDeleven (of VCDS)",
+   "risk": "laag",
+   "safety_relevant": false,
+   "apply_mode": "tool",
+   "requires_alignment": null,
+   "steps_nl": [
+    "Zoek in OBDeleven de one-click app 'Oil temperature in DIS' voor jouw auto (of de gelijknamige aanpassing in VCDS). De app toont per auto of ze beschikbaar is.",
+    "Maak eerst een back-up van de huidige waarde in de app en verander één ding tegelijk."
+   ],
+   "check_nl": "Open het boordcomputermenu en blader."
+  },
+  {
+   "id": "skoda_fuel_quantity_cluster",
+   "name_nl": "Hoeveel brandstof er nog in zit, als getal",
+   "what_nl": "Het paneel toont de resterende brandstof in liters.",
+   "category": "info",
+   "makes": [
+    "skoda"
+   ],
+   "models": [
+    "octavia",
+    "scala"
+   ],
+   "reported_for": "Octavia 3 (5E), 2013 tot 2020; Scala (NW), 2019 en later; Octavia 4 (NX), 2020 en later",
+   "confidence": "een_bron",
+   "confidence_nl": "Eén sitefamilie: lijsten met namen van OBDeleven one-click apps op vag-coding.net (geopend). De pagina's beschrijven de namen, niet wat er precies verandert. Niet bevestigd door een fabrikant of tweede site.",
+   "sources": [
+    "https://www.vag-coding.net/tutorials-information/obdeleven-one-click-apps-list/obdeleven-one-click-apps-octavia-3-5e-list/",
+    "https://www.vag-coding.net/tutorials-information/obdeleven-one-click-apps-list/obdeleven-one-click-apps-list-scala-nw/",
+    "https://www.vag-coding.net/tutorials-information/obdeleven-one-click-apps-list/obdeleven-one-click-apps-octavia-4-nx-list/"
+   ],
+   "hardware_needed": "OBDeleven (adapter en app; one-click apps kosten credits) of VCDS met Ross-Tech-kabel.",
+   "tool": "OBDeleven (of VCDS)",
+   "risk": "laag",
+   "safety_relevant": false,
+   "apply_mode": "tool",
+   "requires_alignment": null,
+   "steps_nl": [
+    "Zoek in OBDeleven de one-click app 'Fuel quantity in instrument panel' voor jouw auto (of de gelijknamige aanpassing in VCDS). De app toont per auto of ze beschikbaar is.",
+    "Maak eerst een back-up van de huidige waarde in de app en verander één ding tegelijk."
+   ],
+   "check_nl": "Open het boordcomputermenu en zoek naar de brandstofinhoud."
+  },
+  {
+   "id": "skoda_digital_speed",
+   "name_nl": "Snelheid ook als getal in het paneel",
+   "what_nl": "Naast de wijzer verschijnt je snelheid als cijfer.",
+   "category": "info",
+   "makes": [
+    "skoda"
+   ],
+   "models": [
+    "octavia"
+   ],
+   "reported_for": "Octavia 3 (5E), 2013 tot 2020",
+   "confidence": "een_bron",
+   "confidence_nl": "Eén sitefamilie: lijsten met namen van OBDeleven one-click apps op vag-coding.net (geopend). De pagina's beschrijven de namen, niet wat er precies verandert. Niet bevestigd door een fabrikant of tweede site.",
+   "sources": [
+    "https://www.vag-coding.net/tutorials-information/obdeleven-one-click-apps-list/obdeleven-one-click-apps-octavia-3-5e-list/"
+   ],
+   "hardware_needed": "OBDeleven (adapter en app; one-click apps kosten credits) of VCDS met Ross-Tech-kabel.",
+   "tool": "OBDeleven (of VCDS)",
+   "risk": "laag",
+   "safety_relevant": false,
+   "apply_mode": "tool",
+   "requires_alignment": null,
+   "steps_nl": [
+    "Zoek in OBDeleven de one-click app 'Digital speed on dashboard' voor jouw auto (of de gelijknamige aanpassing in VCDS). De app toont per auto of ze beschikbaar is.",
+    "Maak eerst een back-up van de huidige waarde in de app en verander één ding tegelijk."
+   ],
+   "check_nl": "Kijk in het paneel: staat er een getal bij?"
+  },
+  {
+   "id": "skoda_compass_cluster",
+   "name_nl": "Kompas in het paneel",
+   "what_nl": "Het digitale paneel toont de richting waarin je rijdt.",
+   "category": "info",
+   "makes": [
+    "skoda"
+   ],
+   "models": [
+    "scala",
+    "octavia"
+   ],
+   "reported_for": "Scala (NW), 2019 en later; Octavia 4 (NX), 2020 en later",
+   "confidence": "een_bron",
+   "confidence_nl": "Eén sitefamilie: lijsten met namen van OBDeleven one-click apps op vag-coding.net (geopend). De pagina's beschrijven de namen, niet wat er precies verandert. Niet bevestigd door een fabrikant of tweede site.",
+   "sources": [
+    "https://www.vag-coding.net/tutorials-information/obdeleven-one-click-apps-list/obdeleven-one-click-apps-list-scala-nw/",
+    "https://www.vag-coding.net/tutorials-information/obdeleven-one-click-apps-list/obdeleven-one-click-apps-octavia-4-nx-list/"
+   ],
+   "hardware_needed": "Een digitaal instrumentenpaneel (Virtual Cockpit).",
+   "tool": "OBDeleven (of VCDS)",
+   "risk": "laag",
+   "safety_relevant": false,
+   "apply_mode": "tool",
+   "requires_alignment": null,
+   "steps_nl": [
+    "Zoek in OBDeleven de one-click app 'Compass position on dashboard / Dashboard navigation' voor jouw auto (of de gelijknamige aanpassing in VCDS). De app toont per auto of ze beschikbaar is.",
+    "Maak eerst een back-up van de huidige waarde in de app en verander één ding tegelijk."
+   ],
+   "check_nl": "Blader door de schermen van het digitale paneel."
+  },
+  {
+   "id": "skoda_vrs_cockpit",
+   "name_nl": "RS-indeling van het digitale paneel",
+   "what_nl": "Het digitale paneel toont de sportieve indeling van de RS-uitvoering.",
+   "category": "info",
+   "makes": [
+    "skoda"
+   ],
+   "models": [
+    "scala",
+    "octavia"
+   ],
+   "reported_for": "Scala (NW), 2019 en later; Octavia 4 (NX), 2020 en later",
+   "confidence": "een_bron",
+   "confidence_nl": "Eén sitefamilie: lijsten met namen van OBDeleven one-click apps op vag-coding.net (geopend). De pagina's beschrijven de namen, niet wat er precies verandert. Niet bevestigd door een fabrikant of tweede site.",
+   "sources": [
+    "https://www.vag-coding.net/tutorials-information/obdeleven-one-click-apps-list/obdeleven-one-click-apps-list-scala-nw/",
+    "https://www.vag-coding.net/tutorials-information/obdeleven-one-click-apps-list/obdeleven-one-click-apps-octavia-4-nx-list/"
+   ],
+   "hardware_needed": "Een digitaal instrumentenpaneel (Virtual Cockpit).",
+   "tool": "OBDeleven (of VCDS)",
+   "risk": "laag",
+   "safety_relevant": false,
+   "apply_mode": "tool",
+   "requires_alignment": null,
+   "steps_nl": [
+    "Zoek in OBDeleven de one-click app 'RS virtual cockpit layout / VRS view of the digital cockpit' voor jouw auto (of de gelijknamige aanpassing in VCDS). De app toont per auto of ze beschikbaar is.",
+    "Maak eerst een back-up van de huidige waarde in de app en verander één ding tegelijk."
+   ],
+   "check_nl": "Kies de weergave in het menu van het paneel."
+  },
+  {
+   "id": "skoda_service_reset",
+   "name_nl": "Onderhoudsmelding resetten na een beurt",
+   "what_nl": "Na een onderhoudsbeurt of olieverversing zet je de melding in het paneel terug.",
+   "category": "info",
+   "makes": [
+    "skoda"
+   ],
+   "models": [
+    "octavia",
+    "scala"
+   ],
+   "reported_for": "Octavia 3 (5E), 2013 tot 2020; Scala (NW), 2019 en later; Octavia 4 (NX), 2020 en later",
+   "confidence": "een_bron",
+   "confidence_nl": "Eén sitefamilie: lijsten met namen van OBDeleven one-click apps op vag-coding.net (geopend). De pagina's beschrijven de namen, niet wat er precies verandert. Niet bevestigd door een fabrikant of tweede site.",
+   "sources": [
+    "https://www.vag-coding.net/tutorials-information/obdeleven-one-click-apps-list/obdeleven-one-click-apps-octavia-3-5e-list/",
+    "https://www.vag-coding.net/tutorials-information/obdeleven-one-click-apps-list/obdeleven-one-click-apps-list-scala-nw/",
+    "https://www.vag-coding.net/tutorials-information/obdeleven-one-click-apps-list/obdeleven-one-click-apps-octavia-4-nx-list/"
+   ],
+   "hardware_needed": "OBDeleven (adapter en app; one-click apps kosten credits) of VCDS met Ross-Tech-kabel.",
+   "tool": "OBDeleven (of VCDS)",
+   "risk": "laag",
+   "safety_relevant": false,
+   "apply_mode": "tool",
+   "requires_alignment": null,
+   "steps_nl": [
+    "Zoek in OBDeleven de one-click app 'Inspection service reset / Oil service reset' voor jouw auto (of de gelijknamige aanpassing in VCDS). De app toont per auto of ze beschikbaar is.",
+    "Maak eerst een back-up van de huidige waarde in de app en verander één ding tegelijk."
+   ],
+   "check_nl": "De onderhoudsmelding in het paneel verdwijnt en de teller telt opnieuw.",
+   "warnings_nl": [
+    "Reset alleen nadat de beurt echt is uitgevoerd."
+   ]
+  },
+  {
+   "id": "skoda_motion_video",
+   "name_nl": "Beeld op het scherm tijdens het rijden",
+   "what_nl": "Video en telefoonschermen blijven zichtbaar terwijl de auto rijdt.",
+   "category": "veiligheid",
+   "makes": [
+    "skoda"
+   ],
+   "models": [
+    "octavia",
+    "scala"
+   ],
+   "reported_for": "Octavia 3 (5E), 2013 tot 2020 ('Video in motion', 'MirrorLink on the move'); Scala (NW), 2019 en later en Octavia 4 (NX), 2020 en later ('Motion video MIB3')",
+   "confidence": "een_bron",
+   "confidence_nl": "Eén sitefamilie: lijsten met namen van OBDeleven one-click apps op vag-coding.net (geopend). De pagina's beschrijven de namen, niet wat er precies verandert. Niet bevestigd door een fabrikant of tweede site.",
+   "sources": [
+    "https://www.vag-coding.net/tutorials-information/obdeleven-one-click-apps-list/obdeleven-one-click-apps-octavia-3-5e-list/",
+    "https://www.vag-coding.net/tutorials-information/obdeleven-one-click-apps-list/obdeleven-one-click-apps-list-scala-nw/",
+    "https://www.vag-coding.net/tutorials-information/obdeleven-one-click-apps-list/obdeleven-one-click-apps-octavia-4-nx-list/"
+   ],
+   "hardware_needed": "OBDeleven (adapter en app; one-click apps kosten credits) of VCDS met Ross-Tech-kabel.",
+   "tool": "OBDeleven (of VCDS)",
+   "risk": "hoog",
+   "safety_relevant": true,
+   "apply_mode": "tool",
+   "requires_alignment": null,
+   "steps_nl": [
+    "Zoek in OBDeleven de one-click app 'Video in motion' voor jouw auto (of de gelijknamige aanpassing in VCDS). De app toont per auto of ze beschikbaar is.",
+    "Maak eerst een back-up van de huidige waarde in de app en verander één ding tegelijk."
+   ],
+   "check_nl": "Rijd weg met een video aan: verdwijnt het beeld, dan staat het uit.",
+   "safety_note_nl": "Beeld voor de bestuurder tijdens het rijden leidt af en is in veel landen verboden. Dit komt nooit voor een programma van buitenaf in aanmerking."
+  },
+  {
+   "id": "skoda_wireless_carplay",
+   "name_nl": "Draadloos CarPlay en Android Auto",
+   "what_nl": "De telefoon koppelt draadloos met het infotainment, zonder kabel.",
+   "category": "info",
+   "makes": [
+    "skoda"
+   ],
+   "models": [
+    "scala",
+    "octavia"
+   ],
+   "reported_for": "Scala (NW), 2019 en later (MIB3); Octavia 4 (NX), 2020 en later",
+   "confidence": "een_bron",
+   "confidence_nl": "Eén sitefamilie: lijsten met namen van OBDeleven one-click apps op vag-coding.net (geopend). De pagina's beschrijven de namen, niet wat er precies verandert. Niet bevestigd door een fabrikant of tweede site.",
+   "sources": [
+    "https://www.vag-coding.net/tutorials-information/obdeleven-one-click-apps-list/obdeleven-one-click-apps-list-scala-nw/",
+    "https://www.vag-coding.net/tutorials-information/obdeleven-one-click-apps-list/obdeleven-one-click-apps-octavia-4-nx-list/"
+   ],
+   "hardware_needed": "Een infotainment van de nieuwe generatie (MIB3) en een telefoon die draadloos CarPlay of Android Auto kan.",
+   "tool": "OBDeleven (of VCDS)",
+   "risk": "middel",
+   "safety_relevant": false,
+   "apply_mode": "tool",
+   "requires_alignment": null,
+   "steps_nl": [
+    "Zoek in OBDeleven de one-click app 'Wireless CarPlay / Android Auto wireless' voor jouw auto (of de gelijknamige aanpassing in VCDS). De app toont per auto of ze beschikbaar is.",
+    "Maak eerst een back-up van de huidige waarde in de app en verander één ding tegelijk."
+   ],
+   "check_nl": "Het infotainment toont een draadloze koppeling in de telefooninstellingen."
+  },
+  {
+   "id": "skoda_rear_wiper_auto",
+   "name_nl": "Achterruitwisser veegt mee bij achteruit rijden",
+   "what_nl": "Als de voorwisser aan is en je achteruit rijdt, veegt de achterwisser vanzelf.",
+   "category": "comfort",
+   "makes": [
+    "skoda"
+   ],
+   "models": [
+    "octavia"
+   ],
+   "reported_for": "Octavia 4 (NX), 2020 en later",
+   "confidence": "een_bron",
+   "confidence_nl": "Eén sitefamilie: lijsten met namen van OBDeleven one-click apps op vag-coding.net (geopend). De pagina's beschrijven de namen, niet wat er precies verandert. Niet bevestigd door een fabrikant of tweede site.",
+   "sources": [
+    "https://www.vag-coding.net/tutorials-information/obdeleven-one-click-apps-list/obdeleven-one-click-apps-octavia-4-nx-list/"
+   ],
+   "hardware_needed": "OBDeleven (adapter en app; one-click apps kosten credits) of VCDS met Ross-Tech-kabel.",
+   "tool": "OBDeleven (of VCDS)",
+   "risk": "laag",
+   "safety_relevant": false,
+   "apply_mode": "tool",
+   "requires_alignment": null,
+   "steps_nl": [
+    "Zoek in OBDeleven de one-click app 'Automatic rear wiper activation' voor jouw auto (of de gelijknamige aanpassing in VCDS). De app toont per auto of ze beschikbaar is.",
+    "Maak eerst een back-up van de huidige waarde in de app en verander één ding tegelijk."
+   ],
+   "check_nl": "Zet de wissers aan en leg achteruit in."
+  },
+  {
+   "id": "skoda_boot_light",
+   "name_nl": "Binnenverlichting aan als de kofferklep open is",
+   "what_nl": "De binnenverlichting brandt als je de kofferklep opent.",
+   "category": "verlichting",
+   "makes": [
+    "skoda"
+   ],
+   "models": [
+    "octavia",
+    "scala"
+   ],
+   "reported_for": "Scala (NW), 2019 en later; Octavia 4 (NX), 2020 en later",
+   "confidence": "een_bron",
+   "confidence_nl": "Eén sitefamilie: lijsten met namen van OBDeleven one-click apps op vag-coding.net (geopend). De pagina's beschrijven de namen, niet wat er precies verandert. Niet bevestigd door een fabrikant of tweede site.",
+   "sources": [
+    "https://www.vag-coding.net/tutorials-information/obdeleven-one-click-apps-list/obdeleven-one-click-apps-list-scala-nw/",
+    "https://www.vag-coding.net/tutorials-information/obdeleven-one-click-apps-list/obdeleven-one-click-apps-octavia-4-nx-list/"
+   ],
+   "hardware_needed": "OBDeleven (adapter en app; one-click apps kosten credits) of VCDS met Ross-Tech-kabel.",
+   "tool": "OBDeleven (of VCDS)",
+   "risk": "laag",
+   "safety_relevant": false,
+   "apply_mode": "tool",
+   "requires_alignment": null,
+   "steps_nl": [
+    "Zoek in OBDeleven de one-click app 'Interior lighting when trunk is opened' voor jouw auto (of de gelijknamige aanpassing in VCDS). De app toont per auto of ze beschikbaar is.",
+    "Maak eerst een back-up van de huidige waarde in de app en verander één ding tegelijk."
+   ],
+   "check_nl": "Open de kofferklep in het donker."
+  },
+  {
+   "id": "skoda_ambient_colors",
+   "name_nl": "Tien kleuren voor de sfeerverlichting",
+   "what_nl": "De sfeerverlichting kent tien kleuren in plaats van minder.",
+   "category": "verlichting",
+   "makes": [
+    "skoda"
+   ],
+   "models": [
+    "octavia"
+   ],
+   "reported_for": "Octavia 3 (5E), facelift 2017 tot 2020",
+   "confidence": "een_bron",
+   "confidence_nl": "Eén sitefamilie: lijsten met namen van OBDeleven one-click apps op vag-coding.net (geopend). De pagina's beschrijven de namen, niet wat er precies verandert. Niet bevestigd door een fabrikant of tweede site.",
+   "sources": [
+    "https://www.vag-coding.net/tutorials-information/obdeleven-one-click-apps-list/obdeleven-one-click-apps-octavia-3-5e-list/"
+   ],
+   "hardware_needed": "Sfeerverlichting.",
+   "tool": "OBDeleven (of VCDS)",
+   "risk": "laag",
+   "safety_relevant": false,
+   "apply_mode": "tool",
+   "requires_alignment": null,
+   "steps_nl": [
+    "Zoek in OBDeleven de one-click app '10 ambient colors' voor jouw auto (of de gelijknamige aanpassing in VCDS). De app toont per auto of ze beschikbaar is.",
+    "Maak eerst een back-up van de huidige waarde in de app en verander één ding tegelijk."
+   ],
+   "check_nl": "Het menu voor sfeerverlichting toont meer kleuren."
+  },
+  {
+   "id": "skoda_auto_pdc",
+   "name_nl": "Parkeerhulp gaat vanzelf aan bij achteruit",
+   "what_nl": "De parkeersensoren schakelen vanzelf in als je achteruit rijdt of dichterbij komt.",
+   "category": "rijhulp",
+   "makes": [
+    "skoda"
+   ],
+   "models": [
+    "octavia"
+   ],
+   "reported_for": "Octavia 3 (5E), 2013 tot 2020",
+   "confidence": "een_bron",
+   "confidence_nl": "Eén sitefamilie: lijsten met namen van OBDeleven one-click apps op vag-coding.net (geopend). De pagina's beschrijven de namen, niet wat er precies verandert. Niet bevestigd door een fabrikant of tweede site.",
+   "sources": [
+    "https://www.vag-coding.net/tutorials-information/obdeleven-one-click-apps-list/obdeleven-one-click-apps-octavia-3-5e-list/"
+   ],
+   "hardware_needed": "Parkeersensoren.",
+   "tool": "OBDeleven (of VCDS)",
+   "risk": "middel",
+   "safety_relevant": true,
+   "apply_mode": "tool",
+   "requires_alignment": null,
+   "steps_nl": [
+    "Zoek in OBDeleven de one-click app 'Automatic PDC activation' voor jouw auto (of de gelijknamige aanpassing in VCDS). De app toont per auto of ze beschikbaar is.",
+    "Maak eerst een back-up van de huidige waarde in de app en verander één ding tegelijk."
+   ],
+   "check_nl": "Leg achteruit in: klinkt de parkeerhulp zonder dat je de knop indrukt?",
+   "safety_note_nl": "Dit raakt de parkeerhulp, een rijhulp. Kijk altijd zelf rond."
+  },
+  {
+   "id": "skoda_traffic_signs",
+   "name_nl": "Verkeersbordherkenning aan",
+   "what_nl": "De auto toont herkende snelheidsborden in het paneel.",
+   "category": "rijhulp",
+   "makes": [
+    "skoda"
+   ],
+   "models": [
+    "octavia"
+   ],
+   "reported_for": "Octavia 3 (5E), 2013 tot 2020",
+   "confidence": "een_bron",
+   "confidence_nl": "Eén sitefamilie: lijsten met namen van OBDeleven one-click apps op vag-coding.net (geopend). De pagina's beschrijven de namen, niet wat er precies verandert. Niet bevestigd door een fabrikant of tweede site.",
+   "sources": [
+    "https://www.vag-coding.net/tutorials-information/obdeleven-one-click-apps-list/obdeleven-one-click-apps-octavia-3-5e-list/"
+   ],
+   "hardware_needed": "Een camera voor verkeersbordherkenning.",
+   "tool": "OBDeleven (of VCDS)",
+   "risk": "middel",
+   "safety_relevant": true,
+   "apply_mode": "tool",
+   "requires_alignment": null,
+   "steps_nl": [
+    "Zoek in OBDeleven de one-click app 'Traffic Sign recognition' voor jouw auto (of de gelijknamige aanpassing in VCDS). De app toont per auto of ze beschikbaar is.",
+    "Maak eerst een back-up van de huidige waarde in de app en verander één ding tegelijk."
+   ],
+   "check_nl": "Rijd langs een snelheidsbord: verschijnt het in het paneel?",
+   "safety_note_nl": "Dit is een rijhulp. Het getoonde bord is een hulp, geen garantie."
+  }
+ ]
+}

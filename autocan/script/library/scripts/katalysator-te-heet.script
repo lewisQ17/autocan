@@ -1,0 +1,11 @@
+# beschrijving: Waarschuwt als de katalysator gevaarlijk heet wordt. Dat kan komen door een motor die onregelmatig loopt.
+# categorie: motor_beschermen
+# moeilijkheid: gemiddeld
+# let-op: Veel auto's geven deze temperatuur niet door; dan doet het script niets. Bij stilstaande motor of kort na de start is de waarde onbetrouwbaar.
+# bron: AutoCAN-kennisbank (kb/pids.py, bij Katalysatortemperatuur): warm gereden 350-700 graden, sterk boven 900 graden is oververhit.
+script "Katalysator te heet"
+verouderd na 10s
+
+zolang katalysatortemperatuur > 900 elke 5m gedurende 5s
+  melding alarm "De katalysator is {afgerond(katalysatortemperatuur)} °C: veel te heet. Rijd rustig en laat de auto nakijken."
+  markeer "Katalysator te heet: {afgerond(katalysatortemperatuur)} °C"

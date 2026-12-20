@@ -1,0 +1,10 @@
+# beschrijving: Reageert op codes over de spanning van de accu of de dynamo.
+# categorie: accu
+# moeilijkheid: makkelijk
+# let-op: De code zegt niet of de accu, de dynamo of de bedrading de oorzaak is.
+# bron: SAE J1979 / J2012 (Wikipedia: 'OBD-II PIDs' en 'OBD-II diagnostic trouble codes'): P0560 = systeemspanning, P0562 = te laag, P0563 = te hoog, P0620 = dynamo-regeling.
+script "Laadsysteem-code"
+
+bij foutcode P0560, P0562, P0563, P0620
+  melding waarschuwing "{foutcode}: er is iets mis met de spanning van de accu of de dynamo. Zet onnodige verbruikers uit en laat de accu en de dynamo nakijken voor je ver rijdt."
+  log "{foutcode} gezien (laadsysteem), accu {afgerond(accu, 1)} V"

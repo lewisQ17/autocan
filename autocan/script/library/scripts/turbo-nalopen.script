@@ -1,0 +1,12 @@
+# beschrijving: Herinnert je er na stevig turbo-gebruik aan om de motor niet meteen af te zetten, maar even stationair te laten draaien.
+# categorie: motor_beschermen
+# moeilijkheid: gemiddeld
+# vereist: motor:turbo
+# let-op: Dit script rekent met turbodruk = inlaatdruk min luchtdruk, die AutoCAN zelf uitrekent. Zonder die twee waarden doet het niets.
+# bron: Gangbaar advies voor turbomotoren; sommige fabrikanten schrijven het voor, moderne motoren met watergekoelde turbo hebben het minder nodig: zie de handleiding.
+# bron: Eigen keuze: 80 kPa overdruk (0,8 bar) in de laatste 2 minuten telt als stevig turbo-gebruik; 30 seconden nalopen is een gangbare richtlijn.
+script "Turbo laten nalopen"
+verouderd na 15s
+
+als snelheid < 3 en toerental > 300 en max(turbodruk, 2m) > 80 gedurende 3s cooldown 10m
+  melding "Je gebruikte net veel turbodruk. Laat de motor nog ongeveer 30 seconden stationair draaien voor je hem uitzet, dat spaart de turbo."

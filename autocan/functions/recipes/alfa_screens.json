@@ -1,0 +1,368 @@
+{
+  "schema": 1,
+  "group": "alfa_screens",
+  "label": "Alfa Romeo Giulia/Stelvio: scherm en paneel",
+  "research": "docs/research/tune-screens.md (2026-12-16)",
+  "tool_nl": "Multiecuscan of AlfaOBD",
+  "hardware_nl": "",
+  "items": [
+    {
+      "requires_alignment": null,
+      "warnings_nl": [
+        "Of dit voor jouw modeljaar nodig is, is niet bevestigd: controleer het eerst met een telefoon en een kabel."
+      ],
+      "check_nl": "Sluit een telefoon met een kabel aan: verschijnt het CarPlay- of Android Auto-pictogram op het scherm?",
+      "id": "alfa_hu_wired_carplay_update",
+      "name_nl": "CarPlay en Android Auto met kabel: software-update bij de dealer",
+      "what_nl": "Volgens een winkelblog werken CarPlay en Android Auto op de Giulia en Stelvio alleen met een kabel. Bij vroege auto's uit 2018 zou een software-update van het scherm door de dealer, plus een USB-hub, nodig zijn.",
+      "category": "info",
+      "makes": [
+        "alfa_romeo"
+      ],
+      "models": [
+        "giulia",
+        "stelvio"
+      ],
+      "head_unit_family": [
+        "uconnect_onbekend"
+      ],
+      "reported_for": "Giulia en Stelvio 2018 tot 2024 (winkelblog uit 2025); vroege auto's uit 2018 (alleen een zoekfragment)",
+      "confidence": "onbevestigd",
+      "confidence_nl": "Eén winkelblog, een zwakke bron. Het stuk over de dealer-update en de USB-hub komt alleen uit een zoekfragment: de pagina zelf is daarvoor niet gelezen. Er is geen codering gevonden die dit aanzet. Voor een Giulia van modeljaar 2023 weten we niet of dit nog geldt.",
+      "sources": [
+        "https://cartechstudio.com/blogs/apple-carplay/alfa-romeo-giulia-apple-carplay"
+      ],
+      "hardware_needed": "Een USB-kabel van de telefoon. Bij vroege auto's volgens het zoekfragment ook een USB-hub (niet bevestigd).",
+      "tool": "Software-update door de dealer (met zijn eigen diagnoseprogramma wiTECH); geen codering bevestigd",
+      "risk": "laag",
+      "safety_relevant": false,
+      "apply_mode": "tool",
+      "steps_nl": [
+        "Vraag de dealer of de nieuwste software voor het scherm op jouw auto staat. Het is een fabrieksupdate, geen aanpassing van de instellingen.",
+        "AutoCAN schrijft hier niets: er is geen codering bevestigd waarmee je dit zelf aanzet."
+      ],
+      "why_not_autocan_nl": "Dit is een software-update van de fabrikant bij de dealer. Er is geen instelling die AutoCAN kan wijzigen."
+    },
+    {
+      "requires_alignment": null,
+      "warnings_nl": [
+        "Een adapter kan de AUX-ingang bezetten, zodat je die niet meer voor iets anders kunt gebruiken.",
+        "De lijst met auto's komt van de verkopers en is niet door AutoCAN of een derde gecontroleerd."
+      ],
+      "check_nl": "Na het aansluiten moet de telefoon zonder kabel verbinden; zo niet, dan past de adapter niet.",
+      "id": "alfa_hu_wireless_adapter",
+      "name_nl": "Draadloos CarPlay of Android Auto: adapter achteraf",
+      "what_nl": "Verkopers bieden een los kastje aan dat draadloos CarPlay of Android Auto toevoegt op de Giulia en Stelvio. Het wordt op de USB- of AUX-ingang aangesloten. Er is geen codering van de auto nodig en dus geen schrijfactie naar een computer in de auto.",
+      "category": "info",
+      "makes": [
+        "alfa_romeo"
+      ],
+      "models": [
+        "giulia",
+        "stelvio"
+      ],
+      "head_unit_family": [
+        "uconnect_onbekend"
+      ],
+      "reported_for": "Giulia en Stelvio 2017 tot 2020, schermen van 6,5 en 8,8 inch (volgens verkopers)",
+      "confidence": "onbevestigd",
+      "confidence_nl": "Alleen verkopers; geen onafhankelijke test. Een tweede pagina (carwiki.de) was niet te openen (403): alleen een zoekfragment dat zegt 'zonder coderen'. Voor modeljaar 2023 is er niets gevonden.",
+      "sources": [
+        "https://www.abt.com/ZZ-2-Wireless-CarPlay-and-Android-Auto-Interface-For-Select-Alfa-Romeo-Giulia-and-Stelvio-Vehicles-ITZALFAA/p/196901.html",
+        "https://carwiki.de/alfa-romeo-giulia-wireless-carplay"
+      ],
+      "hardware_needed": "Een draadloze CarPlay/Android Auto-adapter voor deze auto; het genoemde pakket (ITZ) vraagt een AUX-ingang.",
+      "tool": "Hardware-adapter (geen codering)",
+      "risk": "laag",
+      "safety_relevant": false,
+      "apply_mode": "tool",
+      "steps_nl": [
+        "Controleer bij de verkoper of de adapter past op jouw uitvoering en jouw modeljaar; vraag naar de verwerking van de AUX-ingang.",
+        "Sluit de adapter aan volgens zijn handleiding. AutoCAN schrijft hier niets."
+      ],
+      "why_not_autocan_nl": "Dit is een los apparaat. Er is niets in de auto dat AutoCAN hoeft te wijzigen."
+    },
+    {
+      "requires_alignment": null,
+      "warnings_nl": [
+        "Een mislukte uitlijning kan fouten geven in andere modules. Gemelde incidenten: een Tipo startte niet meer na een wijziging voor CarPlay (zoekfragment); de MES-uitlezing toont dan welke module of byte afwijkt.",
+        "Bewaar altijd eerst een volledige uitlezing van het configuratieblok en wijzig één ding per keer."
+      ],
+      "check_nl": "",
+      "id": "alfa_hu_carplay_config",
+      "name_nl": "CarPlay en Android Auto aanzetten via de instellingen van de auto (Giulia: onbekend)",
+      "what_nl": "Voor een ander Fiat-scherm (Uconnect 7, Abarth 595) is een werkwijze beschreven: een paar waarden in het configuratieblok van de auto uitbreiden en daarna de uitlijning doen. Voor de Giulia en Stelvio is alleen een forumbewering gevonden. De waarden voor deze auto zijn onbekend.",
+      "category": "info",
+      "makes": [
+        "alfa_romeo"
+      ],
+      "models": [
+        "giulia",
+        "stelvio"
+      ],
+      "head_unit_family": [
+        "uconnect_7",
+        "uconnect_onbekend"
+      ],
+      "reported_for": "Beschreven voor Uconnect 7 (Abarth 595). Voor Giulia/Stelvio 8,8 inch: een forumbewering in een zoekfragment, waarden afgekapt",
+      "confidence": "onbevestigd",
+      "confidence_nl": "De werkwijze voor Uconnect 7 staat op een forumpagina die is geopend, maar dat is een ander scherm en een andere auto. Voor de Giulia en Stelvio is er alleen een zoekfragment ('uitlijning van het configuratieblok, USB-poort wisselen, software via witech2, optie in ETM') zonder waarden. Waarden van de ene auto zijn niet voor een andere auto te gebruiken.",
+      "sources": [
+        "https://www.fiatforum.com/guides/enabling-carplay-androidauto-on-a-uconnect-7.933",
+        "https://giuliatech.com/t/multiecuscan-mes-settings-for-alfa-romeo-giulia-stelvio-popular-tweaks-list/80"
+      ],
+      "hardware_needed": "Onbekend voor deze auto. Een bedrade adapter voor de uitlijning, zoals bij elke wijziging in het configuratieblok.",
+      "tool": "Multiecuscan (MES) of AlfaOBD",
+      "risk": "hoog",
+      "safety_relevant": false,
+      "apply_mode": "none",
+      "steps_nl": [
+        "Onbekend: de waarden voor de Giulia en Stelvio staan niet in een bron. AutoCAN geeft hier geen stappen en schrijft niets."
+      ],
+      "refusal_nl": "AutoCAN schrijft hier niets: de waarden voor de Giulia en Stelvio zijn onbekend en een fout kan de remcomputer of carrosseriemodule storen."
+    },
+    {
+      "requires_alignment": null,
+      "warnings_nl": [
+        "Dit is een tip voor een andere auto (Abarth 500). Neem geen waarden over."
+      ],
+      "check_nl": "",
+      "id": "alfa_hu_units_in_radio",
+      "name_nl": "Eenheden (km of mijl, bar of psi): mogelijk een instelling in de radio",
+      "what_nl": "Bij Fiat- en Abarth-auto's met Uconnect staan veel instellingen in de radio en niet in het menu van het instrumentenpaneel. Of de eenheden op de Giulia en Stelvio ook zo werken is niet bevestigd en er is geen waarde gevonden.",
+      "category": "info",
+      "makes": [
+        "alfa_romeo"
+      ],
+      "models": [
+        "giulia",
+        "stelvio"
+      ],
+      "head_unit_family": [
+        "uconnect_onbekend"
+      ],
+      "reported_for": "Abarth 500 (zoekfragment van het Multiecuscan-forum); voor Giulia/Stelvio niet bevestigd",
+      "confidence": "onbevestigd",
+      "confidence_nl": "Alleen een zoekfragment over een andere auto (Abarth 500): het radiotype staat in de carrosseriecomputer en het instellingenmenu gaat van de radio naar het paneel. Er is geen bewijs dat de Giulia hetzelfde doet.",
+      "sources": [
+        "https://multiecuscan.net/forum/viewtopic.php?p=25084"
+      ],
+      "hardware_needed": "Onbekend.",
+      "tool": "Multiecuscan (MES)",
+      "risk": "middel",
+      "safety_relevant": false,
+      "apply_mode": "none",
+      "steps_nl": [
+        "Zoek de keuze voor eenheden eerst in het menu van de radio zelf; dat is geen codering en kan niets stukmaken.",
+        "Onbekend: of er ook een instelling in het configuratieblok bestaat. AutoCAN geeft hier geen waarden en schrijft niets."
+      ]
+    },
+    {
+      "requires_alignment": null,
+      "warnings_nl": [
+        "Het paneel van 7 inch (oudere jaren) heeft deze drie indelingen niet."
+      ],
+      "check_nl": "",
+      "id": "alfa_hu_cluster_layouts_123",
+      "name_nl": "Indelingen van het 12,3 inch paneel kiezen (Evolved, Relax, Heritage)",
+      "what_nl": "Alfa Romeo meldt voor de vernieuwde Giulia (modeljaar 2023) een digitaal paneel van 12,3 inch met drie indelingen: Evolved, Relax en Heritage. Je kiest die zelf in het eigen menu van de auto.",
+      "category": "info",
+      "makes": [
+        "alfa_romeo"
+      ],
+      "models": [
+        "giulia"
+      ],
+      "reported_for": "Giulia na de vernieuwing (modeljaar 2023) met het 12,3 inch paneel",
+      "confidence": "fabrikant",
+      "confidence_nl": "De fabrikant zelf (Alfa Romeo UK en het persbericht van Stellantis) noemt de drie indelingen. Een codeer-route is niet gevonden en is ook niet nodig. Of jouw auto het 12,3 inch paneel heeft (standaard of optie), is onbekend: kijk op de auto zelf.",
+      "sources": [
+        "https://www.alfaromeo.co.uk/models/giulia/features",
+        "https://www.media.stellantis.com/uk-en/alfa-romeo/press/the-new-alfa-romeo-giulia-and-stelvio"
+      ],
+      "hardware_needed": "Het 12,3 inch paneel (staat niet op elke auto; oudere jaren hebben een paneel van 7 inch zonder deze indelingen).",
+      "tool": "Het eigen menu van de auto (geen programma nodig)",
+      "risk": "laag",
+      "safety_relevant": false,
+      "apply_mode": "tool",
+      "steps_nl": [
+        "Open het menu van het instrumentenpaneel met de stuurknoppen en zoek de keuze voor de indeling. De exacte menunaam staat niet in onze bron: zie het instructieboekje van de auto."
+      ],
+      "why_not_autocan_nl": "Dit is een keuze in het menu van de auto zelf. AutoCAN hoeft en kan hier niets voor schrijven."
+    },
+    {
+      "requires_alignment": null,
+      "warnings_nl": [
+        "De waarden die het scherm en het sportlicht beinvloeden zijn niet duidelijk; verkeerde keuzes raken ook de stuurknoppen.",
+        "Niet overnemen voor de Giulia of Stelvio."
+      ],
+      "check_nl": "",
+      "id": "alfa_hu_fiat500_tft_layout",
+      "name_nl": "Fiat 500 en Abarth: indeling van het 7 inch paneel (alleen benoemd)",
+      "what_nl": "Op de Fiat 500 en Abarth kan de indeling van het 7 inch paneel (Lounge, Sport met turbodruk, Abarth) wisselen met één waarde in het configuratieblok. Het resultaat verschilt per auto en drie andere waarden raken ook scherm, sportlicht en stuurknoppen.",
+      "category": "info",
+      "makes": [
+        "fiat"
+      ],
+      "models": [
+        "500"
+      ],
+      "reported_for": "Fiat 500 en Abarth met een 7 inch paneel (forumdraad); niet voor de Giulia",
+      "confidence": "een_bron",
+      "confidence_nl": "Eén forumdraad (geopend). De schrijvers zeggen zelf dat het resultaat per auto wisselt en dat drie andere waarden ook de weergave, het sportlicht en de stuurknoppen raken, zonder dat duidelijk is hoe. Voor de Giulia is niets gevonden: niet overnemen.",
+      "sources": [
+        "https://www.fiatforum.com/threads/change-layout-of-tft-cluster.497945"
+      ],
+      "hardware_needed": "Bedrade adapter voor de uitlijning van het configuratieblok.",
+      "tool": "Multiecuscan (MES) of AlfaOBD",
+      "risk": "hoog",
+      "safety_relevant": false,
+      "apply_mode": "none",
+      "steps_nl": [
+        "Geen stappen: de bron is voor een andere auto, het resultaat is onvoorspelbaar en AutoCAN geeft geen waarden. Dit is alleen benoemd."
+      ]
+    },
+    {
+      "requires_alignment": null,
+      "warnings_nl": [
+        "Een Bluetooth-adapter in de diagnosepoort blijft aan de auto hangen; haal hem eruit als je langer parkeert of de accu laag is."
+      ],
+      "check_nl": "",
+      "id": "alfa_hu_extra_gauges_external",
+      "name_nl": "Extra meters (turbodruk, g-meter): een los scherm met Bluetooth",
+      "what_nl": "Via codering is geen extra pagina met prestatiegegevens gevonden. Wel bestaat een los open-source project (GiuliaTFT) dat motorgegevens toont op een ESP32-scherm via een Bluetooth-ELM-adapter. Het richt zich op de diesel (JTDm); welke gegevens het uitleest staat niet in de README.",
+      "category": "info",
+      "makes": [
+        "alfa_romeo"
+      ],
+      "models": [
+        "giulia",
+        "stelvio"
+      ],
+      "reported_for": "Giulia en Stelvio met dieselmotor (JTDm); voor een benzinemotor onbekend",
+      "confidence": "een_bron",
+      "confidence_nl": "Eén projectpagina op GitHub. Het project is gepubliceerd onder GPL-3.0 en sinds 2025-12-24 gearchiveerd (alleen lezen). AutoCAN heeft het niet uitgeprobeerd, en voor een benzinemotor (zoals de 2.0 GME) is niets bevestigd.",
+      "sources": [
+        "https://github.com/anegrin/GiuliaTFT"
+      ],
+      "hardware_needed": "Een ESP32-scherm en een Bluetooth-ELM-adapter in de diagnosepoort.",
+      "tool": "Los apparaat (open-source project GiuliaTFT, GPL-3.0)",
+      "risk": "laag",
+      "safety_relevant": false,
+      "apply_mode": "tool",
+      "steps_nl": [
+        "Lees de README van het project: het is gearchiveerd en wordt niet meer bijgewerkt.",
+        "Controleer of jouw motor ondersteund wordt; de README noemt vooral de diesel. AutoCAN schrijft hier niets en leest er niets voor uit."
+      ],
+      "why_not_autocan_nl": "Dit is een los apparaat en geen instelling in de auto. Het project is van een ander en door AutoCAN niet getest."
+    },
+    {
+      "requires_alignment": null,
+      "warnings_nl": [],
+      "check_nl": "",
+      "id": "alfa_hu_video_in_motion",
+      "name_nl": "Beeld op het Uconnect-scherm tijdens het rijden (niet aangeboden)",
+      "what_nl": "Voor het scherm van de Giulia en Stelvio is geen publieke route gevonden om beeld tijdens het rijden aan te zetten. De handleiding zegt dat functies van het aanraakscherm tijdens het rijden beperkt zijn voor je veiligheid.",
+      "category": "veiligheid",
+      "makes": [
+        "alfa_romeo"
+      ],
+      "models": [
+        "giulia",
+        "stelvio"
+      ],
+      "head_unit_family": [
+        "uconnect_onbekend"
+      ],
+      "reported_for": "Giulia (handleiding van de radio, 2017)",
+      "confidence": "een_bron",
+      "confidence_nl": "De handleiding van de fabrikant (Canada, 2017) noemt de beperking. Dat er geen publieke route bestaat is een afwezigheid van bronnen, geen bewijs. AutoCAN biedt het op Alfa niet aan, ook niet als er ooit een route zou blijken.",
+      "sources": [
+        "https://fcacanada.ca/owners/en/manuals/2017/2017E-Alfa_Romeo-Giulia-Radio-3rd.pdf"
+      ],
+      "hardware_needed": "Niet van toepassing.",
+      "tool": "Geen",
+      "risk": "hoog",
+      "safety_relevant": true,
+      "apply_mode": "none",
+      "steps_nl": [],
+      "safety_note_nl": "Beeld voor de bestuurder tijdens het rijden leidt af en is in veel landen verboden. Dit komt nooit voor een programma van buitenaf in aanmerking.",
+      "refusal_nl": "AutoCAN biedt dit niet aan voor Alfa Romeo: er is geen publieke route, en beeld tijdens het rijden leidt af. Het zit nooit in een profiel of een stap van een agent."
+    },
+    {
+      "requires_alignment": null,
+      "warnings_nl": [
+        "Het bulletin gaat over auto's voor Noord-Amerika. Gebruik het niet als instructie voor een Europese auto."
+      ],
+      "check_nl": "",
+      "id": "alfa_hu_firmware_version",
+      "name_nl": "Software van het scherm: versie nakijken en de dealer-update",
+      "what_nl": "De software van het hoofdscherm wordt bijgewerkt met een USB-stick. Een officieel fabrieksbulletin (TSB MC-10223593) beschrijft dat voor auto's voor Noord-Amerika die tot 2020-03-06 zijn gebouwd, met voor elke update een eigen lege USB-stick. AutoCAN kan hooguit de versie tonen.",
+      "category": "info",
+      "makes": [
+        "alfa_romeo"
+      ],
+      "models": [
+        "giulia",
+        "stelvio"
+      ],
+      "head_unit_family": [
+        "uconnect_onbekend"
+      ],
+      "reported_for": "Auto's voor Noord-Amerika, gebouwd tot 2020-03-06 (het fabrieksbulletin). Voor een Europese Giulia van 2023: onbekend",
+      "confidence": "een_bron",
+      "confidence_nl": "Het fabrieksbulletin (NHTSA) is een eigen bron van de fabrikant, maar het geldt voor een andere markt en een ander bouwjaar. Een forum (zoekfragment, niet geverifieerd) meldt dat de publieke download is gesloten. Voor jouw auto weten we niet welke route past.",
+      "sources": [
+        "https://static.nhtsa.gov/odi/tsbs/2020/MC-10223593-9999.pdf",
+        "https://forum.clubalfa.it/goto/post?id=1724867"
+      ],
+      "hardware_needed": "Een lege USB-stick per update (volgens het bulletin) of een dealerbezoek.",
+      "tool": "Het menu van de radio, of de dealer",
+      "risk": "laag",
+      "safety_relevant": false,
+      "apply_mode": "tool",
+      "steps_nl": [
+        "Lees de softwareversie van het scherm af in het menu van de radio en noteer die. De exacte plaats staat niet in onze bron: zie het instructieboekje.",
+        "Vraag de dealer welke versie voor jouw auto de nieuwste is en laat hem de update doen. Voer geen software van een onbekende bron in.",
+        "Als de eenheid dat toestaat, kan een gewone leesopdracht de versie tonen. AutoCAN schrijft nooit software naar het scherm."
+      ],
+      "why_not_autocan_nl": "AutoCAN past de software van het scherm niet aan. Je kunt hooguit de versie lezen; het bijwerken doet de dealer."
+    },
+    {
+      "requires_alignment": null,
+      "warnings_nl": [
+        "Het scherm kan er onbruikbaar van worden, en het raakt garantie en licentie van de fabrikant."
+      ],
+      "check_nl": "",
+      "id": "alfa_hu_firmware_modding_out_of_scope",
+      "name_nl": "Software van het scherm aanpassen of vrijmaken (niet ondersteund)",
+      "what_nl": "Voor het scherm van de Giulia en Stelvio (Harman, Panasonic of Marelli; de generatie is onbekend) is geen publieke methode gevonden om de software aan te passen. Er bestaat wel onderzoek naar andere generaties van Uconnect.",
+      "category": "methode",
+      "makes": [
+        "alfa_romeo"
+      ],
+      "models": [
+        "giulia",
+        "stelvio"
+      ],
+      "head_unit_family": [
+        "uconnect_onbekend"
+      ],
+      "reported_for": "Geen methode gevonden voor Giulia/Stelvio; verwant onderzoek betreft een Uconnect uit 2015",
+      "confidence": "onbevestigd",
+      "confidence_nl": "Dit is de afwezigheid van een bron, geen bewijs dat het niet kan. Een onderzoeksverslag van IOActive gaat over een Uconnect uit 2015 (de generatie is niet bevestigd) en zegt niets over deze auto.",
+      "sources": [
+        "https://www.ioactive.com/pdfs/IOActive_Remote_Car_Hacking.pdf"
+      ],
+      "hardware_needed": "Niet van toepassing.",
+      "tool": "Geen",
+      "risk": "hoog",
+      "safety_relevant": false,
+      "apply_mode": "none",
+      "steps_nl": [
+        "Geen stappen: AutoCAN doet dit niet."
+      ],
+      "refusal_nl": "AutoCAN past de software van het scherm niet aan: er is geen publieke methode, het scherm kan onbruikbaar worden en het is niet herhaalbaar voor anderen. Wel kan je de versie nakijken en de dealer-update laten doen."
+    }
+  ]
+}

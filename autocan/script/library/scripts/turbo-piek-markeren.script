@@ -1,0 +1,10 @@
+# beschrijving: Zet een markering in de opname als de turbo veel druk opbouwt, zodat je die plekken later makkelijk terugvindt.
+# categorie: track
+# moeilijkheid: gemiddeld
+# vereist: motor:turbo
+# let-op: De turbodruk is een AFGELEID signaal (inlaatdruk min luchtdruk) en werkt alleen als de auto die twee waarden doorgeeft. De grens van 50 kPa (ongeveer 0,5 bar) is een voorbeeld.
+# bron: AutoCAN afgeleid signaal 'turbodruk' (session/derived.py).
+script "Turbopiek markeren"
+
+als turbodruk > 50 gedurende 1s cooldown 30s
+  markeer "Turbodruk {afgerond(turbodruk)} kPa"

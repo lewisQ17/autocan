@@ -1,0 +1,23 @@
+# beschrijving: Telt tijdens een rit hoeveel van de tijd dat je rijdt de benzinemotor uit staat, en noteert het percentage aan het einde.
+# categorie: elektrisch
+# moeilijkheid: gevorderd
+# let-op: Telt alleen seconden waarin je harder dan 5 km/u rijdt. Het resultaat is een schatting: de teller telt ongeveer elke seconde.
+# bron: Een hybride die op de accu rijdt meldt bij OBD meestal toerental 0 (SAE J1979 PID 0C); of jouw auto dat ook zo doet, weet niemand tot je het probeert.
+# bron: De drempels in het script zijn eigen keuzes.
+script "Hoe vaak rijd je elektrisch?"
+verouderd na 5s
+
+bij start rit
+  zet rijden = 0
+  zet elektrisch = 0
+
+elke 1s
+  als bekend(rijden) en bekend(toerental) en snelheid > 5
+    zet rijden = rijden + 1
+    als toerental < 50
+      zet elektrisch = elektrisch + 1
+
+bij einde rit
+  als bekend(rijden) en rijden > 60
+    melding ok "Deze rit: {afgerond(elektrisch / rijden * 100)} % van de rijtijd met de benzinemotor uit."
+    log "Elektrisch deel van de rit: {afgerond(elektrisch / rijden * 100)} % van {afgerond(rijden / 60)} minuten rijden."

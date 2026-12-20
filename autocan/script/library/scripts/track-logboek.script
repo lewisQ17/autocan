@@ -1,0 +1,9 @@
+# beschrijving: Schrijft elke seconde de belangrijkste waarden in het logboek zolang je sneller dan 60 km/u rijdt.
+# categorie: track
+# moeilijkheid: gemiddeld
+# let-op: Het scriptlogboek houdt maar de laatste regels bij. Voor een volledige opname gebruik je de opnamefunctie van AutoCAN. Alleen voor circuit of afgesloten terrein.
+# bron: eigen keuze.
+script "Circuitlogboek elke seconde"
+
+zolang snelheid > 60 elke 1s
+  log "{afgerond(snelheid)} km/u, {afgerond(toerental)} tpm, gas {afgerond(gaspedaal)} %, koelvloeistof {afgerond(koelvloeistof)} °C"

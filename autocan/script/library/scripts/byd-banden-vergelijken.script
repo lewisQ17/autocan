@@ -1,0 +1,17 @@
+# beschrijving: Vergelijkt de snelheid van de vier wielen op een BYD en meldt als een wiel structureel sneller draait, een aanwijzing voor een zachte band.
+# categorie: merk
+# moeilijkheid: gevorderd
+# vereist: merk:byd
+# let-op: Het meet geen bandenspanning. Verschillende bandenmerken, slijtage of een noodwiel geven ook een verschil. Het script vergelijkt het gemiddelde over 5 minuten zodat bochten wegvallen.
+# let-op: Laad eerst de database byd_atto3 (CAN-monitor, tab DBC; of de agent-tool load_dbc) en zet de CAN-monitor aan: AutoCAN laadt hem niet vanzelf voor scripts.
+# bron: Principe van indirecte bandenspanningscontrole (Wikipedia 'Tire-pressure monitoring system'): een band met te weinig lucht heeft een iets kleinere omtrek en draait dus sneller. 1,5 procent verschil tussen het snelste en het langzaamste wiel over 5 minuten is een eigen keuze.
+# bron: Wielsnelheden uit byd_atto3.dbc, bericht WHEEL_SPEED: opendbc (MIT, https://github.com/commaai/opendbc), meegeleverd in AutoCAN: de signaalnaam en schaal komen uit dat bestand voor een VERWANTE auto; niet op een echte auto gecontroleerd.
+script "Banden vergelijken (BYD)"
+verouderd na 15s
+
+elke 5m
+  als snelheid > 50 en gem(snelheid, 5m) > 50
+    zet snelst = max(gem(dbc.WHEEL_SPEED.WHEELSPEED_FL, 5m), gem(dbc.WHEEL_SPEED.WHEELSPEED_FR, 5m), gem(dbc.WHEEL_SPEED.WHEELSPEED_BL, 5m), gem(dbc.WHEEL_SPEED.WHEELSPEED_BR, 5m))
+    zet traagst = min(gem(dbc.WHEEL_SPEED.WHEELSPEED_FL, 5m), gem(dbc.WHEEL_SPEED.WHEELSPEED_FR, 5m), gem(dbc.WHEEL_SPEED.WHEELSPEED_BL, 5m), gem(dbc.WHEEL_SPEED.WHEELSPEED_BR, 5m))
+    als traagst > 0 en snelst / traagst > 1.015
+      melding waarschuwing "Een wiel draait gemiddeld {afgerond((snelst / traagst - 1) * 100, 1)} % sneller dan het langzaamste. Controleer de bandenspanning van alle vier de banden."

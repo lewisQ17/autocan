@@ -1,0 +1,9 @@
+# EERST ONTDEKKEN: deze voorbeelden hebben de geleerde acties spiegels_omlaag en spiegels_terug nodig (Ontdekken, knop 'Dit was ik').
+# Zonder die acties worden ze geweigerd en gebeurt er niets aan de auto. Ook met geleerde acties geldt de snelheidslimiet.
+script "Spiegels omlaag bij achteruit"
+
+als achteruit en snelheid < 15
+  doe spiegels_omlaag
+  melding "Spiegels omlaag"
+anders
+  doe spiegels_terug

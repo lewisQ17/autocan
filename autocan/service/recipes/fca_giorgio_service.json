@@ -1,0 +1,2310 @@
+{
+ "schema": 2,
+ "group": "fca_giorgio_service",
+ "label": "Alfa Romeo Giulia/Stelvio (Giorgio): service en actuatoren",
+ "items": [
+  {
+   "id": "giorgio_bcm_lampen",
+   "kind": "actuator",
+   "category": "verlichting",
+   "name_nl": "Lampen testen",
+   "what_nl": "De bodycomputer zet de lampen kort aan, zodat je kunt zien of ze werken.",
+   "explain_nl": "Dit is een test van de lampen rond de auto. De computer van de auto stuurt ze even aan, jij kijkt of ze allemaal branden. Na vijf seconden geeft AutoCAN de besturing automatisch terug aan de auto. Voor jouw echte auto zijn de nummers nog niet bekend: neem de functie eerst eenmalig op via Leren.",
+   "makes": [
+    "alfa_romeo"
+   ],
+   "models": [
+    "giulia",
+    "stelvio"
+   ],
+   "platform": "giorgio",
+   "sim_only": false,
+   "module": {
+    "role": "bcm",
+    "names": [
+     "BCM",
+     "BODY"
+    ],
+    "tx_id": null,
+    "rx_id": null,
+    "extended": true,
+    "bus": 0
+   },
+   "critical": false,
+   "confidence": "onbevestigd",
+   "sources": [
+    "repo:docs/research/competitors.md"
+   ],
+   "security": {
+    "level": null,
+    "needs_key_file": false
+   },
+   "session": 3,
+   "preconditions": {
+    "speed_zero": true,
+    "engine": "maakt_niet_uit",
+    "battery_min_v": 12.0,
+    "wired": true,
+    "estop_off": true,
+    "extra_nl": []
+   },
+   "max_seconds": 30,
+   "params": [],
+   "steps": [
+    {
+     "id": "s1",
+     "type": "ask",
+     "text_nl": "Loop rond de auto of laat iemand kijken naar de lampen."
+    },
+    {
+     "id": "s2",
+     "type": "session",
+     "session": 3
+    },
+    {
+     "id": "s3",
+     "type": "io",
+     "did": null,
+     "control": "short_term_adjust",
+     "state": null,
+     "hold_s": 5,
+     "text_nl": "De lampen gaan 5 seconden aan."
+    },
+    {
+     "id": "s4",
+     "type": "io",
+     "did": null,
+     "control": "return_control",
+     "state": "",
+     "text_nl": "De auto neemt de lampen weer over."
+    }
+   ],
+   "verify": [
+    {
+     "type": "dtc_absent",
+     "codes": [],
+     "text_nl": "Er zijn geen nieuwe foutcodes bijgekomen."
+    }
+   ],
+   "on_stop": [],
+   "target_board_nl": [],
+   "learn_hint_nl": "Neem deze functie één keer op met je eigen toestel (AlfaOBD, Multiecuscan of wiTECH) via de meekijkkabel: Leren > Opnemen. AutoCAN maakt er dan een eigen recept van.",
+   "status": "leren_nodig",
+   "risk": "laag",
+   "warnings_nl": [
+    "De nummers (routine en gegevens) van deze functie zijn niet bewezen voor jouw auto. AutoCAN verzint ze niet."
+   ]
+  },
+  {
+   "id": "giorgio_ipc_meternaald",
+   "kind": "actuator",
+   "category": "comfort",
+   "name_nl": "Meternaald testen",
+   "what_nl": "De naald van de snelheidsmeter beweegt kort heen en weer.",
+   "explain_nl": "Het instrumentenpaneel laat de naald naar een vaste stand gaan. Zo zie je of de naald vrij beweegt. Daarna neemt de auto het weer over. Voor jouw echte auto zijn de nummers nog niet bekend: neem de functie eerst eenmalig op via Leren.",
+   "makes": [
+    "alfa_romeo"
+   ],
+   "models": [
+    "giulia",
+    "stelvio"
+   ],
+   "platform": "giorgio",
+   "sim_only": false,
+   "module": {
+    "role": "ipc",
+    "names": [
+     "IPC",
+     "CLUSTER"
+    ],
+    "tx_id": null,
+    "rx_id": null,
+    "extended": true,
+    "bus": 0
+   },
+   "critical": false,
+   "confidence": "onbevestigd",
+   "sources": [
+    "repo:docs/research/competitors.md"
+   ],
+   "security": {
+    "level": null,
+    "needs_key_file": false
+   },
+   "session": 3,
+   "preconditions": {
+    "speed_zero": true,
+    "engine": "maakt_niet_uit",
+    "battery_min_v": 12.0,
+    "wired": true,
+    "estop_off": true,
+    "extra_nl": []
+   },
+   "max_seconds": 30,
+   "params": [],
+   "steps": [
+    {
+     "id": "s1",
+     "type": "ask",
+     "text_nl": "Kijk naar de meters achter het stuur."
+    },
+    {
+     "id": "s2",
+     "type": "session",
+     "session": 3
+    },
+    {
+     "id": "s3",
+     "type": "io",
+     "did": null,
+     "control": "short_term_adjust",
+     "state": null,
+     "hold_s": 4,
+     "text_nl": "De naald gaat naar vol."
+    },
+    {
+     "id": "s4",
+     "type": "io",
+     "did": null,
+     "control": "return_control",
+     "state": "",
+     "text_nl": "De auto neemt de meter weer over."
+    }
+   ],
+   "verify": [
+    {
+     "type": "dtc_absent",
+     "codes": [],
+     "text_nl": "Er zijn geen nieuwe foutcodes bijgekomen."
+    }
+   ],
+   "on_stop": [],
+   "target_board_nl": [],
+   "learn_hint_nl": "Neem deze functie één keer op met je eigen toestel (AlfaOBD, Multiecuscan of wiTECH) via de meekijkkabel: Leren > Opnemen. AutoCAN maakt er dan een eigen recept van.",
+   "status": "leren_nodig",
+   "risk": "laag",
+   "warnings_nl": [
+    "De nummers (routine en gegevens) van deze functie zijn niet bewezen voor jouw auto. AutoCAN verzint ze niet."
+   ]
+  },
+  {
+   "id": "giorgio_ecm_ventilator",
+   "kind": "actuator",
+   "category": "motor",
+   "name_nl": "Koelventilator testen",
+   "what_nl": "De koelventilator draait kort op vol toerental.",
+   "explain_nl": "De motorcomputer zet de koelventilator even op volle snelheid. Je hoort of de ventilator draait en of hij niet raast of schuurt. Houd handen en kleding uit de buurt van de ventilator. Voor jouw echte auto zijn de nummers nog niet bekend: neem de functie eerst eenmalig op via Leren.",
+   "makes": [
+    "alfa_romeo"
+   ],
+   "models": [
+    "giulia",
+    "stelvio"
+   ],
+   "platform": "giorgio",
+   "sim_only": false,
+   "module": {
+    "role": "ecm",
+    "names": [
+     "ECM",
+     "ENGINE"
+    ],
+    "tx_id": null,
+    "rx_id": null,
+    "extended": true,
+    "bus": 0
+   },
+   "critical": true,
+   "confidence": "onbevestigd",
+   "sources": [
+    "repo:docs/research/competitors.md"
+   ],
+   "security": {
+    "level": null,
+    "needs_key_file": false
+   },
+   "session": 3,
+   "preconditions": {
+    "speed_zero": true,
+    "engine": "maakt_niet_uit",
+    "battery_min_v": 12.0,
+    "wired": true,
+    "estop_off": true,
+    "extra_nl": []
+   },
+   "max_seconds": 40,
+   "params": [],
+   "steps": [
+    {
+     "id": "s1",
+     "type": "ask",
+     "text_nl": "Zet de motorkap open of luister vanaf de zijkant. Houd handen weg van de ventilator."
+    },
+    {
+     "id": "s2",
+     "type": "session",
+     "session": 3
+    },
+    {
+     "id": "s3",
+     "type": "io",
+     "did": null,
+     "control": "short_term_adjust",
+     "state": null,
+     "hold_s": 6,
+     "text_nl": "De ventilator draait 6 seconden op vol vermogen."
+    },
+    {
+     "id": "s4",
+     "type": "io",
+     "did": null,
+     "control": "return_control",
+     "state": "",
+     "text_nl": "De motorcomputer neemt de ventilator weer over."
+    }
+   ],
+   "verify": [
+    {
+     "type": "dtc_absent",
+     "codes": [],
+     "text_nl": "Er zijn geen nieuwe foutcodes bijgekomen."
+    }
+   ],
+   "on_stop": [],
+   "target_board_nl": [],
+   "learn_hint_nl": "Neem deze functie één keer op met je eigen toestel (AlfaOBD, Multiecuscan of wiTECH) via de meekijkkabel: Leren > Opnemen. AutoCAN maakt er dan een eigen recept van.",
+   "status": "leren_nodig",
+   "risk": "middel",
+   "warnings_nl": [
+    "Houd handen, haar en kleding weg van de ventilator.",
+    "De nummers (routine en gegevens) van deze functie zijn niet bewezen voor jouw auto. AutoCAN verzint ze niet."
+   ]
+  },
+  {
+   "id": "giorgio_abs_pomp",
+   "kind": "actuator",
+   "category": "remmen",
+   "name_nl": "ABS-pomp testen",
+   "what_nl": "De pomp van het ABS-systeem draait kort.",
+   "explain_nl": "De rem-computer laat de pomp even draaien. Je hoort een zoemend geluid onder de motorkap. Dit test alleen of de pomp aanloopt. Het remsysteem wordt niet geopend. De test kan alleen als de auto stilstaat en de motor uit is. Voor jouw echte auto zijn de nummers nog niet bekend: neem de functie eerst eenmalig op via Leren.",
+   "makes": [
+    "alfa_romeo"
+   ],
+   "models": [
+    "giulia",
+    "stelvio"
+   ],
+   "platform": "giorgio",
+   "sim_only": false,
+   "module": {
+    "role": "abs",
+    "names": [
+     "ABS",
+     "ESC"
+    ],
+    "tx_id": null,
+    "rx_id": null,
+    "extended": true,
+    "bus": 0
+   },
+   "critical": true,
+   "confidence": "onbevestigd",
+   "sources": [
+    "repo:docs/research/competitors.md"
+   ],
+   "security": {
+    "level": null,
+    "needs_key_file": false
+   },
+   "session": 3,
+   "preconditions": {
+    "speed_zero": true,
+    "engine": "uit",
+    "battery_min_v": 12.0,
+    "wired": true,
+    "estop_off": true,
+    "extra_nl": [
+     "Handrem erop, voet niet op het rempedaal."
+    ]
+   },
+   "max_seconds": 40,
+   "params": [],
+   "steps": [
+    {
+     "id": "s1",
+     "type": "ask",
+     "text_nl": "Zet de auto stil met de handrem erop en de motor uit."
+    },
+    {
+     "id": "s2",
+     "type": "session",
+     "session": 3
+    },
+    {
+     "id": "s3",
+     "type": "io",
+     "did": null,
+     "control": "short_term_adjust",
+     "state": null,
+     "hold_s": 5,
+     "text_nl": "De pomp draait 5 seconden."
+    },
+    {
+     "id": "s4",
+     "type": "io",
+     "did": null,
+     "control": "return_control",
+     "state": "",
+     "text_nl": "De rem-computer neemt de pomp weer over."
+    }
+   ],
+   "verify": [
+    {
+     "type": "dtc_absent",
+     "codes": [],
+     "text_nl": "Er zijn geen nieuwe foutcodes bijgekomen."
+    }
+   ],
+   "on_stop": [],
+   "target_board_nl": [],
+   "learn_hint_nl": "Neem deze functie één keer op met je eigen toestel (AlfaOBD, Multiecuscan of wiTECH) via de meekijkkabel: Leren > Opnemen. AutoCAN maakt er dan een eigen recept van.",
+   "status": "leren_nodig",
+   "risk": "middel",
+   "warnings_nl": [
+    "De nummers (routine en gegevens) van deze functie zijn niet bewezen voor jouw auto. AutoCAN verzint ze niet."
+   ]
+  },
+  {
+   "id": "giorgio_epb_motor",
+   "kind": "actuator",
+   "category": "remmen",
+   "name_nl": "Parkeerremmotor testen",
+   "what_nl": "De motor van de elektrische parkeerrem beweegt kort.",
+   "explain_nl": "De computer van de parkeerrem laat de motor even bewegen, zodat je hoort dat hij werkt. De auto moet stilstaan en de motor moet uit zijn. Zet de auto veilig vast met de bak in P. Voor jouw echte auto zijn de nummers nog niet bekend: neem de functie eerst eenmalig op via Leren.",
+   "makes": [
+    "alfa_romeo"
+   ],
+   "models": [
+    "giulia",
+    "stelvio"
+   ],
+   "platform": "giorgio",
+   "sim_only": false,
+   "module": {
+    "role": "epb",
+    "names": [
+     "EPB",
+     "PARK BRAKE"
+    ],
+    "tx_id": null,
+    "rx_id": null,
+    "extended": true,
+    "bus": 0
+   },
+   "critical": true,
+   "confidence": "onbevestigd",
+   "sources": [
+    "repo:docs/research/competitors.md"
+   ],
+   "security": {
+    "level": null,
+    "needs_key_file": false
+   },
+   "session": 3,
+   "preconditions": {
+    "speed_zero": true,
+    "engine": "uit",
+    "battery_min_v": 12.0,
+    "wired": true,
+    "estop_off": true,
+    "extra_nl": [
+     "Bak in P, blokken tegen de wielen."
+    ]
+   },
+   "max_seconds": 40,
+   "params": [],
+   "steps": [
+    {
+     "id": "s1",
+     "type": "ask",
+     "text_nl": "Zet de bak in P en zet blokken tegen de wielen."
+    },
+    {
+     "id": "s2",
+     "type": "session",
+     "session": 3
+    },
+    {
+     "id": "s3",
+     "type": "io",
+     "did": null,
+     "control": "short_term_adjust",
+     "state": null,
+     "hold_s": 3,
+     "text_nl": "De parkeerremmotor beweegt 3 seconden."
+    },
+    {
+     "id": "s4",
+     "type": "io",
+     "did": null,
+     "control": "return_control",
+     "state": "",
+     "text_nl": "De computer neemt de motor weer over."
+    }
+   ],
+   "verify": [
+    {
+     "type": "dtc_absent",
+     "codes": [],
+     "text_nl": "Er zijn geen nieuwe foutcodes bijgekomen."
+    }
+   ],
+   "on_stop": [],
+   "target_board_nl": [],
+   "learn_hint_nl": "Neem deze functie één keer op met je eigen toestel (AlfaOBD, Multiecuscan of wiTECH) via de meekijkkabel: Leren > Opnemen. AutoCAN maakt er dan een eigen recept van.",
+   "status": "leren_nodig",
+   "risk": "hoog",
+   "warnings_nl": [
+    "De nummers (routine en gegevens) van deze functie zijn niet bewezen voor jouw auto. AutoCAN verzint ze niet."
+   ]
+  },
+  {
+   "id": "giorgio_ecm_injector_uit",
+   "kind": "actuator",
+   "category": "motor",
+   "name_nl": "Injector-uitschakeltest",
+   "what_nl": "De motorcomputer schakelt één cilinder kort uit en kijkt hoe de motor reageert.",
+   "explain_nl": "Je hoort of de motor schokt als één cilinder even niet werkt. Zo vind je een cilinder die niet goed meedoet. De motor moet draaien en de auto moet stilstaan. Na een paar seconden doet de cilinder weer mee. Voor jouw echte auto zijn de nummers nog niet bekend: neem de functie eerst eenmalig op via Leren.",
+   "makes": [
+    "alfa_romeo"
+   ],
+   "models": [
+    "giulia",
+    "stelvio"
+   ],
+   "platform": "giorgio",
+   "sim_only": false,
+   "module": {
+    "role": "ecm",
+    "names": [
+     "ECM",
+     "ENGINE"
+    ],
+    "tx_id": null,
+    "rx_id": null,
+    "extended": true,
+    "bus": 0
+   },
+   "critical": true,
+   "confidence": "onbevestigd",
+   "sources": [
+    "repo:docs/research/competitors.md"
+   ],
+   "security": {
+    "level": null,
+    "needs_key_file": false
+   },
+   "session": 3,
+   "preconditions": {
+    "speed_zero": true,
+    "engine": "draait",
+    "battery_min_v": 12.0,
+    "wired": true,
+    "estop_off": true,
+    "extra_nl": [
+     "Bak in P, handrem erop, motor draait."
+    ]
+   },
+   "max_seconds": 45,
+   "params": [
+    {
+     "name": "cilinder",
+     "label_nl": "Cilinder (01 tot en met 04)",
+     "type": "hex",
+     "pattern": "^0[1-4]$",
+     "default": "01"
+    }
+   ],
+   "steps": [
+    {
+     "id": "s1",
+     "type": "ask",
+     "text_nl": "Laat de motor stationair draaien met de bak in P en de handrem erop."
+    },
+    {
+     "id": "s2",
+     "type": "session",
+     "session": 3
+    },
+    {
+     "id": "s3",
+     "type": "io",
+     "did": null,
+     "control": "short_term_adjust",
+     "state": "param:cilinder",
+     "hold_s": 5,
+     "text_nl": "Eén cilinder gaat 5 seconden uit."
+    },
+    {
+     "id": "s4",
+     "type": "io",
+     "did": null,
+     "control": "return_control",
+     "state": "",
+     "text_nl": "De cilinder doet weer mee."
+    }
+   ],
+   "verify": [
+    {
+     "type": "dtc_absent",
+     "codes": [],
+     "text_nl": "Er zijn geen nieuwe foutcodes bijgekomen."
+    }
+   ],
+   "on_stop": [],
+   "target_board_nl": [],
+   "learn_hint_nl": "Neem deze functie één keer op met je eigen toestel (AlfaOBD, Multiecuscan of wiTECH) via de meekijkkabel: Leren > Opnemen. AutoCAN maakt er dan een eigen recept van.",
+   "status": "leren_nodig",
+   "risk": "hoog",
+   "warnings_nl": [
+    "De nummers (routine en gegevens) van deze functie zijn niet bewezen voor jouw auto. AutoCAN verzint ze niet."
+   ]
+  },
+  {
+   "id": "giorgio_ipc_service_reset",
+   "kind": "service",
+   "category": "olie",
+   "name_nl": "Service-interval resetten",
+   "what_nl": "Zet de teller tot het volgende onderhoud terug na een beurt.",
+   "explain_nl": "Na een olieverversing of beurt moet de auto weten dat het onderhoud gedaan is. Deze functie zet de teller terug op de beginwaarde. Doe dit alleen als het onderhoud echt gedaan is, anders verdwijnt de herinnering. Voor jouw echte auto zijn de nummers nog niet bekend: neem de functie eerst eenmalig op via Leren.",
+   "makes": [
+    "alfa_romeo"
+   ],
+   "models": [
+    "giulia",
+    "stelvio"
+   ],
+   "platform": "giorgio",
+   "sim_only": false,
+   "module": {
+    "role": "ipc",
+    "names": [
+     "IPC",
+     "CLUSTER"
+    ],
+    "tx_id": null,
+    "rx_id": null,
+    "extended": true,
+    "bus": 0
+   },
+   "critical": false,
+   "confidence": "onbevestigd",
+   "sources": [
+    "repo:docs/research/competitors.md"
+   ],
+   "security": {
+    "level": null,
+    "needs_key_file": false
+   },
+   "session": 3,
+   "preconditions": {
+    "speed_zero": true,
+    "engine": "maakt_niet_uit",
+    "battery_min_v": 12.0,
+    "wired": true,
+    "estop_off": true,
+    "extra_nl": []
+   },
+   "max_seconds": 60,
+   "params": [],
+   "steps": [
+    {
+     "id": "s1",
+     "type": "ask",
+     "text_nl": "Bevestig dat het onderhoud gedaan is. De teller wordt teruggezet."
+    },
+    {
+     "id": "s2",
+     "type": "session",
+     "session": 3
+    },
+    {
+     "id": "s3",
+     "type": "routine",
+     "op": "start",
+     "rid": null,
+     "data": "",
+     "expect": null,
+     "timeout_s": 10,
+     "text_nl": "De teller wordt teruggezet."
+    },
+    {
+     "id": "s4",
+     "type": "poll",
+     "routine": "result",
+     "rid": null,
+     "until_hex": null,
+     "every_s": 1,
+     "max_s": 20
+    }
+   ],
+   "verify": [
+    {
+     "type": "routine_result",
+     "rid": null,
+     "expect": null,
+     "text_nl": "De module meldt dat de reset gelukt is."
+    },
+    {
+     "type": "read_did",
+     "did": null,
+     "expect": null,
+     "text_nl": "De teller staat weer op de beginwaarde."
+    }
+   ],
+   "on_stop": [
+    {
+     "type": "routine",
+     "op": "stop",
+     "rid": null
+    }
+   ],
+   "target_board_nl": [],
+   "learn_hint_nl": "Neem deze functie één keer op met je eigen toestel (AlfaOBD, Multiecuscan of wiTECH) via de meekijkkabel: Leren > Opnemen. AutoCAN maakt er dan een eigen recept van.",
+   "status": "leren_nodig",
+   "risk": "laag",
+   "warnings_nl": [
+    "De nummers (routine en gegevens) van deze functie zijn niet bewezen voor jouw auto. AutoCAN verzint ze niet."
+   ]
+  },
+  {
+   "id": "giorgio_epb_service_open",
+   "kind": "service",
+   "category": "remmen",
+   "name_nl": "Parkeerrem openen voor remblokwissel",
+   "what_nl": "De klauwen van de elektrische parkeerrem gaan open, zodat je de remblokken kunt vervangen.",
+   "explain_nl": "Bij een elektrische parkeerrem mag je de blokken niet zomaar vervangen: de rem moet eerst in servicestand. Deze functie zet de rem in die stand. Als je klaar bent, zet je hem weer dicht met de bijbehorende functie. Voor jouw echte auto zijn de nummers nog niet bekend: neem de functie eerst eenmalig op via Leren.",
+   "makes": [
+    "alfa_romeo"
+   ],
+   "models": [
+    "giulia",
+    "stelvio"
+   ],
+   "platform": "giorgio",
+   "sim_only": false,
+   "module": {
+    "role": "epb",
+    "names": [
+     "EPB",
+     "PARK BRAKE"
+    ],
+    "tx_id": null,
+    "rx_id": null,
+    "extended": true,
+    "bus": 0
+   },
+   "critical": true,
+   "confidence": "onbevestigd",
+   "sources": [
+    "repo:docs/research/competitors.md"
+   ],
+   "security": {
+    "level": null,
+    "needs_key_file": false
+   },
+   "session": 3,
+   "preconditions": {
+    "speed_zero": true,
+    "engine": "uit",
+    "battery_min_v": 12.0,
+    "wired": true,
+    "estop_off": true,
+    "extra_nl": [
+     "Bak in P, blokken tegen de wielen."
+    ]
+   },
+   "max_seconds": 120,
+   "params": [],
+   "steps": [
+    {
+     "id": "s1",
+     "type": "ask",
+     "text_nl": "Zet de bak in P, zet blokken tegen de wielen en laat de parkeerrem los."
+    },
+    {
+     "id": "s2",
+     "type": "session",
+     "session": 3
+    },
+    {
+     "id": "s3",
+     "type": "routine",
+     "op": "start",
+     "rid": null,
+     "data": "",
+     "expect": null,
+     "timeout_s": 10,
+     "text_nl": "De klauwen gaan open."
+    },
+    {
+     "id": "s4",
+     "type": "poll",
+     "routine": "result",
+     "rid": null,
+     "until_hex": null,
+     "every_s": 1,
+     "max_s": 30,
+     "text_nl": "Wacht tot de rem open is."
+    }
+   ],
+   "verify": [
+    {
+     "type": "routine_result",
+     "rid": null,
+     "expect": null,
+     "text_nl": "De module meldt: servicemodus open."
+    },
+    {
+     "type": "read_did",
+     "did": null,
+     "expect": null,
+     "text_nl": "De rem staat in servicestand."
+    }
+   ],
+   "on_stop": [
+    {
+     "type": "routine",
+     "op": "stop",
+     "rid": null
+    }
+   ],
+   "target_board_nl": [],
+   "learn_hint_nl": "Neem deze functie één keer op met je eigen toestel (AlfaOBD, Multiecuscan of wiTECH) via de meekijkkabel: Leren > Opnemen. AutoCAN maakt er dan een eigen recept van.",
+   "status": "leren_nodig",
+   "risk": "hoog",
+   "warnings_nl": [
+    "De nummers (routine en gegevens) van deze functie zijn niet bewezen voor jouw auto. AutoCAN verzint ze niet."
+   ]
+  },
+  {
+   "id": "giorgio_epb_service_dicht",
+   "kind": "service",
+   "category": "remmen",
+   "name_nl": "Parkeerrem sluiten na remblokwissel",
+   "what_nl": "De klauwen van de parkeerrem gaan weer dicht en de rem werkt weer normaal.",
+   "explain_nl": "Na het vervangen van de remblokken moet de rem uit de servicestand. Deze functie sluit de klauwen en zet de rem weer in gebruik. Rij pas weg als de rem weer normaal werkt. Voor jouw echte auto zijn de nummers nog niet bekend: neem de functie eerst eenmalig op via Leren.",
+   "makes": [
+    "alfa_romeo"
+   ],
+   "models": [
+    "giulia",
+    "stelvio"
+   ],
+   "platform": "giorgio",
+   "sim_only": false,
+   "module": {
+    "role": "epb",
+    "names": [
+     "EPB",
+     "PARK BRAKE"
+    ],
+    "tx_id": null,
+    "rx_id": null,
+    "extended": true,
+    "bus": 0
+   },
+   "critical": true,
+   "confidence": "onbevestigd",
+   "sources": [
+    "repo:docs/research/competitors.md"
+   ],
+   "security": {
+    "level": null,
+    "needs_key_file": false
+   },
+   "session": 3,
+   "preconditions": {
+    "speed_zero": true,
+    "engine": "uit",
+    "battery_min_v": 12.0,
+    "wired": true,
+    "estop_off": true,
+    "extra_nl": []
+   },
+   "max_seconds": 120,
+   "params": [],
+   "steps": [
+    {
+     "id": "s1",
+     "type": "ask",
+     "text_nl": "Controleer dat de nieuwe remblokken er goed in zitten."
+    },
+    {
+     "id": "s2",
+     "type": "session",
+     "session": 3
+    },
+    {
+     "id": "s3",
+     "type": "routine",
+     "op": "start",
+     "rid": null,
+     "data": "",
+     "expect": null,
+     "timeout_s": 10,
+     "text_nl": "De klauwen sluiten."
+    },
+    {
+     "id": "s4",
+     "type": "poll",
+     "routine": "result",
+     "rid": null,
+     "until_hex": null,
+     "every_s": 1,
+     "max_s": 30,
+     "text_nl": "Wacht tot de rem dicht is."
+    }
+   ],
+   "verify": [
+    {
+     "type": "routine_result",
+     "rid": null,
+     "expect": null,
+     "text_nl": "De module meldt: servicemodus gesloten."
+    },
+    {
+     "type": "read_did",
+     "did": null,
+     "expect": null,
+     "text_nl": "De rem staat weer normaal."
+    }
+   ],
+   "on_stop": [
+    {
+     "type": "routine",
+     "op": "stop",
+     "rid": null
+    }
+   ],
+   "target_board_nl": [],
+   "learn_hint_nl": "Neem deze functie één keer op met je eigen toestel (AlfaOBD, Multiecuscan of wiTECH) via de meekijkkabel: Leren > Opnemen. AutoCAN maakt er dan een eigen recept van.",
+   "status": "leren_nodig",
+   "risk": "hoog",
+   "warnings_nl": [
+    "De nummers (routine en gegevens) van deze functie zijn niet bewezen voor jouw auto. AutoCAN verzint ze niet."
+   ]
+  },
+  {
+   "id": "giorgio_eps_stuurhoek_kalibreren",
+   "kind": "service",
+   "category": "stuur",
+   "name_nl": "Stuurhoeksensor kalibreren",
+   "what_nl": "De auto leert opnieuw welke stand van het stuur 'rechtdoor' is.",
+   "explain_nl": "Na een wielinstelling of reparatie aan het stuur moet de auto weten wanneer het stuur recht staat. Zet de wielen precies recht en laat de motor draaien. Staan de wielen scheef, dan meldt de module dat het niet gelukt is. Voor jouw echte auto zijn de nummers nog niet bekend: neem de functie eerst eenmalig op via Leren.",
+   "makes": [
+    "alfa_romeo"
+   ],
+   "models": [
+    "giulia",
+    "stelvio"
+   ],
+   "platform": "giorgio",
+   "sim_only": false,
+   "module": {
+    "role": "eps",
+    "names": [
+     "EPS",
+     "STEERING"
+    ],
+    "tx_id": null,
+    "rx_id": null,
+    "extended": true,
+    "bus": 0
+   },
+   "critical": true,
+   "confidence": "onbevestigd",
+   "sources": [
+    "repo:docs/research/competitors.md"
+   ],
+   "security": {
+    "level": null,
+    "needs_key_file": false
+   },
+   "session": 3,
+   "preconditions": {
+    "speed_zero": true,
+    "engine": "draait",
+    "battery_min_v": 12.0,
+    "wired": true,
+    "estop_off": true,
+    "extra_nl": [
+     "Wielen recht vooruit, motor draait."
+    ]
+   },
+   "max_seconds": 90,
+   "params": [],
+   "steps": [
+    {
+     "id": "s1",
+     "type": "ask",
+     "text_nl": "Zet de wielen recht vooruit, laat de motor draaien en de auto stilstaan."
+    },
+    {
+     "id": "s2",
+     "type": "session",
+     "session": 3
+    },
+    {
+     "id": "s3",
+     "type": "routine",
+     "op": "start",
+     "rid": null,
+     "data": "",
+     "expect": null,
+     "timeout_s": 10,
+     "text_nl": "De kalibratie loopt."
+    },
+    {
+     "id": "s4",
+     "type": "poll",
+     "routine": "result",
+     "rid": null,
+     "until_hex": null,
+     "every_s": 1,
+     "max_s": 30
+    }
+   ],
+   "verify": [
+    {
+     "type": "routine_result",
+     "rid": null,
+     "expect": null,
+     "text_nl": "De module meldt dat de kalibratie gelukt is."
+    },
+    {
+     "type": "read_did",
+     "did": null,
+     "expect": null,
+     "text_nl": "De stuurhoek is geleerd."
+    }
+   ],
+   "on_stop": [
+    {
+     "type": "routine",
+     "op": "stop",
+     "rid": null
+    }
+   ],
+   "target_board_nl": [],
+   "learn_hint_nl": "Neem deze functie één keer op met je eigen toestel (AlfaOBD, Multiecuscan of wiTECH) via de meekijkkabel: Leren > Opnemen. AutoCAN maakt er dan een eigen recept van.",
+   "status": "leren_nodig",
+   "risk": "middel",
+   "warnings_nl": [
+    "De nummers (routine en gegevens) van deze functie zijn niet bewezen voor jouw auto. AutoCAN verzint ze niet."
+   ]
+  },
+  {
+   "id": "giorgio_ecm_gasklep_adaptatie",
+   "kind": "service",
+   "category": "motor",
+   "name_nl": "Gasklep-adaptatie",
+   "what_nl": "De motorcomputer leert de stand van de gasklep opnieuw aan.",
+   "explain_nl": "Na het reinigen of vervangen van de gasklep moet de computer de uiterste standen opnieuw leren. Contact aan, motor uit. Dit duurt een paar seconden. Voor jouw echte auto zijn de nummers nog niet bekend: neem de functie eerst eenmalig op via Leren.",
+   "makes": [
+    "alfa_romeo"
+   ],
+   "models": [
+    "giulia",
+    "stelvio"
+   ],
+   "platform": "giorgio",
+   "sim_only": false,
+   "module": {
+    "role": "ecm",
+    "names": [
+     "ECM",
+     "ENGINE"
+    ],
+    "tx_id": null,
+    "rx_id": null,
+    "extended": true,
+    "bus": 0
+   },
+   "critical": true,
+   "confidence": "onbevestigd",
+   "sources": [
+    "repo:docs/research/competitors.md"
+   ],
+   "security": {
+    "level": null,
+    "needs_key_file": false
+   },
+   "session": 3,
+   "preconditions": {
+    "speed_zero": true,
+    "engine": "uit",
+    "battery_min_v": 12.0,
+    "wired": true,
+    "estop_off": true,
+    "extra_nl": []
+   },
+   "max_seconds": 90,
+   "params": [],
+   "steps": [
+    {
+     "id": "s1",
+     "type": "ask",
+     "text_nl": "Zet het contact aan met de motor uit."
+    },
+    {
+     "id": "s2",
+     "type": "session",
+     "session": 3
+    },
+    {
+     "id": "s3",
+     "type": "routine",
+     "op": "start",
+     "rid": null,
+     "data": "",
+     "expect": null,
+     "timeout_s": 10,
+     "text_nl": "De computer leert de gasklep aan."
+    },
+    {
+     "id": "s4",
+     "type": "poll",
+     "routine": "result",
+     "rid": null,
+     "until_hex": null,
+     "every_s": 1,
+     "max_s": 30
+    }
+   ],
+   "verify": [
+    {
+     "type": "routine_result",
+     "rid": null,
+     "expect": null,
+     "text_nl": "De module meldt dat de adaptatie klaar is."
+    },
+    {
+     "type": "read_did",
+     "did": null,
+     "expect": null,
+     "text_nl": "De gasklep is geleerd."
+    }
+   ],
+   "on_stop": [
+    {
+     "type": "routine",
+     "op": "stop",
+     "rid": null
+    }
+   ],
+   "target_board_nl": [],
+   "learn_hint_nl": "Neem deze functie één keer op met je eigen toestel (AlfaOBD, Multiecuscan of wiTECH) via de meekijkkabel: Leren > Opnemen. AutoCAN maakt er dan een eigen recept van.",
+   "status": "leren_nodig",
+   "risk": "middel",
+   "warnings_nl": [
+    "De nummers (routine en gegevens) van deze functie zijn niet bewezen voor jouw auto. AutoCAN verzint ze niet."
+   ]
+  },
+  {
+   "id": "giorgio_bcm_accu_registreren",
+   "kind": "service",
+   "category": "accu",
+   "name_nl": "Nieuwe accu registreren",
+   "what_nl": "De auto krijgt de gegevens van de nieuwe accu, zodat het laadsysteem er goed mee omgaat.",
+   "explain_nl": "Een nieuwe accu moet bij de auto bekend gemaakt worden: hoe groot hij is en welk type. Anders laadt de auto hem verkeerd en gaat hij sneller stuk. AutoCAN maakt eerst een back-up van de oude gegevens en leest de nieuwe waarde terug ter controle. Voor jouw echte auto zijn de nummers nog niet bekend: neem de functie eerst eenmalig op via Leren.",
+   "makes": [
+    "alfa_romeo"
+   ],
+   "models": [
+    "giulia",
+    "stelvio"
+   ],
+   "platform": "giorgio",
+   "sim_only": false,
+   "module": {
+    "role": "bcm",
+    "names": [
+     "BCM",
+     "BODY"
+    ],
+    "tx_id": null,
+    "rx_id": null,
+    "extended": true,
+    "bus": 0
+   },
+   "critical": false,
+   "confidence": "onbevestigd",
+   "sources": [
+    "repo:docs/research/competitors.md"
+   ],
+   "security": {
+    "level": null,
+    "needs_key_file": false
+   },
+   "session": 3,
+   "preconditions": {
+    "speed_zero": true,
+    "engine": "maakt_niet_uit",
+    "battery_min_v": 12.0,
+    "wired": true,
+    "estop_off": true,
+    "extra_nl": []
+   },
+   "max_seconds": 60,
+   "params": [
+    {
+     "name": "accu_hex",
+     "label_nl": "Accugegevens: capaciteit in Ah (4 cijfers) + type (2 cijfers), bijvoorbeeld 004601 voor 70 Ah type 1",
+     "type": "hex",
+     "pattern": "^[0-9A-F]{6}$",
+     "default": "004601"
+    }
+   ],
+   "steps": [
+    {
+     "id": "s1",
+     "type": "ask",
+     "text_nl": "Controleer capaciteit en type op de sticker van de nieuwe accu."
+    },
+    {
+     "id": "s2",
+     "type": "session",
+     "session": 3
+    },
+    {
+     "id": "s3",
+     "type": "write",
+     "did": null,
+     "data": "param:accu_hex",
+     "backup": true,
+     "text_nl": "De accugegevens worden opgeslagen."
+    }
+   ],
+   "verify": [
+    {
+     "type": "read_did",
+     "did": null,
+     "expect": "param:accu_hex",
+     "text_nl": "De opgeslagen accugegevens zijn gelijk aan wat je invulde."
+    }
+   ],
+   "on_stop": [],
+   "target_board_nl": [],
+   "learn_hint_nl": "Neem deze functie één keer op met je eigen toestel (AlfaOBD, Multiecuscan of wiTECH) via de meekijkkabel: Leren > Opnemen. AutoCAN maakt er dan een eigen recept van.",
+   "status": "leren_nodig",
+   "risk": "laag",
+   "warnings_nl": [
+    "De nummers (routine en gegevens) van deze functie zijn niet bewezen voor jouw auto. AutoCAN verzint ze niet."
+   ]
+  },
+  {
+   "id": "giorgio_ecm_roetfilter_regeneratie",
+   "kind": "service",
+   "category": "uitlaat",
+   "name_nl": "Roetfilter geforceerd regenereren",
+   "what_nl": "De motor brandt het opgehoopte roet op. Dit is onderhoud: het roetfilter blijft gewoon in de auto.",
+   "explain_nl": "Een roetfilter vangt roet op en loopt langzaam vol. Normaal brandt de auto dat zelf weg tijdens het rijden. Deze functie start dat opbranden op de plaats, als de auto lang korte ritten maakte. De motor wordt heet en draait harder: zet de auto buiten en niet op droog gras. Het filter blijft werken zoals het hoort. Voor jouw echte auto zijn de nummers nog niet bekend: neem de functie eerst eenmalig op via Leren.",
+   "makes": [
+    "alfa_romeo"
+   ],
+   "models": [
+    "giulia",
+    "stelvio"
+   ],
+   "platform": "giorgio",
+   "sim_only": false,
+   "module": {
+    "role": "ecm",
+    "names": [
+     "ECM",
+     "ENGINE"
+    ],
+    "tx_id": null,
+    "rx_id": null,
+    "extended": true,
+    "bus": 0
+   },
+   "critical": true,
+   "confidence": "onbevestigd",
+   "sources": [
+    "repo:docs/research/competitors.md"
+   ],
+   "security": {
+    "level": null,
+    "needs_key_file": false
+   },
+   "session": 3,
+   "preconditions": {
+    "speed_zero": true,
+    "engine": "draait",
+    "battery_min_v": 12.0,
+    "wired": true,
+    "estop_off": true,
+    "extra_nl": [
+     "Alleen voor diesel. Buiten, bak in P, handrem erop."
+    ]
+   },
+   "max_seconds": 600,
+   "params": [],
+   "steps": [
+    {
+     "id": "s1",
+     "type": "ask",
+     "text_nl": "Zet de auto buiten, bak in P, handrem erop. De uitlaat wordt heet."
+    },
+    {
+     "id": "s2",
+     "type": "session",
+     "session": 3
+    },
+    {
+     "id": "s3",
+     "type": "routine",
+     "op": "start",
+     "rid": null,
+     "data": "",
+     "expect": null,
+     "timeout_s": 10,
+     "text_nl": "De regeneratie start."
+    },
+    {
+     "id": "s4",
+     "type": "poll",
+     "routine": "result",
+     "rid": null,
+     "until_hex": null,
+     "every_s": 2,
+     "max_s": 500,
+     "text_nl": "De motor brandt het filter schoon. Dit kan lang duren."
+    }
+   ],
+   "verify": [
+    {
+     "type": "routine_result",
+     "rid": null,
+     "expect": null,
+     "text_nl": "De module meldt dat de regeneratie klaar is."
+    },
+    {
+     "type": "read_did",
+     "did": null,
+     "expect": null,
+     "text_nl": "Het roetpercentage is gedaald."
+    }
+   ],
+   "on_stop": [
+    {
+     "type": "routine",
+     "op": "stop",
+     "rid": null
+    }
+   ],
+   "target_board_nl": [],
+   "learn_hint_nl": "Neem deze functie één keer op met je eigen toestel (AlfaOBD, Multiecuscan of wiTECH) via de meekijkkabel: Leren > Opnemen. AutoCAN maakt er dan een eigen recept van.",
+   "status": "leren_nodig",
+   "risk": "hoog",
+   "warnings_nl": [
+    "De uitlaat wordt zeer heet.",
+    "De nummers (routine en gegevens) van deze functie zijn niet bewezen voor jouw auto. AutoCAN verzint ze niet."
+   ],
+   "diesel_only": true
+  },
+  {
+   "id": "giorgio_ecm_injectorcodes",
+   "kind": "service",
+   "category": "motor",
+   "name_nl": "Injectorcodes invoeren",
+   "what_nl": "Na het vervangen van een injector voer je de code in die op de injector staat.",
+   "explain_nl": "Elke injector heeft een eigen code, gedrukt op het onderdeel. De motorcomputer gebruikt die code om precies te doseren. Vul de codes van alle vier de injectoren in. AutoCAN maakt een back-up en leest elke code terug. Voor jouw echte auto zijn de nummers nog niet bekend: neem de functie eerst eenmalig op via Leren.",
+   "makes": [
+    "alfa_romeo"
+   ],
+   "models": [
+    "giulia",
+    "stelvio"
+   ],
+   "platform": "giorgio",
+   "sim_only": false,
+   "module": {
+    "role": "ecm",
+    "names": [
+     "ECM",
+     "ENGINE"
+    ],
+    "tx_id": null,
+    "rx_id": null,
+    "extended": true,
+    "bus": 0
+   },
+   "critical": true,
+   "confidence": "onbevestigd",
+   "sources": [
+    "repo:docs/research/competitors.md"
+   ],
+   "security": {
+    "level": null,
+    "needs_key_file": false
+   },
+   "session": 3,
+   "preconditions": {
+    "speed_zero": true,
+    "engine": "uit",
+    "battery_min_v": 12.0,
+    "wired": true,
+    "estop_off": true,
+    "extra_nl": [
+     "Alleen diesel. Motor uit."
+    ]
+   },
+   "max_seconds": 120,
+   "params": [
+    {
+     "name": "code_1",
+     "label_nl": "Code injector 1 (14 tekens, 0-9 en A-F)",
+     "type": "hex",
+     "pattern": "^[0-9A-F]{14}$"
+    },
+    {
+     "name": "code_2",
+     "label_nl": "Code injector 2 (14 tekens, 0-9 en A-F)",
+     "type": "hex",
+     "pattern": "^[0-9A-F]{14}$"
+    },
+    {
+     "name": "code_3",
+     "label_nl": "Code injector 3 (14 tekens, 0-9 en A-F)",
+     "type": "hex",
+     "pattern": "^[0-9A-F]{14}$"
+    },
+    {
+     "name": "code_4",
+     "label_nl": "Code injector 4 (14 tekens, 0-9 en A-F)",
+     "type": "hex",
+     "pattern": "^[0-9A-F]{14}$"
+    }
+   ],
+   "steps": [
+    {
+     "id": "s1",
+     "type": "ask",
+     "text_nl": "Lees de 14-tekens-code van elke injector af. Contact aan, motor uit."
+    },
+    {
+     "id": "s2",
+     "type": "session",
+     "session": 3
+    },
+    {
+     "id": "s3",
+     "type": "write",
+     "did": null,
+     "data": "param:code_1",
+     "backup": true,
+     "text_nl": "Code injector 1 opslaan."
+    },
+    {
+     "id": "s4",
+     "type": "write",
+     "did": null,
+     "data": "param:code_2",
+     "backup": true,
+     "text_nl": "Code injector 2 opslaan."
+    },
+    {
+     "id": "s5",
+     "type": "write",
+     "did": null,
+     "data": "param:code_3",
+     "backup": true,
+     "text_nl": "Code injector 3 opslaan."
+    },
+    {
+     "id": "s6",
+     "type": "write",
+     "did": null,
+     "data": "param:code_4",
+     "backup": true,
+     "text_nl": "Code injector 4 opslaan."
+    }
+   ],
+   "verify": [
+    {
+     "type": "read_did",
+     "did": null,
+     "expect": "param:code_1",
+     "text_nl": "Code 1 staat goed."
+    },
+    {
+     "type": "read_did",
+     "did": null,
+     "expect": "param:code_2",
+     "text_nl": "Code 2 staat goed."
+    },
+    {
+     "type": "read_did",
+     "did": null,
+     "expect": "param:code_3",
+     "text_nl": "Code 3 staat goed."
+    },
+    {
+     "type": "read_did",
+     "did": null,
+     "expect": "param:code_4",
+     "text_nl": "Code 4 staat goed."
+    }
+   ],
+   "on_stop": [],
+   "target_board_nl": [],
+   "learn_hint_nl": "Neem deze functie één keer op met je eigen toestel (AlfaOBD, Multiecuscan of wiTECH) via de meekijkkabel: Leren > Opnemen. AutoCAN maakt er dan een eigen recept van.",
+   "status": "leren_nodig",
+   "risk": "hoog",
+   "warnings_nl": [
+    "De nummers (routine en gegevens) van deze functie zijn niet bewezen voor jouw auto. AutoCAN verzint ze niet."
+   ],
+   "diesel_only": true
+  },
+  {
+   "id": "giorgio_abs_ontluchten",
+   "kind": "service",
+   "category": "remmen",
+   "name_nl": "ABS ontluchten",
+   "what_nl": "De ABS-pomp helpt om de lucht uit alle remleidingen te krijgen.",
+   "explain_nl": "Na een reparatie aan het remsysteem zit er lucht in de leidingen. Die moet eruit, ook in de ABS-pomp. Je gaat wiel voor wiel: de computer laat de pomp draaien, jij ontluchtst het wiel. Vul de remvloeistof bij tussen elk wiel. Voor jouw echte auto zijn de nummers nog niet bekend: neem de functie eerst eenmalig op via Leren.",
+   "makes": [
+    "alfa_romeo"
+   ],
+   "models": [
+    "giulia",
+    "stelvio"
+   ],
+   "platform": "giorgio",
+   "sim_only": false,
+   "module": {
+    "role": "abs",
+    "names": [
+     "ABS",
+     "ESC"
+    ],
+    "tx_id": null,
+    "rx_id": null,
+    "extended": true,
+    "bus": 0
+   },
+   "critical": true,
+   "confidence": "onbevestigd",
+   "sources": [
+    "repo:docs/research/competitors.md"
+   ],
+   "security": {
+    "level": null,
+    "needs_key_file": false
+   },
+   "session": 3,
+   "preconditions": {
+    "speed_zero": true,
+    "engine": "uit",
+    "battery_min_v": 12.0,
+    "wired": true,
+    "estop_off": true,
+    "extra_nl": [
+     "Auto stil, motor uit, genoeg remvloeistof."
+    ]
+   },
+   "max_seconds": 300,
+   "params": [],
+   "steps": [
+    {
+     "id": "s1",
+     "type": "ask",
+     "text_nl": "Vul het remvloeistofreservoir bij tot MAX. Zet de auto stil, motor uit."
+    },
+    {
+     "id": "s2",
+     "type": "session",
+     "session": 3
+    },
+    {
+     "id": "s3",
+     "type": "ask",
+     "text_nl": "Sluit de ontluchtslang aan op linksvoor en open de ontluchtnippel. Zeg 'ok' als je klaar bent."
+    },
+    {
+     "id": "s4",
+     "type": "routine",
+     "op": "start",
+     "rid": null,
+     "data": "",
+     "expect": null,
+     "timeout_s": 10,
+     "text_nl": "De pomp ontlucht linksvoor."
+    },
+    {
+     "id": "s5",
+     "type": "poll",
+     "routine": "result",
+     "rid": null,
+     "until_hex": null,
+     "every_s": 1,
+     "max_s": 30
+    },
+    {
+     "id": "s6",
+     "type": "ask",
+     "text_nl": "Sluit de ontluchtslang aan op rechtsvoor en open de ontluchtnippel. Zeg 'ok' als je klaar bent."
+    },
+    {
+     "id": "s7",
+     "type": "routine",
+     "op": "start",
+     "rid": null,
+     "data": "",
+     "expect": null,
+     "timeout_s": 10,
+     "text_nl": "De pomp ontlucht rechtsvoor."
+    },
+    {
+     "id": "s8",
+     "type": "poll",
+     "routine": "result",
+     "rid": null,
+     "until_hex": null,
+     "every_s": 1,
+     "max_s": 30
+    },
+    {
+     "id": "s9",
+     "type": "ask",
+     "text_nl": "Sluit de ontluchtslang aan op linksachter en open de ontluchtnippel. Zeg 'ok' als je klaar bent."
+    },
+    {
+     "id": "s10",
+     "type": "routine",
+     "op": "start",
+     "rid": null,
+     "data": "",
+     "expect": null,
+     "timeout_s": 10,
+     "text_nl": "De pomp ontlucht linksachter."
+    },
+    {
+     "id": "s11",
+     "type": "poll",
+     "routine": "result",
+     "rid": null,
+     "until_hex": null,
+     "every_s": 1,
+     "max_s": 30
+    },
+    {
+     "id": "s12",
+     "type": "ask",
+     "text_nl": "Sluit de ontluchtslang aan op rechtsachter en open de ontluchtnippel. Zeg 'ok' als je klaar bent."
+    },
+    {
+     "id": "s13",
+     "type": "routine",
+     "op": "start",
+     "rid": null,
+     "data": "",
+     "expect": null,
+     "timeout_s": 10,
+     "text_nl": "De pomp ontlucht rechtsachter."
+    },
+    {
+     "id": "s14",
+     "type": "poll",
+     "routine": "result",
+     "rid": null,
+     "until_hex": null,
+     "every_s": 1,
+     "max_s": 30
+    }
+   ],
+   "verify": [
+    {
+     "type": "read_did",
+     "did": null,
+     "expect": null,
+     "text_nl": "Alle vier de wielen zijn ontlucht."
+    },
+    {
+     "type": "dtc_absent",
+     "codes": [],
+     "text_nl": "Er zijn geen nieuwe foutcodes bijgekomen."
+    }
+   ],
+   "on_stop": [
+    {
+     "type": "routine",
+     "op": "stop",
+     "rid": null
+    }
+   ],
+   "target_board_nl": [],
+   "learn_hint_nl": "Neem deze functie één keer op met je eigen toestel (AlfaOBD, Multiecuscan of wiTECH) via de meekijkkabel: Leren > Opnemen. AutoCAN maakt er dan een eigen recept van.",
+   "status": "leren_nodig",
+   "risk": "hoog",
+   "warnings_nl": [
+    "De nummers (routine en gegevens) van deze functie zijn niet bewezen voor jouw auto. AutoCAN verzint ze niet."
+   ]
+  },
+  {
+   "id": "giorgio_rfhub_banden_aanleren",
+   "kind": "service",
+   "category": "banden",
+   "name_nl": "Bandensensoren aanleren",
+   "what_nl": "De auto leert de vier bandenspanningssensoren opnieuw kennen.",
+   "explain_nl": "Na het wisselen van banden of sensoren moet de auto weten welke sensor op welk wiel zit. Deze functie start het aanleren. Dit mag alleen voor de banden, niet voor iets anders in de RF-hub. Voor jouw echte auto zijn de nummers nog niet bekend: neem de functie eerst eenmalig op via Leren.",
+   "makes": [
+    "alfa_romeo"
+   ],
+   "models": [
+    "giulia",
+    "stelvio"
+   ],
+   "platform": "giorgio",
+   "sim_only": false,
+   "module": {
+    "role": "rfhub",
+    "names": [
+     "RFHUB",
+     "TPMS"
+    ],
+    "tx_id": null,
+    "rx_id": null,
+    "extended": true,
+    "bus": 0
+   },
+   "critical": false,
+   "confidence": "onbevestigd",
+   "sources": [
+    "repo:docs/research/features.md"
+   ],
+   "security": {
+    "level": null,
+    "needs_key_file": false
+   },
+   "session": 3,
+   "preconditions": {
+    "speed_zero": true,
+    "engine": "uit",
+    "battery_min_v": 12.0,
+    "wired": true,
+    "estop_off": true,
+    "extra_nl": []
+   },
+   "max_seconds": 120,
+   "params": [],
+   "steps": [
+    {
+     "id": "s1",
+     "type": "ask",
+     "text_nl": "Zet de bandenspanning goed en contact aan, motor uit."
+    },
+    {
+     "id": "s2",
+     "type": "session",
+     "session": 3
+    },
+    {
+     "id": "s3",
+     "type": "routine",
+     "op": "start",
+     "rid": null,
+     "data": "",
+     "expect": null,
+     "timeout_s": 10,
+     "text_nl": "De auto zoekt de sensoren."
+    },
+    {
+     "id": "s4",
+     "type": "poll",
+     "routine": "result",
+     "rid": null,
+     "until_hex": null,
+     "every_s": 1,
+     "max_s": 30
+    }
+   ],
+   "verify": [
+    {
+     "type": "routine_result",
+     "rid": null,
+     "expect": null,
+     "text_nl": "De module meldt dat het aanleren klaar is."
+    },
+    {
+     "type": "read_did",
+     "did": null,
+     "expect": null,
+     "text_nl": "Alle vier de sensoren zijn herkend."
+    }
+   ],
+   "on_stop": [
+    {
+     "type": "routine",
+     "op": "stop",
+     "rid": null
+    }
+   ],
+   "target_board_nl": [],
+   "learn_hint_nl": "Neem deze functie één keer op met je eigen toestel (AlfaOBD, Multiecuscan of wiTECH) via de meekijkkabel: Leren > Opnemen. AutoCAN maakt er dan een eigen recept van.",
+   "status": "leren_nodig",
+   "risk": "laag",
+   "warnings_nl": [
+    "De nummers (routine en gegevens) van deze functie zijn niet bewezen voor jouw auto. AutoCAN verzint ze niet."
+   ]
+  },
+  {
+   "id": "giorgio_camera_kalibratie_statisch",
+   "kind": "service",
+   "category": "adas",
+   "name_nl": "Voorruitcamera kalibreren, statisch",
+   "what_nl": "De camera achter de voorruit wordt ingesteld met een doelbord voor de auto.",
+   "explain_nl": "Na vervanging van de voorruit of de camera moet de camera weten hoe hij gericht staat. Je zet een doelbord op een vaste plek, de camera kijkt ernaar en stelt zichzelf in. AutoCAN start de kalibratie en leest het resultaat. AutoCAN meet zelf niets: de plek van het bord moet kloppen. Voor jouw echte auto zijn de nummers nog niet bekend: neem de functie eerst eenmalig op via Leren.",
+   "makes": [
+    "alfa_romeo"
+   ],
+   "models": [
+    "giulia",
+    "stelvio"
+   ],
+   "platform": "giorgio",
+   "sim_only": false,
+   "module": {
+    "role": "camera",
+    "names": [
+     "CAMERA",
+     "LDW"
+    ],
+    "tx_id": null,
+    "rx_id": null,
+    "extended": true,
+    "bus": 0
+   },
+   "critical": true,
+   "confidence": "onbevestigd",
+   "sources": [
+    "repo:docs/research/competitors.md"
+   ],
+   "security": {
+    "level": null,
+    "needs_key_file": false
+   },
+   "session": 3,
+   "preconditions": {
+    "speed_zero": true,
+    "engine": "uit",
+    "battery_min_v": 12.0,
+    "wired": true,
+    "estop_off": true,
+    "extra_nl": []
+   },
+   "max_seconds": 300,
+   "params": [],
+   "steps": [
+    {
+     "id": "s1",
+     "type": "ask",
+     "text_nl": "Zet de auto op een vlakke plek en plaats het doelbord zoals hieronder staat."
+    },
+    {
+     "id": "s2",
+     "type": "session",
+     "session": 3
+    },
+    {
+     "id": "s3",
+     "type": "routine",
+     "op": "start",
+     "rid": null,
+     "data": "",
+     "expect": null,
+     "timeout_s": 10,
+     "text_nl": "De camera kalibreert zich."
+    },
+    {
+     "id": "s4",
+     "type": "poll",
+     "routine": "result",
+     "rid": null,
+     "until_hex": null,
+     "every_s": 2,
+     "max_s": 120
+    }
+   ],
+   "verify": [
+    {
+     "type": "routine_result",
+     "rid": null,
+     "expect": null,
+     "text_nl": "De camera meldt dat de kalibratie gelukt is."
+    },
+    {
+     "type": "read_did",
+     "did": null,
+     "expect": null,
+     "text_nl": "De camera staat als gekalibreerd."
+    }
+   ],
+   "on_stop": [
+    {
+     "type": "routine",
+     "op": "stop",
+     "rid": null
+    }
+   ],
+   "target_board_nl": [
+    "Doelbord recht voor de auto op de hoogte en afstand uit de handleiding van je auto.",
+    "Vlakke vloer, gelijkmatig licht, niets tussen auto en bord.",
+    "Banden op de juiste spanning, auto leeg, brandstoftank vol."
+   ],
+   "learn_hint_nl": "Neem deze functie één keer op met je eigen toestel (AlfaOBD, Multiecuscan of wiTECH) via de meekijkkabel: Leren > Opnemen. AutoCAN maakt er dan een eigen recept van.",
+   "status": "leren_nodig",
+   "risk": "middel",
+   "warnings_nl": [
+    "De nummers (routine en gegevens) van deze functie zijn niet bewezen voor jouw auto. AutoCAN verzint ze niet."
+   ]
+  },
+  {
+   "id": "giorgio_radar_uitlijnen",
+   "kind": "service",
+   "category": "adas",
+   "name_nl": "Radar uitlijnen",
+   "what_nl": "De radar vooraan (voor cruisecontrol met afstandsregeling) wordt opnieuw uitgelijnd.",
+   "explain_nl": "Na een aanrijding of na werk aan de bumper kijkt de radar mogelijk scheef. Deze functie laat de radar zichzelf uitlijnen met een reflector. Zonder uitlijning kan de afstandsregeling verkeerd reageren. Voor jouw echte auto zijn de nummers nog niet bekend: neem de functie eerst eenmalig op via Leren.",
+   "makes": [
+    "alfa_romeo"
+   ],
+   "models": [
+    "giulia",
+    "stelvio"
+   ],
+   "platform": "giorgio",
+   "sim_only": false,
+   "module": {
+    "role": "radar",
+    "names": [
+     "RADAR",
+     "ACC"
+    ],
+    "tx_id": null,
+    "rx_id": null,
+    "extended": true,
+    "bus": 0
+   },
+   "critical": true,
+   "confidence": "onbevestigd",
+   "sources": [
+    "repo:docs/research/competitors.md"
+   ],
+   "security": {
+    "level": null,
+    "needs_key_file": false
+   },
+   "session": 3,
+   "preconditions": {
+    "speed_zero": true,
+    "engine": "uit",
+    "battery_min_v": 12.0,
+    "wired": true,
+    "estop_off": true,
+    "extra_nl": []
+   },
+   "max_seconds": 300,
+   "params": [],
+   "steps": [
+    {
+     "id": "s1",
+     "type": "ask",
+     "text_nl": "Plaats de reflector zoals hieronder staat en zet de auto vlak en stil."
+    },
+    {
+     "id": "s2",
+     "type": "session",
+     "session": 3
+    },
+    {
+     "id": "s3",
+     "type": "routine",
+     "op": "start",
+     "rid": null,
+     "data": "",
+     "expect": null,
+     "timeout_s": 10,
+     "text_nl": "De radar lijnt zich uit."
+    },
+    {
+     "id": "s4",
+     "type": "poll",
+     "routine": "result",
+     "rid": null,
+     "until_hex": null,
+     "every_s": 2,
+     "max_s": 120
+    }
+   ],
+   "verify": [
+    {
+     "type": "routine_result",
+     "rid": null,
+     "expect": null,
+     "text_nl": "De radar meldt dat de uitlijning gelukt is."
+    },
+    {
+     "type": "read_did",
+     "did": null,
+     "expect": null,
+     "text_nl": "De radar staat als uitgelijnd."
+    }
+   ],
+   "on_stop": [
+    {
+     "type": "routine",
+     "op": "stop",
+     "rid": null
+    }
+   ],
+   "target_board_nl": [
+    "Reflector midden voor de auto op de afstand uit de handleiding.",
+    "Vlakke vloer, geen metalen voorwerpen rond het bord."
+   ],
+   "learn_hint_nl": "Neem deze functie één keer op met je eigen toestel (AlfaOBD, Multiecuscan of wiTECH) via de meekijkkabel: Leren > Opnemen. AutoCAN maakt er dan een eigen recept van.",
+   "status": "leren_nodig",
+   "risk": "middel",
+   "warnings_nl": [
+    "De nummers (routine en gegevens) van deze functie zijn niet bewezen voor jouw auto. AutoCAN verzint ze niet."
+   ]
+  },
+  {
+   "id": "giorgio_tcm_adaptaties_reset",
+   "kind": "service",
+   "category": "bak",
+   "name_nl": "Adaptaties automaat resetten",
+   "what_nl": "De automaat vergeet wat hij had bijgeleerd en begint opnieuw.",
+   "explain_nl": "Een automaat past zijn schakelmomenten aan je rijstijl en slijtage aan. Na een reparatie aan de bak kan het nodig zijn die waarden te wissen. De eerste ritten kan het schakelen even anders aanvoelen. Voor jouw echte auto zijn de nummers nog niet bekend: neem de functie eerst eenmalig op via Leren.",
+   "makes": [
+    "alfa_romeo"
+   ],
+   "models": [
+    "giulia",
+    "stelvio"
+   ],
+   "platform": "giorgio",
+   "sim_only": false,
+   "module": {
+    "role": "tcm",
+    "names": [
+     "TCM",
+     "TRANSMISSION"
+    ],
+    "tx_id": null,
+    "rx_id": null,
+    "extended": true,
+    "bus": 0
+   },
+   "critical": true,
+   "confidence": "onbevestigd",
+   "sources": [
+    "repo:docs/research/competitors.md"
+   ],
+   "security": {
+    "level": null,
+    "needs_key_file": false
+   },
+   "session": 3,
+   "preconditions": {
+    "speed_zero": true,
+    "engine": "uit",
+    "battery_min_v": 12.0,
+    "wired": true,
+    "estop_off": true,
+    "extra_nl": []
+   },
+   "max_seconds": 90,
+   "params": [],
+   "steps": [
+    {
+     "id": "s1",
+     "type": "ask",
+     "text_nl": "Zet het contact aan met de motor uit."
+    },
+    {
+     "id": "s2",
+     "type": "session",
+     "session": 3
+    },
+    {
+     "id": "s3",
+     "type": "routine",
+     "op": "start",
+     "rid": null,
+     "data": "",
+     "expect": null,
+     "timeout_s": 10,
+     "text_nl": "De adaptaties worden gewist."
+    },
+    {
+     "id": "s4",
+     "type": "poll",
+     "routine": "result",
+     "rid": null,
+     "until_hex": null,
+     "every_s": 1,
+     "max_s": 30
+    }
+   ],
+   "verify": [
+    {
+     "type": "routine_result",
+     "rid": null,
+     "expect": null,
+     "text_nl": "De module meldt dat de reset gelukt is."
+    },
+    {
+     "type": "read_did",
+     "did": null,
+     "expect": null,
+     "text_nl": "De teller met aangeleerde waarden staat op nul."
+    }
+   ],
+   "on_stop": [
+    {
+     "type": "routine",
+     "op": "stop",
+     "rid": null
+    }
+   ],
+   "target_board_nl": [],
+   "learn_hint_nl": "Neem deze functie één keer op met je eigen toestel (AlfaOBD, Multiecuscan of wiTECH) via de meekijkkabel: Leren > Opnemen. AutoCAN maakt er dan een eigen recept van.",
+   "status": "leren_nodig",
+   "risk": "middel",
+   "warnings_nl": [
+    "De nummers (routine en gegevens) van deze functie zijn niet bewezen voor jouw auto. AutoCAN verzint ze niet."
+   ]
+  },
+  {
+   "id": "giorgio_bcm_proxi_uitlijning",
+   "kind": "service",
+   "category": "module",
+   "name_nl": "Proxi-uitlijning",
+   "what_nl": "Alle modules krijgen dezelfde lijst van wat de auto heeft.",
+   "explain_nl": "Na het veranderen van de uitrusting (coderen) of het vervangen van een module moet elke module dezelfde lijst kennen. Dat heet proxi-uitlijning. Zonder uitlijning kunnen er meldingen op het scherm komen. Voor jouw echte auto zijn de nummers nog niet bekend: neem de functie eerst eenmalig op via Leren.",
+   "makes": [
+    "alfa_romeo"
+   ],
+   "models": [
+    "giulia",
+    "stelvio"
+   ],
+   "platform": "giorgio",
+   "sim_only": false,
+   "module": {
+    "role": "bcm",
+    "names": [
+     "BCM",
+     "BODY"
+    ],
+    "tx_id": null,
+    "rx_id": null,
+    "extended": true,
+    "bus": 0
+   },
+   "critical": false,
+   "confidence": "onbevestigd",
+   "sources": [
+    "repo:docs/research/features.md",
+    "https://static.nhtsa.gov/odi/tsbs/2020/MC-10175111-9999.pdf"
+   ],
+   "security": {
+    "level": null,
+    "needs_key_file": false
+   },
+   "session": 3,
+   "preconditions": {
+    "speed_zero": true,
+    "engine": "uit",
+    "battery_min_v": 12.0,
+    "wired": true,
+    "estop_off": true,
+    "extra_nl": [
+     "Acculader aangesloten."
+    ]
+   },
+   "max_seconds": 90,
+   "params": [],
+   "steps": [
+    {
+     "id": "s1",
+     "type": "ask",
+     "text_nl": "Zet het contact aan met de motor uit en sluit een acculader aan."
+    },
+    {
+     "id": "s2",
+     "type": "session",
+     "session": 3
+    },
+    {
+     "id": "s3",
+     "type": "routine",
+     "op": "start",
+     "rid": null,
+     "data": "",
+     "expect": null,
+     "timeout_s": 10,
+     "text_nl": "De modules worden gelijkgezet."
+    },
+    {
+     "id": "s4",
+     "type": "poll",
+     "routine": "result",
+     "rid": null,
+     "until_hex": null,
+     "every_s": 1,
+     "max_s": 30
+    }
+   ],
+   "verify": [
+    {
+     "type": "routine_result",
+     "rid": null,
+     "expect": null,
+     "text_nl": "De module meldt dat de uitlijning gelukt is."
+    },
+    {
+     "type": "read_did",
+     "did": null,
+     "expect": null,
+     "text_nl": "De uitlijning staat als gedaan."
+    }
+   ],
+   "on_stop": [
+    {
+     "type": "routine",
+     "op": "stop",
+     "rid": null
+    }
+   ],
+   "target_board_nl": [],
+   "learn_hint_nl": "Neem deze functie één keer op met je eigen toestel (AlfaOBD, Multiecuscan of wiTECH) via de meekijkkabel: Leren > Opnemen. AutoCAN maakt er dan een eigen recept van.",
+   "status": "leren_nodig",
+   "risk": "middel",
+   "warnings_nl": [
+    "De nummers (routine en gegevens) van deze functie zijn niet bewezen voor jouw auto. AutoCAN verzint ze niet."
+   ]
+  },
+  {
+   "id": "giorgio_ipc_testroutine_toegang",
+   "kind": "service",
+   "category": "module",
+   "name_nl": "Servicefunctie met eigen toegangsbestand",
+   "what_nl": "Een proefroutine die alleen start als jij je eigen toegangsbestand hebt gegeven.",
+   "explain_nl": "Sommige functies in een module zijn beveiligd. AutoCAN heeft zelf geen code om die te openen. Je kunt alleen verder met jouw eigen toegangsbestand, dat jij zelf hebt goedgekeurd. Heb je dat niet, dan heb je een extern toestel nodig. Voor jouw echte auto zijn de nummers nog niet bekend: neem de functie eerst eenmalig op via Leren.",
+   "makes": [
+    "alfa_romeo"
+   ],
+   "models": [
+    "giulia",
+    "stelvio"
+   ],
+   "platform": "giorgio",
+   "sim_only": false,
+   "module": {
+    "role": "ipc",
+    "names": [
+     "IPC",
+     "CLUSTER"
+    ],
+    "tx_id": null,
+    "rx_id": null,
+    "extended": true,
+    "bus": 0
+   },
+   "critical": false,
+   "confidence": "onbevestigd",
+   "sources": [
+    "repo:docs/research/competitors.md"
+   ],
+   "security": {
+    "level": 1,
+    "needs_key_file": true
+   },
+   "session": 3,
+   "preconditions": {
+    "speed_zero": true,
+    "engine": "maakt_niet_uit",
+    "battery_min_v": 12.0,
+    "wired": true,
+    "estop_off": true,
+    "extra_nl": []
+   },
+   "max_seconds": 60,
+   "params": [],
+   "steps": [
+    {
+     "id": "s1",
+     "type": "ask",
+     "text_nl": "Controleer dat je eigen toegangsbestand is goedgekeurd."
+    },
+    {
+     "id": "s2",
+     "type": "session",
+     "session": 3
+    },
+    {
+     "id": "s3",
+     "type": "security",
+     "level": 1,
+     "text_nl": "Toegang vrijgeven met je eigen bestand."
+    },
+    {
+     "id": "s4",
+     "type": "routine",
+     "op": "start",
+     "rid": null,
+     "data": "",
+     "expect": null,
+     "timeout_s": 10,
+     "text_nl": "De beveiligde routine start."
+    },
+    {
+     "id": "s5",
+     "type": "poll",
+     "routine": "result",
+     "rid": null,
+     "until_hex": null,
+     "every_s": 1,
+     "max_s": 20
+    }
+   ],
+   "verify": [
+    {
+     "type": "routine_result",
+     "rid": null,
+     "expect": null,
+     "text_nl": "De module meldt dat de routine gelukt is."
+    }
+   ],
+   "on_stop": [
+    {
+     "type": "routine",
+     "op": "stop",
+     "rid": null
+    }
+   ],
+   "target_board_nl": [],
+   "learn_hint_nl": "Neem deze functie één keer op met je eigen toestel (AlfaOBD, Multiecuscan of wiTECH) via de meekijkkabel: Leren > Opnemen. AutoCAN maakt er dan een eigen recept van.",
+   "status": "leren_nodig",
+   "risk": "middel",
+   "warnings_nl": [
+    "De nummers (routine en gegevens) van deze functie zijn niet bewezen voor jouw auto. AutoCAN verzint ze niet."
+   ]
+  }
+ ]
+}

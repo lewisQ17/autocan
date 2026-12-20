@@ -1,0 +1,10 @@
+# beschrijving: Reageert op codes van de temperatuursensor van de koelvloeistof, waarvan de meter en de ventilator afhangen.
+# categorie: motor_beschermen
+# moeilijkheid: makkelijk
+# let-op: Blijft de meter raar doen, kijk dan ook zelf of de ventilator aanslaat en of de motor niet te warm wordt.
+# bron: SAE J1979 / J2012 (Wikipedia: 'OBD-II PIDs' en 'OBD-II diagnostic trouble codes'): P0115 = sensorkring, P0116 = signaal onlogisch, P0117 = signaal te laag, P0118 = signaal te hoog.
+script "Koelvloeistof-sensor-code"
+
+bij foutcode P0115, P0116, P0117, P0118
+  melding waarschuwing "{foutcode}: de temperatuursensor van de koelvloeistof geeft een raar signaal. De temperatuurmeter en de koelventilator kunnen hierdoor verkeerd werken. Let extra op de meter en laat het nakijken."
+  log "{foutcode} gezien (koelvloeistofsensor)"

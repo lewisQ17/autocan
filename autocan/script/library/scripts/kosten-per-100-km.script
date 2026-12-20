@@ -1,0 +1,12 @@
+# beschrijving: Schrijft elke 10 minuten op wat 100 kilometer en wat een uur rijden nu kost, uit het verbruik van de laatste 10 minuten.
+# categorie: brandstof
+# moeilijkheid: makkelijk
+# let-op: Pas 1.85 aan naar de prijs per liter die je betaalt.
+# bron: Rekensom: verbruik (l/100 km) x literprijs. Het verbruik is een schatting van AutoCAN, geen meting van de auto.
+# bron: De prijs van 1,85 euro per liter is een VOORBEELD, geen actuele prijs. Pas hem aan in de regels van het script.
+script "Brandstofkosten per 100 kilometer"
+verouderd na 20s
+
+elke 10m
+  als gem(verbruik, 10m) > 0 en bekend(snelheid)
+    log "Laatste 10 minuten: {afgerond(gem(verbruik, 10m), 1)} l/100 km, dus ongeveer € {afgerond(gem(verbruik, 10m) * 1.85, 2)} per 100 km en € {afgerond(gem(verbruik_per_uur, 10m) * 1.85, 2)} per uur."

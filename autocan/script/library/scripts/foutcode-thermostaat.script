@@ -1,0 +1,11 @@
+# beschrijving: Reageert op de code dat de motor niet warm genoeg wordt (P0128), meestal een thermostaat die open blijft.
+# categorie: motor_beschermen
+# moeilijkheid: makkelijk
+# let-op: Een lage temperatuurmeting kan ook een sensorfout zijn; dit script oordeelt daar niet over.
+# bron: SAE J1979 / J2012 (Wikipedia: 'OBD-II PIDs' en 'OBD-II diagnostic trouble codes'): P0128 = koelvloeistoftemperatuur onder de regeltemperatuur van de thermostaat.
+# bron: AutoCAN-kennisbank (kb/ranges.py): een warme motor blijft meestal rond 90 graden; onder 70 graden blijft de thermostaat open.
+script "Thermostaat-code"
+
+bij foutcode P0128
+  melding waarschuwing "P0128: de motor wordt niet warm genoeg. Meestal blijft de thermostaat open. De verwarming blinkt dan minder en het verbruik stijgt. Laat het nakijken, maar het is zelden meteen gevaarlijk."
+  log "P0128 gezien (koelvloeistof {afgerond(koelvloeistof)} °C)"

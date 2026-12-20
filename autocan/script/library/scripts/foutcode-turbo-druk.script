@@ -1,0 +1,10 @@
+# beschrijving: Reageert op codes over te lage of te hoge turbodruk of een turbo-sensor en zegt wat je dan voorzichtig kunt doen.
+# categorie: motor_beschermen
+# moeilijkheid: makkelijk
+# let-op: Dit script stuurt niets naar de auto. De noodstand is een beveiliging van de auto zelf.
+# bron: SAE J1979 / J2012 (Wikipedia: 'OBD-II PIDs' en 'OBD-II diagnostic trouble codes'): P0299 = turbodruk te laag, P0234 = turbodruk te hoog, P0235 = turbo-druksensor A, P0243 = wastegate-klep A.
+script "Turbo-druk-code"
+
+bij foutcode P0299, P0234, P0235, P0243
+  melding waarschuwing "{foutcode}: er is iets mis met de turbodruk. Veel auto's gaan dan in een noodstand met minder vermogen. Rij rustig, vermijd vol gas en laat het nakijken."
+  log "{foutcode} gezien (turbodruk)"

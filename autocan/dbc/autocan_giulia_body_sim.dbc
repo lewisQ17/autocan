@@ -1,0 +1,105 @@
+VERSION "autocan-sim-1"
+
+NS_ :
+
+BS_:
+
+BU_: BCM_SIM IPC_SIM HVAC_SIM DOOR_SIM SEAT_SIM CONSOLE_SIM
+
+BO_ 737 BODY_LIGHTS_SIM: 8 BCM_SIM
+ SG_ LOW_BEAM : 0|1@1+ (1,0) [0|1] "" Vector__XXX
+ SG_ HIGH_BEAM : 1|1@1+ (1,0) [0|1] "" Vector__XXX
+ SG_ PARK_LIGHTS : 2|1@1+ (1,0) [0|1] "" Vector__XXX
+ SG_ FOG_REAR : 3|1@1+ (1,0) [0|1] "" Vector__XXX
+ SG_ TURN_LEFT : 4|1@1+ (1,0) [0|1] "" Vector__XXX
+ SG_ TURN_RIGHT : 5|1@1+ (1,0) [0|1] "" Vector__XXX
+ SG_ REVERSE_LIGHT : 6|1@1+ (1,0) [0|1] "" Vector__XXX
+ SG_ LIGHT_SENSOR : 8|16@1+ (1,0) [0|65535] "lux" Vector__XXX
+ SG_ COUNTER : 48|4@1+ (1,0) [0|15] "" Vector__XXX
+
+BO_ 949 BODY_DOORS_SIM: 4 BCM_SIM
+ SG_ DOOR_FL : 0|1@1+ (1,0) [0|1] "" Vector__XXX
+ SG_ DOOR_FR : 1|1@1+ (1,0) [0|1] "" Vector__XXX
+ SG_ DOOR_RL : 2|1@1+ (1,0) [0|1] "" Vector__XXX
+ SG_ DOOR_RR : 3|1@1+ (1,0) [0|1] "" Vector__XXX
+ SG_ TRUNK : 4|1@1+ (1,0) [0|1] "" Vector__XXX
+ SG_ HOOD : 5|1@1+ (1,0) [0|1] "" Vector__XXX
+ SG_ LOCKED : 6|1@1+ (1,0) [0|1] "" Vector__XXX
+ SG_ SEATBELT_DRIVER : 7|1@1+ (1,0) [0|1] "" Vector__XXX
+ SG_ IGNITION : 8|2@1+ (1,0) [0|3] "" Vector__XXX
+
+BO_ 1248 CLIMATE_SIM: 8 HVAC_SIM
+ SG_ CABIN_TEMP : 0|8@1+ (0.5,-40) [-40|87.5] "degC" Vector__XXX
+ SG_ SET_TEMP : 8|8@1+ (0.5,0) [0|127.5] "degC" Vector__XXX
+ SG_ AMBIENT_TEMP : 16|8@1+ (0.5,-40) [-40|87.5] "degC" Vector__XXX
+ SG_ FAN_LEVEL : 24|4@1+ (1,0) [0|15] "" Vector__XXX
+ SG_ AC_ON : 28|1@1+ (1,0) [0|1] "" Vector__XXX
+ SG_ RECIRC : 29|1@1+ (1,0) [0|1] "" Vector__XXX
+
+BO_ 1000 IPC_INFO_SIM: 8 IPC_SIM
+ SG_ ODOMETER : 0|24@1+ (0.1,0) [0|1677721.5] "km" Vector__XXX
+ SG_ FUEL_LEVEL : 24|8@1+ (0.5,0) [0|100] "%" Vector__XXX
+ SG_ RANGE : 32|12@1+ (1,0) [0|4095] "km" Vector__XXX
+ SG_ OUTSIDE_TEMP : 48|8@1+ (0.5,-40) [-40|87.5] "degC" Vector__XXX
+
+BO_ 1520 CLOCK_SIM: 8 IPC_SIM
+ SG_ SECOND : 0|6@1+ (1,0) [0|59] "s" Vector__XXX
+ SG_ MINUTE : 8|6@1+ (1,0) [0|59] "min" Vector__XXX
+ SG_ HOUR : 16|5@1+ (1,0) [0|23] "h" Vector__XXX
+ SG_ DAY : 24|5@1+ (1,0) [1|31] "" Vector__XXX
+ SG_ MONTH : 32|4@1+ (1,0) [1|12] "" Vector__XXX
+ SG_ YEAR : 40|8@1+ (1,2000) [2000|2255] "" Vector__XXX
+
+BO_ 960 MIRROR_SWITCH_SIM: 4 DOOR_SIM
+ SG_ SW_SELECT : 0|2@1+ (1,0) [0|3] "" Vector__XXX
+ SG_ SW_DIR : 2|3@1+ (1,0) [0|7] "" Vector__XXX
+ SG_ SW_FOLD : 5|1@1+ (1,0) [0|1] "" Vector__XXX
+ SG_ SW_BACKLIGHT : 8|8@1+ (1,0) [0|255] "" Vector__XXX
+
+BO_ 961 MIRROR_STATE_SIM: 8 DOOR_SIM
+ SG_ L_VERT : 0|8@1+ (0.1,-12.8) [-12.8|12.7] "deg" Vector__XXX
+ SG_ L_HORIZ : 8|8@1+ (0.1,-12.8) [-12.8|12.7] "deg" Vector__XXX
+ SG_ R_VERT : 16|8@1+ (0.1,-12.8) [-12.8|12.7] "deg" Vector__XXX
+ SG_ R_HORIZ : 24|8@1+ (0.1,-12.8) [-12.8|12.7] "deg" Vector__XXX
+ SG_ FOLDED : 32|2@1+ (1,0) [0|3] "" Vector__XXX
+ SG_ MOVING : 34|1@1+ (1,0) [0|1] "" Vector__XXX
+
+BO_ 976 SEAT_HEAT_SWITCH_SIM: 8 SEAT_SIM
+ SG_ HEAT_DRV : 0|2@1+ (1,0) [0|3] "" Vector__XXX
+ SG_ HEAT_PAS : 2|2@1+ (1,0) [0|3] "" Vector__XXX
+ SG_ HEAT_WHEEL : 4|1@1+ (1,0) [0|1] "" Vector__XXX
+ SG_ COUNTER : 48|4@1+ (1,0) [0|15] "" Vector__XXX
+ SG_ CHECKSUM : 56|8@1+ (1,0) [0|255] "" Vector__XXX
+
+BO_ 1088 DRIVE_MODE_SIM: 4 CONSOLE_SIM
+ SG_ DNA_MODE : 0|2@1+ (1,0) [0|3] "" Vector__XXX
+ SG_ DNA_CHANGING : 2|1@1+ (1,0) [0|1] "" Vector__XXX
+
+CM_ "AutoCAN simulatie: comfort-CAN (bus 1) van de virtuele Alfa Romeo Giulia. Deze berichten zijn verzonnen en bestaan niet zo in een echte auto.";
+CM_ BO_ 737 "Simulatie: verlichting en richtingaanwijzers.";
+CM_ BO_ 949 "Simulatie: deuren, koffer, motorkap, vergrendeling.";
+CM_ BO_ 1248 "Simulatie: klimaatregeling.";
+CM_ BO_ 1000 "Simulatie: info van het instrumentenpaneel.";
+CM_ BO_ 1520 "Simulatie: klok.";
+CM_ BO_ 960 "Simulatie: spiegelknop op het portier. Een bericht met SW_DIR en SW_SELECT ongelijk aan 0 laat de gesimuleerde spiegel bewegen.";
+CM_ BO_ 961 "Simulatie: stand van de spiegels (graden) en of ze ingeklapt zijn.";
+CM_ BO_ 976 "Simulatie: stoelverwarming met rolling counter en checksum. Een kopie van een oud bericht wordt door de gesimuleerde stoelmodule genegeerd.";
+CM_ BO_ 1088 "Simulatie: rijmodusknop (DNA).";
+BA_DEF_ BO_ "GenMsgCycleTime" INT 0 10000;
+BA_DEF_DEF_ "GenMsgCycleTime" 0;
+BA_ "GenMsgCycleTime" BO_ 737 100;
+BA_ "GenMsgCycleTime" BO_ 949 200;
+BA_ "GenMsgCycleTime" BO_ 1248 500;
+BA_ "GenMsgCycleTime" BO_ 1000 500;
+BA_ "GenMsgCycleTime" BO_ 1520 1000;
+BA_ "GenMsgCycleTime" BO_ 960 100;
+BA_ "GenMsgCycleTime" BO_ 961 100;
+BA_ "GenMsgCycleTime" BO_ 976 200;
+BA_ "GenMsgCycleTime" BO_ 1088 100;
+VAL_ 949 IGNITION 0 "uit" 1 "accessoires" 2 "contact aan" 3 "starten";
+VAL_ 960 SW_SELECT 0 "geen" 1 "links" 2 "rechts";
+VAL_ 960 SW_DIR 0 "neutraal" 1 "omhoog" 2 "omlaag" 3 "links" 4 "rechts";
+VAL_ 961 FOLDED 0 "open" 1 "bezig" 2 "ingeklapt";
+VAL_ 976 HEAT_DRV 0 "uit" 1 "laag" 2 "midden" 3 "hoog";
+VAL_ 976 HEAT_PAS 0 "uit" 1 "laag" 2 "midden" 3 "hoog";
+VAL_ 1088 DNA_MODE 0 "A (zuinig)" 1 "N (natuurlijk)" 2 "D (dynamisch)";

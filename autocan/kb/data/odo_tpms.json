@@ -1,0 +1,65 @@
+{
+ "schema": 1,
+ "note": "Gegevens voor de kilometer-controle en de bandendruk-uitlezing. Alleen lezen. Een nummer dat niet publiek bekend is staat hier als null en krijgt de status leren_nodig; er wordt nooit een nummer verzonnen.",
+ "odometer": {
+  "tolerance_km": 100,
+  "tolerance_rel": 0.01,
+  "public_sources": [
+   {"id": "obd_a6", "kind": "kilometerstand", "role": "ecm", "label_nl": "Motorcomputer: kilometerstand (OBD mode 01 PID A6)",
+    "source_nl": "OBD-norm SAE J1979 (PID A6, vier bytes, deel door 10). Niet elke auto beantwoordt die vraag."},
+   {"id": "obd_31", "kind": "afstand_na_wissen", "role": "ecm", "label_nl": "Motorcomputer: afstand sinds foutcodes gewist (OBD mode 01 PID 31)",
+    "source_nl": "OBD-norm SAE J1979 (PID 31, twee bytes, tot 65535 km)."},
+   {"id": "obd_02_a6", "kind": "vriesbeeld", "role": "ecm", "label_nl": "Motorcomputer: kilometerstand in het vriesbeeld (OBD mode 02 PID A6)",
+    "source_nl": "OBD-norm SAE J1979 (mode 02 geeft de waarden van het moment van de eerste foutcode)."}
+  ],
+  "module_sources": [
+   {"id": "mod_ecm", "role": "ecm", "label_nl": "Motorcomputer (eigen opslag)", "did": null, "status": "leren_nodig"},
+   {"id": "mod_ipc", "role": "ipc", "label_nl": "Instrumentenpaneel (kilometerteller)", "did": null, "status": "leren_nodig"},
+   {"id": "mod_bcm", "role": "bcm", "label_nl": "Bodycomputer", "did": null, "status": "leren_nodig"},
+   {"id": "mod_abs", "role": "abs", "label_nl": "ABS/ESC", "did": null, "status": "leren_nodig"},
+   {"id": "mod_tcm", "role": "tcm", "label_nl": "Automaat", "did": null, "status": "leren_nodig"},
+   {"id": "mod_orc", "role": "orc", "label_nl": "Airbagcomputer (crashgeheugen)", "did": null, "status": "leren_nodig"}
+  ],
+  "how_to_learn_nl": "Deze nummers publiceert FCA niet. Leer ze zelf: open Meekijken en leren, neem op terwijl je met je eigen toestel de kilometerstand van deze module uitleest, en bevestig het zelf. Daarna kan AutoCAN die waarde ook lezen. Er wordt nooit iets geschreven."
+ },
+ "tpms": {
+  "wheels": [
+   {"id": "vl", "label_nl": "Linksvoor"}, {"id": "vr", "label_nl": "Rechtsvoor"},
+   {"id": "al", "label_nl": "Linksachter"}, {"id": "ar", "label_nl": "Rechtsachter"}
+  ],
+  "candidate_roles": ["tpms", "bcm"],
+  "never_roles": ["rfhub", "immo", "keyless", "peps", "wcm", "sgw"],
+  "fields": ["sensor_id", "pressure_kpa", "temperature_c", "battery"],
+  "status": "leren_nodig",
+  "public_source_nl": "Er is geen openbare lijst met nummers voor de bandendruksensoren van de Giulia. Er is ook geen algemene OBD-vraag voor.",
+  "how_to_learn_nl": "Leer het zelf: open Meekijken en leren, neem op terwijl je met je eigen toestel de bandendruk en de sensor-ID's uitleest, en bevestig het zelf. AutoCAN raakt de RF-hub (sleutelmodule) hierbij nooit aan."
+ },
+ "tpms_relearn": {
+  "id": "tpms_relearn_generiek",
+  "kind": "service",
+  "category": "banden",
+  "name_nl": "Bandendruksensoren opnieuw aanleren",
+  "what_nl": "Na het wisselen van banden of sensoren leert de auto opnieuw welke sensor waar zit.",
+  "status": "leren_nodig",
+  "runnable": false,
+  "confidence": "onbevestigd",
+  "write_in_autocan": false,
+  "module": {"role_candidates": ["tpms", "bcm"], "did": null, "routine_id": null},
+  "preconditions": {"speed_zero": true, "battery_min_v": 12.0, "wired": true, "tyre_pressure_set_nl": "Zet alle banden eerst op de juiste druk (zie het etiket in het deurkader)."},
+  "steps": [
+   {"id": "voorwaarden", "type": "ask", "text_nl": "Auto staat stil, contact aan, banden op de juiste druk."},
+   {"id": "start", "type": "routine", "text_nl": "Aanleerprocedure starten.", "routine_id": null, "status": "leren_nodig"},
+   {"id": "rijden", "type": "ask", "text_nl": "Sommige auto's leren tijdens het rijden. Hoe lang en hoe snel staat in de handleiding van jouw auto.", "status": "leren_nodig"},
+   {"id": "controle", "type": "verify", "text_nl": "Controleer daarna of alle vier de wielen een druk tonen.", "status": "leren_nodig"}
+  ],
+  "learn_hint_nl": "Welke methode jouw Giulia gebruikt (rijden, knop of diagnosetoestel) en welke nummers daarbij horen is niet bevestigd. Leer het met Meekijken en leren; AutoCAN toont dit recept pas als uitvoerbaar nadat jij het zelf hebt bevestigd.",
+  "warnings_nl": ["Niets hiervan is op een echte auto getest."]
+ },
+ "sim": {
+  "note": "Alleen de simulator. Deze nummers zijn door de simulatie gekozen en zeggen niets over een echte Giulia.",
+  "odometer_did": "0xB901",
+  "odometer_roles": ["ecm", "tcm", "abs", "ipc", "bcm"],
+  "tpms_role": "bcm",
+  "tpms_dids": {"vl": "0xB9A1", "vr": "0xB9A2", "al": "0xB9A3", "ar": "0xB9A4"}
+ }
+}

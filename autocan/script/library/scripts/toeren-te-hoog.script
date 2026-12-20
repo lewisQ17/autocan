@@ -1,0 +1,10 @@
+# beschrijving: Waarschuwt als je motor boven jouw eigen toerengrens komt.
+# categorie: motor_beschermen
+# moeilijkheid: makkelijk
+# let-op: 6000 is alleen een voorbeeld. Zoek de rode zone op jouw toerenteller en vul die grens in. AutoCAN grijpt nooit in: dit is alleen een melding.
+# bron: eigen keuze van de grens.
+script "Toerental te hoog"
+
+zolang toerental > 6000 elke 30s gedurende 1s
+  melding waarschuwing "Toerental {afgerond(toerental)}: boven jouw grens."
+  markeer "Toerental {afgerond(toerental)}"

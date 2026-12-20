@@ -1,0 +1,12 @@
+# beschrijving: Merkt op dat de koelvloeistof snel stijgt terwijl ze al warm is, voordat de grens van 108 graden bereikt is.
+# categorie: motor_beschermen
+# moeilijkheid: gemiddeld
+# let-op: Na een steile klim of bij een file kan de temperatuur ook even stijgen zonder dat er iets stuk is.
+# bron: Eigen keuze: een stijging van meer dan 8 graden in 2 minuten boven 98 graden; een thermostaat houdt de temperatuur normaal binnen enkele graden.
+# bron: AutoCAN-kennisbank (kb/advice.py): vanaf 108 graden waarschuwt AutoCAN voor oververhitting.
+script "Oververhitting vroeg opmerken"
+verouderd na 10s
+
+als koelvloeistof > 98 en verschil(koelvloeistof, 2m) > 8 gedurende 5s cooldown 10m
+  melding waarschuwing "De koelvloeistof stijgt snel: {afgerond(verschil(koelvloeistof, 2m))} graden in 2 minuten, nu {afgerond(koelvloeistof)} °C. Let op de meter; stop veilig als het blijft stijgen."
+  markeer "Koelvloeistof stijgt snel: {afgerond(koelvloeistof)} °C"

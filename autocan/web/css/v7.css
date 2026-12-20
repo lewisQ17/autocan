@@ -1,0 +1,36 @@
+/* v7 screens (docs/V7.md): kilometerstand-check, bandenspanning, recepten delen, eigen methode, rijkritische bevestiging.
+   Direction B: rectangular, hairlines, spacing tokens of v6-tools.css, no glow. Tables scroll inside .v7-tablewrap, never the page. */
+.v7 .v7-row { display: flex; gap: var(--sp-2); align-items: center; margin: var(--sp-2) 0 var(--sp-3); }
+.v7 .v7-row .sp { flex: 1; }
+.v7 .v7-tablewrap { overflow-x: auto; max-width: 100%; border: 1px solid var(--line); margin: var(--sp-2) 0 var(--sp-3); }
+.v7 .v7-tablewrap .b-t td { height: auto; min-height: 24px; padding-top: 4px; padding-bottom: 4px; }
+.v7 .v7-wrap { white-space: normal; min-width: 12em; }
+.v7 .v7-hash { max-width: 18em; overflow: hidden; text-overflow: ellipsis; }
+.v7 .v7-act { white-space: nowrap; text-align: right; }
+.v7 .v7-act .b-btn + .b-btn { margin-left: var(--sp-1); }
+.v7 .v7-result { border: 1px solid var(--line); border-left: 3px solid var(--acc); padding: var(--sp-2) var(--sp-3); margin: var(--sp-3) 0; background: var(--pane); }
+.v7 .v7-result p { margin: var(--sp-1) 0; }
+.v7 .v7-kv { display: flex; justify-content: space-between; gap: var(--sp-3); }
+.v7 textarea { width: 100%; box-sizing: border-box; background: var(--sf); color: var(--ink); border: 1px solid var(--line-strong); border-radius: var(--radius-s); font: inherit; }
+.v7 .v6-check { flex-direction: row; align-items: flex-start; gap: var(--sp-2); margin: var(--sp-1) 0; }
+.v7 .v6-check input { margin-top: 3px; flex: none; }
+.v7 .v6-err { color: var(--err); font-size: var(--fs-s); margin: 0 0 var(--sp-2); }
+/* verdict: shape + word, never colour alone */
+.v7-verdict { display: inline-flex; align-items: center; gap: var(--sp-2); font-size: 15px; }
+.v7-verdict i { display: inline-flex; align-items: center; justify-content: center; width: 20px; height: 20px; border: 1.5px solid currentColor; font-style: normal; font-weight: 600; }
+.v7-verdict.s-klopt { color: var(--ok); }
+.v7-verdict.s-klopt i { border-radius: 50%; }
+.v7-verdict.s-wijkt_af { color: var(--err); }
+.v7-verdict.s-wijkt_af i { clip-path: polygon(50% 0, 100% 100%, 0 100%); border: 0; background: currentColor; color: var(--bg); padding-top: 5px; font-size: 12px; }
+.v7-verdict.s-onbekend { color: var(--dim); }
+.v7-verdict.s-onbekend i { border-radius: 2px; border-style: dashed; }
+.v7-verdict b { color: var(--ink); font-weight: 600; }
+/* second confirmation sheet for drive-critical modules */
+.v7-crit { display: flex; flex-direction: column; gap: var(--sp-2); }
+.v7-crit h2 { margin: 0; font-size: 16px; }
+.v7-crit p { margin: 0; }
+.v7-crit input:not([type=checkbox]) { height: 32px; border: 1px solid var(--line-strong); border-radius: var(--radius-s); background: var(--bg); color: var(--ink); padding: 0 var(--sp-2); font: inherit; }
+.v7-crit .v6-check { flex-direction: row; align-items: flex-start; gap: var(--sp-2); }
+.v7-crit .v7-row { display: flex; gap: var(--sp-2); align-items: center; }
+.v7-crit .v7-row .sp { flex: 1; }
+@media (max-width: 699px) { .v7 .v7-wrap { min-width: 9em; } .v7 .v6t-form { grid-template-columns: 1fr; } }

@@ -1,0 +1,10 @@
+# beschrijving: Herinnert je er op de snelweg aan dat harder rijden meer kost dan je denkt.
+# categorie: brandstof
+# moeilijkheid: makkelijk
+# let-op: Het gaat om een natuurkundige regel, niet om je eigen meting; echt verbruik hangt ook van wind en motor af.
+# bron: Natuurkunde: de luchtweerstand groeit met het kwadraat van de snelheid. (130 / 120) x (130 / 120) is 1,17: 17 procent meer weerstand bij 130 dan bij 120 km/u.
+# bron: 130 km/u is de snelheid die ook AutoCAN in de ritscore als 'hoge snelheid' telt (kb/advice.py, HIGH_SPEED_KMH).
+script "Snelheid en verbruik"
+
+zolang snelheid > 130 elke 20m gedurende 60s
+  melding "Je rijdt al een minuut boven 130 km/u. Door de luchtweerstand kost 130 in plaats van 120 km/u zo'n 17 % meer weerstand, dus merkbaar meer brandstof."

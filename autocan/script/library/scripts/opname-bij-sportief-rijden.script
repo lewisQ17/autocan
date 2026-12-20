@@ -1,0 +1,12 @@
+# beschrijving: Start vanzelf een opname zodra je sportief rijdt (hoge toeren bij flinke snelheid) en stopt twee minuten nadat je weer rustig rijdt.
+# categorie: opnames
+# moeilijkheid: gemiddeld
+# let-op: Voorbeeldgrenzen: boven 4500 toeren per minuut en boven 50 km/u. Dat hangt af van jouw motor. Alleen op afgesloten terrein sportief rijden. Het script reageert op een OVERGANG: begint AutoCAN pas als de situatie al bestaat, dan gebeurt er niets tot ze opnieuw ontstaat.
+# bron: eigen keuze van de grenzen.
+script "Opname bij sportief rijden"
+
+als toerental > 4500 en snelheid > 50 gedurende 5s
+  start opname "Sportief stuk"
+anders
+  wacht 2m
+  stop opname

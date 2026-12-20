@@ -1,0 +1,12 @@
+# beschrijving: Geeft een alarm met geluid als het toerental 6000 haalt, zodat je tijd hebt om te schakelen.
+# categorie: track
+# moeilijkheid: makkelijk
+# vereist: motor:benzine
+# let-op: 6000 is een voorbeeld. Het toerental waarbij JOUW motor begrensd wordt staat in de handleiding; pas het getal aan.
+# bron: AutoCAN-kennisbank (kb/advice.py, OVERREV_RPM): 6000 toeren telt als te hoog.
+# bron: Het alarm gebruikt het waarschuwingsgeluid van AutoCAN; zet dat aan bij Instellingen.
+script "Schakellicht met geluid (benzine)"
+verouderd na 2s
+
+als toerental > 6000 gedurende 0.2s cooldown 2s
+  melding alarm "Schakel! {afgerond(toerental)} tpm"

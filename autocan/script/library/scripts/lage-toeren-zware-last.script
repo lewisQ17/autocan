@@ -1,0 +1,9 @@
+# beschrijving: Meldt als de motor zwaar werkt terwijl hij laag in de toeren draait. Terugschakelen is dan vriendelijker voor de motor.
+# categorie: motor_beschermen
+# moeilijkheid: gemiddeld
+# let-op: Voorbeeldgrenzen: onder 1300 toeren per minuut met meer dan 70 procent belasting. Dat hangt sterk af van jouw motor (diesel of benzine, turbo of niet). Bij een automaat of hybride kan deze melding weinig zin hebben.
+# bron: eigen keuze van grenzen (in de ritanalyse van AutoCAN heet dit onderbelast rijden).
+script "Te laag toerental onder belasting"
+
+zolang toerental < 1300 en motorbelasting > 70 en snelheid > 20 elke 1m gedurende 4s
+  melding info "De motor werkt zwaar ({afgerond(motorbelasting)} %) bij maar {afgerond(toerental)} toeren per minuut. Schakel terug als je een handbak hebt."

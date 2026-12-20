@@ -1,0 +1,6 @@
+# Schrijft elke 5 minuten het gemiddelde toerental, snelheid en accu naar het logboek.
+script "Logboek elke 5 minuten"
+
+elke 5m
+  als bekend(snelheid) en bekend(toerental)
+    log "Afgelopen 5 min: gem. {afgerond(gem(snelheid, 5m))} km/u, gem. {afgerond(gem(toerental, 5m))} tpm, accu {accu} V"

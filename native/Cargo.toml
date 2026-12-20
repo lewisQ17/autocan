@@ -1,0 +1,24 @@
+[package]
+name = "autocan-native"
+version = "0.1.0"
+edition = "2024"
+rust-version = "1.97"
+publish = false
+description = "Native (PyO3) speed-ups for AutoCAN: ISO-TP frame encoding, diagnostic-id check and CRC-8 J1850"
+
+[lib]
+name = "autocan_native"
+crate-type = ["cdylib", "rlib"]
+
+[dependencies]
+pyo3 = { version = "0.30", features = ["abi3-py311"] }
+
+[features]
+# maturin turns this on for the wheel; `cargo test` runs without it (needs to link libpython)
+extension-module = ["pyo3/extension-module"]
+
+[profile.release]
+lto = true
+
+[lints.clippy]
+all = { level = "warn", priority = -1 }

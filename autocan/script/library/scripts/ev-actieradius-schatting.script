@@ -1,0 +1,13 @@
+# beschrijving: Schat elke 10 minuten hoe ver je nog kunt rijden met de huidige lading, uit het verbruik van de laatste 10 minuten.
+# categorie: elektrisch
+# moeilijkheid: gevorderd
+# let-op: Wind, kou, snelheid en hoogteverschil veranderen het resultaat sterk. Gebruik dit alleen als richting.
+# bron: SAE J1979 PID 5B (Wikipedia 'OBD-II PIDs'): resterende lading/levensduur van de hybride- of tractiebatterij, zoals de auto het opgeeft.
+# bron: Rekensom: lading (%) / zakking (%) x afgelegde afstand. De afstand volgt uit de gemiddelde snelheid; geen kaart of GPS.
+# bron: De drempels in het script zijn eigen keuzes.
+script "Actieradius van de rijaccu"
+verouderd na 60s
+
+elke 10m
+  als gem(snelheid, 10m) > 20 en verschil(hybride_accu, 10m) < -1
+    log "Bij dit tempo kom je met {afgerond(hybride_accu)} % nog ongeveer {afgerond(hybride_accu / (0 - verschil(hybride_accu, 10m)) * gem(snelheid, 10m) / 6 / 10) * 10} km ver (schatting)."

@@ -1,0 +1,10 @@
+# beschrijving: Meldt als het verbruik een tijdje erg hoog is, zodat je kunt kijken of dat nodig is.
+# categorie: brandstof
+# moeilijkheid: gemiddeld
+# let-op: Het verbruik wordt door AutoCAN GESCHAT uit sensoren van de motor, het is geen meter-uitlezing en kan flink afwijken. De grens van 15 liter per 100 km is een voorbeeld; met een aanhanger of op de snelweg kan een hoog verbruik normaal zijn.
+# bron: AutoCAN afgeleid signaal 'verbruik' (session/derived.py), een schatting.
+script "Verbruik is hoog"
+verouderd na 10s
+
+zolang verbruik > 15 en snelheid > 20 elke 5m gedurende 30s
+  melding info "Het geschatte verbruik is {afgerond(verbruik, 1)} liter per 100 km. Rustig gas geven en vooruit kijken helpt."

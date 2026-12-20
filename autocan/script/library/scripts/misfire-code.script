@@ -1,0 +1,10 @@
+# beschrijving: Waarschuwt als de auto een verbrandingsfout (misfire) meldt: een cilinder die niet goed meedoet.
+# categorie: onderhoud
+# moeilijkheid: makkelijk
+# let-op: Dit is een algemene waarschuwing, geen diagnose. P0300 betekent meerdere of wisselende cilinders; P0301 tot en met P0304 wijzen naar cilinder 1 tot en met 4.
+# bron: AutoCAN-kennisbank (kb/dtc.py, uitleg bij P0300-P0304, naam volgens SAE J2012): een knipperend motorlampje betekent nu niet verder rijden, de katalysator kan stuk gaan.
+script "Verbrandingsfout melden"
+
+bij foutcode P0300, P0301, P0302, P0303, P0304
+  melding waarschuwing "{foutcode}: de motor slaat af en toe een verbranding over. Rij rustig en laat dit snel nakijken. Knippert het motorlampje, rijd dan niet verder."
+  markeer "Verbrandingsfout {foutcode}"

@@ -1,0 +1,9 @@
+# beschrijving: Meldt als je het gaspedaal lang diep indrukt bij een lage of normale snelheid. Zacht optrekken is zuiniger.
+# categorie: brandstof
+# moeilijkheid: makkelijk
+# let-op: Voorbeeldgrenzen: meer dan 80 procent gas, langer dan 4 seconden, onder 90 km/u. Soms moet je gewoon flink gas geven (invoegen, inhalen).
+# bron: eigen keuze van de grenzen; algemeen rijadvies, geen meting door AutoCAN.
+script "Zachter gas geven"
+
+zolang gaspedaal > 80 en snelheid < 90 elke 2m gedurende 4s
+  melding info "Je trapt het gaspedaal diep in ({afgerond(gaspedaal)} %). Rustiger optrekken verbruikt minder."

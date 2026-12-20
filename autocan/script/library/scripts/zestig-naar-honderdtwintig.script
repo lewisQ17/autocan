@@ -1,0 +1,11 @@
+# beschrijving: Noteert hoe lang je erover deed om van 60 naar 120 km/u te komen, handig voor inhalen of oprit.
+# categorie: track
+# moeilijkheid: gemiddeld
+# let-op: Meet alleen op een afgesloten terrein of circuit, niet op de openbare weg.
+# bron: Meting met tijd_sinds(): seconden sinds de snelheid voor het laatst onder 60 lag. Net als 0 naar 100 een benadering met enkele tienden seconde onzekerheid.
+# bron: De drempels in het script zijn eigen keuzes.
+script "60 naar 120 km/u"
+
+als snelheid >= 120 en tijd_sinds(snelheid < 60) < 30 gedurende 0.1s cooldown 1m
+  melding ok "60 naar 120 km/u in ongeveer {afgerond(tijd_sinds(snelheid < 60), 1)} seconden (benadering)."
+  log "60-120 in ongeveer {afgerond(tijd_sinds(snelheid < 60), 1)} s"

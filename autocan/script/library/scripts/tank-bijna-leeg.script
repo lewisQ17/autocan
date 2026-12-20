@@ -1,0 +1,13 @@
+# beschrijving: Waarschuwt op tijd als de tank bijna leeg is.
+# categorie: brandstof
+# moeilijkheid: makkelijk
+# let-op: Het brandstofpeil kan schommelen in bochten en op hellingen; daarom wacht het script even. Niet elke auto geeft het peil door. Voorbeeldgrenzen: 15 en 8 procent.
+# bron: AutoCAN-kennisbank (kb/pids.py, bij Brandstofpeil).
+script "Tank bijna leeg"
+verouderd na 15s
+
+zolang brandstofniveau < 15 elke 20m gedurende 30s
+  melding waarschuwing "De tank is nog voor ongeveer {afgerond(brandstofniveau)} % gevuld. Tijd om te tanken."
+
+zolang brandstofniveau < 8 elke 10m gedurende 30s
+  melding alarm "Nog maar {afgerond(brandstofniveau)} % in de tank. Tank snel."

@@ -1,0 +1,32 @@
+{
+  "id": "voorbeeld-alfa-giulia",
+  "name": "Voorbeeldpakket (alleen om het formaat te tonen)",
+  "description": "Een autopakket bundelt PID's, foutcode-uitleg, recepten, acties en scripts voor één auto. Elk onderdeel noemt zijn bron en hoe zeker het is. Dit voorbeeld is niet getest op een echte auto.",
+  "version": "1",
+  "license": "CC-BY-SA-4.0",
+  "match": {"make": "Alfa Romeo", "model": "Giulia", "years": [2017, 2024], "engines": []},
+  "pids": [
+    {
+      "id": "atf_temp",
+      "name": "Temperatuur versnellingsbakolie",
+      "obdb": {"hdr": "7E1", "rax": "7E9", "cmd": {"22": "04FE"}, "freq": 1,
+               "fmt": {"len": 8, "max": 300, "min": -30, "mul": 1.8, "add": -40, "unit": "fahrenheit"}, "path": "Transmission"},
+      "source": "OBDb Alfa-Romeo signalsets/v3/default.json (CC-BY-SA-4.0); zelfde formule A-40 °C op GiuliaForums (2023)",
+      "confidence": "likely"
+    },
+    {
+      "id": "eigen_voorbeeld",
+      "name": "Voorbeeld met eigen formule",
+      "header": "7E1", "command": "2204FE", "expression": "A-40", "unit": "°C", "min": -40, "max": 215,
+      "source": "voorbeeld voor de gebruiker",
+      "confidence": "unverified"
+    }
+  ],
+  "dtcs": {
+    "P0420": {"title_nl": "Katalysator werkt onvoldoende (voorbeeld)", "explain_nl": "Voorbeeldtekst: zo ziet een eigen uitleg eruit.",
+              "source": "voorbeeld", "confidence": "unverified"}
+  },
+  "recipes": [],
+  "actions": [],
+  "scripts": []
+}

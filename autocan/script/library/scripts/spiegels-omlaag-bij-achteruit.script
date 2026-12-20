@@ -1,0 +1,13 @@
+# beschrijving: Kantelt de spiegel naar beneden als je in je achteruit zet, zodat je de stoeprand ziet, en zet hem terug als je weer vooruit rijdt.
+# categorie: comfort
+# moeilijkheid: gevorderd
+# vereist: actie:spiegels_omlaag, actie:spiegels_terug
+# let-op: EERLIJK: dit werkt alleen met acties die JIJ zelf hebt opgenomen met AutoCAN (de spiegelknop indrukken terwijl AutoCAN meeluistert) en daarna eenmaal met de hand hebt getest. Bij de Alfa Romeo Giulia en Stelvio bestaat deze functie volgens forums niet in de fabrieksinstellingen; één onbevestigde melding uit 2025 noemt een optie in AlfaOBD. Of jouw auto de spiegelknop als gewoon bericht op de comfortbus stuurt (en zonder teller of controlegetal) weet niemand tot je het probeert. Niet getest op een echte auto. AutoCAN laat alleen toe bij lage snelheid; de 15 km/u in het script is een voorbeeld. AutoCAN stuurt de actie eenmaal elke keer dat de voorwaarde omslaat. Veel knoppen in een auto wisselen tussen aan en uit: kijk dus na of de spiegel echt zakt en terugkomt. Begint AutoCAN pas als je al in je achteruit staat, dan gebeurt er niets tot je opnieuw schakelt.
+# bron: https://www.giuliaforums.com/threads/change-mirrors-to-electric.67924/ (Giulia/Stelvio hadden nooit de optie); https://www.ramforum.com/threads/mirror-tilt-in-reverse.155679/ (bij Ram is het een instelling die bijkomt); zie docs/research/features.md 1.2.
+script "Spiegels omlaag bij achteruit"
+
+als achteruit en snelheid < 15
+  doe spiegels_omlaag
+  melding "Spiegels omlaag"
+anders
+  doe spiegels_terug

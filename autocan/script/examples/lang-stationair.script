@@ -1,0 +1,5 @@
+# Laat weten wanneer de motor lang stationair draait terwijl je stilstaat.
+script "Lang stationair"
+
+als snelheid < 1 en toerental > 300 gedurende 5m cooldown 10m
+  melding "De motor draait al 5 minuten stationair."

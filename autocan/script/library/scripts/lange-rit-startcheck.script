@@ -1,0 +1,14 @@
+# beschrijving: Controleert bij het begin van elke rit even hoeveel er in de tank zit en zegt het als dat weinig is.
+# categorie: brandstof
+# moeilijkheid: makkelijk
+# let-op: Het peil van de tank is een grove meting en schommelt op een helling.
+# bron: Eigen keuze: een kwart tank (25 procent) is de grens waarop je voor een lange rit beter eerst tankt.
+script "Lange rit: tank controleren"
+verouderd na 30s
+
+bij start rit
+  wacht 15s
+  als brandstofniveau < 25
+    melding waarschuwing "Je begint deze rit met maar {afgerond(brandstofniveau)} % in de tank. Ga je ver, tank dan eerst."
+  anders
+    log "Rit begonnen met {afgerond(brandstofniveau)} % in de tank."

@@ -1,0 +1,40 @@
+name: Bug report / Fout melden
+description: Something does not work as expected. / Iets werkt niet zoals verwacht.
+title: "[Bug] "
+labels: ["bug"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Do not paste a VIN, serial numbers, IP/MAC addresses or home paths. / Plak geen chassisnummer, serienummers, IP/MAC-adressen of persoonlijke paden.
+  - type: textarea
+    id: what
+    attributes:
+      label: What happened? / Wat gebeurde er?
+    validations:
+      required: true
+  - type: textarea
+    id: expected
+    attributes:
+      label: What did you expect? / Wat verwachtte je?
+  - type: textarea
+    id: steps
+    attributes:
+      label: Steps to reproduce / Stappen om het na te doen
+  - type: input
+    id: app_version
+    attributes:
+      label: AutoCAN version / Versie
+  - type: input
+    id: os
+    attributes:
+      label: Operating system / Besturingssysteem
+  - type: input
+    id: adapter
+    attributes:
+      label: Adapter (or "simulator") / Adapter (of "simulator")
+  - type: textarea
+    id: logs
+    attributes:
+      label: Log lines / Logregels
+      render: text

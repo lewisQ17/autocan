@@ -1,0 +1,15 @@
+# beschrijving: Vergelijkt de snelheid die het dashboard toont met de snelheid van de auto zelf en schrijft het verschil elke minuut in het logboek.
+# categorie: merk
+# moeilijkheid: gemiddeld
+# vereist: merk:volkswagen|audi|seat|cupra|skoda
+# let-op: De snelheid die je auto via OBD geeft, is zelf ook een melding van de auto. Gebruik GPS als je het precies wilt weten.
+# let-op: Laad eerst de database vw_mqb (CAN-monitor, tab DBC; of de agent-tool load_dbc) en zet de CAN-monitor aan: AutoCAN laadt hem niet vanzelf voor scripts.
+# bron: vw_mqb.dbc, bericht Kombi_01: KBI_angez_Geschw (getoonde snelheid). opendbc (MIT, https://github.com/commaai/opendbc), meegeleverd in AutoCAN: de signaalnaam en schaal komen uit dat bestand voor een VERWANTE auto; niet op een echte auto gecontroleerd.
+# bron: UNECE-reglement 39 voor snelheidsmeters: de meter mag nooit minder tonen dan de echte snelheid en hoogstens 10 procent plus 4 km/u meer.
+# bron: De drempels in het script zijn eigen keuzes.
+script "Hoeveel loopt je snelheidsmeter voor? (Volkswagen)"
+verouderd na 15s
+
+elke 1m
+  als gem(snelheid, 1m) > 60 en gem(dbc.Kombi_01.KBI_angez_Geschw, 1m) > 60
+    log "Dashboard {afgerond(gem(dbc.Kombi_01.KBI_angez_Geschw, 1m), 1)} km/u tegen {afgerond(gem(snelheid, 1m), 1)} km/u van de auto: {afgerond((gem(dbc.Kombi_01.KBI_angez_Geschw, 1m) / gem(snelheid, 1m) - 1) * 100, 1)} % verschil."

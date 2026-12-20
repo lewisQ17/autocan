@@ -1,0 +1,14 @@
+# beschrijving: Let op de olietemperatuur: te koud om hard te rijden, of te lang te heet.
+# categorie: motor_beschermen
+# moeilijkheid: makkelijk
+# let-op: Lang niet elke auto geeft de olietemperatuur door. Zonder dat signaal doet dit script niets. De grenzen zijn voorbeeldgrenzen.
+# bron: AutoCAN-kennisbank (kb/pids.py, bij Motorolietemperatuur): warme motor 85-120 graden, langdurig boven 130 graden is te heet.
+script "Olietemperatuur bewaken"
+verouderd na 10s
+
+zolang olietemperatuur < 60 en toerental > 3000 elke 30s gedurende 3s
+  melding waarschuwing "De olie is nog koud ({afgerond(olietemperatuur)} °C). Houd de toeren laag."
+
+zolang olietemperatuur > 130 elke 10m gedurende 30s
+  melding alarm "De olie is al een halve minuut warmer dan {afgerond(olietemperatuur)} °C. Rijd rustig of stop als dat kan."
+  markeer "Olie te heet: {afgerond(olietemperatuur)} °C"

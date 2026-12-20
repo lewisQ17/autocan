@@ -1,0 +1,19 @@
+# beschrijving: Schrijft bij het begin, het einde en elke 10 minuten van een rit de lading van de hybride-accu in het logboek.
+# categorie: elektrisch
+# moeilijkheid: makkelijk
+# vereist: hybride_accu
+# let-op: Alleen lezen en noteren: er staan geen grenzen in, want de ideale lading verschilt per hybride.
+# bron: SAE J1979 PID 5B (Wikipedia 'OBD-II PIDs'): resterende lading/levensduur van de hybride- of tractiebatterij, zoals de auto het opgeeft.
+script "Hybride-accu in het logboek"
+verouderd na 60s
+
+bij start rit
+  wacht 10s
+  log "Rit begonnen, hybride-accu {afgerond(hybride_accu)} %."
+
+elke 10m
+  als bekend(hybride_accu)
+    log "Hybride-accu {afgerond(hybride_accu)} %."
+
+bij einde rit
+  log "Rit afgelopen, hybride-accu {afgerond(hybride_accu)} %."

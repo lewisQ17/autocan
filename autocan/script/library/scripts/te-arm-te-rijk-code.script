@@ -1,0 +1,12 @@
+# beschrijving: Geeft een hint als de motorcomputer meldt dat het brandstofmengsel te arm (te weinig brandstof) of te rijk (te veel brandstof) is.
+# categorie: onderhoud
+# moeilijkheid: makkelijk
+# let-op: Dit zegt wat de computer ziet, niet wat er kapot is. Mogelijke oorzaken zijn een luchtlek of een vuile luchtmassameter. Een garage weet meer.
+# bron: AutoCAN-kennisbank (kb/dtc.py, uitleg bij P0171, P0172, P0174, P0175; namen volgens SAE J2012): mogelijke oorzaken zijn onder meer een vacuumlek of een vuile luchtmassameter.
+script "Mengsel te arm of te rijk"
+
+bij foutcode P0171, P0174
+  melding waarschuwing "{foutcode}: het mengsel is te arm. Mogelijk komt er extra lucht binnen (een lek). Laat dit nakijken."
+
+bij foutcode P0172, P0175
+  melding waarschuwing "{foutcode}: het mengsel is te rijk. Mogelijk is er te veel brandstof of is de lucht vuil. Laat dit nakijken."

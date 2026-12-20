@@ -1,0 +1,10 @@
+# beschrijving: Klapt de spiegels uit zodra de motor draait en je nog stilstaat of heel langzaam rijdt.
+# categorie: comfort
+# moeilijkheid: gevorderd
+# vereist: actie:spiegels_uitklappen
+# let-op: EERLIJK: werkt alleen met een actie die JIJ zelf hebt opgenomen en met de hand getest (naam: spiegels_uitklappen). AutoCAN stuurt alleen bij lage snelheid. De 5 km/u in het script is een voorbeeld. Niet getest op een echte auto. AutoCAN stuurt de actie eenmaal elke keer dat de voorwaarde waar wordt. Veel knoppen in een auto wisselen tussen aan en uit: kijk dus na of de functie echt aan staat. Begint AutoCAN pas als de situatie al bestaat, dan gebeurt er niets tot ze opnieuw ontstaat.
+# bron: AutoCAN-veiligheidsregels (docs/V2.md regel 3, 5 en 5b).
+script "Spiegels uitklappen bij starten"
+
+als motor_draait en snelheid < 5 gedurende 3s cooldown 10m
+  doe spiegels_uitklappen

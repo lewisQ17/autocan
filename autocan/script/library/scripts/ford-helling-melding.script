@@ -1,0 +1,13 @@
+# beschrijving: Leest de hellingschatting van de Ford en meldt een steile helling, zodat je op tijd een lage versnelling kiest.
+# categorie: merk
+# moeilijkheid: makkelijk
+# vereist: merk:ford|lincoln
+# let-op: Dit is de schatting van de auto zelf voor zijn hill-start-assist; ze is niet bedoeld als hellingmeter en kan afwijken.
+# let-op: Laad eerst de database ford_cgea1_2_ptcan_2011 (CAN-monitor, tab DBC; of de agent-tool load_dbc) en zet de CAN-monitor aan: AutoCAN laadt hem niet vanzelf voor scripts.
+# bron: ford_cgea1_2_ptcan_2011.dbc, bericht BrakeSnData_3_CG1: HsaRoad_Grad_Est (hellingschatting van de hill-start-assist). opendbc (MIT, https://github.com/commaai/opendbc), meegeleverd in AutoCAN: de signaalnaam en schaal komen uit dat bestand voor een VERWANTE auto; niet op een echte auto gecontroleerd.
+# bron: 10 procent is een eigen keuze voor 'steil' (ongeveer 6 graden).
+script "Steile helling (Ford)"
+verouderd na 15s
+
+zolang abs(dbc.BrakeSnData_3_CG1.HsaRoad_Grad_Est) > 10 elke 10m gedurende 10s
+  melding "De auto schat de helling op {afgerond(dbc.BrakeSnData_3_CG1.HsaRoad_Grad_Est)} %. Kies op een steile afdaling een lage versnelling zodat de remmen niet oververhit raken."

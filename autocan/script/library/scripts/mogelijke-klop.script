@@ -1,0 +1,11 @@
+# beschrijving: Meldt een mogelijke klopverbranding (kloppende motor). Dat is een INDIRECTE schatting, geen meting.
+# categorie: motor_beschermen
+# moeilijkheid: gevorderd
+# vereist: motor:benzine
+# let-op: Een gewone OBD-poort geeft geen klopsensor door. AutoCAN schat de klop uit het terugnemen van de ontsteking, en dat doet de motorcomputer ook door warmte of door de versnellingsbak. Zie het als een hint om te luisteren, niet als bewijs. De grens van 0.6 is een voorbeeld.
+# bron: AutoCAN afgeleid signaal 'klop' (session/derived.py), gemarkeerd als indirect.
+script "Mogelijke klop (schatting)"
+
+zolang klop > 0.6 elke 2m gedurende 2s
+  melding waarschuwing "Mogelijk klopverbranding (schatting {afgerond(klop, 2)} van 1). Dit is indirect: luister of je de motor echt hoort kloppen en kies eventueel betere brandstof."
+  markeer "Mogelijke klop {afgerond(klop, 2)}"

@@ -1,0 +1,12 @@
+# beschrijving: Meldt als je bij vol gas en hoge toeren geen turbodruk krijgt, zoals een turbo-motor hoort te geven.
+# categorie: motor_beschermen
+# moeilijkheid: gevorderd
+# vereist: motor:turbo
+# let-op: Alleen voor motoren met turbo. Op een gewone zuiger zonder turbo staat de druk nooit boven de luchtdruk, dus daar zou dit script ten onrechte meelden; AutoCAN toont het daarom alleen als passend als de motor als turbo bekend is.
+# bron: AutoCAN-kennisbank (kb/advice.py): BOOST_LOW_MAP_KPA 140, BOOST_LOW_PEDAL 85, BOOST_LOW_RPM 3000: onder 140 kPa absolute inlaatdruk bij een gaspedaal van 85 procent en 3000 toeren is een turbo-motor zwak.
+script "Turbo geeft te weinig druk"
+verouderd na 5s
+
+als inlaatdruk < 140 en gaspedaal > 85 en toerental > 3000 gedurende 3s cooldown 10m
+  melding waarschuwing "Bij vol gas is de inlaatdruk maar {afgerond(inlaatdruk)} kPa. Een turbomotor haalt hier ruim meer. Een lek in de luchtleiding, een verstopt luchtfilter of een zwakke turbo kunnen de oorzaak zijn."
+  markeer "Weinig turbodruk: {afgerond(inlaatdruk)} kPa"

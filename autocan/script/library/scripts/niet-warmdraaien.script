@@ -1,0 +1,11 @@
+# beschrijving: Laat weten dat een koude motor die stilstaat te draaien beter weg kan rijden, rustig, dan blijven staan.
+# categorie: brandstof
+# moeilijkheid: makkelijk
+# let-op: Heb je ijs op de ruiten, dan is wachten tot je kunt zien natuurlijk wel nodig.
+# bron: fueleconomy.gov (US Department of Energy), pagina over stationair draaien: rijden is de beste manier om een moderne motor op te warmen.
+# bron: AutoCAN-kennisbank (kb/advice.py, COLD_EVENT_C): onder 60 graden telt de motor als koud.
+script "Niet warmdraaien in stilstand"
+verouderd na 15s
+
+zolang snelheid < 1 en toerental > 300 en koelvloeistof < 60 elke 10m gedurende 60s
+  melding "De motor draait al een minuut stil terwijl hij nog koud is ({afgerond(koelvloeistof)} °C). Warmdraaien in stilstand helpt weinig en kost brandstof. Rij liever rustig weg, zonder hoge toeren."

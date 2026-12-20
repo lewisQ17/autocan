@@ -1,0 +1,10 @@
+# beschrijving: Geeft uitleg als de code voor de katalysator (P0420 of P0430) verschijnt. Die code betekent niet automatisch dat de katalysator kapot is.
+# categorie: onderhoud
+# moeilijkheid: makkelijk
+# let-op: Dit is een algemene uitleg, geen diagnose. Laat de auto door een garage nakijken voor je onderdelen vervangt.
+# bron: Reddit r/AskMechanics (https://www.reddit.com/r/AskMechanics/comments/1p1cfxx/engine_code_p0171_and_p0420/), zie docs/research/wishes.md 3.1: een te arme mengselcode (P0171) kan een P0420 veroorzaken.
+script "Katalysator-code uitleggen"
+
+bij foutcode P0420, P0430
+  melding waarschuwing "{foutcode}: de katalysator lijkt onder de drempel te werken. Dit zegt NIET dat hij stuk is: ook een luchtlek of een zuurstofsensor kan de oorzaak zijn. Laat dit nakijken voor je onderdelen koopt."
+  log "{foutcode} gezien op {afgerond(snelheid)} km/u"

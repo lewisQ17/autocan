@@ -1,0 +1,11 @@
+# beschrijving: Herinnert je eraan om rustig uit te rijden als de olie heet is en je afremt, zodat olie, remmen en banden kunnen afkoelen.
+# categorie: track
+# moeilijkheid: makkelijk
+# let-op: Heeft je auto geen olietemperatuur-waarde, dan doet dit script niets.
+# bron: AutoCAN-kennisbank (kb/_pid_texts.py): olie warm 85 tot 120 graden, boven 130 graden langdurig te heet.
+# bron: Eigen keuze: vanaf 115 graden olie bij een snelheid onder 60 km/u.
+script "Rustig uitrijden met hete olie"
+verouderd na 15s
+
+als snelheid < 60 en olietemperatuur > 115 gedurende 10s cooldown 10m
+  melding "De olie is {afgerond(olietemperatuur)} °C. Rij nog een stuk rustig voor je stopt, zodat olie, remmen en banden kunnen afkoelen."

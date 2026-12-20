@@ -1,0 +1,20 @@
+# beschrijving: Leest de oliepeil-meldingen die Volkswagen-motoren op de bus zetten (te laag, te vol of te weinig gevuld) en vertelt ze in gewone taal.
+# categorie: merk
+# moeilijkheid: makkelijk
+# vereist: merk:volkswagen|audi|seat|cupra|skoda
+# let-op: Alleen lezen. Of jouw auto deze meldingen op de bus zet, weet niemand tot je het probeert.
+# let-op: De betekenis komt uit de signaalnaam in het databestand en is niet gecontroleerd.
+# let-op: Laad eerst de database vw_mqb (CAN-monitor, tab DBC; of de agent-tool load_dbc) en zet de CAN-monitor aan: AutoCAN laadt hem niet vanzelf voor scripts.
+# bron: vw_mqb.dbc, bericht Motor_26: WIV_Oelmin_Warn, WIV_Unterfuell_Warn en WIV_Ueberfuell_Warn. opendbc (MIT, https://github.com/commaai/opendbc), meegeleverd in AutoCAN: de signaalnaam en schaal komen uit dat bestand voor een VERWANTE auto; niet op een echte auto gecontroleerd.
+# bron: Eigen keuze: een waarde groter dan 0 betekent dat de melding of het lampje aan is.
+script "Oliepeil-melding (Volkswagen)"
+verouderd na 30s
+
+zolang dbc.Motor_26.WIV_Oelmin_Warn > 0 elke 30m gedurende 5s
+  melding waarschuwing "De auto meldt dat de olie op het minimum staat. Controleer het oliepeil en vul bij als dat nodig is."
+
+zolang dbc.Motor_26.WIV_Unterfuell_Warn > 0 elke 30m gedurende 5s
+  melding waarschuwing "De auto meldt dat er te weinig olie is bijgevuld. Controleer het peil."
+
+zolang dbc.Motor_26.WIV_Ueberfuell_Warn > 0 elke 30m gedurende 5s
+  melding waarschuwing "De auto meldt dat er te veel olie in zit. Laat het peil nakijken: te veel olie is ook schadelijk."

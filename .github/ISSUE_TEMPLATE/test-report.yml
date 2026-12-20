@@ -1,0 +1,73 @@
+name: Test report / Testrapport
+description: Tell us what works (or not) on your car. / Vertel wat werkt (of niet) op jouw auto.
+title: "[Test report] "
+labels: ["test-report"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Use **Deel wat werkt** in AutoCAN (Hulp en instellingen) to build this report: it removes VIN, serial numbers, MAC/IP addresses and personal paths for you. Check the text before you post it.
+        Gebruik **Deel wat werkt** in AutoCAN: dat haalt chassisnummer, serienummers, MAC/IP-adressen en persoonlijke paden weg. Lees de tekst na voor je ze plaatst.
+        **Never paste a VIN, serial number, key file, recording, tune or plug-in. / Plak nooit een chassisnummer, serienummer, sleutelbestand, opname, tune of plug-in.**
+  - type: input
+    id: vehicle
+    attributes:
+      label: Vehicle (make, model, year, engine) / Voertuig
+      placeholder: "Alfa Romeo Giulia 2018 2.0 petrol"
+    validations:
+      required: true
+  - type: input
+    id: adapter
+    attributes:
+      label: Adapter / Adapter
+      description: Type and name, e.g. "ELM327 Bluetooth", "J2534 cable". / Type en naam.
+    validations:
+      required: true
+  - type: input
+    id: app_version
+    attributes:
+      label: AutoCAN version / Versie
+  - type: input
+    id: os
+    attributes:
+      label: Operating system / Besturingssysteem
+  - type: input
+    id: recipe
+    attributes:
+      label: Recipe or function tested / Geteste functie
+  - type: dropdown
+    id: result
+    attributes:
+      label: Result / Resultaat
+      options:
+        - Works
+        - Partly
+        - Does not work
+    validations:
+      required: true
+  - type: input
+    id: nrc
+    attributes:
+      label: Negative response code (NRC), if any / NRC indien van toepassing
+      placeholder: "0x22"
+  - type: textarea
+    id: modules
+    attributes:
+      label: Modules and identification DIDs / Modules en ident-DID's
+      description: Names and DIDs only. No VIN or serial numbers. / Alleen namen en DID's, geen chassis- of serienummers.
+  - type: textarea
+    id: notes
+    attributes:
+      label: Notes / Opmerkingen
+  - type: textarea
+    id: report
+    attributes:
+      label: Full report from AutoCAN / Volledig rapport
+      description: Paste the copied report here if the form was not filled in completely. / Plak hier het gekopieerde rapport als het formulier niet volledig is ingevuld.
+  - type: checkboxes
+    id: privacy
+    attributes:
+      label: Privacy
+      options:
+        - label: I read the text above and it contains no VIN, serial number, MAC/IP address, home path or name. / Geen chassisnummer, serienummer, MAC/IP, pad of naam.
+          required: true

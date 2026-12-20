@@ -1,0 +1,266 @@
+{
+ "schema": 1,
+ "group": "ford_more",
+ "label": "Ford (meer opties, vooral pick-ups)",
+ "research": "fordraptorforum p148 zelf geopend op 2026-11-09; andere draden alleen als zoekresultaat",
+ "tool_nl": "FORScan",
+ "hardware_nl": "FORScan met een compatibele adapter.",
+ "items": [
+  {
+   "id": "ford_global_windows",
+   "name_nl": "Alle ruiten tegelijk openen of sluiten met de sleutel",
+   "what_nl": "Met de sleutel open of dicht laat je alle ruiten mee gaan.",
+   "category": "comfort",
+   "makes": [
+    "ford"
+   ],
+   "models": [
+    "f150",
+    "raptor"
+   ],
+   "reported_for": "F-150 Raptor, tweede generatie (2017 tot 2020), volgens één forumdraad. Geen personenauto's uit Europa gevonden.",
+   "confidence": "onbevestigd",
+   "confidence_nl": "De forumdraad meldt gemengde uitkomsten: bij één eigenaar werkt het met een bepaalde volgorde van knoppen, bij andere werkte het niet, ook niet na het aanzetten in meerdere modules. Een Fiesta-draad meldt dat het daar niet werkte (alleen een zoekresultaat gezien).",
+   "sources": [
+    "https://fordraptorforum.com/threads/forscan-changes-tweak-your-truck.52149/page-148"
+   ],
+   "hardware_needed": "FORScan met een compatibele adapter en een uitgebreide licentie voor het wijzigen van As-Built-gegevens. Download en bewaar eerst de originele As-Built-gegevens van je auto.",
+   "tool": "FORScan",
+   "risk": "hoog",
+   "safety_relevant": false,
+   "apply_mode": "tool",
+   "requires_alignment": null,
+   "steps_nl": [
+    "Open in FORScan de module (BCM of een deurmodule) waarvan de forumdraad spreekt en zoek de instelling voor 'globale ruitbediening'. Welke exacte adressen kloppen hangt van je uitvoering af. Neem er geen over uit een andere auto.",
+    "Maak eerst een back-up van de As-Built-gegevens en wijzig één ding tegelijk."
+   ],
+   "check_nl": "Houd de ontgrendelknop op de sleutel ingedrukt en kijk of de ruiten gaan.",
+   "warnings_nl": [
+    "Een Europese Fiesta heeft volgens een draad mogelijk een ander ruitpakket nodig voor deze functie."
+   ]
+  },
+  {
+   "id": "ford_autofold_mirrors",
+   "name_nl": "Spiegels klappen in bij het vergrendelen",
+   "what_nl": "De spiegels klappen in als je op slot doet en uit bij het openen.",
+   "category": "spiegels",
+   "makes": [
+    "ford"
+   ],
+   "models": [
+    "f150",
+    "raptor",
+    "ranger",
+    "explorer",
+    "bronco"
+   ],
+   "reported_for": "F-150 (Raptor 2017 tot 2020), Ranger, Explorer ST en Bronco Sport (forumdraden)",
+   "confidence": "een_bron",
+   "confidence_nl": "Meerdere forumdraden bespreken het. Alleen de Raptor-draad is geopend; de andere zijn gezien als zoekresultaat. Bij sommige auto's is ook een aanpassing aan de spiegelaansluiting nodig (verwisselde pinnen) en één eigenaar kreeg in de kou een foutmelding.",
+   "sources": [
+    "https://fordraptorforum.com/threads/forscan-changes-tweak-your-truck.52149/page-148",
+    "https://www.ford-trucks.com/forums/1715719-auto-fold-mirror-setting-forscan.html",
+    "https://www.explorerst.org/threads/forscan-mirror-settings.4466/",
+    "https://www.ranger5g.com/forum/threads/folding-mirror-forscan.15144/"
+   ],
+   "hardware_needed": "Inklapbare spiegels. Bij sommige trekkerspiegels ook een wijziging aan de spiegelkabel.",
+   "tool": "FORScan",
+   "risk": "hoog",
+   "safety_relevant": false,
+   "apply_mode": "tool",
+   "requires_alignment": null,
+   "steps_nl": [
+    "Open in FORScan de module (BCM of een deurmodule) waarvan de forumdraad spreekt en zoek de instelling voor 'automatisch inklappen van de spiegels'. Welke exacte adressen kloppen hangt van je uitvoering af. Neem er geen over uit een andere auto.",
+    "Maak eerst een back-up van de As-Built-gegevens en wijzig één ding tegelijk."
+   ],
+   "check_nl": "Doe de auto op slot en kijk naar de spiegels.",
+   "warnings_nl": [
+    "Dit kan ook hardware vragen. Een foutmelding was bij één eigenaar het gevolg van een pinwissel."
+   ]
+  },
+  {
+   "id": "ford_autofold_off",
+   "name_nl": "Automatisch inklappen weer uitzetten",
+   "what_nl": "Het inklappen van de spiegels stoppen, bijvoorbeeld 's winters.",
+   "category": "spiegels",
+   "makes": [
+    "ford"
+   ],
+   "models": [
+    "f150",
+    "raptor"
+   ],
+   "reported_for": "F-150 (forumdraad; model en jaar niet nader bepaald)",
+   "confidence": "onbevestigd",
+   "confidence_nl": "Eén zoekresultaat: een draad over het terugdraaien. Niet geopend. Eén poster zegt dat het terugzetten van de waarden op nul de functie uitzet.",
+   "sources": [
+    "https://www.fordraptorforum.com/threads/forscan-undo-auto-fold-mirrors.75821/"
+   ],
+   "hardware_needed": "FORScan met een compatibele adapter en een uitgebreide licentie voor het wijzigen van As-Built-gegevens. Download en bewaar eerst de originele As-Built-gegevens van je auto.",
+   "tool": "FORScan",
+   "risk": "hoog",
+   "safety_relevant": false,
+   "apply_mode": "tool",
+   "requires_alignment": null,
+   "steps_nl": [
+    "Open in FORScan de module (BCM of een deurmodule) waarvan de forumdraad spreekt en zoek de instelling voor 'automatisch inklappen'. Welke exacte adressen kloppen hangt van je uitvoering af. Neem er geen over uit een andere auto.",
+    "Maak eerst een back-up van de As-Built-gegevens en wijzig één ding tegelijk.",
+    "Zet de waarden terug naar je back-up."
+   ],
+   "check_nl": "Doe de auto op slot en kijk of de spiegels blijven staan."
+  },
+  {
+   "id": "ford_double_honk",
+   "name_nl": "Dubbele claxonstoot bij vergrendelen weghalen",
+   "what_nl": "De auto toetert niet twee keer maar minder bij het op slot doen.",
+   "category": "comfort",
+   "makes": [
+    "ford"
+   ],
+   "models": [
+    "f150",
+    "raptor"
+   ],
+   "reported_for": "F-150 Raptor, tweede generatie (2017 tot 2020), volgens één forumdraad. Geen personenauto's uit Europa gevonden.",
+   "confidence": "een_bron",
+   "confidence_nl": "Eén forumdraad (Raptor, pagina 148, geopend): een eigenaar meldt dat het gelukt is. Andere eigenaars melden vergelijkbare zaken, niet altijd met succes. Geen bevestiging door Ford.",
+   "sources": [
+    "https://fordraptorforum.com/threads/forscan-changes-tweak-your-truck.52149/page-148"
+   ],
+   "hardware_needed": "FORScan met een compatibele adapter en een uitgebreide licentie voor het wijzigen van As-Built-gegevens. Download en bewaar eerst de originele As-Built-gegevens van je auto.",
+   "tool": "FORScan",
+   "risk": "middel",
+   "safety_relevant": false,
+   "apply_mode": "tool",
+   "requires_alignment": null,
+   "steps_nl": [
+    "Open in FORScan de module (BCM of een deurmodule) waarvan de forumdraad spreekt en zoek de instelling voor 'de claxon bij het vergrendelen'. Welke exacte adressen kloppen hangt van je uitvoering af. Neem er geen over uit een andere auto.",
+    "Maak eerst een back-up van de As-Built-gegevens en wijzig één ding tegelijk."
+   ],
+   "check_nl": "Doe de auto op slot en luister."
+  },
+  {
+   "id": "ford_panic_alarm",
+   "name_nl": "Paniekalarm van de sleutel aanpassen",
+   "what_nl": "Je past aan hoe het paniekalarm van de sleutel zich gedraagt.",
+   "category": "comfort",
+   "makes": [
+    "ford"
+   ],
+   "models": [
+    "f150",
+    "raptor"
+   ],
+   "reported_for": "F-150 Raptor, tweede generatie (2017 tot 2020), volgens één forumdraad. Geen personenauto's uit Europa gevonden.",
+   "confidence": "een_bron",
+   "confidence_nl": "Eén forumdraad (Raptor, pagina 148, geopend): een eigenaar meldt dat het gelukt is. Andere eigenaars melden vergelijkbare zaken, niet altijd met succes. Geen bevestiging door Ford.",
+   "sources": [
+    "https://fordraptorforum.com/threads/forscan-changes-tweak-your-truck.52149/page-148"
+   ],
+   "hardware_needed": "FORScan met een compatibele adapter en een uitgebreide licentie voor het wijzigen van As-Built-gegevens. Download en bewaar eerst de originele As-Built-gegevens van je auto.",
+   "tool": "FORScan",
+   "risk": "middel",
+   "safety_relevant": false,
+   "apply_mode": "tool",
+   "requires_alignment": null,
+   "steps_nl": [
+    "Open in FORScan de module (BCM of een deurmodule) waarvan de forumdraad spreekt en zoek de instelling voor 'het paniekalarm'. Welke exacte adressen kloppen hangt van je uitvoering af. Neem er geen over uit een andere auto.",
+    "Maak eerst een back-up van de As-Built-gegevens en wijzig één ding tegelijk."
+   ],
+   "check_nl": "Houd de paniekknop van de sleutel kort ingedrukt (in een veilige omgeving)."
+  },
+  {
+   "id": "ford_secure_idle",
+   "name_nl": "Auto blijft draaien terwijl hij op slot is (Secure Idle)",
+   "what_nl": "De motor blijft draaien terwijl de auto op slot is en de sleutel buiten is.",
+   "category": "comfort",
+   "makes": [
+    "ford"
+   ],
+   "models": [
+    "f150",
+    "raptor"
+   ],
+   "reported_for": "F-150 Raptor, tweede generatie (2017 tot 2020), volgens één forumdraad. Geen personenauto's uit Europa gevonden.",
+   "confidence": "een_bron",
+   "confidence_nl": "Eén forumdraad (Raptor, pagina 148, geopend): een eigenaar meldt dat het gelukt is. Andere eigenaars melden vergelijkbare zaken, niet altijd met succes. Geen bevestiging door Ford.",
+   "sources": [
+    "https://fordraptorforum.com/threads/forscan-changes-tweak-your-truck.52149/page-148"
+   ],
+   "hardware_needed": "FORScan met een compatibele adapter en een uitgebreide licentie voor het wijzigen van As-Built-gegevens. Download en bewaar eerst de originele As-Built-gegevens van je auto.",
+   "tool": "FORScan",
+   "risk": "hoog",
+   "safety_relevant": false,
+   "apply_mode": "tool",
+   "requires_alignment": null,
+   "steps_nl": [
+    "Open in FORScan de module (BCM of een deurmodule) waarvan de forumdraad spreekt en zoek de instelling voor 'Secure Idle'. Welke exacte adressen kloppen hangt van je uitvoering af. Neem er geen over uit een andere auto.",
+    "Maak eerst een back-up van de As-Built-gegevens en wijzig één ding tegelijk."
+   ],
+   "check_nl": "Laat de motor draaien, stap uit en vergrendel: blijft hij draaien?",
+   "warnings_nl": [
+    "Een draaiende auto zonder bestuurder kan gevaarlijk zijn. Gebruik dit alleen als je weet wat het inhoudt."
+   ]
+  },
+  {
+   "id": "ford_cluster_gauges",
+   "name_nl": "Extra meters voor temperatuur en versnellingsbak in het paneel",
+   "what_nl": "Het paneel toont de temperatuur van het koelwater en van de versnellingsbak.",
+   "category": "info",
+   "makes": [
+    "ford"
+   ],
+   "models": [
+    "f150",
+    "raptor"
+   ],
+   "reported_for": "F-150 Raptor, tweede generatie (2017 tot 2020), volgens één forumdraad. Geen personenauto's uit Europa gevonden.",
+   "confidence": "een_bron",
+   "confidence_nl": "Eén forumdraad (Raptor, pagina 148, geopend): een eigenaar meldt dat het gelukt is. Andere eigenaars melden vergelijkbare zaken, niet altijd met succes. Geen bevestiging door Ford.",
+   "sources": [
+    "https://fordraptorforum.com/threads/forscan-changes-tweak-your-truck.52149/page-148"
+   ],
+   "hardware_needed": "FORScan met een compatibele adapter en een uitgebreide licentie voor het wijzigen van As-Built-gegevens. Download en bewaar eerst de originele As-Built-gegevens van je auto.",
+   "tool": "FORScan",
+   "risk": "middel",
+   "safety_relevant": false,
+   "apply_mode": "tool",
+   "requires_alignment": null,
+   "steps_nl": [
+    "Open in FORScan de module (BCM of een deurmodule) waarvan de forumdraad spreekt en zoek de instelling voor 'meters in het paneel'. Welke exacte adressen kloppen hangt van je uitvoering af. Neem er geen over uit een andere auto.",
+    "Maak eerst een back-up van de As-Built-gegevens en wijzig één ding tegelijk."
+   ],
+   "check_nl": "Het paneel toont de extra meters."
+  },
+  {
+   "id": "ford_auto_relock",
+   "name_nl": "Auto vergrendelt zichzelf opnieuw na ontgrendelen (Auto Relock)",
+   "what_nl": "Als je ontgrendelt en geen deur opent, gaat de auto na enige tijd weer op slot.",
+   "category": "comfort",
+   "makes": [
+    "ford"
+   ],
+   "models": [
+    "f150",
+    "raptor"
+   ],
+   "reported_for": "F-150 Raptor, tweede generatie (2017 tot 2020), volgens één forumdraad. Geen personenauto's uit Europa gevonden.",
+   "confidence": "onbevestigd",
+   "confidence_nl": "Eén poster in de Raptor-draad probeerde het en meldt dat het niet werkte. Dit is dus niet bevestigd.",
+   "sources": [
+    "https://fordraptorforum.com/threads/forscan-changes-tweak-your-truck.52149/page-148"
+   ],
+   "hardware_needed": "FORScan met een compatibele adapter en een uitgebreide licentie voor het wijzigen van As-Built-gegevens. Download en bewaar eerst de originele As-Built-gegevens van je auto.",
+   "tool": "FORScan",
+   "risk": "hoog",
+   "safety_relevant": false,
+   "apply_mode": "tool",
+   "requires_alignment": null,
+   "steps_nl": [
+    "Open in FORScan de module (BCM of een deurmodule) waarvan de forumdraad spreekt en zoek de instelling voor 'automatisch opnieuw vergrendelen'. Welke exacte adressen kloppen hangt van je uitvoering af. Neem er geen over uit een andere auto.",
+    "Maak eerst een back-up van de As-Built-gegevens en wijzig één ding tegelijk."
+   ],
+   "check_nl": "Ontgrendel met de sleutel, open niets en wacht."
+  }
+ ]
+}

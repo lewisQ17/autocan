@@ -1,0 +1,27 @@
+# beschrijving: Houdt tijdens elke rit de hoogste roetfilter- en uitlaattemperatuur bij en schrijft ze aan het einde in het logboek.
+# categorie: diesel
+# moeilijkheid: makkelijk
+# vereist: motor:diesel
+# let-op: Auto's geven deze waarden niet altijd door; dan staat er 'onbekend'.
+# bron: AutoCAN-kennisbank (kb/_pid_texts.py): roetfilter normaal 150 tot 400 graden, tijdens regeneratie 550 tot 650 graden. Er staat geen grens in het script: een norm hangt af van de motor.
+script "Roetfilter- en uitlaattemperatuur per rit"
+verouderd na 30s
+
+bij start rit
+  zet piek_filter = roetfilter_temperatuur
+  zet piek_uitlaat = uitlaattemperatuur
+
+elke 5s
+  als bekend(roetfilter_temperatuur)
+    als bekend(piek_filter)
+      zet piek_filter = max(piek_filter, roetfilter_temperatuur)
+    anders
+      zet piek_filter = roetfilter_temperatuur
+  als bekend(uitlaattemperatuur)
+    als bekend(piek_uitlaat)
+      zet piek_uitlaat = max(piek_uitlaat, uitlaattemperatuur)
+    anders
+      zet piek_uitlaat = uitlaattemperatuur
+
+bij einde rit
+  log "Einde rit. Roetfilter hoogstens {afgerond(piek_filter)} °C, uitlaat hoogstens {afgerond(piek_uitlaat)} °C."

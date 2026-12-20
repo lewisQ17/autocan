@@ -1,0 +1,10 @@
+# beschrijving: Reageert op codes van het roetfilter (DPF) en legt uit dat een lange rit het filter soms kan laten schoonbranden.
+# categorie: diesel
+# moeilijkheid: makkelijk
+# let-op: Een lange rit lost een vol filter soms op, maar niet altijd. Staat het lampje van het filter aan, volg dan de handleiding van je auto.
+# bron: SAE J1979 / J2012 (Wikipedia: 'OBD-II PIDs' en 'OBD-II diagnostic trouble codes'): P2002 = rendement filter te laag, P2459 = te vaak regeneratie, P2463 = veel roet, P242F = veel as.
+script "Roetfilter-code"
+
+bij foutcode P2002, P2459, P2463, P242F
+  melding waarschuwing "{foutcode}: het roetfilter meldt een probleem. Rij eens 20 minuten of langer op een vrije weg (zie de handleiding van je auto) zodat het filter schoon kan branden. Blijft de code, laat het filter nakijken."
+  log "{foutcode} gezien (roetfilter)"

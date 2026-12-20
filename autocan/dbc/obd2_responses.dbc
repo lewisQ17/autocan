@@ -1,0 +1,40 @@
+VERSION "autocan-obd2-1"
+
+NS_ :
+
+BS_:
+
+BU_: ECM TCM
+
+BO_ 2024 OBD2_RESP_7E8: 8 ECM
+ SG_ PCI : 7|8@0+ (1,0) [0|255] "" Vector__XXX
+ SG_ SERVICE : 15|8@0+ (1,0) [0|255] "" Vector__XXX
+ SG_ PID M : 23|8@0+ (1,0) [0|255] "" Vector__XXX
+ SG_ ENGINE_LOAD m4 : 31|8@0+ (0.392157,0) [0|100] "%" Vector__XXX
+ SG_ COOLANT_TEMP m5 : 31|8@0+ (1,-40) [-40|215] "degC" Vector__XXX
+ SG_ STFT_B1 m6 : 31|8@0+ (0.78125,-100) [-100|99.2] "%" Vector__XXX
+ SG_ LTFT_B1 m7 : 31|8@0+ (0.78125,-100) [-100|99.2] "%" Vector__XXX
+ SG_ MAP m11 : 31|8@0+ (1,0) [0|255] "kPa" Vector__XXX
+ SG_ ENGINE_RPM m12 : 31|16@0+ (0.25,0) [0|16383.75] "rpm" Vector__XXX
+ SG_ VEHICLE_SPEED m13 : 31|8@0+ (1,0) [0|255] "km/h" Vector__XXX
+ SG_ TIMING_ADVANCE m14 : 31|8@0+ (0.5,-64) [-64|63.5] "deg" Vector__XXX
+ SG_ INTAKE_TEMP m15 : 31|8@0+ (1,-40) [-40|215] "degC" Vector__XXX
+ SG_ MAF m16 : 31|16@0+ (0.01,0) [0|655.35] "g/s" Vector__XXX
+ SG_ THROTTLE m17 : 31|8@0+ (0.392157,0) [0|100] "%" Vector__XXX
+ SG_ RUN_TIME m31 : 31|16@0+ (1,0) [0|65535] "s" Vector__XXX
+ SG_ FUEL_LEVEL m47 : 31|8@0+ (0.392157,0) [0|100] "%" Vector__XXX
+ SG_ BARO m51 : 31|8@0+ (1,0) [0|255] "kPa" Vector__XXX
+ SG_ MODULE_VOLTAGE m66 : 31|16@0+ (0.001,0) [0|65.535] "V" Vector__XXX
+ SG_ AMBIENT_TEMP m70 : 31|8@0+ (1,-40) [-40|215] "degC" Vector__XXX
+ SG_ PEDAL_D m73 : 31|8@0+ (0.392157,0) [0|100] "%" Vector__XXX
+ SG_ OIL_TEMP m92 : 31|8@0+ (1,-40) [-40|215] "degC" Vector__XXX
+
+BO_ 2025 OBD2_RESP_7E9: 8 TCM
+ SG_ PCI : 7|8@0+ (1,0) [0|255] "" Vector__XXX
+ SG_ SERVICE : 15|8@0+ (1,0) [0|255] "" Vector__XXX
+ SG_ PID M : 23|8@0+ (1,0) [0|255] "" Vector__XXX
+ SG_ VEHICLE_SPEED m13 : 31|8@0+ (1,0) [0|255] "km/h" Vector__XXX
+
+CM_ "AutoCAN: algemene OBD-II-antwoorden (mode 01, enkelvoudig frame, 11-bit). Werkt op elke auto met CAN-OBD. Enkel de eerste PID van een antwoord wordt gedecodeerd.";
+CM_ BO_ 2024 "OBD-II-antwoord van de motorregeling (ECU #1, 7E8).";
+CM_ BO_ 2025 "OBD-II-antwoord van de transmissie (ECU #2, 7E9).";

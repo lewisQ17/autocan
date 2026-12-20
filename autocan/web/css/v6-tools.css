@@ -1,0 +1,28 @@
+/* v6 tools screens (leren, vervangen, rapport, displays). Tokens only, no hex colours, no glow, no gradients. */
+.v6t { padding: 0 0 var(--sp-5); font-family: var(--sans); color: var(--ink); }
+.v6t .b-ff { display: flex; flex-wrap: wrap; gap: 8px 12px; align-items: end; margin: 8px 0; }
+.v6t .b-field { display: flex; flex-direction: column; gap: var(--sp-1); font-size: var(--fs-s); color: var(--dim); }
+.v6t input:not([type=checkbox]):not([type=radio]):not([type=range]), .v6t select { background: var(--sf); color: var(--ink); border: 1px solid var(--line-strong); border-radius: var(--radius-s); height: 28px; padding: 0 var(--sp-2); font: inherit; }
+.v6t input:focus-visible, .v6t select:focus-visible, .v6t .b-btn:focus-visible { outline: 2px solid var(--acc); outline-offset: 1px; }
+.v6t .b-t td input { width: 100%; min-width: 4em; }
+.v6t .tx-list { max-height: 280px; border: 1px solid var(--line); }
+.v6t .tx-list tr { cursor: pointer; }
+.v6t .b-t tbody tr[onclick], .v6t table.b-t tr.on { background: var(--sel); }
+.v6t .d { color: var(--dim); }
+.v6t .m { font-family: var(--mono); }
+.v6t ul, .v6t ol { margin: 4px 0 8px; padding-left: 24px; }
+.v6t .v6t-cols { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; margin: 8px 0; }
+.v6t .b-note.warn { border-left: 3px solid var(--warn); padding: 4px 8px; }
+.v6t .b-note.err { border-left: 3px solid var(--err); padding: 4px 8px; }
+.v6t .b-note.ok { border-left: 3px solid var(--ok); padding: 4px 8px; }
+.v6t .b-note.info { border-left: 3px solid var(--acc); padding: 4px 8px; }
+.v6t input[type=range] { width: 100%; padding: 0; }
+@media (max-width: 1023px) { .v6t .v6t-cols { grid-template-columns: 1fr; } }
+/* forms on a grid: fields 28 px high, the main button on the same baseline as the fields */
+.v6t .v6t-form { display: grid; grid-template-columns: repeat(auto-fill, minmax(160px, 1fr)); gap: var(--sp-3); align-items: end; margin: var(--sp-3) 0 var(--sp-5); max-width: 880px; }
+.v6t .v6t-form .b-btn { height: 28px; justify-self: start; }
+.v6t .v6t-form .b-field > input, .v6t .v6t-form .b-field > select { width: 100%; }
+.v6t .v6t-form input[type=number] { max-width: 96px; }
+.v6t > .b-note, .v6t > p.b-note { margin: 0 0 var(--sp-3); }
+.v6t textarea { height: auto; padding: var(--sp-1) var(--sp-2); }
+@media (max-width: 699px) { .v6t .v6t-form { grid-template-columns: 1fr; } .v6t .v6t-form input[type=number] { max-width: none; } }

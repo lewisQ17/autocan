@@ -1,0 +1,90 @@
+/* Car3D (js/car3d.js): the 3D car. Tokens from app.css only, so dark and light both work. The canvas is transparent: the page shows through. */
+
+.c3 { position: relative; width: 100%; margin-inline: auto; -webkit-tap-highlight-color: transparent; }
+.c3--full { max-width: 760px; }
+.c3--compact { max-width: 280px; }
+.c3-stage {
+  position: relative; width: 100%; aspect-ratio: 4 / 3; max-height: min(74vh, 640px); overflow: hidden; border-radius: var(--radius); contain: layout paint;
+}
+/* the floor grid fades out towards the edges of the stage (mask: only alpha matters here, no colour) */
+.c3-canvas { -webkit-mask-image: radial-gradient(ellipse 68% 70% at 50% 52%, black 38%, transparent 100%); mask-image: radial-gradient(ellipse 68% 70% at 50% 52%, black 38%, transparent 100%); }
+@media (min-width: 720px) { .c3--full .c3-stage { aspect-ratio: 16 / 11; } }
+.c3--compact .c3-stage { aspect-ratio: 4 / 3; max-height: none; border-radius: var(--radius); }
+.c3-canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block; touch-action: none; outline: none; user-select: none; -webkit-user-select: none; }
+.c3-overlay { position: absolute; inset: 0; pointer-events: none; z-index: 2; }
+.c3-loading { position: absolute; inset: 0; display: grid; place-items: center; color: var(--text-3); font-size: 13px; letter-spacing: .02em; z-index: 1; }
+
+/* ---------- the 2D car in the 3D box (carauto.js): same size as the finished 3D stage, so the swap does not move anything */
+.c3-ph { position: absolute; inset: 0; z-index: 1; display: grid; place-items: center; padding: 4px 0; }
+.c3 .c3-ph .cv { width: auto; height: 100%; max-width: none; margin: 0; }
+.c3 .c3-ph .cv-svg { width: auto; height: 100%; max-width: 100%; }
+.hm-car > .c3.c3--full { margin-inline: 0; }
+
+/* ---------- compact car with a visible, folded list of parts (Cockpit): a phone can always pick a part with a 44 px target */
+.c3-more { margin-top: 8px; }
+.c3-more > summary {
+  list-style: none; cursor: pointer; display: flex; align-items: center; justify-content: center; min-height: 44px; padding: 0 12px;
+  font: 500 13px/1.2 var(--sans); color: var(--text-2); border: 1px solid var(--line-2); border-radius: var(--radius-s); background: var(--sf);
+}
+.c3-more > summary::-webkit-details-marker { display: none; }
+.c3-more > summary::after { content: '›'; margin-left: 8px; transition: transform .15s; }
+.c3-more[open] > summary::after { transform: rotate(90deg); }
+.c3-more > summary:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.c3-list.is-shown {
+  position: static; width: auto; height: auto; overflow: visible; clip: auto; clip-path: none; white-space: normal;
+  display: grid; grid-template-columns: 1fr; gap: 8px; padding: 8px 0 0; background: none; border: 0;
+}
+.c3-list.is-shown .c3-zone { width: 100%; min-height: 44px; }
+@media (min-width: 420px) { .c3-list.is-shown { grid-template-columns: 1fr 1fr; } }
+
+/* ---------- toolbar */
+.c3-tools { position: absolute; bottom: 8px; right: 8px; z-index: 3; display: flex; gap: 4px; }
+.c3-btn {
+  appearance: none; font: 500 12px/1 var(--sans); color: var(--text-2); cursor: pointer; min-height: 28px; padding: 0 12px;
+  background: var(--pane); border: 1px solid var(--line-2); border-radius: var(--radius-s);
+  transition: color .15s, border-color .15s, background .15s;
+}
+.c3-btn:hover { color: var(--text); border-color: var(--text-3); }
+.c3-btn[aria-pressed="true"] { color: var(--text); border-color: var(--accent); background: var(--accent-soft); }
+.c3-btn:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+
+/* ---------- badges (count of the warn / crit zones), the name of the selected part, the "not connected" note */
+.c3-badge {
+  --zc: var(--text-3); position: absolute; left: 0; top: 0; z-index: 2; min-width: 22px; height: 22px; padding: 0 8px; border-radius: 50%; border: 2px solid var(--bg);
+  background: var(--zc); color: var(--bg); font: 700 11px/18px var(--mono); text-align: center; cursor: pointer; will-change: transform;
+}
+.c3-badge[data-state="warn"] { --zc: var(--warn); color: var(--accent-ink); }
+.c3-badge[data-state="crit"] { --zc: var(--crit); }
+.c3-tag {
+  --zc: var(--accent); position: absolute; left: 0; top: 0; z-index: 2; padding: 4px 8px; border-radius: var(--radius-s); white-space: nowrap; pointer-events: none;
+  font: 600 12px/1.2 var(--sans); color: var(--text); background: color-mix(in srgb, var(--bg) 82%, transparent); border: 1px solid var(--zc);
+}
+.c3-tag[data-state="ok"] { --zc: var(--ok); } .c3-tag[data-state="warn"] { --zc: var(--warn); } .c3-tag[data-state="crit"] { --zc: var(--crit); }
+.c3-tag[data-state="info"] { --zc: var(--info); } .c3-tag[data-state="none"] { --zc: var(--text-3); }
+.c3-off {
+  position: absolute; left: 10px; bottom: 10px; z-index: 2; padding: 4px 8px; border-radius: var(--radius-s); white-space: nowrap; pointer-events: none;
+  font: 500 11px/1.2 var(--sans); color: var(--text-2); background: color-mix(in srgb, var(--bg) 80%, transparent); border: 1px solid var(--line-2);
+}
+.c3--compact .c3-badge { min-width: 18px; height: 18px; font-size: 11px; line-height: 14px; border-radius: 50%; }
+
+/* ---------- the real button list: always there for screen readers, shown to keyboard users while it has focus */
+.c3-list {
+  list-style: none; margin: 0; padding: 0; position: absolute; left: 0; right: 0; bottom: 0; z-index: 4;
+  width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); clip-path: inset(50%); white-space: nowrap;
+}
+.c3-list:not(.is-shown):focus-within {
+  width: auto; height: auto; overflow: auto; clip: auto; clip-path: none; white-space: normal; max-height: 70%; padding: 8px; display: flex; flex-wrap: wrap; gap: 8px;
+  background: color-mix(in srgb, var(--bg-2) 92%, transparent); border-top: 1px solid var(--line-2);
+}
+.c3-zone {
+  appearance: none; font: 500 12px/1.2 var(--sans); color: var(--text-2); padding: 8px 12px; min-height: 32px; cursor: pointer; text-align: left;
+  background: var(--sf); border: 1px solid var(--line-2); border-left: 3px solid var(--text-3); border-radius: var(--radius-s);
+}
+.c3-zone[data-state="ok"] { border-left-color: var(--ok); } .c3-zone[data-state="warn"] { border-left-color: var(--warn); }
+.c3-zone[data-state="crit"] { border-left-color: var(--crit); } .c3-zone[data-state="info"] { border-left-color: var(--info); }
+.c3-zone[aria-pressed="true"] { color: var(--text); border-color: var(--accent); background: var(--accent-soft); }
+.c3-zone:focus-visible { outline: 2px solid var(--accent); outline-offset: 1px; }
+
+@media (max-width: 699px) { .c3-stage { max-height: 56vh; } }
+@media (pointer: coarse) { .c3-btn { min-height: 36px; } }
+@media (prefers-reduced-motion: reduce) { .c3 *, .c3 *::before, .c3 *::after { animation: none !important; transition: none !important; } }

@@ -1,0 +1,10 @@
+# beschrijving: Waarschuwt als de foutcodes pas kort geleden gewist zijn. Dan zijn de controles van de auto nog niet klaar en kan een keuring 'niet klaar' tonen. Handig bij het kopen van een auto.
+# categorie: onderhoud
+# moeilijkheid: makkelijk
+# let-op: Voorbeeldgrens: minder dan 50 kilometer sinds het wissen. Niet elke auto geeft dit door.
+# bron: AutoCAN-kennisbank (kb/pids.py, bij Afstand sinds wissen): kort geleden gewist (minder dan 50 km) betekent dat de monitoren nog niet klaar zijn; zie docs/research/wishes.md 3.1 punt 6 (aankoopcontrole).
+script "Foutcodes recent gewist"
+verouderd na 30s
+
+zolang km_sinds_wissen < 50 elke 30m gedurende 10s
+  melding waarschuwing "De foutcodes zijn pas {afgerond(km_sinds_wissen)} km geleden gewist. De auto heeft nog niet alles gecontroleerd; wees voorzichtig bij een aankoop of keuring."

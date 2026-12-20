@@ -1,0 +1,27 @@
+# beschrijving: Houdt tijdens elke rit de hoogste koelvloeistof- en olietemperatuur bij en schrijft ze aan het einde in het logboek.
+# categorie: motor_beschermen
+# moeilijkheid: makkelijk
+# let-op: Heeft je auto geen olietemperatuur, dan staat daar 'onbekend'.
+# let-op: De hoogste waarde geldt voor de hele rit, niet alleen de laatste minuten.
+# bron: AutoCAN-kennisbank (kb/ranges.py): koelvloeistof warm 85 tot 105 graden; olie warm 85 tot 120 graden.
+script "Hoogste temperatuur per rit"
+verouderd na 30s
+
+bij start rit
+  zet piek_koel = koelvloeistof
+  zet piek_olie = olietemperatuur
+
+elke 5s
+  als bekend(koelvloeistof)
+    als bekend(piek_koel)
+      zet piek_koel = max(piek_koel, koelvloeistof)
+    anders
+      zet piek_koel = koelvloeistof
+  als bekend(olietemperatuur)
+    als bekend(piek_olie)
+      zet piek_olie = max(piek_olie, olietemperatuur)
+    anders
+      zet piek_olie = olietemperatuur
+
+bij einde rit
+  log "Einde rit. Hoogste koelvloeistof {afgerond(piek_koel)} °C, hoogste olie {afgerond(piek_olie)} °C."

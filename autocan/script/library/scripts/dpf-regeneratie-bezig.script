@@ -1,0 +1,11 @@
+# beschrijving: Meldt dat het roetfilter waarschijnlijk aan het schoonbranden is, zodat je de motor niet meteen afzet.
+# categorie: diesel
+# moeilijkheid: makkelijk
+# vereist: motor:diesel
+# let-op: Alleen als je auto het filtertemperatuur doorgeeft. Een regeneratie kan je auto ook merkbaar laten ruiken of stationair hoger laten draaien.
+# bron: AutoCAN-kennisbank (kb/_pid_texts.py, PID 7C): normaal 150 tot 400 graden, tijdens regeneratie 550 tot 650 graden.
+script "Roetfilter brandt schoon"
+verouderd na 15s
+
+zolang roetfilter_temperatuur > 550 elke 15m gedurende 30s
+  melding "Het roetfilter is {afgerond(roetfilter_temperatuur)} °C: waarschijnlijk brandt het nu schoon. Rij door op een rustige weg tot het klaar is en zet de motor liever niet meteen uit."

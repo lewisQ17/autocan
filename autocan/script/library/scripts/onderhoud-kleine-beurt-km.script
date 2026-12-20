@@ -1,0 +1,13 @@
+# beschrijving: Herinnert je er elke 15.000 kilometer aan dat een kleine beurt (olie en filters) in de buurt is.
+# categorie: onderhoud
+# moeilijkheid: gemiddeld
+# vereist: kilometerstand
+# let-op: Dit script kent je laatste beurt niet. Het kijkt alleen naar veelvouden van de kilometerstand. Gebruik Garage > Onderhoud voor een herinnering vanaf je echte laatste beurt.
+# let-op: Pas 15000 aan naar het interval in jouw onderhoudsboekje.
+# bron: Veel fabrikanten gebruiken 15.000 km of 1 jaar als beurtinterval, sommige 30.000 km: 15.000 is een VOORBEELD, het getal voor jouw auto staat in het onderhoudsboekje.
+# bron: De kilometerstand komt uit SAE J1979 PID A6; niet elke auto geeft die door.
+script "Kleine beurt op kilometerstand"
+verouderd na 60s
+
+zolang kilometerstand % 15000 < 300 elke 3u gedurende 10s
+  melding "De kilometerstand is {afgerond(kilometerstand)} km: je zit vlak na een veelvoud van 15.000 km. Kijk in je onderhoudsboekje of er een kleine beurt (olie en filters) aan komt."

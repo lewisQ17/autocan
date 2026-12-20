@@ -1,0 +1,590 @@
+"""ScriptEngine: the live driver. One asyncio task ticks enabled scripts; `wacht` never blocks anything because a run is
+a state machine advanced by that tick (see interp.py).
+
+Safety: the only route to the car is `doe`, which needs a learned action found through the injected ActionPort and a
+pass from guard.check_action_send (fail closed: no guard or a guard that errors = refused). Noodstop: guard.estop true
+= no script is evaluated and no action leaves; runs and their pending sends are cancelled. On release edge state starts
+fresh so nothing fires because of what happened during the stop.
+"""
+from __future__ import annotations
+
+import asyncio
+import inspect
+import logging
+import threading
+import time
+from collections import deque
+from dataclasses import dataclass
+from typing import Any, Awaitable, Callable, Iterable
+
+from ..core.model import Blocked
+from ..session.errors import BadRequest
+from . import limits as L
+from .dryrun import dry_run as _dry_run
+from .errors import Diagnostic, ScriptError, ScriptNotFound
+from .fmt import format_script
+from .interp import Act, Pending, RateWindow, ScriptRuntime, SignalHistory
+from .lint import lint
+from .names import canonical, known_names, resolve_pid
+from .nodes import Script
+from .parser import parse, parse_syntax
+from .store import ScriptStore, list_examples
+
+log = logging.getLogger("autocan.script.engine")
+
+Notify = Callable[[str, str, str], Any]    # level ("info"|"ok"|"warn"|"error"), text, script name
+Record = Callable[[str, str], Any]          # op ("start"|"stop"|"mark"), note; may be async
+
+
+@dataclass(slots=True)
+class ActionPort:
+    """How `doe` and `lees` reach the rest of the app. INTEGRATOR wires these to LearnedStore and the OBD layer."""
+    lookup: Callable[[str], dict | None]          # learned action by name; None = not learned
+    send: Callable[[dict], Awaitable[Any]]        # transmit once, after the engine passed guard
+    names: Callable[[], Iterable[str]] = lambda: ()
+    read_pid: Callable[[int], Awaitable[Any]] | None = None
+
+
+class _BusView:
+    def __init__(self, bus, history: SignalHistory) -> None:
+        self.bus = bus
+        self.history = history
+
+    def signal(self, name: str):
+        return self.bus.get(canonical(name))
+
+    def samples(self, key: str, since: float) -> list[tuple[float, float]]:
+        return self.history.samples(key, since)
+
+
+class _LivePort:
+    def __init__(self, engine: "ScriptEngine") -> None:
+        self.e = engine
+
+    def perform(self, rt: ScriptRuntime, act: Act, now: float) -> Pending:
+        k = act.kind
+        if k == "doe":
+            return self._doe(rt, act, now)
+        if k == "melding":
+            return self._melding(rt, act, now)
+        if k == "log":
+            self.e._log(now, rt, "log", str(act.arg), act.line)
+            p = Pending()
+            p.finish(True)
+            return p
+        if k == "lees":
+            return self._lees(rt, act, now)
+        op = {"markeer": "mark", "start_opname": "start", "stop_opname": "stop"}[k]
+        return self._record(rt, act, op, now)
+
+    def _melding(self, rt: ScriptRuntime, act: Act, now: float) -> Pending:
+        level, text = act.arg
+        p = Pending()
+        try:
+            self.e.notify(level, text, rt.label)
+            self.e._log(now, rt, "melding", text, act.line)
+            p.finish(True)
+        except Exception as e:  # noqa: BLE001 - the UI side failing must not stop the script engine
+            log.exception("Melding van script %r mislukt", rt.label)
+            self.e._log(now, rt, "fout", f"Melding kon niet getoond worden ({type(e).__name__}).", act.line)
+            p.finish(False, "melding mislukt")
+        return p
+
+    def _record(self, rt: ScriptRuntime, act: Act, op: str, now: float) -> Pending:
+        p = Pending()
+        label = {"mark": "markeer", "start": "start opname", "stop": "stop opname"}[op]
+        try:
+            res = self.e.record(op, str(act.arg))
+        except BadRequest as e:
+            if op == "mark":
+                # A mark belongs in a recording; with none running it used to fail with a traceback and the script lost the
+                # moment altogether. It now lands in the script log, said plainly, and the script goes on.
+                self.e._log(now, rt, "markeer", f"{act.arg} (niet in een opname: er liep geen opname)", act.line)
+                p.finish(True)
+                return p
+            self.e._log(now, rt, "fout", f"{label} mislukt: {e}", act.line)
+            p.finish(False, str(e))
+            return p
+        except Exception as e:  # noqa: BLE001
+            log.exception("Opname-actie van script %r mislukt", rt.label)
+            self.e._log(now, rt, "fout", f"{label} mislukt: {e}", act.line)
+            p.finish(False, str(e))
+            return p
+        if inspect.isawaitable(res):
+            return self.e._spawn(rt, p, label, res, act.line, abort=False)
+        self.e._log(now, rt, label, str(act.arg), act.line)
+        p.finish(True)
+        return p
+
+    def _lees(self, rt: ScriptRuntime, act: Act, now: float) -> Pending:
+        p = Pending()
+        pid = act.arg if isinstance(act.arg, int) else resolve_pid(str(act.arg))
+        port = self.e.actions
+        if pid is None or port is None or port.read_pid is None:
+            rt.warn(f"lees:{act.line}", "Dit signaal kan niet los opgevraagd worden.", act.line)
+            p.finish(False, "lees niet mogelijk")
+            return p
+        try:
+            res = port.read_pid(pid)
+        except Exception as e:  # noqa: BLE001
+            log.exception("Lees-actie mislukt")
+            rt.warn(f"lees:{act.line}", f"Opvragen mislukt: {e}", act.line)
+            p.finish(False, str(e))
+            return p
+        return self.e._spawn(rt, p, f"lees PID 0x{pid:02x}", res, act.line, abort=False)
+
+    def _refuse(self, rt: ScriptRuntime, name: str, why: str, line: int, now: float) -> Pending:
+        p = Pending()
+        rt.warn(f"doe:{name}", f'Actie "{name}" geweigerd: {why}', line)
+        self.e._log(now, rt, "geweigerd", f"{name}: {why}", line)
+        p.finish(False, why, abort=True)
+        return p
+
+    def _doe(self, rt: ScriptRuntime, act: Act, now: float) -> Pending:
+        name = str(act.arg)
+        e = self.e
+        if e.estop_active:
+            return self._refuse(rt, name, "de noodstop is actief.", act.line, now)
+        if e.guard is None or e.actions is None:
+            return self._refuse(rt, name, "acties zijn niet beschikbaar.", act.line, now)
+        try:
+            action = e.actions.lookup(name)
+        except Exception as err:  # noqa: BLE001
+            log.exception("Opzoeken van actie %r mislukt", name)
+            return self._refuse(rt, name, f"opzoeken mislukt ({type(err).__name__}).", act.line, now)
+        if action is None:
+            return self._refuse(rt, name, "deze actie is nog niet geleerd.", act.line, now)
+        try:
+            e.guard.check_action_send(action)
+        except Blocked as b:
+            return self._refuse(rt, name, str(b), act.line, now)
+        except Exception as err:  # noqa: BLE001 - fail closed: a guard that breaks refuses
+            log.exception("Beveiliging faalde voor actie %r", name)
+            return self._refuse(rt, name, f"de beveiliging kon dit niet controleren ({type(err).__name__}).", act.line, now)
+        p = Pending()
+        try:
+            res = e.actions.send(action)
+        except Exception as err:  # noqa: BLE001
+            log.exception("Versturen van actie %r mislukt", name)
+            return self._refuse(rt, name, f"versturen mislukt ({type(err).__name__}).", act.line, now)
+        # A learned action can take up to 20 x 500 ms to leave the car, and it first waits its turn at the send lock:
+        # the time limit must not cut a half-sent sequence short, so it grows with the action's own delays.
+        extra = 0.0
+        for fr in action.get("frames") or ():
+            try:
+                extra += min(max(int(fr.get("delay_ms") or 0), 0), 500) / 1000
+            except (TypeError, ValueError, AttributeError):
+                pass
+        return e._spawn(rt, p, f"doe {name}", res, act.line, abort=True, timeout=L.ACTION_TIMEOUT + extra)
+
+    def dropped(self, rt: ScriptRuntime, act: Act, why: str, now: float) -> None:
+        self.e._log(now, rt, "overgeslagen", f"{act.kind}: {why}", act.line)
+
+    def warning(self, rt: ScriptRuntime, msg: str, line: int, now: float) -> None:
+        self.e._log(now, rt, "waarschuwing", msg, line)
+
+    def fired(self, rt: ScriptRuntime, label: str, line: int, now: float) -> None:
+        self.e._log(now, rt, "trigger", label, line)
+
+    def run_ended(self, rt: ScriptRuntime, reason: str, line: int, now: float) -> None:
+        if reason != "klaar":
+            self.e._log(now, rt, "gestopt", reason, line)
+
+
+class ScriptEngine:
+    def __init__(self, bus, actions: ActionPort | None, notify: Notify, record: Record, guard,
+                 clock: Callable[[], float] = time.time, store: ScriptStore | None = None,
+                 on_log: Callable[[dict], None] | None = None, tick_s: float = L.TICK_SECONDS):
+        self.bus = bus
+        self.actions = actions
+        self.notify = notify
+        self.record = record
+        self.guard = guard
+        self.clock = clock
+        self.store = store if store is not None else ScriptStore(None)
+        self.on_log = on_log
+        self.tick_s = tick_s
+        self._runtimes: dict[str, ScriptRuntime] = {}
+        self._faults: dict[str, str] = {}
+        self._log_buf: deque[dict] = deque(maxlen=L.LOG_ENTRIES)
+        self._task: asyncio.Task | None = None
+        self._ops: set[asyncio.Task] = set()
+        self._history = SignalHistory()
+        self._view = _BusView(bus, self._history)
+        self._port = _LivePort(self)
+        self._budget = RateWindow()
+        self._off: Callable[[], None] | None = None
+        self._estop_local = False
+        self._halted = False
+        self._dtc_known: set[str] | None = None
+        self._recent: deque[tuple[float, str, Any]] = deque(maxlen=L.RECENT_SAMPLES)
+        self._recent_lock = threading.Lock()          # the SignalBus thread appends while a dry run (HTTP thread) reads
+        self._loaded = False
+
+    # ---- lifecycle ----------------------------------------------------------------------------------------------
+    def start(self) -> None:
+        """Call on the running event loop. Enabled scripts from the store come back on; noodstop stays as it was."""
+        if self._task is not None:
+            return
+        self._attach()
+        self._load_enabled()
+        self._task = asyncio.get_running_loop().create_task(self._loop(), name="autocan-scripts")
+
+    def _attach(self) -> None:
+        if self._off is None:
+            self._off = self.bus.subscribe(self._on_signal)
+
+    async def stop(self) -> None:
+        task, self._task = self._task, None
+        if self._off is not None:
+            self._off()
+            self._off = None
+        if task is not None:
+            task.cancel()
+            await asyncio.wait({task}, timeout=2.0)
+        for sid in list(self._runtimes):
+            self._uninstall(sid)
+        self._loaded = False
+        await self._drain_ops()
+
+    async def _drain_ops(self) -> None:
+        ops = list(self._ops)
+        if not ops:
+            return
+        for t in ops:
+            t.cancel()
+        done, pending = await asyncio.wait(ops, timeout=L.ACTION_TIMEOUT + 1.0)
+        if pending:
+            log.warning("%d scriptactie(s) stopten niet op tijd", len(pending))
+
+    async def _loop(self) -> None:
+        while True:
+            await asyncio.sleep(self.tick_s)
+            try:
+                self.tick()
+            except Exception:  # noqa: BLE001 - the tick loop must survive any single failure
+                log.exception("Script-tick mislukte")
+
+    def _load_enabled(self) -> None:
+        if self._loaded:
+            return
+        self._loaded = True
+        for s in self.store.all():
+            if s.enabled:
+                try:
+                    self._install(s.id, s.text)
+                except ScriptError as e:
+                    self._faults[s.id] = str(e)
+                    log.warning("Script %s niet geladen: %s", s.id, e)
+
+    # ---- signals ------------------------------------------------------------------------------------------------
+    def _on_signal(self, sig) -> None:
+        if isinstance(sig.value, (bool, int, float, str)):
+            with self._recent_lock:
+                self._recent.append((sig.t, sig.key, sig.value))
+        self._history.add(sig.key, sig.t, sig.value)
+
+    def _rebuild_watch(self) -> None:
+        keys: set[str] = set()
+        for rt in self._runtimes.values():
+            keys |= rt.window_keys
+        self._history.watch(keys)
+
+    # ---- estop --------------------------------------------------------------------------------------------------
+    @property
+    def estop_active(self) -> bool:
+        if self.guard is None:
+            return self._estop_local
+        try:
+            return bool(self.guard.estop) or self._estop_local
+        except Exception:  # noqa: BLE001 - fail closed: cannot read estop = treat as stopped
+            log.exception("Noodstopstatus onleesbaar; ik stop alle scripts")
+            return True
+
+    def estop(self, reason: str = "Noodstop") -> None:
+        if self.guard is None:
+            self._estop_local = True
+        else:
+            try:
+                self.guard.trip_estop(reason)
+            except Exception:  # noqa: BLE001 - fail closed: stop locally even when persisting the estop failed
+                log.exception("Noodstop kon niet bewaard worden; ik stop lokaal")
+                self._estop_local = True
+        self._halt_all()
+        self.tick()
+
+    def release_estop(self, confirm: bool = False) -> None:
+        if confirm is not True:
+            raise Blocked("De noodstop loslaten moet je bevestigen.")
+        if self.guard is not None:
+            self.guard.release_estop()
+        self._estop_local = False
+
+    def _halt_all(self) -> None:
+        for rt in self._runtimes.values():
+            rt.halt()
+
+    # ---- tick ---------------------------------------------------------------------------------------------------
+    def tick(self) -> None:
+        now = self.clock()
+        if self.estop_active:
+            if not self._halted:
+                self._halted = True
+                self._halt_all()
+            return
+        if self._halted:
+            self._halted = False
+            for rt in self._runtimes.values():
+                rt.reset_edges()
+        for sid, rt in list(self._runtimes.items()):
+            rt.tick(now)
+            if rt.fault is not None:
+                self._faults[sid] = rt.fault
+                self._uninstall(sid)
+                self._log(now, rt, "fout", f"Script gestopt: {rt.fault}", 0)
+                try:
+                    self.notify("error", f'Script "{rt.label}" is gestopt: {rt.fault}', rt.label)
+                except Exception:  # noqa: BLE001
+                    log.exception("Foutmelding voor script %r mislukt", rt.label)
+
+    # ---- helpers for ports --------------------------------------------------------------------------------------
+    def _log(self, now: float, rt: ScriptRuntime, kind: str, text: str, line: int) -> None:
+        entry = {"t": round(now, 3), "id": rt.script_id, "script": rt.label, "kind": kind, "text": text, "line": line}
+        self._log_buf.append(entry)
+        if self.on_log is not None:
+            try:
+                self.on_log(entry)
+            except Exception:  # noqa: BLE001 - the UI sink failing must not stop scripts
+                log.exception("Script-log doorgeven mislukt")
+
+    def _spawn(self, rt: ScriptRuntime, p: Pending, label: str, awaitable: Awaitable, line: int, abort: bool,
+               timeout: float | None = None) -> Pending:
+        if not inspect.isawaitable(awaitable):
+            self._log(self.clock(), rt, label.split(" ")[0], label, line)
+            p.finish(True)
+            return p
+        try:
+            loop = asyncio.get_running_loop()
+        except RuntimeError:
+            if inspect.iscoroutine(awaitable):
+                awaitable.close()
+            p.finish(False, "geen event loop", abort=abort)
+            return p
+        task = loop.create_task(self._op(rt, p, label, awaitable, line, abort, timeout))
+        self._ops.add(task)
+        task.add_done_callback(self._ops.discard)
+
+        def cancel() -> None:
+            task.cancel()
+        p.cancel = cancel
+        return p
+
+    async def _op(self, rt: ScriptRuntime, p: Pending, label: str, awaitable: Awaitable, line: int, abort: bool,
+                  timeout: float | None = None) -> None:
+        limit = L.ACTION_TIMEOUT if timeout is None else max(L.ACTION_TIMEOUT, timeout)
+        try:
+            await asyncio.wait_for(awaitable, limit)
+        except TimeoutError:
+            self._log(self.clock(), rt, "fout", f"{label}: geen antwoord binnen {limit:g} s.", line)
+            rt.warn(f"timeout:{label}", f"{label}: geen antwoord binnen {limit:g} s.", line)
+            p.finish(False, "timeout", abort)
+        except asyncio.CancelledError:
+            p.finish(False, "geannuleerd", abort)
+            raise
+        except Blocked as e:
+            self._log(self.clock(), rt, "geweigerd", f"{label}: {e}", line)
+            rt.warn(f"geweigerd:{label}", f"{label} geweigerd: {e}", line)
+            p.finish(False, str(e), abort)
+        except Exception as e:  # noqa: BLE001 - adapter/session errors become a visible script warning
+            log.warning("Scriptactie %s mislukt: %s", label, e)
+            self._log(self.clock(), rt, "fout", f"{label} mislukt: {e}", line)
+            rt.warn(f"fout:{label}", f"{label} mislukt: {e}", line)
+            p.finish(False, str(e), abort)
+        else:
+            self._log(self.clock(), rt, label.split(" ")[0], label, line)
+            p.finish(True)
+
+    # ---- install ------------------------------------------------------------------------------------------------
+    def _known(self) -> set[str]:
+        return set(self.bus.snapshot())
+
+    def _parse(self, text: str) -> Script:
+        return parse(text, names=self._known())
+
+    def _install(self, sid: str, text: str) -> None:
+        script = self._parse(text)
+        self._uninstall(sid)
+        rt = ScriptRuntime(script, self._view, self._port, self._budget, sid)
+        self._runtimes[sid] = rt
+        self._faults.pop(sid, None)
+        self._rebuild_watch()
+
+    def _uninstall(self, sid: str) -> None:
+        rt = self._runtimes.pop(sid, None)
+        if rt is not None:
+            rt.halt()
+            self._rebuild_watch()
+
+    # ---- crud ---------------------------------------------------------------------------------------------------
+    def _action_names(self) -> list[str]:
+        if self.actions is None:
+            return []
+        try:
+            return sorted(str(n) for n in self.actions.names())
+        except Exception:  # noqa: BLE001 - autocomplete is optional, the failure is logged
+            log.exception("Actienamen ophalen mislukt")
+            return []
+
+    def validate(self, text: str) -> dict:
+        """{ok, errors, warnings} for the editor. Never raises on bad text."""
+        script, errors = parse_syntax(text if isinstance(text, str) else "")
+        if script is None or errors:
+            return {"ok": False, "errors": [d.to_json() for d in errors], "warnings": []}
+        try:
+            self._parse(text)
+        except ScriptError as e:
+            return {"ok": False, "errors": [d.to_json() for d in e.errors], "warnings": []}
+        return {"ok": True, "errors": [], "warnings": [d.to_json() for d in self._lint(script)]}
+
+    def _lint(self, script: Script) -> list[Diagnostic]:
+        return lint(script, actions=self._action_names(), signals=self._known())
+
+    def names(self) -> dict:
+        return known_names(self.bus, self._action_names())
+
+    def examples(self) -> list[dict]:
+        return list_examples()
+
+    def format_text(self, text: str) -> str:
+        return format_script(text)
+
+    def _describe(self, stored) -> dict:
+        sid = stored.id
+        info = {"id": sid, "text": stored.text, "enabled": stored.enabled, "running": sid in self._runtimes,
+                "fault": self._faults.get(sid)}
+        script, errors = parse_syntax(stored.text)
+        if script is None or errors:
+            info.update(name=sid, valid=False, errors=[d.to_json() for d in errors], warnings=[], actions=[])
+            return info
+        try:
+            script = self._parse(stored.text)
+        except ScriptError as e:
+            info.update(name=script.name or sid, valid=False, errors=[d.to_json() for d in e.errors], warnings=[], actions=[])
+            return info
+        rt = self._runtimes.get(sid)
+        info.update(name=script.name or sid, valid=True, errors=[], actions=script.actions_used(),
+                    warnings=[d.to_json() for d in self._lint(script)],
+                    active_warnings=rt.active_warnings(self.clock()) if rt else [])
+        return info
+
+    def list_scripts(self) -> list[dict]:
+        return [self._describe(s) for s in self.store.all()]
+
+    def get(self, sid: str) -> dict:
+        return self._describe(self.store.get(sid))
+
+    def create(self, text: str, name: str | None = None) -> dict:
+        """New scripts are off until a human enables them."""
+        if not isinstance(text, str):
+            raise BadRequest("Stuur de scripttekst mee.")
+        script = self._parse(text)
+        if isinstance(name, str) and name.strip() and not script.has_header:
+            quoted = name.strip().replace("\\", "\\\\").replace('"', '\\"')
+            text = f'script "{quoted}"\n{text}'
+            script = self._parse(text)
+        sid = self.store.new_id(script.name or (name if isinstance(name, str) else "") or "script")
+        self.store.save(sid, text)
+        return self.get(sid)
+
+    def update(self, sid: str, text: str) -> dict:
+        if not isinstance(text, str):
+            raise BadRequest("Stuur de scripttekst mee.")
+        stored = self.store.get(sid)
+        self._parse(text)
+        self.store.save(sid, text)
+        if sid in self._runtimes or stored.enabled:
+            self._install(sid, text)
+        return self.get(sid)
+
+    def delete(self, sid: str) -> None:
+        # Stop the runtime first: when the disk then refuses the delete, the script is at least no longer firing.
+        if not self.store.exists(sid):
+            raise ScriptNotFound("Dit script bestaat niet.")
+        self._uninstall(sid)
+        self._faults.pop(sid, None)
+        self.store.delete(sid)
+
+    def enable(self, sid: str) -> dict:
+        stored = self.store.get(sid)
+        self._install(sid, stored.text)
+        self.store.set_enabled(sid, True)
+        return self.get(sid)
+
+    def disable(self, sid: str) -> dict:
+        self.store.get(sid)
+        self._uninstall(sid)
+        self._faults.pop(sid, None)
+        self.store.set_enabled(sid, False)
+        return self.get(sid)
+
+    # ---- status -------------------------------------------------------------------------------------------------
+    def status(self) -> dict:
+        now = self.clock()
+        warnings: list[dict] = []
+        for sid, rt in self._runtimes.items():
+            for w in rt.active_warnings(now):
+                warnings.append({"id": sid, "script": rt.label, **w})
+        for sid, msg in self._faults.items():
+            warnings.append({"id": sid, "script": sid, "line": 0, "msg": msg, "count": 1, "t": now})
+        return {"running": self._task is not None, "enabled": sorted(self._runtimes), "estop": self.estop_active,
+                # the enabled scripts with a `doe` step: only these can act on the car (the web Noodstop shows for them, not for warn-only scripts)
+                "enabled_actions": sorted(sid for sid, rt in self._runtimes.items() if rt.script.actions_used()),
+                "warnings": warnings[:200], "active_runs": sum(rt.running_runs() for rt in self._runtimes.values())}
+
+    def log_entries(self, n: int = 200) -> list[dict]:
+        entries = list(self._log_buf)
+        return entries[-max(0, n):] if n else []
+
+    # ---- events -------------------------------------------------------------------------------------------------
+    def trip_started(self) -> None:
+        now = self.clock()
+        for rt in self._runtimes.values():
+            rt.event_trip("start", now)
+
+    def trip_ended(self) -> None:
+        now = self.clock()
+        for rt in self._runtimes.values():
+            rt.event_trip("einde", now)
+
+    def dtcs_seen(self, codes: Iterable[str]) -> None:
+        """Full current DTC list after every read. Specific-code triggers fire when the code is (newly) present,
+        `nieuw` fires only for codes that were absent in an earlier read (the first read is the baseline)."""
+        now = self.clock()
+        current = {c.upper() for c in codes if isinstance(c, str)}
+        known = self._dtc_known
+        fresh = current if known is None else current - known
+        for code in sorted(fresh):
+            is_new = known is not None
+            for rt in self._runtimes.values():
+                rt.event_dtc(code, is_new, now)
+        self._dtc_known = current
+
+    # ---- dry run ------------------------------------------------------------------------------------------------
+    def dry_run(self, target: str, timeline: Iterable[dict] | None = None) -> dict:
+        """target: a script id or literal script text. timeline None = recent live signals (bounded buffer)."""
+        text = target
+        sid = ""
+        if isinstance(target, str) and self.store.exists(target):
+            text = self.store.get(target).text
+            sid = target
+        script = self._parse(text)
+        source = "opname"
+        if timeline is None:
+            with self._recent_lock:
+                recent = list(self._recent)               # a snapshot: iterating the live deque raises while it is appended to
+            timeline = [{"t": t, "key": k, "value": v} for t, k, v in recent]
+            source = "recente live-signalen"
+        lookup = self.actions.lookup if self.actions is not None else None
+        report = _dry_run(script, timeline, lookup=lookup, script_id=sid)
+        report["source"] = source
+        return report

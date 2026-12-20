@@ -1,0 +1,479 @@
+{
+ "schema": 1,
+ "group": "hyundai_kia",
+ "label": "Kia (menu van de auto)",
+ "research": "manualslib-pagina's Kia Ceed en EV9 zelf geopend op 2026-11-09; vehq en tellurideforum alleen als zoekresultaat",
+ "tool_nl": "Boordmenu",
+ "hardware_nl": "Geen.",
+ "items": [
+  {
+   "id": "kia_headlamp_delay",
+   "name_nl": "Koplampen blijven even aan na het uitzetten",
+   "what_nl": "Na het afzetten van de motor blijven de koplampen een tijd branden, zodat je veilig naar de deur loopt.",
+   "category": "verlichting",
+   "makes": [
+    "kia"
+   ],
+   "models": [
+    "ceed"
+   ],
+   "reported_for": "Kia Ceed uit de handleiding van 2010 (pagina met de menu's van het instrumentenpaneel)",
+   "confidence": "fabrikant",
+   "confidence_nl": "Staat in een handleiding van de fabrikant (opgenomen op manualslib). De handleiding zegt per optie wat ze doet; of ze in jouw uitvoering bestaat staat er soms bij als 'indien aanwezig'.",
+   "sources": [
+    "https://www.manualslib.com/manual/906472/Kia-Ceed.html?page=163"
+   ],
+   "hardware_needed": "Geen. Het is een instelling in het menu van de auto.",
+   "tool": "Boordmenu van de auto (geen extra tool)",
+   "risk": "laag",
+   "safety_relevant": false,
+   "apply_mode": "tool",
+   "requires_alignment": null,
+   "steps_nl": [
+    "Open het menu van het instrumentenpaneel met de stuurknoppen en ga naar 'Lamp-menu'.",
+    "Zoek de optie 'Headlamp delay' en zet ze aan. Namen kunnen per model en jaar iets verschillen, zie ook de handleiding van jouw auto."
+   ],
+   "check_nl": "Het menu van het paneel toont de stand van de optie; zet de auto af en kijk naar de koplampen."
+  },
+  {
+   "id": "kia_auto_triple_turn",
+   "name_nl": "Richtingaanwijzer knippert drie keer bij een lichte tik",
+   "what_nl": "Bij een lichte tik aan de hendel knippert de richtingaanwijzer drie keer voor een rijstrookwissel.",
+   "category": "verlichting",
+   "makes": [
+    "kia"
+   ],
+   "models": [
+    "ceed",
+    "ev9"
+   ],
+   "reported_for": "Kia Ceed uit de handleiding van 2010 (pagina met de menu's van het instrumentenpaneel); Kia EV9 2024 ('eentik-richtingaanwijzer', aantal knippers instelbaar)",
+   "confidence": "fabrikant",
+   "confidence_nl": "Staat in een handleiding van de fabrikant (opgenomen op manualslib). De handleiding zegt per optie wat ze doet; of ze in jouw uitvoering bestaat staat er soms bij als 'indien aanwezig'.",
+   "sources": [
+    "https://www.manualslib.com/manual/906472/Kia-Ceed.html?page=163",
+    "https://www.manualslib.com/manual/3377411/Kia-Ev9-2024.html?page=168"
+   ],
+   "hardware_needed": "Geen. Het is een instelling in het menu van de auto.",
+   "tool": "Boordmenu van de auto (geen extra tool)",
+   "risk": "laag",
+   "safety_relevant": true,
+   "apply_mode": "tool",
+   "requires_alignment": null,
+   "steps_nl": [
+    "Open het menu van het instrumentenpaneel met de stuurknoppen en ga naar 'Lamp-menu'.",
+    "Zoek de optie 'Auto Triple Turn' en zet ze aan. Namen kunnen per model en jaar iets verschillen, zie ook de handleiding van jouw auto."
+   ],
+   "check_nl": "Tik de hendel kort aan en tel de knippers.",
+   "safety_note_nl": "Dit raakt de richtingaanwijzers. Kies een aantal knippers dat mag."
+  },
+  {
+   "id": "kia_welcome_light",
+   "name_nl": "Instaplichtje bij het ontgrendelen",
+   "what_nl": "Het lampje onder de spiegel of bij de deur (puddle lamp) gaat aan als je de auto nadert of ontgrendelt.",
+   "category": "verlichting",
+   "makes": [
+    "kia"
+   ],
+   "models": [
+    "ceed"
+   ],
+   "reported_for": "Kia Ceed uit de handleiding van 2010 (pagina met de menu's van het instrumentenpaneel) (indien aanwezig)",
+   "confidence": "fabrikant",
+   "confidence_nl": "Staat in een handleiding van de fabrikant (opgenomen op manualslib). De handleiding zegt per optie wat ze doet; of ze in jouw uitvoering bestaat staat er soms bij als 'indien aanwezig'.",
+   "sources": [
+    "https://www.manualslib.com/manual/906472/Kia-Ceed.html?page=163"
+   ],
+   "hardware_needed": "Geen. Het is een instelling in het menu van de auto.",
+   "tool": "Boordmenu van de auto (geen extra tool)",
+   "risk": "laag",
+   "safety_relevant": false,
+   "apply_mode": "tool",
+   "requires_alignment": null,
+   "steps_nl": [
+    "Open het menu van het instrumentenpaneel met de stuurknoppen en ga naar 'Lamp-menu'.",
+    "Zoek de optie 'Welcome Light' en zet ze aan. Namen kunnen per model en jaar iets verschillen, zie ook de handleiding van jouw auto."
+   ],
+   "check_nl": "Ontgrendel de auto in het donker."
+  },
+  {
+   "id": "kia_seat_easy_access",
+   "name_nl": "Bestuurdersstoel schuift weg bij het uitstappen",
+   "what_nl": "De stoel gaat naar achteren of naar voren zodat je makkelijker in- en uitstapt.",
+   "category": "comfort",
+   "makes": [
+    "kia"
+   ],
+   "models": [
+    "ceed"
+   ],
+   "reported_for": "Kia Ceed uit de handleiding van 2010 (pagina met de menu's van het instrumentenpaneel) (met stoelgeheugen)",
+   "confidence": "fabrikant",
+   "confidence_nl": "Staat in een handleiding van de fabrikant (opgenomen op manualslib). De handleiding zegt per optie wat ze doet; of ze in jouw uitvoering bestaat staat er soms bij als 'indien aanwezig'.",
+   "sources": [
+    "https://www.manualslib.com/manual/906472/Kia-Ceed.html?page=163"
+   ],
+   "hardware_needed": "Een stoel met positiegeheugen.",
+   "tool": "Boordmenu van de auto (geen extra tool)",
+   "risk": "laag",
+   "safety_relevant": false,
+   "apply_mode": "tool",
+   "requires_alignment": null,
+   "steps_nl": [
+    "Open het menu van het instrumentenpaneel met de stuurknoppen en ga naar 'Instellingenmenu'.",
+    "Zoek de optie 'Seat Easy Access' en zet ze aan. Namen kunnen per model en jaar iets verschillen, zie ook de handleiding van jouw auto."
+   ],
+   "check_nl": "Zet de auto af en open de deur: beweegt de stoel?"
+  },
+  {
+   "id": "kia_welcome_sound",
+   "name_nl": "Welkomstgeluid bij het instappen",
+   "what_nl": "De auto laat een kort geluid horen als je instapt.",
+   "category": "comfort",
+   "makes": [
+    "kia"
+   ],
+   "models": [
+    "ceed",
+    "ev9"
+   ],
+   "reported_for": "Kia Ceed uit de handleiding van 2010 (pagina met de menu's van het instrumentenpaneel); Kia EV9 2024",
+   "confidence": "fabrikant",
+   "confidence_nl": "Staat in een handleiding van de fabrikant (opgenomen op manualslib). De handleiding zegt per optie wat ze doet; of ze in jouw uitvoering bestaat staat er soms bij als 'indien aanwezig'.",
+   "sources": [
+    "https://www.manualslib.com/manual/906472/Kia-Ceed.html?page=163",
+    "https://www.manualslib.com/manual/3377411/Kia-Ev9-2024.html?page=168"
+   ],
+   "hardware_needed": "Geen. Het is een instelling in het menu van de auto.",
+   "tool": "Boordmenu van de auto (geen extra tool)",
+   "risk": "laag",
+   "safety_relevant": false,
+   "apply_mode": "tool",
+   "requires_alignment": null,
+   "steps_nl": [
+    "Open het menu van het instrumentenpaneel met de stuurknoppen en ga naar 'Instellingenmenu'.",
+    "Zoek de optie 'Welcome Sound' en zet ze aan. Namen kunnen per model en jaar iets verschillen, zie ook de handleiding van jouw auto."
+   ],
+   "check_nl": "Stap in en start de auto."
+  },
+  {
+   "id": "kia_steering_pos",
+   "name_nl": "Waarschuwing als het stuur scheef staat bij het starten",
+   "what_nl": "Het scherm waarschuwt als het stuur niet recht staat ten opzichte van de startknop.",
+   "category": "info",
+   "makes": [
+    "kia"
+   ],
+   "models": [
+    "ceed"
+   ],
+   "reported_for": "Kia Ceed uit de handleiding van 2010 (pagina met de menu's van het instrumentenpaneel) (indien aanwezig)",
+   "confidence": "fabrikant",
+   "confidence_nl": "Staat in een handleiding van de fabrikant (opgenomen op manualslib). De handleiding zegt per optie wat ze doet; of ze in jouw uitvoering bestaat staat er soms bij als 'indien aanwezig'.",
+   "sources": [
+    "https://www.manualslib.com/manual/906472/Kia-Ceed.html?page=163"
+   ],
+   "hardware_needed": "Geen. Het is een instelling in het menu van de auto.",
+   "tool": "Boordmenu van de auto (geen extra tool)",
+   "risk": "laag",
+   "safety_relevant": false,
+   "apply_mode": "tool",
+   "requires_alignment": null,
+   "steps_nl": [
+    "Open het menu van het instrumentenpaneel met de stuurknoppen en ga naar 'Instellingenmenu'.",
+    "Zoek de optie 'Steering Position' en zet ze aan. Namen kunnen per model en jaar iets verschillen, zie ook de handleiding van jouw auto."
+   ],
+   "check_nl": "Start met een scheef stuur: verschijnt de waarschuwing?"
+  },
+  {
+   "id": "kia_shift_indicator",
+   "name_nl": "Schakeladvies in het paneel",
+   "what_nl": "Het paneel laat zien wanneer je op- of terug moet schakelen.",
+   "category": "info",
+   "makes": [
+    "kia"
+   ],
+   "models": [
+    "ceed"
+   ],
+   "reported_for": "Kia Ceed uit de handleiding van 2010 (pagina met de menu's van het instrumentenpaneel) (alleen handgeschakelde auto)",
+   "confidence": "fabrikant",
+   "confidence_nl": "Staat in een handleiding van de fabrikant (opgenomen op manualslib). De handleiding zegt per optie wat ze doet; of ze in jouw uitvoering bestaat staat er soms bij als 'indien aanwezig'.",
+   "sources": [
+    "https://www.manualslib.com/manual/906472/Kia-Ceed.html?page=163"
+   ],
+   "hardware_needed": "Een handgeschakelde auto.",
+   "tool": "Boordmenu van de auto (geen extra tool)",
+   "risk": "laag",
+   "safety_relevant": false,
+   "apply_mode": "tool",
+   "requires_alignment": null,
+   "steps_nl": [
+    "Open het menu van het instrumentenpaneel met de stuurknoppen en ga naar 'Instellingenmenu'.",
+    "Zoek de optie 'Shift Indicator' en zet ze aan. Namen kunnen per model en jaar iets verschillen, zie ook de handleiding van jouw auto."
+   ],
+   "check_nl": "Rijd en kijk naar het paneel."
+  },
+  {
+   "id": "kia_fuel_reset_mode",
+   "name_nl": "Gemiddeld verbruik: automatisch of met de hand resetten",
+   "what_nl": "Je kiest of het gemiddelde verbruik vanzelf na het tanken terugspringt of alleen als jij het wist.",
+   "category": "info",
+   "makes": [
+    "kia"
+   ],
+   "models": [
+    "ceed"
+   ],
+   "reported_for": "Kia Ceed uit de handleiding van 2010 (pagina met de menu's van het instrumentenpaneel)",
+   "confidence": "fabrikant",
+   "confidence_nl": "Staat in een handleiding van de fabrikant (opgenomen op manualslib). De handleiding zegt per optie wat ze doet; of ze in jouw uitvoering bestaat staat er soms bij als 'indien aanwezig'.",
+   "sources": [
+    "https://www.manualslib.com/manual/906472/Kia-Ceed.html?page=163"
+   ],
+   "hardware_needed": "Geen. Het is een instelling in het menu van de auto.",
+   "tool": "Boordmenu van de auto (geen extra tool)",
+   "risk": "laag",
+   "safety_relevant": false,
+   "apply_mode": "tool",
+   "requires_alignment": null,
+   "steps_nl": [
+    "Open het menu van het instrumentenpaneel met de stuurknoppen en ga naar 'Instellingenmenu'.",
+    "Zoek de optie 'AVG Fuel ECO Reset' en zet ze aan. Namen kunnen per model en jaar iets verschillen, zie ook de handleiding van jouw auto."
+   ],
+   "check_nl": "Het menu toont de gekozen stand."
+  },
+  {
+   "id": "kia_speed_scale",
+   "name_nl": "Cijfers van de snelheidsmeter groter",
+   "what_nl": "De cijfers op de snelheidsmeter worden groter (110 procent) zodat ze beter leesbaar zijn. De wijzer en de meting veranderen niet.",
+   "category": "info",
+   "makes": [
+    "kia"
+   ],
+   "models": [
+    "ceed"
+   ],
+   "reported_for": "Kia Ceed uit de handleiding van 2010 (pagina met de menu's van het instrumentenpaneel)",
+   "confidence": "fabrikant",
+   "confidence_nl": "Staat in een handleiding van de fabrikant (opgenomen op manualslib). De handleiding zegt per optie wat ze doet; of ze in jouw uitvoering bestaat staat er soms bij als 'indien aanwezig'.",
+   "sources": [
+    "https://www.manualslib.com/manual/906472/Kia-Ceed.html?page=163"
+   ],
+   "hardware_needed": "Geen. Het is een instelling in het menu van de auto.",
+   "tool": "Boordmenu van de auto (geen extra tool)",
+   "risk": "laag",
+   "safety_relevant": false,
+   "apply_mode": "tool",
+   "requires_alignment": null,
+   "steps_nl": [
+    "Open het menu van het instrumentenpaneel met de stuurknoppen en ga naar 'Instellingenmenu'.",
+    "Zoek de optie 'Speed Gauge Scale' en zet ze aan. Namen kunnen per model en jaar iets verschillen, zie ook de handleiding van jouw auto."
+   ],
+   "check_nl": "Kijk naar de cijfers op de snelheidsmeter."
+  },
+  {
+   "id": "kia_ev9_auto_lock",
+   "name_nl": "Deuren automatisch vergrendelen en ontgrendelen",
+   "what_nl": "Je zet het automatisch vergrendelen en ontgrendelen van de deuren aan of uit.",
+   "category": "comfort",
+   "makes": [
+    "kia"
+   ],
+   "models": [
+    "ev9"
+   ],
+   "reported_for": "Kia EV9 2024",
+   "confidence": "fabrikant",
+   "confidence_nl": "Staat in een handleiding van de fabrikant (opgenomen op manualslib). De handleiding zegt per optie wat ze doet; of ze in jouw uitvoering bestaat staat er soms bij als 'indien aanwezig'.",
+   "sources": [
+    "https://www.manualslib.com/manual/3377411/Kia-Ev9-2024.html?page=168"
+   ],
+   "hardware_needed": "Geen. Het is een instelling in het menu van de auto.",
+   "tool": "Boordmenu van de auto (geen extra tool)",
+   "risk": "laag",
+   "safety_relevant": false,
+   "apply_mode": "tool",
+   "requires_alignment": null,
+   "steps_nl": [
+    "Open het instellingenmenu van het scherm met de stuurknoppen en ga naar 'Deur'.",
+    "Zoek de optie 'automatisch vergrendelen en ontgrendelen' en zet ze aan. Namen kunnen per model en jaar iets verschillen, zie ook de handleiding van jouw auto."
+   ],
+   "check_nl": "Het menu toont de gekozen stand."
+  },
+  {
+   "id": "kia_ev9_wireless_charge",
+   "name_nl": "Draadloos opladen van de telefoon aan of uit",
+   "what_nl": "Je zet het draadloos opladen van de telefoon aan of uit.",
+   "category": "comfort",
+   "makes": [
+    "kia"
+   ],
+   "models": [
+    "ev9"
+   ],
+   "reported_for": "Kia EV9 2024",
+   "confidence": "fabrikant",
+   "confidence_nl": "Staat in een handleiding van de fabrikant (opgenomen op manualslib). De handleiding zegt per optie wat ze doet; of ze in jouw uitvoering bestaat staat er soms bij als 'indien aanwezig'.",
+   "sources": [
+    "https://www.manualslib.com/manual/3377411/Kia-Ev9-2024.html?page=168"
+   ],
+   "hardware_needed": "Een draadloos laadvlak.",
+   "tool": "Boordmenu van de auto (geen extra tool)",
+   "risk": "laag",
+   "safety_relevant": false,
+   "apply_mode": "tool",
+   "requires_alignment": null,
+   "steps_nl": [
+    "Open het instellingenmenu van het scherm met de stuurknoppen en ga naar 'Draadloos opladen'.",
+    "Zoek de optie 'aan of uit' en zet ze aan. Namen kunnen per model en jaar iets verschillen, zie ook de handleiding van jouw auto."
+   ],
+   "check_nl": "Leg een telefoon neer en kijk of hij laadt."
+  },
+  {
+   "id": "kia_ev9_climate_memory",
+   "name_nl": "Klimaatinstellingen onthouden",
+   "what_nl": "De klimaatregeling bewaart temperatuur, ventilator, richting en recirculatie voor de volgende rit.",
+   "category": "comfort",
+   "makes": [
+    "kia"
+   ],
+   "models": [
+    "ev9"
+   ],
+   "reported_for": "Kia EV9 2024",
+   "confidence": "fabrikant",
+   "confidence_nl": "Staat in een handleiding van de fabrikant (opgenomen op manualslib). De handleiding zegt per optie wat ze doet; of ze in jouw uitvoering bestaat staat er soms bij als 'indien aanwezig'.",
+   "sources": [
+    "https://www.manualslib.com/manual/3377411/Kia-Ev9-2024.html?page=168"
+   ],
+   "hardware_needed": "Geen. Het is een instelling in het menu van de auto.",
+   "tool": "Boordmenu van de auto (geen extra tool)",
+   "risk": "laag",
+   "safety_relevant": false,
+   "apply_mode": "tool",
+   "requires_alignment": null,
+   "steps_nl": [
+    "Open het instellingenmenu van het scherm met de stuurknoppen en ga naar 'Klimaat'.",
+    "Zoek de optie 'bewaarde instellingen' en zet ze aan. Namen kunnen per model en jaar iets verschillen, zie ook de handleiding van jouw auto."
+   ],
+   "check_nl": "Zet een stand in, zet de auto af en start opnieuw."
+  },
+  {
+   "id": "kia_ev9_phone",
+   "name_nl": "CarPlay, Android Auto en MirrorLink aan of uit",
+   "what_nl": "Je kiest welke telefoonkoppelingen aan staan.",
+   "category": "info",
+   "makes": [
+    "kia"
+   ],
+   "models": [
+    "ev9"
+   ],
+   "reported_for": "Kia EV9 2024",
+   "confidence": "fabrikant",
+   "confidence_nl": "Staat in een handleiding van de fabrikant (opgenomen op manualslib). De handleiding zegt per optie wat ze doet; of ze in jouw uitvoering bestaat staat er soms bij als 'indien aanwezig'.",
+   "sources": [
+    "https://www.manualslib.com/manual/3377411/Kia-Ev9-2024.html?page=168"
+   ],
+   "hardware_needed": "Geen. Het is een instelling in het menu van de auto.",
+   "tool": "Boordmenu van de auto (geen extra tool)",
+   "risk": "laag",
+   "safety_relevant": false,
+   "apply_mode": "tool",
+   "requires_alignment": null,
+   "steps_nl": [
+    "Open het instellingenmenu van het scherm met de stuurknoppen en ga naar 'Telefoonverbinding'.",
+    "Zoek de optie 'CarPlay, Android Auto of MirrorLink' en zet ze aan. Namen kunnen per model en jaar iets verschillen, zie ook de handleiding van jouw auto."
+   ],
+   "check_nl": "Sluit een telefoon aan en kijk wat er verschijnt."
+  },
+  {
+   "id": "kia_ev9_profiles",
+   "name_nl": "Persoonlijk profiel via de Digital Key 2",
+   "what_nl": "Je instellingen (stoel, head-up display, paneel, airco, welkomstgeluid) worden bij jou bewaard als je de digitale sleutel gebruikt.",
+   "category": "comfort",
+   "makes": [
+    "kia"
+   ],
+   "models": [
+    "ev9"
+   ],
+   "reported_for": "Kia EV9 2024 (de pagina is deels slecht afgebroken)",
+   "confidence": "een_bron",
+   "confidence_nl": "Handleiding van de fabrikant, maar de paginatekst is slecht uitgelijnd; sommige koppelingen tussen onderdeel en instelling zijn afgeleid.",
+   "sources": [
+    "https://www.manualslib.com/manual/3377411/Kia-Ev9-2024.html?page=168"
+   ],
+   "hardware_needed": "Digital Key 2 en een telefoon die dit ondersteunt.",
+   "tool": "Boordmenu van de auto (geen extra tool)",
+   "risk": "laag",
+   "safety_relevant": false,
+   "apply_mode": "tool",
+   "requires_alignment": null,
+   "steps_nl": [
+    "Open het instellingenmenu van het scherm met de stuurknoppen en ga naar 'Persoonlijke instellingen'.",
+    "Zoek de optie 'profiel' en zet ze aan. Namen kunnen per model en jaar iets verschillen, zie ook de handleiding van jouw auto."
+   ],
+   "check_nl": "Stap in met de digitale sleutel: stoel en paneel gaan naar je profiel."
+  },
+  {
+   "id": "kia_sportage_rear_wiper",
+   "name_nl": "Achterruitwisser veegt mee bij achteruit rijden",
+   "what_nl": "Staat de voorwisser aan en leg je achteruit in, dan veegt de achterwisser.",
+   "category": "comfort",
+   "makes": [
+    "kia"
+   ],
+   "models": [
+    "sportage"
+   ],
+   "reported_for": "Kia Sportage (gids van een derde partij; model en jaar niet nader bepaald)",
+   "confidence": "onbevestigd",
+   "confidence_nl": "Alleen een samenvatting van een zoekresultaat van een website die niet de fabrikant is. De gids noemt de weg Setup, Vehicle, 'Rear Wiper in Reverse'.",
+   "sources": [
+    "https://vehq.com/features-tips-for-kia-sportage/"
+   ],
+   "hardware_needed": "Geen. Het is een instelling in het menu van de auto.",
+   "tool": "Boordmenu van de auto (geen extra tool)",
+   "risk": "laag",
+   "safety_relevant": false,
+   "apply_mode": "tool",
+   "requires_alignment": null,
+   "steps_nl": [
+    "Open het instellingenmenu van het scherm met de stuurknoppen en ga naar 'Setup, Vehicle'.",
+    "Zoek de optie 'Rear Wiper in Reverse' en zet ze aan. Namen kunnen per model en jaar iets verschillen, zie ook de handleiding van jouw auto."
+   ],
+   "check_nl": "Zet de wissers aan en leg achteruit in."
+  },
+  {
+   "id": "kia_telluride_service_interval",
+   "name_nl": "Onderhoudsherinnering instellen",
+   "what_nl": "Je stelt de interval voor de herinnering aan onderhoud in het gebruikersmenu in.",
+   "category": "info",
+   "makes": [
+    "kia"
+   ],
+   "models": [
+    "telluride"
+   ],
+   "reported_for": "Kia Telluride (een forumbericht, VS; niet voor Europese modellen bevestigd)",
+   "confidence": "onbevestigd",
+   "confidence_nl": "Een forumbericht (alleen zoekresultaat gezien). Het gebruikersmenu opent met de knop met het documentpictogram op het stuur.",
+   "sources": [
+    "https://tellurideforum.org/goto/post?id=154194"
+   ],
+   "hardware_needed": "Geen. Het is een instelling in het menu van de auto.",
+   "tool": "Boordmenu van de auto (geen extra tool)",
+   "risk": "laag",
+   "safety_relevant": false,
+   "apply_mode": "tool",
+   "requires_alignment": null,
+   "steps_nl": [
+    "Open het menu van het instrumentenpaneel met de stuurknoppen en ga naar 'Gebruikersinstellingen'.",
+    "Zoek de optie 'Service Interval' en zet ze aan. Namen kunnen per model en jaar iets verschillen, zie ook de handleiding van jouw auto."
+   ],
+   "check_nl": "Het menu toont de gekozen interval."
+  }
+ ]
+}

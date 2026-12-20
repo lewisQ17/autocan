@@ -1,0 +1,19 @@
+name: Feature request / Idee voor een functie
+description: Suggest an idea. / Stel iets voor.
+title: "[Feature] "
+labels: ["enhancement"]
+body:
+  - type: textarea
+    id: problem
+    attributes:
+      label: What problem do you want to solve? / Welk probleem wil je oplossen?
+    validations:
+      required: true
+  - type: textarea
+    id: idea
+    attributes:
+      label: Your idea / Je idee
+  - type: textarea
+    id: alternatives
+    attributes:
+      label: Alternatives you tried / Alternatieven

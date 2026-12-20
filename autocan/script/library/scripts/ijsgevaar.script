@@ -1,0 +1,10 @@
+# beschrijving: Waarschuwt als het buiten dicht bij het vriespunt is. Dan kan de weg glad zijn.
+# categorie: comfort
+# moeilijkheid: makkelijk
+# let-op: De buitentemperatuur van de auto is een meting vlak bij de auto en kan afwijken, vooral na stilstaan in de zon of op een warme motor. Dit is geen gladheidsmelding: let zelf op de weg. De grens van 3 graden is een voorbeeld.
+# bron: AutoCAN-kennisbank (kb/pids.py, bij Buitentemperatuur): de waarde kan afwijken als de sensor bij de motor opwarmt; de grens is een eigen keuze.
+script "Ijsgevaar"
+verouderd na 30s
+
+zolang buitentemperatuur < 3 elke 30m gedurende 10s
+  melding waarschuwing "Buiten is het {afgerond(buitentemperatuur, 1)} °C. Let op, de weg kan glad zijn."

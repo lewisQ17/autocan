@@ -1,0 +1,9 @@
+# Neemt elke rit automatisch op, zodat je ze later kunt terugbekijken.
+script "Elke rit opnemen"
+
+bij start rit
+  start opname "Automatische ritopname"
+
+bij einde rit
+  wacht 5s
+  stop opname

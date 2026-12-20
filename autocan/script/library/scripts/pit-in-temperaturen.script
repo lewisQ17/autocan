@@ -1,0 +1,13 @@
+# beschrijving: Geeft een duidelijk 'pit in'-alarm als de koelvloeistof of de olie te heet wordt tijdens sportief rijden.
+# categorie: track
+# moeilijkheid: makkelijk
+# let-op: Voorbeeldgrenzen: koelvloeistof boven 105 graden, olie boven 125 graden. Veel auto's geven de olietemperatuur niet door; dan werkt alleen het eerste deel. Kijk wat jouw motor aankan.
+# bron: AutoCAN-kennisbank (kb/pids.py): warme motor koelvloeistof 85-105 graden, olie 85-120 graden.
+script "Pit in bij te hoge temperatuur"
+verouderd na 10s
+
+zolang koelvloeistof > 105 elke 3m gedurende 5s
+  melding alarm "Pit in: koelvloeistof {afgerond(koelvloeistof)} °C. Rustig rijden en laten afkoelen."
+
+zolang olietemperatuur > 125 elke 3m gedurende 5s
+  melding alarm "Pit in: olie {afgerond(olietemperatuur)} °C. Rustig rijden en laten afkoelen."

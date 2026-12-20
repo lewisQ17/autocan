@@ -1,0 +1,10 @@
+# beschrijving: Reageert op codes van de verwarming van een zuurstofsensor (lambdasonde) en legt uit wat dat betekent.
+# categorie: onderhoud
+# moeilijkheid: makkelijk
+# let-op: Of rijden veilig is hangt af van je auto. Dit script geeft algemene uitleg, geen garage-oordeel.
+# bron: SAE J1979 / J2012 (Wikipedia: 'OBD-II PIDs' en 'OBD-II diagnostic trouble codes'): P0135 = verwarming sensor 1 bank 1, P0141 = sensor 2 bank 1, P0155 = sensor 1 bank 2, P0161 = sensor 2 bank 2.
+script "Lambdasonde-verwarming-code"
+
+bij foutcode P0135, P0141, P0155, P0161
+  melding waarschuwing "{foutcode}: de verwarming van een zuurstofsensor (lambdasonde) werkt niet goed. De auto kan hierdoor wat meer verbruiken en minder schoon lopen. Rijden kan, maar laat het nakijken."
+  log "{foutcode} gezien (lambdasonde-verwarming)"

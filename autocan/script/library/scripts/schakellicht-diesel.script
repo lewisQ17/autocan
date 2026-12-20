@@ -1,0 +1,11 @@
+# beschrijving: Geeft een alarm met geluid als het toerental 4000 haalt, een dieselmotor schakelt eerder.
+# categorie: diesel
+# moeilijkheid: makkelijk
+# vereist: motor:diesel
+# let-op: Pas 4000 aan naar het toerental waarbij jouw motor begrensd wordt.
+# bron: Dieselmotoren hebben doorgaans een lagere toerenbegrenzing dan benzinemotoren; 4000 toeren is een VOORBEELD, het getal voor jouw motor staat in de handleiding.
+script "Schakellicht met geluid (diesel)"
+verouderd na 2s
+
+als toerental > 4000 gedurende 0.2s cooldown 2s
+  melding alarm "Schakel! {afgerond(toerental)} tpm"

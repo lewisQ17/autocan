@@ -1,0 +1,207 @@
+"""UDS (ISO 14229-1) client and ECU discovery, adapter-agnostic: only uses `adapter.request(DiagRequest)`.
+
+Byte formats (ISO 14229-1): positive response SID = request SID + 0x40; negative = 7F SID NRC.
+0x22 ReadDataByIdentifier -> 62 DID_hi DID_lo data; 0x19 02 mask -> 59 02 availMask (DTC[3] status)*n;
+0x19 04 DTC[3] record -> 59 04 DTC[3] status records..; 0x10 kind -> 50 kind P2(2) P2*(2); 0x3E 00 -> 7E 00.
+"""
+from __future__ import annotations
+
+import asyncio
+import inspect
+import logging
+from typing import Callable
+
+from ..core.adapter import Adapter
+from ..core.model import AdapterError, DiagRequest, NoData, NotConnected, physical_response_id
+
+log = logging.getLogger("autocan.uds")
+
+PROBE_TIMEOUT = 0.08
+PROBE_CONCURRENCY = 16
+ID_DIDS = (0xF190, 0xF187, 0xF18C, 0xF191, 0xF197)   # VIN, part no., serial, HW no., system name
+
+
+def _nrc_text(nrc: int) -> str:
+    try:
+        from autocan.kb import uds_info
+        return uds_info.nrc_text(nrc)
+    except ImportError:
+        pass
+    except Exception:
+        log.exception("kb.uds_info.nrc_text faalde")
+    return f"negatief antwoord 0x{nrc:02X}"
+
+
+class UdsNegative(AdapterError):
+    def __init__(self, sid: int, nrc: int, rx_id: int | None = None):
+        self.sid = sid
+        self.nrc = nrc
+        self.rx_id = rx_id
+        super().__init__(f"ECU weigert dienst {sid:02X}: {_nrc_text(nrc)} (NRC {nrc:02X}).")
+
+
+class Uds:
+    def __init__(self, adapter: Adapter, tx_id: int, rx_id: int | None = None, extended: bool = False,
+                 bus: int = 0):
+        self.adapter = adapter
+        self.tx_id = tx_id
+        self.extended = extended
+        self.rx_id = rx_id if rx_id is not None else physical_response_id(tx_id, extended)
+        self.bus = bus
+
+    async def request(self, payload: bytes, timeout: float = 1.0) -> bytes:
+        if not payload:
+            raise AdapterError("Lege UDS-aanvraag.")
+        resps = await self.adapter.request(DiagRequest(payload=bytes(payload), tx_id=self.tx_id, rx_id=self.rx_id,
+                                                       extended=self.extended, bus=self.bus, timeout=timeout,
+                                                       expect_multiple=False))
+        if not resps:
+            raise NoData(f"Geen antwoord van ECU {self.tx_id:X}.")
+        r = resps[0]
+        p = r.payload
+        if r.negative:
+            raise UdsNegative(p[1], p[2], r.rx_id)
+        if not p or p[0] != (payload[0] + 0x40) & 0xFF:
+            raise AdapterError(f"Onverwacht antwoord van ECU {self.tx_id:X}: {p.hex()}")
+        return p
+
+    async def session(self, kind: int) -> bytes:
+        p = await self.request(bytes([0x10, kind]))
+        return p[2:]
+
+    async def tester_present(self) -> None:
+        await self.request(b"\x3e\x00", timeout=0.5)
+
+    async def read_did(self, did: int, timeout: float = 1.0) -> bytes:
+        p = await self.request(bytes([0x22, did >> 8, did & 0xFF]), timeout)
+        if len(p) < 3 or (p[1] << 8 | p[2]) != did:
+            raise AdapterError(f"ECU {self.tx_id:X} gaf een ander DID terug dan gevraagd ({did:04X}).")
+        return p[3:]
+
+    async def read_dids(self, dids: list[int]) -> dict[int, bytes | Exception]:
+        out: dict[int, bytes | Exception] = {}
+        for did in dids:
+            try:
+                out[did] = await self.read_did(did)
+            except NotConnected:
+                raise
+            except AdapterError as e:
+                out[did] = e
+        return out
+
+    async def read_dtcs(self, status_mask: int = 0xFF) -> list[tuple[bytes, int]]:
+        p = await self.request(bytes([0x19, 0x02, status_mask]), timeout=2.0)
+        body = p[3:]           # 59 02 availabilityMask
+        return [(bytes(body[i:i + 3]), body[i + 3]) for i in range(0, len(body) - 3, 4)]
+
+    async def read_dtc_snapshot(self, dtc: bytes, record: int = 0xFF) -> bytes:
+        p = await self.request(bytes([0x19, 0x04, *dtc[:3], record]), timeout=2.0)
+        return p[2:]
+
+
+ProgressFn = Callable[[float, str], object]
+
+
+async def _report(progress: ProgressFn | None, value: float, text: str) -> None:
+    if progress is None:
+        return
+    try:
+        res = progress(max(0.0, min(1.0, value)), text)
+        if inspect.isawaitable(res):
+            await res
+    except Exception:
+        log.exception("progress-callback faalde")
+
+
+def _tx_ids_11() -> list[int]:
+    # 0x7E0-0x7E7 first (OBD engine/gearbox ...), then the rest of 0x700-0x7F7. 0x7DF (functional) and
+    # 0x7E8-0x7EF (OBD response ids) are skipped: sending on them would imitate real ECU traffic.
+    first = list(range(0x7E0, 0x7E8))
+    rest = [i for i in range(0x700, 0x7F8) if i not in first and i != 0x7DF and not 0x7E8 <= i <= 0x7EF]
+    return first + rest
+
+
+def _tx_ids_29() -> list[int]:
+    return [0x18DA00F1 | (ta << 8) for ta in range(0x100) if ta != 0xF1]
+
+
+async def discover_ecus(adapter: Adapter, buses=(0,), include_29bit: bool = True,
+                        progress: ProgressFn | None = None, probe_timeout: float = PROBE_TIMEOUT,
+                        concurrency: int = PROBE_CONCURRENCY) -> list[dict]:
+    """Find ECUs with TesterPresent (3E 00), then read identification DIDs from each hit.
+
+    Returns [{"tx_id", "rx_id", "extended", "bus", "dids": {did: bytes}}]. Fast: a functional pre-check first,
+    then physical probes in parallel (the adapter serialises per tx id itself).
+    """
+    found: dict[tuple[int, int, bool], dict] = {}
+    plan: list[tuple[int, int, bool]] = []
+    for bus in buses:
+        plan += [(bus, t, False) for t in _tx_ids_11()]
+        if include_29bit:
+            plan += [(bus, t, True) for t in _tx_ids_29()]
+    total = len(plan) + 1
+    done = 0
+
+    def hit(bus: int, tx: int, rx: int | None, ext: bool) -> None:
+        key = (bus, tx, ext)
+        if key not in found:
+            found[key] = {"tx_id": tx, "rx_id": rx if rx is not None else physical_response_id(tx, ext),
+                          "extended": ext, "bus": bus, "dids": {}}
+
+    # functional pre-check: OBD-relevant ECUs answer 3E 00 on 0x7DF / 0x18DB33F1 in one go
+    await _report(progress, 0.0, "Modules zoeken: snelle rondvraag")
+    for bus in buses:
+        for ext in ([False, True] if include_29bit else [False]):
+            try:
+                for r in await adapter.request(DiagRequest(b"\x3e\x00", None, None, ext, bus, 0.15, True)):
+                    if r.rx_id is None:
+                        continue
+                    tx = (r.rx_id - 8) if not ext else physical_response_id(r.rx_id, True)
+                    hit(bus, tx, r.rx_id, ext)
+            except NotConnected:
+                raise
+            except AdapterError as e:
+                log.debug("functionele rondvraag bus %d %s: %s", bus, "29" if ext else "11", e)
+    done += 1
+
+    sem = asyncio.Semaphore(max(1, concurrency))
+
+    async def probe(bus: int, tx: int, ext: bool) -> None:
+        nonlocal done
+        async with sem:
+            if (bus, tx, ext) not in found:
+                try:
+                    resps = await adapter.request(DiagRequest(b"\x3e\x00", tx, None, ext, bus, probe_timeout, False))
+                    if resps:
+                        hit(bus, tx, resps[0].rx_id, ext)
+                except NotConnected:
+                    raise
+                except AdapterError:
+                    pass
+            done += 1
+            if done % 16 == 0:
+                await _report(progress, 0.8 * done / total,
+                              f"Modules zoeken: {done}/{total} adressen, {len(found)} gevonden")
+
+    tasks = [asyncio.ensure_future(probe(*p)) for p in plan]
+    try:
+        await asyncio.gather(*tasks)
+    finally:
+        for t in tasks:
+            t.cancel()
+        await asyncio.gather(*tasks, return_exceptions=True)
+
+    ecus = sorted(found.values(), key=lambda e: (e["bus"], e["extended"], e["tx_id"]))
+    for i, ecu in enumerate(ecus):
+        await _report(progress, 0.8 + 0.2 * i / max(1, len(ecus)),
+                      f"ECU {ecu['tx_id']:X} identificeren ({i + 1}/{len(ecus)})")
+        u = Uds(adapter, ecu["tx_id"], ecu["rx_id"], ecu["extended"], ecu["bus"])
+        for did in ID_DIDS:
+            try:
+                ecu["dids"][did] = await u.read_did(did, timeout=0.5)
+            except NotConnected:
+                raise
+            except AdapterError as e:
+                log.debug("ECU %X DID %04X: %s", ecu["tx_id"], did, e)
+    await _report(progress, 1.0, f"Klaar: {len(ecus)} modules gevonden")
+    return ecus

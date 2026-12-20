@@ -1,0 +1,11 @@
+# beschrijving: Let op de langetermijn-brandstofcorrectie: hoeveel de motorcomputer structureel bijstuurt. Ver van nul wijst op een probleem dat nog geen foutcode gaf.
+# categorie: onderhoud
+# moeilijkheid: gevorderd
+# let-op: Voorbeeldgrens: gemiddeld meer dan 15 procent erboven of eronder over vijf minuten. Alleen voor bank 1. Dit is een hint, geen diagnose.
+# bron: AutoCAN-kennisbank (kb/pids.py, bij Lange brandstoftrim): gezond -5 tot +5 procent, boven +15 of onder -15 procent wijst op een echt probleem; zie ook docs/research/wishes.md 3.2 (richtwaarde, geen norm).
+script "Brandstofcorrectie ver van nul"
+verouderd na 30s
+
+elke 1m
+  als gem(brandstofcorrectie_lang, 5m) > 15 of gem(brandstofcorrectie_lang, 5m) < -15
+    melding waarschuwing "De langetermijn-brandstofcorrectie zit gemiddeld op {afgerond(gem(brandstofcorrectie_lang, 5m), 1)} %. Dat is ver van nul: laat de auto nakijken (luchtlek of vuile sensor zijn mogelijkheden)."

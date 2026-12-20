@@ -1,0 +1,10 @@
+# beschrijving: Meldt als de motor na lang rijden nog niet warm is geworden. Dat kan wijzen op een thermostaat die open blijft staan.
+# categorie: onderhoud
+# moeilijkheid: gemiddeld
+# let-op: In de winter, bij korte ritten of bergafwaarts blijft een motor soms koeler. Het kan ook een sensor zijn. Dit is een hint, geen diagnose. Voorbeeldgrenzen: 15 minuten rijden, onder 70 graden.
+# bron: AutoCAN-kennisbank (kb/pids.py, bij Koelvloeistoftemperatuur): blijft hij onder 70 graden dan blijft de thermostaat open of is de sensor defect.
+script "Motor wordt niet warm"
+verouderd na 10s
+
+zolang looptijd_motor > 900 en koelvloeistof < 70 en snelheid > 30 elke 1u gedurende 60s
+  melding info "De motor draait al een kwartier en de koelvloeistof is pas {afgerond(koelvloeistof)} °C. Controleer dit bij een garage als het vaker gebeurt."

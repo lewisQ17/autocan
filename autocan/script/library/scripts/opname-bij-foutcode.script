@@ -1,0 +1,12 @@
+# beschrijving: Start een opname als er een nieuwe foutcode verschijnt, zodat je ziet wat de auto toen deed.
+# categorie: opnames
+# moeilijkheid: makkelijk
+# let-op: De opname stopt vanzelf na twee minuten. Wil je de opname langer, pas dan de wachttijd aan.
+# bron: eigen keuze.
+script "Opname bij nieuwe foutcode"
+
+bij foutcode nieuw
+  start opname "Foutcode {foutcode}"
+  markeer "Nieuwe foutcode {foutcode}"
+  wacht 2m
+  stop opname

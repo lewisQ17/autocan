@@ -1,0 +1,13 @@
+# beschrijving: Schrijft bij het begin en einde van elke rit een korte stand van zaken in het logboek.
+# categorie: opnames
+# moeilijkheid: makkelijk
+# let-op: Waarden die de auto niet doorgeeft, staan als 'onbekend' in het logboek. AutoCAN verzint nooit een getal.
+# bron: eigen keuze.
+script "Rit in het logboek"
+verouderd na 10s
+
+bij start rit
+  log "Rit begonnen. Koelvloeistof {afgerond(koelvloeistof)} °C, buiten {afgerond(buitentemperatuur)} °C, accu {afgerond(accu, 1)} V."
+
+bij einde rit
+  log "Rit afgelopen. Koelvloeistof {afgerond(koelvloeistof)} °C, accu {afgerond(accu, 1)} V."

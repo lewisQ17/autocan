@@ -1,0 +1,124 @@
+{
+ "schema": 1,
+ "group": "alfa_named",
+ "label": "Alfa Romeo Giulia en Stelvio (alleen benoemd)",
+ "research": "zoekfragment van giuliaforums, niet geopend",
+ "tool_nl": "Multiecuscan of AlfaOBD",
+ "hardware_nl": "Onbekend.",
+ "items": [
+  {
+   "id": "alfa_named_remote_start",
+   "name_nl": "Afstandsstart, schemerlicht en tip-start (alleen benoemd)",
+   "what_nl": "Volgens een forumlijst bestaan in het configuratieblok instellingen voor afstandsstart, schemerlicht en tip-start.",
+   "category": "comfort",
+   "makes": [
+    "alfa_romeo"
+   ],
+   "models": [
+    "giulia",
+    "stelvio"
+   ],
+   "reported_for": "Giulia en Stelvio (forumlijst van één bijdrager; jaar en uitvoering niet vermeld)",
+   "confidence": "onbevestigd",
+   "confidence_nl": "Alleen een zoekfragment van een forumlijst: de lijst noemt dat er in het configuratieblok (PROXI) een instelling voor dit onderwerp bestaat, zonder de waarden. De pagina zelf is niet geopend. Er is dus geen recept en AutoCAN schrijft hier niets.",
+   "sources": [
+    "https://www.giuliaforums.com/threads/desirable-proxi-configurations.59285/page-14"
+   ],
+   "hardware_needed": "Onbekend.",
+   "tool": "Multiecuscan of AlfaOBD",
+   "risk": "hoog",
+   "safety_relevant": false,
+   "apply_mode": "none",
+   "requires_alignment": null,
+   "steps_nl": [
+    "Onbekend: de waarden staan niet in de bron. AutoCAN geeft hier geen stappen en schrijft niets."
+   ]
+  },
+  {
+   "id": "alfa_named_heated_seats",
+   "name_nl": "Verwarmde stoelen: instelling (alleen benoemd)",
+   "what_nl": "Volgens een forumlijst bestaat een instelling voor de verwarmde stoelen in het configuratieblok.",
+   "category": "comfort",
+   "makes": [
+    "alfa_romeo"
+   ],
+   "models": [
+    "giulia",
+    "stelvio"
+   ],
+   "reported_for": "Giulia en Stelvio (forumlijst van één bijdrager; jaar en uitvoering niet vermeld)",
+   "confidence": "onbevestigd",
+   "confidence_nl": "Alleen een zoekfragment van een forumlijst: de lijst noemt dat er in het configuratieblok (PROXI) een instelling voor dit onderwerp bestaat, zonder de waarden. De pagina zelf is niet geopend. Er is dus geen recept en AutoCAN schrijft hier niets.",
+   "sources": [
+    "https://www.giuliaforums.com/threads/desirable-proxi-configurations.59285/page-14"
+   ],
+   "hardware_needed": "Onbekend.",
+   "tool": "Multiecuscan of AlfaOBD",
+   "risk": "hoog",
+   "safety_relevant": false,
+   "apply_mode": "none",
+   "requires_alignment": null,
+   "steps_nl": [
+    "Onbekend: de waarden staan niet in de bron. AutoCAN geeft hier geen stappen en schrijft niets."
+   ]
+  },
+  {
+   "id": "alfa_named_hazards_brake",
+   "name_nl": "Alarmlichten bij hard remmen en knipperend dagrijlicht (alleen benoemd)",
+   "what_nl": "Volgens een forumlijst bestaat een instelling voor alarmlichten bij hard remmen en voor een dagrijlicht dat als richtingaanwijzer knippert.",
+   "category": "veiligheid",
+   "makes": [
+    "alfa_romeo"
+   ],
+   "models": [
+    "giulia",
+    "stelvio"
+   ],
+   "reported_for": "Giulia en Stelvio (forumlijst van één bijdrager; jaar en uitvoering niet vermeld)",
+   "confidence": "onbevestigd",
+   "confidence_nl": "Alleen een zoekfragment van een forumlijst: de lijst noemt dat er in het configuratieblok (PROXI) een instelling voor dit onderwerp bestaat, zonder de waarden. De pagina zelf is niet geopend. Er is dus geen recept en AutoCAN schrijft hier niets.",
+   "sources": [
+    "https://www.giuliaforums.com/threads/desirable-proxi-configurations.59285/page-14"
+   ],
+   "hardware_needed": "Onbekend.",
+   "tool": "Multiecuscan of AlfaOBD",
+   "risk": "hoog",
+   "safety_relevant": true,
+   "apply_mode": "none",
+   "requires_alignment": null,
+   "steps_nl": [
+    "Onbekend: de waarden staan niet in de bron. AutoCAN geeft hier geen stappen en schrijft niets."
+   ],
+   "safety_note_nl": "Dit raakt remsignalering en verlichting die de wet voorschrijft. Dit komt nooit voor een programma van buitenaf in aanmerking."
+  },
+  {
+   "id": "alfa_named_drl_menu",
+   "name_nl": "Dagrijlicht in het menu (alleen benoemd)",
+   "what_nl": "Volgens een forumlijst bestaat er een instelling die een dagrijlichtkeuze in het menu toont.",
+   "category": "verlichting",
+   "makes": [
+    "alfa_romeo"
+   ],
+   "models": [
+    "giulia",
+    "stelvio"
+   ],
+   "reported_for": "Giulia en Stelvio (forumlijst van één bijdrager; jaar en uitvoering niet vermeld)",
+   "confidence": "onbevestigd",
+   "confidence_nl": "Alleen een zoekfragment van een forumlijst: de lijst noemt dat er in het configuratieblok (PROXI) een instelling voor dit onderwerp bestaat, zonder de waarden. De pagina zelf is niet geopend. Er is dus geen recept en AutoCAN schrijft hier niets.",
+   "sources": [
+    "https://www.giuliaforums.com/threads/desirable-proxi-configurations.59285/page-14"
+   ],
+   "hardware_needed": "Onbekend.",
+   "tool": "Multiecuscan of AlfaOBD",
+   "risk": "hoog",
+   "safety_relevant": true,
+   "apply_mode": "none",
+   "requires_alignment": null,
+   "steps_nl": [
+    "Onbekend: de waarden staan niet in de bron. AutoCAN geeft hier geen stappen en schrijft niets."
+   ],
+   "safety_note_nl": "Dit raakt verlichting die de wet voorschrijft."
+  }
+ ]
+}

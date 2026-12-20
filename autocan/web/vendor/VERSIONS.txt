@@ -1,0 +1,8 @@
+Vendored for offline use (no CDN at runtime). Downloaded 2026-11-08 from cdn.jsdelivr.net.
+preact 10.29.8   dist/preact.module.js        -> preact.module.js
+preact 10.29.8   hooks/dist/hooks.module.js   -> hooks.module.js  (import "preact" rewritten to "./preact.module.js")
+htm 3.1.1        dist/htm.module.js           -> htm.module.js
+uplot 1.6.32     dist/uPlot.esm.js, dist/uPlot.min.css
+Licenses: LICENSE-preact (MIT), LICENSE-htm (Apache-2.0), LICENSE-uplot (MIT)
+three 0.160.0    build/three.module.min.js, examples/jsm/{controls/OrbitControls, geometries/RoundedBoxGeometry, utils/BufferGeometryUtils}.js
+                 -> vendor/three/ ("from 'three'" rewritten to "./three.module.min.js"); npm tarball sha512-DLU8lc0zNIPkM7rH5/e1Ks1Z8tWCGRq6g8mPowdDJpw1CFBJMU7UoJjC6PefXW7z//SSl0b2+GCw14LB+uDhng== checked against the registry. License: three/LICENSE (MIT)

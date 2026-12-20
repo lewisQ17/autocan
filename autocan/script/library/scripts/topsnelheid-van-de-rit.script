@@ -1,0 +1,16 @@
+# beschrijving: Onthoudt de hoogste snelheid van elke rit en schrijft die aan het einde in het logboek.
+# categorie: track
+# moeilijkheid: gevorderd
+# let-op: Begint AutoCAN midden in een rit, dan is er geen beginstand en wordt de topsnelheid van die rit niet bijgehouden. De snelheid wordt een paar keer per seconde opgevraagd, dus een heel korte piek kan gemist worden.
+# bron: eigen aanpak met een variabele; "snelheid groter dan 0" is het voorbeeld voor "de auto rijdt".
+script "Topsnelheid van de rit"
+
+bij start rit
+  zet top_snelheid = 0
+
+zolang snelheid > 0 elke 1s
+  als snelheid > top_snelheid
+    zet top_snelheid = snelheid
+
+bij einde rit
+  log "Topsnelheid van deze rit: {afgerond(top_snelheid)} km/u."

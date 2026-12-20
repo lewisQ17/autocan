@@ -1,0 +1,26 @@
+.venv
+__pycache__/
+*.pyc
+.pytest_cache/
+.claude/worktrees/
+recordings/
+*.egg-info/
+.DS_Store
+install/wheels/
+
+# geheimen en lokale rommel
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+geheimen*.json
+*.bak
+*.bak*
+._*
+venv/
+node_modules/
+native/target/
+dist/
+build/
+packaging/icons/

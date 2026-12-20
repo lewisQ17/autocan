@@ -1,0 +1,6 @@
+# Houdt een specifieke code in de gaten en vraagt om een blik op de katalysator.
+script "P0420 in de gaten houden"
+
+bij foutcode P0420
+  melding waarschuwing "P0420: rendement katalysator is te laag gemeten. Laat dit nakijken."
+  log "P0420 gezien op {afgerond(snelheid)} km/u"

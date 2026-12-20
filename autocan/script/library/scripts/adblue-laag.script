@@ -1,0 +1,15 @@
+# beschrijving: Waarschuwt als het AdBlue-niveau onder 15 en onder 5 procent komt.
+# categorie: diesel
+# moeilijkheid: makkelijk
+# vereist: motor:diesel
+# let-op: Niet elke diesel geeft zijn AdBlue-niveau via standaard OBD door.
+# bron: SAE J1979 PID 9B: AdBlue-niveau (reagens) in procent, voor auto's die het doorgeven.
+# bron: 15 en 5 procent zijn eigen keuzes; je auto geeft zelf ook een waarschuwing, en bij leeg weigert hij vaak te starten.
+script "AdBlue-niveau laag"
+verouderd na 120s
+
+zolang adblue < 15 elke 1u gedurende 30s
+  melding waarschuwing "Het AdBlue-niveau is {afgerond(adblue)} %. Vul binnenkort bij."
+
+zolang adblue < 5 elke 20m gedurende 30s
+  melding alarm "Het AdBlue-niveau is maar {afgerond(adblue)} %. Vul nu bij: bij leeg start de auto soms niet meer."

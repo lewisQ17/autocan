@@ -1,0 +1,11 @@
+# beschrijving: Waarschuwt als de gewone 12 volt-accu (voor lichten en computers) tijdens het rijden onder 12,4 volt zakt.
+# categorie: elektrisch
+# moeilijkheid: makkelijk
+# let-op: Dit gaat over de kleine 12 volt-accu, niet over de grote rijaccu.
+# bron: AutoCAN-kennisbank (kb/ranges.py): een rustende 12 volt-accu hoort 12,4 tot 12,8 volt te staan; tijdens het rijden dus zeker niet lager.
+# bron: Elektrische auto's laden die kleine accu tijdens het rijden bij met een omvormer.
+script "12 volt-accu van de elektrische auto"
+verouderd na 30s
+
+zolang snelheid > 5 en accu < 12.4 elke 10m gedurende 60s
+  melding waarschuwing "De 12 volt-accu staat op {afgerond(accu, 1)} V terwijl je rijdt. Bij een elektrische auto laadt een omvormer die accu bij; laat dit nakijken voor je ergens strandt."

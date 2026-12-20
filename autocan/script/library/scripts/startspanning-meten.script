@@ -1,0 +1,10 @@
+# beschrijving: Schrijft bij elke motorstart op hoe ver de spanning van de accu zakte tijdens het starten. Een zwakke accu zakt bij het starten meestal dieper.
+# categorie: accu
+# moeilijkheid: gemiddeld
+# let-op: De spanning zakt maar heel kort. AutoCAN vraagt een paar keer per seconde om de spanning, dus de echte laagste waarde kan gemist worden. De uitkomst is een ruwe aanwijzing. Gebruik voor een echte accutest de accutest van AutoCAN zelf.
+# bron: eigen aanpak (400 toeren per minuut als voorbeeldgrens voor "de motor is gestart"); accutest in session/insights.py.
+script "Startspanning noteren"
+
+als toerental > 400 gedurende 1s cooldown 2m
+  wacht 5s
+  log "Start: laagste spanning in de laatste 10 seconden was {afgerond(min(accu, 10s), 1)} V, nu {afgerond(accu, 1)} V."

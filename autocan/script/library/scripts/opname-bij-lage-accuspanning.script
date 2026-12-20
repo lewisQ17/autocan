@@ -1,0 +1,13 @@
+# beschrijving: Start een opname als de laadspanning lang te laag is, zodat je het verloop later kunt bekijken of aan een garage kunt laten zien.
+# categorie: opnames
+# moeilijkheid: gemiddeld
+# let-op: Voorbeeldgrens: onder 12,5 volt terwijl de motor draait. De opname stopt na vijf minuten. Een slimme dynamo kan de spanning tijdelijk laten zakken. Het script reageert op een OVERGANG: begint AutoCAN pas als de situatie al bestaat, dan gebeurt er niets tot ze opnieuw ontstaat.
+# bron: AutoCAN-kennisbank (kb/pids.py, bij Accu): motor aan 13,5-14,7 volt.
+script "Opname bij lage laadspanning"
+verouderd na 10s
+
+als accu < 12.5 en toerental > 900 gedurende 20s cooldown 30m
+  start opname "Lage laadspanning"
+  markeer "Accu {afgerond(accu, 1)} V"
+  wacht 5m
+  stop opname

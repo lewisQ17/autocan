@@ -1,0 +1,17 @@
+# beschrijving: Vergelijkt de snelheid van de vier wielen op een Volkswagen en meldt als een wiel structureel sneller draait, een aanwijzing voor een zachte band.
+# categorie: merk
+# moeilijkheid: gevorderd
+# vereist: merk:volkswagen|audi|seat|cupra|skoda
+# let-op: Het meet geen bandenspanning. Verschillende bandenmerken, slijtage of een noodwiel geven ook een verschil. Het script vergelijkt het gemiddelde over 5 minuten zodat bochten wegvallen.
+# let-op: Laad eerst de database vw_mqb (CAN-monitor, tab DBC; of de agent-tool load_dbc) en zet de CAN-monitor aan: AutoCAN laadt hem niet vanzelf voor scripts.
+# bron: Principe van indirecte bandenspanningscontrole (Wikipedia 'Tire-pressure monitoring system'): een band met te weinig lucht heeft een iets kleinere omtrek en draait dus sneller. 1,5 procent verschil tussen het snelste en het langzaamste wiel over 5 minuten is een eigen keuze.
+# bron: Wielsnelheden uit vw_mqb.dbc, bericht ESP_19: opendbc (MIT, https://github.com/commaai/opendbc), meegeleverd in AutoCAN: de signaalnaam en schaal komen uit dat bestand voor een VERWANTE auto; niet op een echte auto gecontroleerd.
+script "Banden vergelijken (Volkswagen)"
+verouderd na 15s
+
+elke 5m
+  als snelheid > 50 en gem(snelheid, 5m) > 50
+    zet snelst = max(gem(dbc.ESP_19.ESP_VL_Radgeschw_02, 5m), gem(dbc.ESP_19.ESP_VR_Radgeschw_02, 5m), gem(dbc.ESP_19.ESP_HL_Radgeschw_02, 5m), gem(dbc.ESP_19.ESP_HR_Radgeschw_02, 5m))
+    zet traagst = min(gem(dbc.ESP_19.ESP_VL_Radgeschw_02, 5m), gem(dbc.ESP_19.ESP_VR_Radgeschw_02, 5m), gem(dbc.ESP_19.ESP_HL_Radgeschw_02, 5m), gem(dbc.ESP_19.ESP_HR_Radgeschw_02, 5m))
+    als traagst > 0 en snelst / traagst > 1.015
+      melding waarschuwing "Een wiel draait gemiddeld {afgerond((snelst / traagst - 1) * 100, 1)} % sneller dan het langzaamste. Controleer de bandenspanning van alle vier de banden."

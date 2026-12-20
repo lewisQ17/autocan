@@ -1,0 +1,47 @@
+name: Recipe submission / Recept insturen
+description: Announce a service recipe you want added to community/recipes. / Meld een recept voor community/recipes.
+title: "[Recipe] "
+labels: ["recipe"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Recipes are added by **pull request** (see `community/recipes/README.md`). Use this form to discuss one first. Do not paste VIN, serial numbers, key files or other people's work.
+        Recepten komen via een **pull request** (zie `community/recipes/README.md`). Gebruik dit formulier om er eerst over te praten.
+  - type: input
+    id: vehicle
+    attributes:
+      label: Vehicle / Voertuig
+    validations:
+      required: true
+  - type: input
+    id: recipe
+    attributes:
+      label: What does the recipe do? / Wat doet het recept?
+    validations:
+      required: true
+  - type: dropdown
+    id: tested
+    attributes:
+      label: Tested on a real car? / Getest op een echte auto?
+      options:
+        - "Yes, it works"
+        - "Yes, partly"
+        - "No, not tested"
+    validations:
+      required: true
+  - type: input
+    id: pr
+    attributes:
+      label: Link to your pull request (if already open) / Link naar je pull request
+  - type: textarea
+    id: notes
+    attributes:
+      label: Notes / Opmerkingen
+  - type: checkboxes
+    id: privacy
+    attributes:
+      label: Checklist
+      options:
+        - label: The pack contains no VIN or serial numbers and I made it myself (or may share it under GPL-3.0). / Geen chassis- of serienummers en het is mijn eigen werk.
+          required: true

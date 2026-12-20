@@ -1,0 +1,10 @@
+# beschrijving: Meldt als de accu zwak is terwijl de motor uit staat maar de auto nog op contact staat.
+# categorie: accu
+# moeilijkheid: makkelijk
+# let-op: Werkt alleen zolang AutoCAN nog gegevens van de auto krijgt. De grens van 12,2 volt is dezelfde als de veiligheidsregel van AutoCAN: onder die spanning schrijft AutoCAN niets naar je auto. De spanning schommelt, bijvoorbeeld direct na een rit.
+# bron: AutoCAN-kennisbank (kb/pids.py): motor uit 12,4-12,8 volt. Regel 9 in docs/V2.md (coderen vraagt minstens 12,2 volt).
+script "Accu zwak bij stilstand"
+verouderd na 10s
+
+zolang niet motor_draait en accu < 12.2 elke 10m gedurende 20s
+  melding waarschuwing "De accu staat op {afgerond(accu, 1)} V met de motor uit. Dat is aan de lage kant: laad hem op of laat hem testen."

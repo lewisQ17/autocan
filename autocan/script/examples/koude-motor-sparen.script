@@ -1,0 +1,6 @@
+# Herinnert je eraan een koude motor niet hoog in de toeren te jagen.
+# Voorbeeldgrenzen: 60 °C en 3500 tpm. Pas ze gerust aan.
+script "Koude motor sparen"
+
+zolang koelvloeistof < 60 en toerental > 3500 elke 20s gedurende 3s
+  melding waarschuwing "Motor is nog koud ({koelvloeistof} °C). Hou de toeren laag."

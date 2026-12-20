@@ -1,0 +1,14 @@
+# beschrijving: Schat elke 10 minuten het stroomverbruik uit hoeveel procent de rijaccu zakte en hoe ver je reed.
+# categorie: elektrisch
+# moeilijkheid: gevorderd
+# let-op: Pas het getal 60 aan naar de accu-inhoud van jouw auto.
+# let-op: De lading wordt in stappen van ongeveer 0,4 procent doorgegeven, dus de schatting is grof. Bij heuvelafwaarts rijden (accu laadt) is er geen resultaat.
+# bron: SAE J1979 PID 5B (Wikipedia 'OBD-II PIDs'): resterende lading/levensduur van de hybride- of tractiebatterij, zoals de auto het opgeeft.
+# bron: Rekensom: zakking (%) / 100 x accu-inhoud (kWh), gedeeld door afstand (gemiddelde snelheid x 1/6 uur) x 100.
+# bron: De accu-inhoud van 60 kWh is een VOORBEELD; neem de bruto of netto inhoud uit de handleiding van jouw auto.
+script "Verbruik in kWh per 100 km"
+verouderd na 60s
+
+elke 10m
+  als gem(snelheid, 10m) > 20 en verschil(hybride_accu, 10m) < 0
+    log "Laatste 10 minuten: ongeveer {afgerond((0 - verschil(hybride_accu, 10m)) / 100 * 60 / (gem(snelheid, 10m) / 6) * 100, 1)} kWh per 100 km (schatting, accu van 60 kWh)."

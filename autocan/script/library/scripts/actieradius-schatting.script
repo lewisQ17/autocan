@@ -1,0 +1,13 @@
+# beschrijving: Schat elke 5 minuten hoe ver je nog kunt rijden met wat er in de tank zit, uit het verbruik van de laatste 10 minuten.
+# categorie: brandstof
+# moeilijkheid: gemiddeld
+# let-op: Pas het getal 50 aan naar de tankinhoud van jouw auto, anders klopt de schatting niet.
+# let-op: Het peil van de tank is een grove meting en schommelt in bochten en op hellingen.
+# bron: Rekensom: tankinhoud x peil / verbruik. Het verbruik is een schatting van AutoCAN (session/derived.py), geen meting van de auto.
+# bron: De tankinhoud (50 liter) is een VOORBEELD en staat in de regels van het script; vul de tankinhoud uit de handleiding van jouw auto in.
+script "Actieradius schatten"
+verouderd na 20s
+
+elke 5m
+  als gem(verbruik, 10m) > 1 en bekend(brandstofniveau)
+    melding "Met {afgerond(brandstofniveau)} % in de tank kom je bij dit verbruik nog ongeveer {afgerond(brandstofniveau / 100 * 50 / gem(verbruik, 10m) * 100 / 10) * 10} km ver (schatting, tank van 50 liter)."

@@ -1,0 +1,10 @@
+# beschrijving: Meldt als de lucht die de motor aanzuigt erg warm is. De motorcomputer kan dan vermogen terugnemen.
+# categorie: motor_beschermen
+# moeilijkheid: makkelijk
+# let-op: De grens van 60 graden is een voorbeeldgrens. Na een stop in de warmte kan de waarde tijdelijk hoog zijn.
+# bron: AutoCAN-kennisbank (kb/pids.py): inlaatlucht boven 60 graden is hoog (hete motorruimte of afgesloten luchtinlaat); de computer neemt de ontsteking terug bij hitte.
+script "Inlaatlucht te warm"
+verouderd na 10s
+
+zolang inlaattemperatuur > 60 elke 15m gedurende 60s
+  melding waarschuwing "De aangezogen lucht is {afgerond(inlaattemperatuur)} °C. Dat is warm: de motor kan minder vermogen geven."

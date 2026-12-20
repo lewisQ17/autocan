@@ -1,0 +1,11 @@
+# beschrijving: Noteert bij benadering hoe lang je over de sprint van stilstand naar 100 km/u deed.
+# categorie: track
+# moeilijkheid: gemiddeld
+# let-op: AutoCAN vraagt een paar keer per seconde om de snelheid, dus de tijd is bij benadering en kan enkele tienden van een seconde afwijken. Alleen een sprint vanuit stilstand telt (maximaal 30 seconden). Voor een nauwkeurige meting gebruik je de prestatietimers van AutoCAN. Doe dit alleen op een afgesloten terrein of circuit, nooit op de openbare weg.
+# bron: eigen aanpak met tijd_sinds(); 100 km/u en 30 seconden zijn voorbeeldgrenzen; prestatietimers in session/drive.py.
+script "0 naar 100 benaderen"
+
+als snelheid >= 100 en tijd_sinds(snelheid < 1) < 30 gedurende 0.1s cooldown 1m
+  melding ok "0 naar 100 km/u in ongeveer {afgerond(tijd_sinds(snelheid < 1), 1)} seconden (benadering)."
+  log "0-100 in ongeveer {afgerond(tijd_sinds(snelheid < 1), 1)} s"
+  markeer "0-100: {afgerond(tijd_sinds(snelheid < 1), 1)} s"

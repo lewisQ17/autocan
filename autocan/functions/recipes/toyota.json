@@ -1,0 +1,248 @@
+{
+ "schema": 1,
+ "group": "toyota_more",
+ "label": "Toyota (Customize)",
+ "research": "priuschat zelf geopend op 2026-11-09; pdf en Corolla-forum niet leesbaar of niet toegankelijk",
+ "tool_nl": "Techstream",
+ "hardware_nl": "Techstream met mini-VCI-kabel.",
+ "items": [
+  {
+   "id": "toyota_customize_howto",
+   "name_nl": "Techstream: zo werkt het menu Customize",
+   "what_nl": "De route naar de aanpasbare instellingen van een Prius, stap voor stap.",
+   "category": "methode",
+   "makes": [
+    "toyota"
+   ],
+   "models": [
+    "prius"
+   ],
+   "reported_for": "Prius Gen III (forumbericht van één eigenaar; jaar niet vermeld)",
+   "confidence": "een_bron",
+   "confidence_nl": "Eén forumbericht (Prius Chat, geopend). De eigenaar beschrijft wat hij aanpaste. Niet bevestigd door Toyota.",
+   "sources": [
+    "https://www.priuschat.com/goto/post?id=1892737"
+   ],
+   "hardware_needed": "Techstream (dealersoftware) met een mini-VCI-kabel en een laptop.",
+   "tool": "Techstream (menu Customize)",
+   "risk": "middel",
+   "safety_relevant": false,
+   "apply_mode": "tool",
+   "requires_alignment": null,
+   "steps_nl": [
+    "Sluit de laptop met Techstream aan op de OBD-poort, trap op de rem en druk op de startknop.",
+    "Kies het derde tabblad, Customize, en open de functie. Een vakje toont de keuzes en de uitleg onder 'Item Description'. Sla op met de pijl en 'Yes'."
+   ],
+   "check_nl": "Elke instelling toont haar huidige keuze in het vakje."
+  },
+  {
+   "id": "toyota_four_door_unlock",
+   "name_nl": "Alle vier de deuren ontgrendelen met één druk",
+   "what_nl": "Eén druk op de sleutel ontgrendelt alle deuren in plaats van alleen die van de bestuurder.",
+   "category": "comfort",
+   "makes": [
+    "toyota"
+   ],
+   "models": [
+    "prius"
+   ],
+   "reported_for": "Prius Gen III (forumbericht van één eigenaar; jaar niet vermeld)",
+   "confidence": "een_bron",
+   "confidence_nl": "Eén forumbericht (Prius Chat, geopend). De eigenaar beschrijft wat hij aanpaste. Niet bevestigd door Toyota.",
+   "sources": [
+    "https://www.priuschat.com/goto/post?id=1892737"
+   ],
+   "hardware_needed": "Techstream (dealersoftware) met een mini-VCI-kabel en een laptop.",
+   "tool": "Techstream (menu Customize)",
+   "risk": "laag",
+   "safety_relevant": false,
+   "apply_mode": "tool",
+   "requires_alignment": null,
+   "steps_nl": [
+    "Sluit de laptop met Techstream aan op de OBD-poort, trap op de rem en druk op de startknop.",
+    "Kies het derde tabblad, Customize, en open de functie. Een vakje toont de keuzes en de uitleg onder 'Item Description'. Sla op met de pijl en 'Yes'."
+   ],
+   "check_nl": "Ontgrendel de auto en kijk welke deuren open gaan."
+  },
+  {
+   "id": "toyota_wireless_buzzer",
+   "name_nl": "Pieper van de afstandsbediening zachter zetten",
+   "what_nl": "De pieper die bij de sleutel hoort wordt zachter.",
+   "category": "comfort",
+   "makes": [
+    "toyota"
+   ],
+   "models": [
+    "prius"
+   ],
+   "reported_for": "Prius Gen III (forumbericht van één eigenaar; jaar niet vermeld)",
+   "confidence": "een_bron",
+   "confidence_nl": "Eén forumbericht (Prius Chat, geopend). De eigenaar beschrijft wat hij aanpaste. Niet bevestigd door Toyota.",
+   "sources": [
+    "https://www.priuschat.com/goto/post?id=1892737"
+   ],
+   "hardware_needed": "Techstream (dealersoftware) met een mini-VCI-kabel en een laptop.",
+   "tool": "Techstream (menu Customize)",
+   "risk": "laag",
+   "safety_relevant": false,
+   "apply_mode": "tool",
+   "requires_alignment": null,
+   "steps_nl": [
+    "Sluit de laptop met Techstream aan op de OBD-poort, trap op de rem en druk op de startknop.",
+    "Kies het derde tabblad, Customize, en open de functie. Een vakje toont de keuzes en de uitleg onder 'Item Description'. Sla op met de pijl en 'Yes'."
+   ],
+   "check_nl": "Doe de auto op slot en luister."
+  },
+  {
+   "id": "toyota_remote_functions",
+   "name_nl": "Functies van de afstandsbediening aan of uit",
+   "what_nl": "Je zet functies van de sleutel weer aan als een garage ze had uitgezet.",
+   "category": "comfort",
+   "makes": [
+    "toyota"
+   ],
+   "models": [
+    "prius"
+   ],
+   "reported_for": "Prius Gen III (forumbericht van één eigenaar; jaar niet vermeld)",
+   "confidence": "een_bron",
+   "confidence_nl": "Eén forumbericht (Prius Chat, geopend). De eigenaar beschrijft wat hij aanpaste. Niet bevestigd door Toyota.",
+   "sources": [
+    "https://www.priuschat.com/goto/post?id=1892737"
+   ],
+   "hardware_needed": "Techstream (dealersoftware) met een mini-VCI-kabel en een laptop.",
+   "tool": "Techstream (menu Customize)",
+   "risk": "laag",
+   "safety_relevant": false,
+   "apply_mode": "tool",
+   "requires_alignment": null,
+   "steps_nl": [
+    "Sluit de laptop met Techstream aan op de OBD-poort, trap op de rem en druk op de startknop.",
+    "Kies het derde tabblad, Customize, en open de functie. Een vakje toont de keuzes en de uitleg onder 'Item Description'. Sla op met de pijl en 'Yes'."
+   ],
+   "check_nl": "Probeer de knoppen op de sleutel."
+  },
+  {
+   "id": "toyota_auto_light_delay",
+   "name_nl": "Automatische verlichting meteen uit na het uitzetten",
+   "what_nl": "De automatische verlichting gaat zonder vertraging uit, zodat de accu minder wordt belast.",
+   "category": "verlichting",
+   "makes": [
+    "toyota"
+   ],
+   "models": [
+    "prius"
+   ],
+   "reported_for": "Prius Gen III (forumbericht van één eigenaar; jaar niet vermeld)",
+   "confidence": "een_bron",
+   "confidence_nl": "Eén forumbericht (Prius Chat, geopend). De eigenaar beschrijft wat hij aanpaste. Niet bevestigd door Toyota.",
+   "sources": [
+    "https://www.priuschat.com/goto/post?id=1892737"
+   ],
+   "hardware_needed": "Techstream (dealersoftware) met een mini-VCI-kabel en een laptop.",
+   "tool": "Techstream (menu Customize)",
+   "risk": "laag",
+   "safety_relevant": false,
+   "apply_mode": "tool",
+   "requires_alignment": null,
+   "steps_nl": [
+    "Sluit de laptop met Techstream aan op de OBD-poort, trap op de rem en druk op de startknop.",
+    "Kies het derde tabblad, Customize, en open de functie. Een vakje toont de keuzes en de uitleg onder 'Item Description'. Sla op met de pijl en 'Yes'."
+   ],
+   "check_nl": "Zet de auto af en kijk hoe lang de lampen nog branden."
+  },
+  {
+   "id": "toyota_hazard_answer_back",
+   "name_nl": "Alarmlichten knipperen bij vergrendelen en ontgrendelen",
+   "what_nl": "De alarmlichten bevestigen het slot met knipperen: één keer bij vergrendelen en twee keer bij ontgrendelen.",
+   "category": "comfort",
+   "makes": [
+    "toyota"
+   ],
+   "models": [
+    "prius",
+    "corolla"
+   ],
+   "reported_for": "Prius Plug-in Hybrid (ZVW35) en Corolla Hybrid (eigenaar op een forum). Alleen als zoekresultaat gezien.",
+   "confidence": "onbevestigd",
+   "confidence_nl": "Het pdf-bestand (een Toyota-handboekfragment) kon niet gelezen worden en de forumpagina gaf geen toegang. De zoeksamenvatting noemt de optie 'Hazard Answer Back'.",
+   "sources": [
+    "https://attachments.priuschat.com/attachment-files/2020/10/195101_WIRELESS_DOOR_LOCK_CONTROL_SYSTEM_CUSTOMIZE.pdf",
+    "https://toyotaownersclub.com/forums/topic/193938-carista-and-fiddling-with-customised-settings-corolla-hybrid-gr-sports-2l"
+   ],
+   "hardware_needed": "Techstream (dealersoftware) met een mini-VCI-kabel en een laptop.",
+   "tool": "Techstream (menu Customize)",
+   "risk": "laag",
+   "safety_relevant": false,
+   "apply_mode": "tool",
+   "requires_alignment": null,
+   "steps_nl": [
+    "Sluit de laptop met Techstream aan op de OBD-poort, trap op de rem en druk op de startknop.",
+    "Kies het derde tabblad, Customize, en open de functie. Een vakje toont de keuzes en de uitleg onder 'Item Description'. Sla op met de pijl en 'Yes'."
+   ],
+   "check_nl": "Doe de auto op slot en kijk naar de lichten."
+  },
+  {
+   "id": "toyota_door_warning_buzzer",
+   "name_nl": "Waarschuwingstoon bij open deur en op slot drukken",
+   "what_nl": "De pieper die klinkt als je op slot drukt terwijl een deur openstaat, kan worden uitgezet.",
+   "category": "comfort",
+   "makes": [
+    "toyota"
+   ],
+   "models": [
+    "prius",
+    "corolla"
+   ],
+   "reported_for": "Prius Plug-in Hybrid (ZVW35) en Corolla Hybrid; alleen als zoekresultaat gezien",
+   "confidence": "onbevestigd",
+   "confidence_nl": "Niet geopend; alleen een samenvatting. Bij andere Toyota's kan een pieper niet worden aangepast.",
+   "sources": [
+    "https://attachments.priuschat.com/attachment-files/2020/10/195101_WIRELESS_DOOR_LOCK_CONTROL_SYSTEM_CUSTOMIZE.pdf",
+    "https://toyotaownersclub.com/forums/topic/193938-carista-and-fiddling-with-customised-settings-corolla-hybrid-gr-sports-2l"
+   ],
+   "hardware_needed": "Techstream (dealersoftware) met een mini-VCI-kabel en een laptop.",
+   "tool": "Techstream (menu Customize)",
+   "risk": "laag",
+   "safety_relevant": false,
+   "apply_mode": "tool",
+   "requires_alignment": null,
+   "steps_nl": [
+    "Sluit de laptop met Techstream aan op de OBD-poort, trap op de rem en druk op de startknop.",
+    "Kies het derde tabblad, Customize, en open de functie. Een vakje toont de keuzes en de uitleg onder 'Item Description'. Sla op met de pijl en 'Yes'."
+   ],
+   "check_nl": "Druk op slot met een deur open en luister."
+  },
+  {
+   "id": "toyota_auto_lock_time",
+   "name_nl": "Tijd tot de auto zichzelf weer op slot doet",
+   "what_nl": "Na ontgrendelen zonder een deur te openen gaat de auto na een bepaalde tijd (standaard 30 seconden volgens het fragment) weer op slot.",
+   "category": "comfort",
+   "makes": [
+    "toyota"
+   ],
+   "models": [
+    "prius",
+    "corolla"
+   ],
+   "reported_for": "Prius Plug-in Hybrid (ZVW35) en Corolla Hybrid; alleen als zoekresultaat gezien",
+   "confidence": "onbevestigd",
+   "confidence_nl": "Niet geopend; alleen een samenvatting. Een Corolla Hybrid-eigenaar zegt dat er geen instelling is om tijdens het rijden automatisch te vergrendelen.",
+   "sources": [
+    "https://attachments.priuschat.com/attachment-files/2020/10/195101_WIRELESS_DOOR_LOCK_CONTROL_SYSTEM_CUSTOMIZE.pdf",
+    "https://toyotaownersclub.com/forums/topic/193938-carista-and-fiddling-with-customised-settings-corolla-hybrid-gr-sports-2l"
+   ],
+   "hardware_needed": "Techstream (dealersoftware) met een mini-VCI-kabel en een laptop.",
+   "tool": "Techstream (menu Customize)",
+   "risk": "laag",
+   "safety_relevant": false,
+   "apply_mode": "tool",
+   "requires_alignment": null,
+   "steps_nl": [
+    "Sluit de laptop met Techstream aan op de OBD-poort, trap op de rem en druk op de startknop.",
+    "Kies het derde tabblad, Customize, en open de functie. Een vakje toont de keuzes en de uitleg onder 'Item Description'. Sla op met de pijl en 'Yes'."
+   ],
+   "check_nl": "Ontgrendel met de sleutel, open niets en tel."
+  }
+ ]
+}

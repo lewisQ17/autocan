@@ -1,0 +1,10 @@
+# beschrijving: Meldt elke nieuwe foutcode meteen in gewone taal en wijst naar het scherm Foutcodes voor de uitleg en het antwoord op Kan ik rijden?.
+# categorie: onderhoud
+# moeilijkheid: makkelijk
+# let-op: Dit script kent de betekenis van de code zelf niet. Het meldt alleen dat er een nieuwe is; de uitleg staat bij Foutcodes.
+# bron: eigen keuze; de uitleg per code zit in de AutoCAN-kennisbank (scherm Foutcodes).
+script "Elke nieuwe foutcode uitleggen"
+
+bij foutcode nieuw
+  melding waarschuwing "Er is een nieuwe foutcode: {foutcode}. Open Foutcodes voor wat dit betekent en of je kunt rijden."
+  log "Nieuwe foutcode {foutcode}"

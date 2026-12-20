@@ -1,0 +1,10 @@
+# beschrijving: Meldt elke foutcode die er na de eerste uitlezing bijkomt en zet een markering in de opname.
+# categorie: onderhoud
+# moeilijkheid: makkelijk
+# let-op: De eerste uitlezing telt als beginstand. Alleen codes die daarna verschijnen zijn 'nieuw'. Meer uitleg over een code vind je bij Foutcodes.
+# bron: eigen keuze.
+script "Nieuwe foutcode melden"
+
+bij foutcode nieuw
+  melding waarschuwing "Nieuwe foutcode: {foutcode}. Kijk bij Foutcodes wat dit betekent."
+  markeer "Nieuwe foutcode {foutcode}"

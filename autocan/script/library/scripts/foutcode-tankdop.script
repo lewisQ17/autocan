@@ -1,0 +1,10 @@
+# beschrijving: Reageert op codes van het brandstofdamp-systeem (EVAP) en zegt eerst de tankdop na te kijken, want dat is de goedkoopste oorzaak.
+# categorie: onderhoud
+# moeilijkheid: makkelijk
+# let-op: Een lek in dit systeem is meestal geen gevaar voor het rijden, maar de keuring kan er wel op afkeuren.
+# bron: SAE J1979 / J2012 (Wikipedia: 'OBD-II PIDs' en 'OBD-II diagnostic trouble codes'): P0440 = EVAP-systeem storing, P0442 = klein lek, P0455 = groot lek, P0456 = heel klein lek, P0457 = lek (tankdop los of weg).
+script "Tankdop of dampsysteem-code"
+
+bij foutcode P0440, P0442, P0455, P0456, P0457
+  melding waarschuwing "{foutcode}: het brandstofdamp-systeem meldt een lek. Kijk eerst of de tankdop goed dicht zit (klik), sluit hem opnieuw en rij een paar ritten. Blijft de code terugkomen, laat het systeem nakijken."
+  log "{foutcode} gezien (brandstofdamp-systeem)"

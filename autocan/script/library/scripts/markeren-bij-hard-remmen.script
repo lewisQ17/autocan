@@ -1,0 +1,9 @@
+# beschrijving: Zet een markering in de opname bij elk fel remmoment.
+# categorie: opnames
+# moeilijkheid: makkelijk
+# let-op: De vertraging is uit de snelheid berekend (schatting). Voorbeeldgrens: 0,4 g. Een markering werkt alleen als er een opname loopt.
+# bron: AutoCAN afgeleid signaal 'g_kracht' (session/derived.py); de grens is een eigen keuze.
+script "Markeren bij hard remmen"
+
+als g_kracht < -0.4 gedurende 1s cooldown 10s
+  markeer "Hard remmen {afgerond(g_kracht, 2)} g bij {afgerond(snelheid)} km/u"

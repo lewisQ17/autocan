@@ -1,0 +1,25 @@
+# beschrijving: Houdt tijdens elke rit de laagste, gemiddelde en hoogste spanning bij en schrijft ze aan het einde in het logboek, zodat je een trend ziet.
+# categorie: accu
+# moeilijkheid: makkelijk
+# let-op: Na het afzetten zakt de spanning vanzelf; het script houdt alleen rekening met de metingen tijdens de rit, maar een lage waarde bij het uitzetten kan er nog in zitten.
+# let-op: Een eerste meting die ontbreekt bij het begin van de rit laat het script achterwege.
+# bron: AutoCAN-kennisbank (kb/ranges.py): motor aan 13,5 tot 14,7 volt, rustende accu 12,4 tot 12,8 volt.
+script "Accu-gezondheid per rit"
+verouderd na 15s
+
+bij start rit
+  zet laagste = accu
+  zet hoogste = accu
+  zet som = 0
+  zet aantal = 0
+
+elke 5s
+  als bekend(accu) en bekend(aantal)
+    zet som = som + accu
+    zet aantal = aantal + 1
+    zet laagste = min(laagste, accu)
+    zet hoogste = max(hoogste, accu)
+
+bij einde rit
+  als bekend(aantal) en aantal > 0
+    log "Einde rit. Spanning: gemiddeld {afgerond(som / aantal, 1)} V, laagste {afgerond(laagste, 1)} V, hoogste {afgerond(hoogste, 1)} V."

@@ -1,0 +1,10 @@
+# beschrijving: Reageert op codes waarbij een onderdeel van de auto de verbinding met een ander onderdeel kwijt is (U-codes).
+# categorie: onderhoud
+# moeilijkheid: makkelijk
+# let-op: Zulke codes verschijnen soms één keer na een lege accu en komen dan niet terug.
+# bron: SAE J1979 / J2012 (Wikipedia: 'OBD-II PIDs' en 'OBD-II diagnostic trouble codes'): U0100 = verbinding met motorcomputer weg, U0101 = met versnellingsbak, U0121 = met ABS, U0140 = met carrosseriemodule, U0155 = met instrumentenpaneel.
+script "Communicatie-tussen-modules-code"
+
+bij foutcode U0100, U0101, U0121, U0140, U0155
+  melding waarschuwing "{foutcode}: twee modules van de auto kunnen niet meer met elkaar praten. Dit komt vaak door een zwakke accu of een slechte aansluiting. Accu nu {afgerond(accu, 1)} V. Laat het nakijken."
+  log "{foutcode} gezien (communicatie), accu {afgerond(accu, 1)} V"

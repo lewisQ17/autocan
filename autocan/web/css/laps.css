@@ -1,0 +1,44 @@
+/* laps: screen-specific styles (v3.6 polish). Uses the tokens from app.css. */
+
+/* ---- two laps compared (Rondetijden > Twee ronden vergelijken) ----
+   Two identity colours, not status colours: lap A solid, lap B dashed, so the difference also shows without colour. */
+:root { --lap-a: #52d0c3; --lap-b: #c39bff; }
+@media (prefers-color-scheme: light) { :root[data-theme="auto"] { --lap-a: #0b7f75; --lap-b: #7446d0; } }
+:root[data-theme="light"] { --lap-a: #0b7f75; --lap-b: #7446d0; }
+
+.lapcmp-sw { display: inline-block; flex: none; width: 18px; height: 0; border-top: 3px solid var(--lap-a); border-radius: 2px; }
+.lapcmp-sw.b { border-top-color: var(--lap-b); }
+.lapcmp-sw.dashed { border-top-style: dashed; }
+.legend-row .lapcmp-sw { width: 18px; height: 0; background: none; border-radius: 0; }
+
+.lapcmp-pick .lab { align-items: center; }
+.lapcmp-pick select.inp { width: 100%; min-width: 0; }
+
+.lapcmp-verdict .lead { font-size: 16px; line-height: 1.4; font-weight: 500; color: var(--text); }
+
+.lapcmp-map { width: 100%; height: auto; display: block; }
+.lapcmp-map path { fill: none; stroke-linecap: round; stroke-linejoin: round; }
+.lapcmp-a { stroke: var(--lap-a); stroke-width: 4; }
+.lapcmp-b { stroke: var(--lap-b); stroke-width: 3; stroke-dasharray: 9 7; }
+.lapcmp-line { stroke: var(--text); stroke-width: 3; }
+.lapcmp-cut { fill: var(--bg); stroke: var(--text-2); stroke-width: 1.5; }
+.lapcmp-num { font: 600 13px var(--sans); fill: var(--text-2); paint-order: stroke; stroke: var(--bg); stroke-width: 4px; stroke-linejoin: round; }
+
+.lapcmp-table { display: grid; grid-template-columns: minmax(0, 0.9fr) minmax(0, 1fr) minmax(0, 1fr) minmax(0, 1.5fr); gap: 10px 10px; align-items: center; font-size: 14px; }
+.lapcmp-th { font-size: 12px; color: var(--text-3); align-items: center; padding-bottom: 6px; border-bottom: 1px solid var(--line); }
+.lapcmp-win { display: inline-flex; align-items: center; gap: 6px; min-width: 0; font-size: 13.5px; }
+.lapcmp-win > span { min-width: 0; }
+
+.lapcmp-caveats { margin: 12px 0 0; padding-left: 18px; }
+.lapcmp-caveats li { margin: 4px 0; }
+
+@media (max-width: 420px) {
+  .lapcmp-table { grid-template-columns: minmax(0, 0.8fr) minmax(0, 1fr) minmax(0, 1fr) minmax(0, 1.3fr); gap: 10px 8px; font-size: 13.5px; }
+  .lapcmp-win { font-size: 12.5px; align-items: flex-start; }
+  .lapcmp-win .lapcmp-sw { margin-top: 7px; }
+}
+
+/* the canvas of the chart must never hold its card open: after a wider window (rotating a tablet, a desktop window made narrow) the
+   wrapper shrinks first, then the chart follows through its ResizeObserver */
+.lapcmp-delta { min-width: 0; }
+.lapcmp-delta .chart-wrap { width: 100%; min-width: 0; overflow: hidden; }

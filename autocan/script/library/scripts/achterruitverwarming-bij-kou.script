@@ -1,0 +1,11 @@
+# beschrijving: Zet de achterruitverwarming aan als het buiten bijna vriest, zodat de ruit niet beslaat of bevriest.
+# categorie: comfort
+# moeilijkheid: gevorderd
+# vereist: actie:achterruitverwarming_aan
+# let-op: EERLIJK: werkt alleen met een actie die JIJ zelf hebt opgenomen en met de hand getest (naam: achterruitverwarming_aan). Of dit met een eenvoudig bericht kan, weet je pas als je het probeert. De grens van 3 graden is een voorbeeld. Niet getest op een echte auto. AutoCAN stuurt de actie eenmaal elke keer dat de voorwaarde waar wordt. Veel knoppen in een auto wisselen tussen aan en uit: kijk dus na of de functie echt aan staat. Begint AutoCAN pas als de situatie al bestaat, dan gebeurt er niets tot ze opnieuw ontstaat.
+# bron: AutoCAN-veiligheidsregels (docs/V2.md regel 3, 4 en 5b); de grens is een eigen keuze.
+script "Achterruitverwarming bij kou"
+verouderd na 30s
+
+als buitentemperatuur < 3 en motor_draait gedurende 5s cooldown 1u
+  doe achterruitverwarming_aan

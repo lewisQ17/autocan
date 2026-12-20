@@ -1,0 +1,11 @@
+# beschrijving: Zegt het zodra de motor warm genoeg is om normaal te belasten.
+# categorie: motor_beschermen
+# moeilijkheid: makkelijk
+# let-op: De olie wordt trager warm dan het koelwater. Wil je echt vol gas geven, wacht dan nog even of kijk naar de olietemperatuur als je auto die geeft.
+# bron: AutoCAN-kennisbank (kb/ranges.py, WARM_COOLANT_C): koelvloeistof vanaf 75 graden telt als opgewarmd.
+# bron: Warme motor 85 tot 105 graden: SAE J1979, zie de uitleg bij Koelvloeistoftemperatuur in de kennisbank.
+script "Motor is warm"
+verouderd na 15s
+
+als koelvloeistof >= 75 gedurende 5s cooldown 10m
+  melding ok "De motor is warm ({afgerond(koelvloeistof)} °C). Je kunt hem nu normaal belasten."

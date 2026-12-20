@@ -1,0 +1,21 @@
+# beschrijving: Telt achter elkaar volgende ritten van minder dan 10 minuten en waarschuwt na 5 korte ritten dat het roetfilter niet schoon kan branden.
+# categorie: diesel
+# moeilijkheid: gemiddeld
+# vereist: motor:diesel
+# let-op: De teller begint opnieuw als AutoCAN opnieuw start.
+# bron: Een roetfilter brandt alleen schoon als de uitlaat lang genoeg heet is; veel fabrikanten raden daarom af en toe een lange rit aan (zie de handleiding).
+# bron: 10 minuten en 5 ritten zijn eigen keuzes.
+script "Veel korte ritten met een diesel"
+
+bij start rit
+  als niet bekend(korte)
+    zet korte = 0
+
+bij einde rit
+  als bekend(korte)
+    als tijd_sinds(start_rit) < 600
+      zet korte = korte + 1
+      als korte >= 5
+        melding waarschuwing "Dit was al de {korte}e korte rit achter elkaar. Een diesel heeft af en toe een rit van 20 minuten of meer op snelheid nodig om het roetfilter schoon te branden."
+    anders
+      zet korte = 0

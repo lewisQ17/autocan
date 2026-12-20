@@ -1,0 +1,13 @@
+# beschrijving: Neemt elke rit automatisch op, zodat je hem later kunt terugkijken.
+# categorie: opnames
+# moeilijkheid: makkelijk
+# let-op: Een opname neemt ruimte in op de schijf van deze computer. Een rit start voor AutoCAN zodra de auto rijdt.
+# bron: eigen keuze.
+script "Elke rit opnemen"
+
+bij start rit
+  start opname "Automatische ritopname"
+
+bij einde rit
+  wacht 5s
+  stop opname

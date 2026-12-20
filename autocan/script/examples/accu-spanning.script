@@ -1,0 +1,7 @@
+# Bekijkt de spanning terwijl de motor draait en meldt als de lader te weinig lijkt te geven.
+# Richtwaarde: motor draaiend meestal 13,7-14,7 V, bron: https://www.repco.co.nz/know-how/car-battery-voltage
+# Dit is een voorbeeldgrens, geen diagnose.
+script "Laadspanning in de gaten houden"
+
+als accu < 13 en toerental > 900 gedurende 30s cooldown 5m
+  melding waarschuwing "Spanning is {accu} V terwijl de motor draait. Laat de lader of accu nakijken."

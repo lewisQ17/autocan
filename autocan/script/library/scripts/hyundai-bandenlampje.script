@@ -1,0 +1,14 @@
+# beschrijving: Meldt in gewone taal dat het bandenspanninglampje van de auto aan gaat en vraagt de banden te controleren.
+# categorie: merk
+# moeilijkheid: makkelijk
+# vereist: merk:hyundai|kia|genesis
+# let-op: Alleen lezen. De spanning per band zelf wordt niet getoond: de eenheid van die waarden hangt af van de instelling van de auto.
+# let-op: Laad eerst de database hyundai_2015_ccan (CAN-monitor, tab DBC; of de agent-tool load_dbc) en zet de CAN-monitor aan: AutoCAN laadt hem niet vanzelf voor scripts.
+# bron: hyundai_2015_ccan.dbc, bericht TPMS11: TPMS_W_LAMP. opendbc (MIT, https://github.com/commaai/opendbc), meegeleverd in AutoCAN: de signaalnaam en schaal komen uit dat bestand voor een VERWANTE auto; niet op een echte auto gecontroleerd.
+# bron: Eigen keuze: een waarde groter dan 0 betekent dat de melding of het lampje aan is.
+script "Bandenspanning-lampje (Hyundai en Kia)"
+verouderd na 30s
+
+als dbc.TPMS11.TPMS_W_LAMP > 0 gedurende 5s cooldown 30m
+  melding waarschuwing "De auto meldt een probleem met de bandenspanning. Controleer de spanning van alle vier de banden."
+  markeer "Bandenspanning-lampje aan"

@@ -1,0 +1,10 @@
+# beschrijving: Geeft bij het begin van elke rit een kort overzicht: staat alles goed, hoe warm is de motor en hoe is de accu.
+# categorie: comfort
+# moeilijkheid: makkelijk
+# let-op: Waarden die de auto niet doorgeeft, staan als 'onbekend' in de melding. AutoCAN verzint nooit een getal.
+# bron: eigen keuze.
+script "Welkom bij het begin van de rit"
+verouderd na 10s
+
+bij start rit
+  melding ok "Goede rit! Motor {afgerond(koelvloeistof)} °C, accu {afgerond(accu, 1)} V."

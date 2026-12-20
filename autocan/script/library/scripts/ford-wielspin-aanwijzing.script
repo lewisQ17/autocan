@@ -1,0 +1,13 @@
+# beschrijving: Vergelijkt de snelheid van de wielen met de snelheid ten opzichte van de grond die de Ford schat en meldt een duidelijk verschil.
+# categorie: merk
+# moeilijkheid: gevorderd
+# vereist: merk:ford|lincoln
+# let-op: De naam van het signaal wijst op een schatting van de snelheid over de grond; of dat bij jouw auto zo werkt is niet gecontroleerd.
+# let-op: Laad eerst de database ford_cgea1_2_ptcan_2011 (CAN-monitor, tab DBC; of de agent-tool load_dbc) en zet de CAN-monitor aan: AutoCAN laadt hem niet vanzelf voor scripts.
+# bron: ford_cgea1_2_ptcan_2011.dbc, bericht BrakeSnData_4_CG1: VehOverGnd_V_Est (snelheid over de grond, schatting). opendbc (MIT, https://github.com/commaai/opendbc), meegeleverd in AutoCAN: de signaalnaam en schaal komen uit dat bestand voor een VERWANTE auto; niet op een echte auto gecontroleerd.
+# bron: 8 km/u verschil gedurende 2 seconden is een eigen keuze.
+script "Wielspin of slip (Ford)"
+verouderd na 5s
+
+als snelheid > 20 en abs(snelheid - dbc.BrakeSnData_4_CG1.VehOverGnd_V_Est) > 8 gedurende 2s cooldown 5m
+  melding "De wielen draaien anders dan de auto over de grond beweegt ({afgerond(snelheid)} tegen {afgerond(dbc.BrakeSnData_4_CG1.VehOverGnd_V_Est)} km/u). Dat wijst op wielspin of slip: ga rustiger rijden."

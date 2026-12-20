@@ -1,0 +1,11 @@
+# beschrijving: Waarschuwt als de spanning bij draaiende motor te hoog is. Dat kan de accu en de elektronica beschadigen.
+# categorie: accu
+# moeilijkheid: makkelijk
+# let-op: Voorbeeldgrens: boven 15 volt. Even een piek kan, daarom wacht het script tien seconden.
+# bron: AutoCAN-kennisbank (kb/pids.py, bij Accu): boven 15 volt is de spanningsregelaar defect.
+script "Laadspanning te hoog"
+verouderd na 10s
+
+zolang accu > 15 en toerental > 900 elke 5m gedurende 10s
+  melding alarm "De spanning is {afgerond(accu, 1)} V. Dat is te hoog; de spanningsregelaar kan defect zijn. Laat dit nakijken."
+  markeer "Laadspanning te hoog: {afgerond(accu, 1)} V"

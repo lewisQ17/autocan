@@ -1,0 +1,43 @@
+{
+  "schema": 1,
+  "group": "ford",
+  "label": "Ford",
+  "research": "docs/research/features.md hoofdstuk 6",
+  "tool_nl": "FORScan",
+  "hardware_nl": "FORScan met een compatibele adapter (niet gespecificeerd in het onderzoeksverslag).",
+  "items": [
+    {
+      "id": "ford_asbuilt_method", "name_nl": "Verborgen functies vinden via As-Built-gegevens (werkwijze)",
+      "what_nl": "Dit is een werkwijze, geen kant-en-klaar recept: de configuratie van een module (As-Built) vergelijken met die van een auto die de functie wel heeft.",
+      "category": "methode", "makes": ["ford"], "models": [],
+      "reported_for": "Fora-uitleg (FORScan-forum); geen specifiek model of jaar",
+      "confidence": "een_bron",
+      "confidence_nl": "Eén forumthread beschrijft de methode. Er bestaat volgens een zoekfragment een gedeelde F-150 As-Built-spreadsheet, maar die is niet geopend: geen volledige tabel bevestigd.",
+      "sources": ["https://forum.forscan.org/viewtopic.php?p=38168", "https://forum.forscan.org/viewtopic.php?p=33015"],
+      "hardware_needed": "Een adapter die FORScan ondersteunt.",
+      "tool": "FORScan", "risk": "hoog", "safety_relevant": false, "apply_mode": "tool", "requires_alignment": null,
+      "steps_nl": [
+        "Lees de As-Built-gegevens van de module en bewaar ze als bestand (.ABT) voordat je iets verandert.",
+        "Vergelijk de gegevens tussen twee auto's (twee chassisnummers) om de bits te vinden die het verschil maken ('perfect bits').",
+        "Elke instelling heeft een locatiecode zoals 720-01-02. De controlesom van het blok moet opnieuw berekend worden.",
+        "Wijzig één ding tegelijk."
+      ],
+      "warnings_nl": [
+        "Gemelde problemen (forumthread): een terugzetting uit een back-up faalde ('backup does not work when I would restore'), een PCM was vergrendeld na een reset bij de dealer (800 dollar), en een BCM moest met IDS/UCDS teruggeflasht worden.",
+        "Motorcraft heeft een As-Built-back-up (motorcraftservice.com/AsBuilt), genoemd in dezelfde thread."
+      ]
+    },
+    {
+      "id": "ford_fiesta_st_gem_bits", "name_nl": "Fiesta ST: automatisch licht, ruitenwissers en inklapbare spiegels (alleen benoemd)",
+      "what_nl": "In de GEM-module van de Fiesta ST bestaan bits voor automatisch licht, wissers en inklapbare spiegels.",
+      "category": "comfort", "makes": ["ford"], "models": ["fiesta"],
+      "reported_for": "Fiesta ST (forumthread; jaar niet vermeld)",
+      "confidence": "onbevestigd",
+      "confidence_nl": "De thread noemt dat deze bits bestaan, maar vermeldt de waarden niet. Er is dus geen recept.",
+      "sources": ["https://forum.forscan.org/viewtopic.php?p=38168"],
+      "hardware_needed": "Onbekend.",
+      "tool": "FORScan", "risk": "hoog", "safety_relevant": false, "apply_mode": "none", "requires_alignment": null,
+      "steps_nl": ["Onbekend: de waarden staan niet in de bron. Gebruik de werkwijze hierboven."]
+    }
+  ]
+}

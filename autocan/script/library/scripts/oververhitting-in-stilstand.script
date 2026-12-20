@@ -1,0 +1,11 @@
+# beschrijving: Waarschuwt als de motor in stilstand of stapvoets warm wordt, en geeft de gangbare raad.
+# categorie: motor_beschermen
+# moeilijkheid: makkelijk
+# let-op: De raad over de verwarming is algemeen advies. Staat de meter in het rood, zet dan de motor uit en bel hulp.
+# bron: AutoCAN-kennisbank (kb/_pid_texts.py): boven 110 graden is oververhitting; 102 graden is een eigen keuze voor een vroege waarschuwing.
+# bron: Gangbare raad bij een warme motor in de file: airco uit en de verwarming op maximum zetten voert warmte af.
+script "Warm in de file"
+verouderd na 10s
+
+zolang snelheid < 10 en koelvloeistof > 102 elke 3m gedurende 20s
+  melding waarschuwing "De motor wordt warm ({afgerond(koelvloeistof)} °C) terwijl je stilstaat of stapvoets rijdt. Zet de airco uit en de verwarming op maximum met de ventilator vol: dat voert warmte af. Stijgt het verder, zet de motor dan uit."

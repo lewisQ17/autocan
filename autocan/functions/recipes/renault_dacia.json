@@ -1,0 +1,469 @@
+{
+ "schema": 1,
+ "group": "renault_dacia",
+ "label": "Renault en Dacia (DDT4All)",
+ "research": "cliosport.net en ini64.tistory.com zelf geopend op 2026-11-09; github.com/cedricp/ddt4all geopend, discussie alleen als zoekresultaat",
+ "tool_nl": "DDT4All",
+ "hardware_nl": "Windows-pc met DDT4All en een passende adapter.",
+ "items": [
+  {
+   "id": "renault_clio4_clock_temp",
+   "name_nl": "Klok en buitentemperatuur in het paneel",
+   "what_nl": "Auto's met het MediaNav-scherm tonen standaard geen klok en buitentemperatuur boven de snelheidsmeter. Met codering komen ze erbij.",
+   "category": "info",
+   "makes": [
+    "renault"
+   ],
+   "models": [
+    "clio"
+   ],
+   "reported_for": "Clio IV 2016 (forumbericht van één eigenaar)",
+   "confidence": "een_bron",
+   "confidence_nl": "Eén forumbericht (cliosport.net, geopend) van een eigenaar die zijn wijzigingen opsomt. Waarden staan niet in de bron.",
+   "sources": [
+    "https://cliosport.net/threads/ddt4all-modifications.826511"
+   ],
+   "hardware_needed": "Een Windows-pc met DDT4All (gratis, open source) en een adapter die daarmee werkt (bijvoorbeeld vLinker FS, OBDLink SX of EX, of een goede ELM327). Geen extra onderdelen.",
+   "tool": "DDT4All",
+   "risk": "middel",
+   "safety_relevant": false,
+   "apply_mode": "tool",
+   "requires_alignment": null,
+   "steps_nl": [
+    "Zoek in DDT4All het onderdeel dat het paneel aanstuurt en de optie voor klok en buitentemperatuur. De eigenaar beschrijft het resultaat, niet de stappen."
+   ],
+   "check_nl": "Het paneel boven de snelheidsmeter toont de klok en temperatuur."
+  },
+  {
+   "id": "renault_clio4_rear_lights_drl",
+   "name_nl": "Achterlichten branden mee met het dagrijlicht",
+   "what_nl": "De achterlichten gaan aan als het dagrijlicht aan is.",
+   "category": "verlichting",
+   "makes": [
+    "renault"
+   ],
+   "models": [
+    "clio"
+   ],
+   "reported_for": "Clio IV 2016 (forumbericht van één eigenaar)",
+   "confidence": "een_bron",
+   "confidence_nl": "Eén forumbericht (cliosport.net, geopend). Waarden staan niet in de bron.",
+   "sources": [
+    "https://cliosport.net/threads/ddt4all-modifications.826511"
+   ],
+   "hardware_needed": "Een Windows-pc met DDT4All (gratis, open source) en een adapter die daarmee werkt (bijvoorbeeld vLinker FS, OBDLink SX of EX, of een goede ELM327). Geen extra onderdelen.",
+   "tool": "DDT4All",
+   "risk": "middel",
+   "safety_relevant": true,
+   "apply_mode": "tool",
+   "requires_alignment": null,
+   "steps_nl": [
+    "Zoek in DDT4All de optie voor de achterlichten bij dagrijlicht; de eigenaar beschrijft alleen het resultaat."
+   ],
+   "check_nl": "Start de auto bij daglicht en kijk naar de achterlichten.",
+   "safety_note_nl": "Dit raakt verlichting die de wet voorschrijft. Kijk wat in jouw land mag."
+  },
+  {
+   "id": "renault_clio4_keycard_headlights",
+   "name_nl": "Koplampen aan met de knop op de sleutelkaart",
+   "what_nl": "De lampjesknop op de sleutelkaart zet de koplampen aan (niet alleen het binnenlicht) en houdt ze kort aan.",
+   "category": "verlichting",
+   "makes": [
+    "renault"
+   ],
+   "models": [
+    "clio"
+   ],
+   "reported_for": "Clio IV 2016 (forumbericht van één eigenaar)",
+   "confidence": "een_bron",
+   "confidence_nl": "Eén forumbericht (cliosport.net, geopend). Waarden staan niet in de bron.",
+   "sources": [
+    "https://cliosport.net/threads/ddt4all-modifications.826511"
+   ],
+   "hardware_needed": "Een Windows-pc met DDT4All (gratis, open source) en een adapter die daarmee werkt (bijvoorbeeld vLinker FS, OBDLink SX of EX, of een goede ELM327). Geen extra onderdelen.",
+   "tool": "DDT4All",
+   "risk": "middel",
+   "safety_relevant": false,
+   "apply_mode": "tool",
+   "requires_alignment": null,
+   "steps_nl": [
+    "Open in DDT4All de computer van de auto die dit regelt (voor deuren en lichten meestal de UCH of BCM) en zoek de parameter 'de afstandsverlichting van de sleutelkaart'. De exacte schermen verschillen per auto.",
+    "Lees eerst alle huidige waarden uit en bewaar die. Wijzig één parameter tegelijk en test."
+   ],
+   "check_nl": "Druk op de lampjesknop van de kaart in het donker."
+  },
+  {
+   "id": "renault_follow_me_home",
+   "name_nl": "Koplampen blijven even aan na het uitzetten (Follow me home)",
+   "what_nl": "Trek je aan de lichtstok, dan blijven de dimlichten een tijd branden na het uitzetten van de motor.",
+   "category": "verlichting",
+   "makes": [
+    "renault",
+    "dacia"
+   ],
+   "models": [
+    "clio",
+    "megane",
+    "captur",
+    "duster"
+   ],
+   "reported_for": "Clio IV 2016 (forumbericht van één eigenaar); en op de parameterlijst voor Fluence, Megane, Clio, Arkana, Koleos en Duster; de pagina verdeelt de parameters niet per model",
+   "confidence": "meerdere_bronnen",
+   "confidence_nl": "Twee onafhankelijke pagina's (een forumbericht en een blog met parameterlijst) noemen deze functie. Geen waarden.",
+   "sources": [
+    "https://cliosport.net/threads/ddt4all-modifications.826511",
+    "https://ini64.tistory.com/22"
+   ],
+   "hardware_needed": "Een Windows-pc met DDT4All (gratis, open source) en een adapter die daarmee werkt (bijvoorbeeld vLinker FS, OBDLink SX of EX, of een goede ELM327). Geen extra onderdelen.",
+   "tool": "DDT4All",
+   "risk": "middel",
+   "safety_relevant": false,
+   "apply_mode": "tool",
+   "requires_alignment": null,
+   "steps_nl": [
+    "Open in DDT4All de computer van de auto die dit regelt (voor deuren en lichten meestal de UCH of BCM) en zoek de parameter 'FOLLOW_ME_HOME'. De exacte schermen verschillen per auto.",
+    "Lees eerst alle huidige waarden uit en bewaar die. Wijzig één parameter tegelijk en test."
+   ],
+   "check_nl": "Zet de auto af, trek aan de lichtstok en kijk naar de koplampen."
+  },
+  {
+   "id": "renault_light_sensor_sens",
+   "name_nl": "Gevoeligheid van de lichtsensor voor het automatische licht",
+   "what_nl": "Je kiest hoe snel het automatische licht aangaat (hoog of laag).",
+   "category": "rijhulp",
+   "makes": [
+    "renault",
+    "dacia"
+   ],
+   "models": [],
+   "reported_for": "Fluence, Megane, Clio, Arkana, Koleos en Duster; de pagina verdeelt de parameters niet per model",
+   "confidence": "een_bron",
+   "confidence_nl": "Eén blogpagina met parameterlijst (in het Koreaans, geopend). Ze noemt de namen en korte uitleg per parameter, niet per auto en niet de waarden. Niet bevestigd door Renault.",
+   "sources": [
+    "https://ini64.tistory.com/22"
+   ],
+   "hardware_needed": "Een Windows-pc met DDT4All (gratis, open source) en een adapter die daarmee werkt (bijvoorbeeld vLinker FS, OBDLink SX of EX, of een goede ELM327). Geen extra onderdelen.",
+   "tool": "DDT4All",
+   "risk": "middel",
+   "safety_relevant": true,
+   "apply_mode": "tool",
+   "requires_alignment": null,
+   "steps_nl": [
+    "Open in DDT4All de computer van de auto die dit regelt (voor deuren en lichten meestal de UCH of BCM) en zoek de parameter 'AUTO_LIGHT_SENSITIVITY'. De exacte schermen verschillen per auto.",
+    "Lees eerst alle huidige waarden uit en bewaar die. Wijzig één parameter tegelijk en test."
+   ],
+   "check_nl": "Rijd bij schemering: gaat het licht eerder of later aan?",
+   "safety_note_nl": "Dit raakt de verlichting. Zet de lichten zelf aan als het donker wordt."
+  },
+  {
+   "id": "renault_scandi_light",
+   "name_nl": "Dimlicht en parkeerlicht aan zodra de auto start",
+   "what_nl": "Bij het starten gaan het dimlicht en het parkeerlicht automatisch aan en bij het afzetten weer uit.",
+   "category": "verlichting",
+   "makes": [
+    "renault",
+    "dacia"
+   ],
+   "models": [],
+   "reported_for": "Fluence, Megane, Clio, Arkana, Koleos en Duster; de pagina verdeelt de parameters niet per model",
+   "confidence": "een_bron",
+   "confidence_nl": "Eén blogpagina met parameterlijst (in het Koreaans, geopend). Ze noemt de namen en korte uitleg per parameter, niet per auto en niet de waarden. Niet bevestigd door Renault.",
+   "sources": [
+    "https://ini64.tistory.com/22"
+   ],
+   "hardware_needed": "Een Windows-pc met DDT4All (gratis, open source) en een adapter die daarmee werkt (bijvoorbeeld vLinker FS, OBDLink SX of EX, of een goede ELM327). Geen extra onderdelen.",
+   "tool": "DDT4All",
+   "risk": "middel",
+   "safety_relevant": true,
+   "apply_mode": "tool",
+   "requires_alignment": null,
+   "steps_nl": [
+    "Open in DDT4All de computer van de auto die dit regelt (voor deuren en lichten meestal de UCH of BCM) en zoek de parameter 'SCANDINAVIAN_RUNNING_LIGHT'. De exacte schermen verschillen per auto.",
+    "Lees eerst alle huidige waarden uit en bewaar die. Wijzig één parameter tegelijk en test."
+   ],
+   "check_nl": "Start de auto overdag en kijk welke lampen branden.",
+   "safety_note_nl": "Dit raakt de verlichting die de wet voorschrijft."
+  },
+  {
+   "id": "renault_impulse_blinkers",
+   "name_nl": "Drie knippers bij een lichte tik aan de richtingaanwijzer",
+   "what_nl": "Een korte tik aan de hendel geeft drie knippers.",
+   "category": "verlichting",
+   "makes": [
+    "renault",
+    "dacia"
+   ],
+   "models": [],
+   "reported_for": "Fluence, Megane, Clio, Arkana, Koleos en Duster; de pagina verdeelt de parameters niet per model",
+   "confidence": "een_bron",
+   "confidence_nl": "Eén blogpagina met parameterlijst (in het Koreaans, geopend). Ze noemt de namen en korte uitleg per parameter, niet per auto en niet de waarden. Niet bevestigd door Renault.",
+   "sources": [
+    "https://ini64.tistory.com/22"
+   ],
+   "hardware_needed": "Een Windows-pc met DDT4All (gratis, open source) en een adapter die daarmee werkt (bijvoorbeeld vLinker FS, OBDLink SX of EX, of een goede ELM327). Geen extra onderdelen.",
+   "tool": "DDT4All",
+   "risk": "middel",
+   "safety_relevant": true,
+   "apply_mode": "tool",
+   "requires_alignment": null,
+   "steps_nl": [
+    "Open in DDT4All de computer van de auto die dit regelt (voor deuren en lichten meestal de UCH of BCM) en zoek de parameter 'TPULSE'. De exacte schermen verschillen per auto.",
+    "Lees eerst alle huidige waarden uit en bewaar die. Wijzig één parameter tegelijk en test."
+   ],
+   "check_nl": "Tik de hendel kort aan en tel de knippers.",
+   "safety_note_nl": "Dit raakt de richtingaanwijzers. Kies een aantal knippers dat mag."
+  },
+  {
+   "id": "renault_hazard_hard_brake",
+   "name_nl": "Alarmlichten bij zwaar remmen",
+   "what_nl": "De alarmlichten gaan automatisch aan als je hard remt.",
+   "category": "veiligheid",
+   "makes": [
+    "renault",
+    "dacia"
+   ],
+   "models": [],
+   "reported_for": "Fluence, Megane, Clio, Arkana, Koleos en Duster; de pagina verdeelt de parameters niet per model",
+   "confidence": "een_bron",
+   "confidence_nl": "Eén blogpagina met parameterlijst (in het Koreaans, geopend). Ze noemt de namen en korte uitleg per parameter, niet per auto en niet de waarden. Niet bevestigd door Renault.",
+   "sources": [
+    "https://ini64.tistory.com/22"
+   ],
+   "hardware_needed": "Een Windows-pc met DDT4All (gratis, open source) en een adapter die daarmee werkt (bijvoorbeeld vLinker FS, OBDLink SX of EX, of een goede ELM327). Geen extra onderdelen.",
+   "tool": "DDT4All",
+   "risk": "hoog",
+   "safety_relevant": true,
+   "apply_mode": "tool",
+   "requires_alignment": null,
+   "steps_nl": [
+    "Open in DDT4All de computer van de auto die dit regelt (voor deuren en lichten meestal de UCH of BCM) en zoek de parameter 'HAZARD_WITH_BRAKE'. De exacte schermen verschillen per auto.",
+    "Lees eerst alle huidige waarden uit en bewaar die. Wijzig één parameter tegelijk en test."
+   ],
+   "check_nl": "Alleen te testen bij een noodstop op een veilige plek, niet door de bron beschreven.",
+   "safety_note_nl": "Dit raakt remlicht-signalering en veiligheid. Dit komt nooit voor een programma van buitenaf in aanmerking."
+  },
+  {
+   "id": "renault_auto_relock_timeout",
+   "name_nl": "Auto vergrendelt zichzelf na ontgrendelen als je niets opent",
+   "what_nl": "Na ontgrendelen met de sleutel gaat de auto na een ingestelde tijd weer op slot. Je kunt de tijd aanpassen of de functie uitzetten.",
+   "category": "comfort",
+   "makes": [
+    "renault",
+    "dacia"
+   ],
+   "models": [],
+   "reported_for": "Fluence, Megane, Clio, Arkana, Koleos en Duster; de pagina verdeelt de parameters niet per model",
+   "confidence": "een_bron",
+   "confidence_nl": "Eén blogpagina met parameterlijst (in het Koreaans, geopend). Ze noemt de namen en korte uitleg per parameter, niet per auto en niet de waarden. Niet bevestigd door Renault.",
+   "sources": [
+    "https://ini64.tistory.com/22"
+   ],
+   "hardware_needed": "Een Windows-pc met DDT4All (gratis, open source) en een adapter die daarmee werkt (bijvoorbeeld vLinker FS, OBDLink SX of EX, of een goede ELM327). Geen extra onderdelen.",
+   "tool": "DDT4All",
+   "risk": "middel",
+   "safety_relevant": false,
+   "apply_mode": "tool",
+   "requires_alignment": null,
+   "steps_nl": [
+    "Open in DDT4All de computer van de auto die dit regelt (voor deuren en lichten meestal de UCH of BCM) en zoek de parameter 'AUTO_RELOCK_TIMEOUT'. De exacte schermen verschillen per auto.",
+    "Lees eerst alle huidige waarden uit en bewaar die. Wijzig één parameter tegelijk en test."
+   ],
+   "check_nl": "Ontgrendel met de sleutel, open niets en tel hoe lang het duurt."
+  },
+  {
+   "id": "renault_lock_with_speed",
+   "name_nl": "Deuren gaan op slot zodra je wegrijdt",
+   "what_nl": "De centrale vergrendeling sluit de deuren automatisch zodra de auto rijdt.",
+   "category": "comfort",
+   "makes": [
+    "renault",
+    "dacia"
+   ],
+   "models": [],
+   "reported_for": "Fluence, Megane, Clio, Arkana, Koleos en Duster; de pagina verdeelt de parameters niet per model",
+   "confidence": "een_bron",
+   "confidence_nl": "Eén blogpagina met parameterlijst (in het Koreaans, geopend). Ze noemt de namen en korte uitleg per parameter, niet per auto en niet de waarden. Niet bevestigd door Renault.",
+   "sources": [
+    "https://ini64.tistory.com/22"
+   ],
+   "hardware_needed": "Een Windows-pc met DDT4All (gratis, open source) en een adapter die daarmee werkt (bijvoorbeeld vLinker FS, OBDLink SX of EX, of een goede ELM327). Geen extra onderdelen.",
+   "tool": "DDT4All",
+   "risk": "middel",
+   "safety_relevant": false,
+   "apply_mode": "tool",
+   "requires_alignment": null,
+   "steps_nl": [
+    "Open in DDT4All de computer van de auto die dit regelt (voor deuren en lichten meestal de UCH of BCM) en zoek de parameter 'PLANT_LOCK_WITH_SPEED'. De exacte schermen verschillen per auto.",
+    "Lees eerst alle huidige waarden uit en bewaar die. Wijzig één parameter tegelijk en test."
+   ],
+   "check_nl": "Rijd weg en kijk of de deuren op slot gaan."
+  },
+  {
+   "id": "renault_window_close_fob",
+   "name_nl": "Alle ruiten dicht met een dubbele druk op de sleutel",
+   "what_nl": "Tweemaal op de vergrendelknop drukken sluit alle ruiten. Werkt volgens de bron alleen bij ruiten met een tikbediening.",
+   "category": "comfort",
+   "makes": [
+    "renault",
+    "dacia"
+   ],
+   "models": [],
+   "reported_for": "Fluence, Megane, Clio, Arkana, Koleos en Duster; de pagina verdeelt de parameters niet per model",
+   "confidence": "een_bron",
+   "confidence_nl": "Eén blogpagina met parameterlijst (in het Koreaans, geopend). Ze noemt de namen en korte uitleg per parameter, niet per auto en niet de waarden. Niet bevestigd door Renault.",
+   "sources": [
+    "https://ini64.tistory.com/22"
+   ],
+   "hardware_needed": "Een Windows-pc met DDT4All (gratis, open source) en een adapter die daarmee werkt (bijvoorbeeld vLinker FS, OBDLink SX of EX, of een goede ELM327). Geen extra onderdelen.",
+   "tool": "DDT4All",
+   "risk": "middel",
+   "safety_relevant": false,
+   "apply_mode": "tool",
+   "requires_alignment": null,
+   "steps_nl": [
+    "Open in DDT4All de computer van de auto die dit regelt (voor deuren en lichten meestal de UCH of BCM) en zoek de parameter 'AUTO_WINDOW_CLOSING'. De exacte schermen verschillen per auto.",
+    "Lees eerst alle huidige waarden uit en bewaar die. Wijzig één parameter tegelijk en test."
+   ],
+   "check_nl": "Druk twee keer snel op slot en kijk naar de ruiten."
+  },
+  {
+   "id": "renault_after_wash_wipe",
+   "name_nl": "Extra veegbeurt na het sproeien",
+   "what_nl": "De voorruitenwisser veegt na het sproeien nog een keer na een korte pauze.",
+   "category": "comfort",
+   "makes": [
+    "renault",
+    "dacia"
+   ],
+   "models": [],
+   "reported_for": "Fluence, Megane, Clio, Arkana, Koleos en Duster; de pagina verdeelt de parameters niet per model",
+   "confidence": "een_bron",
+   "confidence_nl": "Eén blogpagina met parameterlijst (in het Koreaans, geopend). Ze noemt de namen en korte uitleg per parameter, niet per auto en niet de waarden. Niet bevestigd door Renault.",
+   "sources": [
+    "https://ini64.tistory.com/22"
+   ],
+   "hardware_needed": "Een Windows-pc met DDT4All (gratis, open source) en een adapter die daarmee werkt (bijvoorbeeld vLinker FS, OBDLink SX of EX, of een goede ELM327). Geen extra onderdelen.",
+   "tool": "DDT4All",
+   "risk": "laag",
+   "safety_relevant": false,
+   "apply_mode": "tool",
+   "requires_alignment": null,
+   "steps_nl": [
+    "Open in DDT4All de computer van de auto die dit regelt (voor deuren en lichten meestal de UCH of BCM) en zoek de parameter 'FRONT_DROP_WIPE'. De exacte schermen verschillen per auto.",
+    "Lees eerst alle huidige waarden uit en bewaar die. Wijzig één parameter tegelijk en test."
+   ],
+   "check_nl": "Spuit de ruit en kijk of er een extra veeg volgt."
+  },
+  {
+   "id": "renault_wiper_slow_stop",
+   "name_nl": "Wisser gaat langzamer als de auto stilstaat",
+   "what_nl": "Staat de auto stil, dan schakelt de wisser van snel naar langzamer.",
+   "category": "comfort",
+   "makes": [
+    "renault",
+    "dacia"
+   ],
+   "models": [],
+   "reported_for": "Fluence, Megane, Clio, Arkana, Koleos en Duster; de pagina verdeelt de parameters niet per model",
+   "confidence": "een_bron",
+   "confidence_nl": "Eén blogpagina met parameterlijst (in het Koreaans, geopend). Ze noemt de namen en korte uitleg per parameter, niet per auto en niet de waarden. Niet bevestigd door Renault.",
+   "sources": [
+    "https://ini64.tistory.com/22"
+   ],
+   "hardware_needed": "Een Windows-pc met DDT4All (gratis, open source) en een adapter die daarmee werkt (bijvoorbeeld vLinker FS, OBDLink SX of EX, of een goede ELM327). Geen extra onderdelen.",
+   "tool": "DDT4All",
+   "risk": "laag",
+   "safety_relevant": false,
+   "apply_mode": "tool",
+   "requires_alignment": null,
+   "steps_nl": [
+    "Open in DDT4All de computer van de auto die dit regelt (voor deuren en lichten meestal de UCH of BCM) en zoek de parameter 'SWITCH_HI2LO_LO2INT'. De exacte schermen verschillen per auto.",
+    "Lees eerst alle huidige waarden uit en bewaar die. Wijzig één parameter tegelijk en test."
+   ],
+   "check_nl": "Laat de wisser snel lopen en rem tot stilstand."
+  },
+  {
+   "id": "renault_tailgate_fob",
+   "name_nl": "Kofferklep openen met de sleutel, ook als de auto op slot is",
+   "what_nl": "Een knop op de sleutel opent de kofferklep, ook zonder de deuren te ontgrendelen.",
+   "category": "comfort",
+   "makes": [
+    "renault",
+    "dacia"
+   ],
+   "models": [],
+   "reported_for": "Fluence, Megane, Clio, Arkana, Koleos en Duster; de pagina verdeelt de parameters niet per model (voor zover de auto zulke knoppen heeft)",
+   "confidence": "een_bron",
+   "confidence_nl": "Eén blogpagina met parameterlijst (in het Koreaans, geopend). Ze noemt de namen en korte uitleg per parameter, niet per auto en niet de waarden. Niet bevestigd door Renault.",
+   "sources": [
+    "https://ini64.tistory.com/22"
+   ],
+   "hardware_needed": "Een Windows-pc met DDT4All (gratis, open source) en een adapter die daarmee werkt (bijvoorbeeld vLinker FS, OBDLink SX of EX, of een goede ELM327). Geen extra onderdelen.",
+   "tool": "DDT4All",
+   "risk": "middel",
+   "safety_relevant": false,
+   "apply_mode": "tool",
+   "requires_alignment": null,
+   "steps_nl": [
+    "Open in DDT4All de computer van de auto die dit regelt (voor deuren en lichten meestal de UCH of BCM) en zoek de parameter 'RKE_BTN_TAILGATE_OPENING en SEPARATED_TAILGATE_OPENING'. De exacte schermen verschillen per auto.",
+    "Lees eerst alle huidige waarden uit en bewaar die. Wijzig één parameter tegelijk en test."
+   ],
+   "check_nl": "Druk op de kofferklepknop van de sleutel terwijl de auto op slot is."
+  },
+  {
+   "id": "renault_lock_beep_off",
+   "name_nl": "Geen piep na automatisch vergrendelen met de slimme sleutel",
+   "what_nl": "De piep die klinkt als de auto zichzelf vergrendelt bij het weglopen met de sleutelkaart kan uit.",
+   "category": "comfort",
+   "makes": [
+    "renault",
+    "dacia"
+   ],
+   "models": [],
+   "reported_for": "Fluence, Megane, Clio, Arkana, Koleos en Duster; de pagina verdeelt de parameters niet per model (auto's met sleutelkaart en hands-free)",
+   "confidence": "een_bron",
+   "confidence_nl": "Eén blogpagina met parameterlijst (in het Koreaans, geopend). Ze noemt de namen en korte uitleg per parameter, niet per auto en niet de waarden. Niet bevestigd door Renault.",
+   "sources": [
+    "https://ini64.tistory.com/22"
+   ],
+   "hardware_needed": "Een Windows-pc met DDT4All (gratis, open source) en een adapter die daarmee werkt (bijvoorbeeld vLinker FS, OBDLink SX of EX, of een goede ELM327). Geen extra onderdelen.",
+   "tool": "DDT4All",
+   "risk": "laag",
+   "safety_relevant": false,
+   "apply_mode": "tool",
+   "requires_alignment": null,
+   "steps_nl": [
+    "Open in DDT4All de computer van de auto die dit regelt (voor deuren en lichten meestal de UCH of BCM) en zoek de parameter 'CF_VSC_WAC_Buzzer_inhibited'. De exacte schermen verschillen per auto.",
+    "Lees eerst alle huidige waarden uit en bewaar die. Wijzig één parameter tegelijk en test."
+   ],
+   "check_nl": "Loop weg met de kaart en luister."
+  },
+  {
+   "id": "renault_gateway_caution",
+   "name_nl": "Nieuwere Renault-modellen kunnen niet gecodeerd worden",
+   "what_nl": "Bij recent gebouwde Renault's is de toegang tot het coderen dichtgezet. DDT4All meldt soms succes terwijl de auto zich niet gedraagt als verwacht.",
+   "category": "methode",
+   "makes": [
+    "renault",
+    "dacia"
+   ],
+   "models": [],
+   "reported_for": "Recent gebouwde Renault-modellen (een discussie op GitHub; model en jaar niet nader bepaald)",
+   "confidence": "een_bron",
+   "confidence_nl": "De GitHub-pagina van DDT4All waarschuwt dat het een werk in uitvoering is en voor mensen die CAN-netwerken begrijpen. De discussie (alleen als zoekresultaat gezien) meldt een afgesloten toegang bij recente modellen.",
+   "sources": [
+    "https://github.com/cedricp/ddt4all",
+    "https://www.github.com/cedricp/ddt4all/discussions/956"
+   ],
+   "hardware_needed": "Een Windows-pc met DDT4All (gratis, open source) en een adapter die daarmee werkt (bijvoorbeeld vLinker FS, OBDLink SX of EX, of een goede ELM327). Geen extra onderdelen.",
+   "tool": "DDT4All",
+   "risk": "hoog",
+   "safety_relevant": false,
+   "apply_mode": "none",
+   "requires_alignment": null,
+   "steps_nl": [
+    "Geen stappen. Lees eerst alleen. Lukt het schrijven niet, dan niet blijven proberen: je kunt de auto in een slechte toestand brengen."
+   ]
+  }
+ ]
+}

@@ -1,0 +1,14 @@
+# beschrijving: Waarschuwt als de rijaccu van een elektrische of hybride auto onder 20 en onder 10 procent komt.
+# categorie: elektrisch
+# moeilijkheid: makkelijk
+# let-op: Niet elke elektrische auto geeft zijn lading via standaard OBD door. Veel merken doen dat alleen via eigen berichten.
+# bron: SAE J1979 PID 5B (Wikipedia 'OBD-II PIDs'): resterende lading/levensduur van de hybride- of tractiebatterij, zoals de auto het opgeeft.
+# bron: 20 en 10 procent zijn eigen keuzes; veel auto's geven zelf eerder een waarschuwing.
+script "Rijaccu bijna leeg"
+verouderd na 60s
+
+zolang hybride_accu < 20 elke 30m gedurende 30s
+  melding waarschuwing "De rijaccu zit op {afgerond(hybride_accu)} %. Zoek op tijd een lader."
+
+zolang hybride_accu < 10 elke 10m gedurende 30s
+  melding alarm "De rijaccu zit maar op {afgerond(hybride_accu)} %. Laad snel op."

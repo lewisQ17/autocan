@@ -1,0 +1,54 @@
+<!doctype html>
+<!-- Test page for autocan/web/js/car3d.js (Car3D). Served from the repo root: /tests/web/car3d_harness.html?theme=dark|light&only=<scene>&sel=<zone|none> ; ?only=ok|mixed|motor|remmen|off|moving|compact|static &theme=dark|light -->
+<html lang="nl" data-theme="dark">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Car3D harness</title>
+<link rel="stylesheet" href="/autocan/web/css/app.css" />
+<link rel="stylesheet" href="/autocan/web/css/carviz.css" />
+<link rel="stylesheet" href="/autocan/web/css/car3d.css" />
+<style>
+  body { margin: 0; background: var(--bg); color: var(--text); font-family: var(--sans); }
+  .wrap { padding: 12px 16px; display: grid; gap: 20px; grid-template-columns: 1fr; align-items: start; max-width: 1200px; margin: 0 auto; }
+  h2 { font: 600 12px var(--sans); color: var(--text-3); margin: 0 0 6px; text-transform: uppercase; letter-spacing: .08em; }
+</style>
+</head>
+<body>
+<div id="app" class="wrap"></div>
+<script type="module">
+import { html, render, useState } from '/autocan/web/js/lib.js';
+import { Car3D, webglAvailable } from '/autocan/web/js/car3d.js';
+const q = new URLSearchParams(location.search);
+document.documentElement.setAttribute('data-theme', q.get('theme') || 'dark');
+window.__calls = [];
+const IDS = ['motor', 'versnellingsbak', 'uitlaat', 'brandstof', 'accu', 'wielen', 'remmen', 'stuur', 'verlichting', 'spiegels', 'deuren', 'interieur', 'klimaat', 'rijhulp', 'airbags', 'netwerk', 'obd'];
+const ALL_OK = Object.fromEntries(IDS.map((id) => [id, { state: 'ok' }]));
+const MIXED = { ...ALL_OK, motor: { state: 'warn', count: 2 }, remmen: { state: 'crit', count: 1 }, accu: { state: 'warn' }, airbags: { state: 'info' },
+  versnellingsbak: { state: 'none' }, klimaat: { state: 'none' }, rijhulp: { state: 'crit', count: 12 }, brandstof: { state: 'warn', count: 1 }, netwerk: { state: 'info', count: 3 } };
+const IDLE = { connected: true, moving: false, speed: 0, rpm: 820, gear: 'P', doors: {}, lights: false, reverse: false };
+const SCENES = {
+  ok: { title: 'Alles in orde', zones: ALL_OK, live: IDLE },
+  mixed: { title: 'Gemengd, met tellers', zones: MIXED, live: IDLE },
+  motor: { title: 'Motor gekozen (röntgen)', zones: MIXED, live: IDLE, sel: 'motor' },
+  remmen: { title: 'Remmen gekozen (röntgen)', zones: MIXED, live: IDLE, sel: 'remmen' },
+  off: { title: 'Niet verbonden', zones: {}, live: { connected: false } },
+  moving: { title: 'Rijdt, deuren open, lichten aan', zones: MIXED, live: { connected: true, moving: true, speed: 87, rpm: 2400, gear: '4', doors: { lv: true, ra: true, boot: true }, lights: true, reverse: false } },
+  compact: { title: 'Compact', zones: MIXED, live: { connected: true, moving: true, speed: 52, rpm: null, gear: '3' }, size: 'compact' },
+  static: { title: 'Niet klikbaar', zones: MIXED, live: IDLE, static: true },
+};
+function Scene({ id }) {
+  const s = SCENES[id];
+  const [selected, setSelected] = useState(q.get('sel') === 'none' ? null : (q.get('sel') || s.sel || null));
+  const onSelect = (z) => { window.__calls.push({ scene: id, zone: z }); setSelected(z); };
+  return html`<section id=${'scene-' + id}><h2>${s.title}</h2>
+    <${Car3D} zones=${s.zones} selected=${selected} onSelect=${s.static ? null : onSelect} live=${s.live} size=${s.size || 'full'} /></section>`;
+}
+const only = q.get('only');
+window.__webgl = webglAvailable();
+window.__unmount = () => render(null, document.getElementById('app'));
+render(html`${Object.keys(SCENES).filter((k) => !only || k === only).map((k) => html`<${Scene} key=${k} id=${k} />`)}`, document.getElementById('app'));
+document.documentElement.dataset.ready = '1';
+</script>
+</body>
+</html>

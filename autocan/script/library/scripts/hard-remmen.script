@@ -1,0 +1,10 @@
+# beschrijving: Laat je weten als je heel fel remt, zodat je weet hoe vaak dat gebeurt.
+# categorie: rijstijl
+# moeilijkheid: makkelijk
+# let-op: AutoCAN rekent de vertraging uit de snelheid, dus het is een schatting. Voorbeeldgrens: 0,4 g. Soms is hard remmen gewoon nodig.
+# bron: AutoCAN afgeleid signaal 'g_kracht' (session/derived.py); de grens is een eigen keuze.
+script "Hard remmen"
+
+als g_kracht < -0.4 gedurende 1s cooldown 20s
+  melding info "Hard geremd: ongeveer {afgerond(g_kracht, 2)} g."
+  markeer "Hard remmen {afgerond(g_kracht, 2)} g"

@@ -1,0 +1,62 @@
+[project]
+name = "autocan"
+version = "3.9.1"
+description = "AutoCAN — lees, decodeer en verklaar alles op de CAN-bus en OBD-poort van je auto. Werkt met ELM327/STN/vLinker/OBDLink (USB, Bluetooth, BLE, WiFi), GVRET (Flipper CAN3, ESP32RET, Macchina), slcan en elke python-can-adapter."
+readme = "README.md"
+license = "GPL-3.0-or-later"
+license-files = ["LICENSE", "THIRD_PARTY.md"]
+requires-python = ">=3.11"
+keywords = ["obd", "obd2", "can", "canbus", "elm327", "diagnostics", "dbc"]
+classifiers = [
+    "Development Status :: 3 - Alpha",
+    "Environment :: Web Environment",
+    "Intended Audience :: End Users/Desktop",
+    "Natural Language :: Dutch",
+    "Operating System :: MacOS",
+    "Operating System :: Microsoft :: Windows",
+    "Operating System :: POSIX :: Linux",
+    "Programming Language :: Python :: 3",
+    "Programming Language :: Python :: 3.11",
+    "Programming Language :: Python :: 3.12",
+    "Programming Language :: Python :: 3.13",
+    "Programming Language :: Python :: 3.14",
+    "Topic :: System :: Hardware",
+]
+dependencies = [
+    "aiohttp>=3.9",
+    "pyserial>=3.5",
+    "bleak>=0.22",
+    "python-can>=4.4",
+    "cantools>=39",
+]
+
+[project.optional-dependencies]
+dev = ["pytest>=8", "pytest-asyncio>=0.23"]
+# AutoCAN in its own window (no browser) + building the app: see docs/START.md and packaging/
+desktop = ["pywebview>=5.3", "pyinstaller>=6.10"]
+
+[project.scripts]
+autocan = "autocan.__main__:main"
+
+[project.gui-scripts]
+autocan-desktop = "autocan.desktop.__main__:main"
+
+[build-system]
+requires = ["setuptools>=77"]
+build-backend = "setuptools.build_meta"
+
+[tool.setuptools.packages.find]
+include = ["autocan*"]
+
+# Every non-Python file below autocan/ goes into the wheel (web UI, recipes, scripts, DBC/OBDb/DTC data, licences), so a new data
+# folder can never be forgotten. tests/install/test_packaging.py checks this against the real files.
+[tool.setuptools.package-data]
+autocan = ["**/*"]
+
+[tool.setuptools.exclude-package-data]
+autocan = ["**/__pycache__/*", "**/*.pyc", "**/*.pyo", "**/.DS_Store"]
+
+[tool.pytest.ini_options]
+asyncio_mode = "auto"
+asyncio_default_fixture_loop_scope = "function"
+testpaths = ["tests"]

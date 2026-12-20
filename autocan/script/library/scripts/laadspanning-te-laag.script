@@ -1,0 +1,14 @@
+# beschrijving: Controleert of de dynamo (de lader) de accu oplaadt terwijl de motor draait. Eerst een waarschuwing, bij erg lage spanning een alarm.
+# categorie: accu
+# moeilijkheid: makkelijk
+# let-op: Voorbeeldgrenzen: onder 13 volt is een waarschuwing, onder 12 volt een alarm. Dit is geen diagnose; laat bij twijfel de accu en de dynamo testen. Een slimme dynamo kan de spanning tijdelijk laten zakken.
+# bron: AutoCAN-kennisbank (kb/pids.py, bij Accu): motor aan 13,5-14,7 volt; draaiend onder 12 volt laadt de dynamo niet.
+script "Laadspanning te laag"
+verouderd na 10s
+
+zolang accu < 13 en toerental > 900 elke 5m gedurende 30s
+  melding waarschuwing "De spanning is {afgerond(accu, 1)} V terwijl de motor draait. De accu wordt misschien niet goed geladen."
+
+zolang accu < 12 en toerental > 900 elke 5m gedurende 10s
+  melding alarm "De spanning is maar {afgerond(accu, 1)} V terwijl de motor draait. De dynamo laadt waarschijnlijk niet: laat dit snel nakijken."
+  markeer "Laadspanning te laag: {afgerond(accu, 1)} V"

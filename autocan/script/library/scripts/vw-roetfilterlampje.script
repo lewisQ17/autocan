@@ -1,0 +1,13 @@
+# beschrijving: Meldt in gewone taal dat het roetfilterlampje van de Volkswagen aan gaat en wat je dan kunt doen.
+# categorie: merk
+# moeilijkheid: makkelijk
+# vereist: merk:volkswagen|audi|seat|cupra|skoda
+# let-op: Alleen lezen. Dit script zegt niets over de toestand van het filter zelf.
+# let-op: Laad eerst de database vw_mqb (CAN-monitor, tab DBC; of de agent-tool load_dbc) en zet de CAN-monitor aan: AutoCAN laadt hem niet vanzelf voor scripts.
+# bron: vw_mqb.dbc, bericht Motor_26: MO_Partikel_Lampe. opendbc (MIT, https://github.com/commaai/opendbc), meegeleverd in AutoCAN: de signaalnaam en schaal komen uit dat bestand voor een VERWANTE auto; niet op een echte auto gecontroleerd.
+# bron: Eigen keuze: een waarde groter dan 0 betekent dat de melding of het lampje aan is.
+script "Roetfilterlampje (Volkswagen)"
+verouderd na 30s
+
+zolang dbc.Motor_26.MO_Partikel_Lampe > 0 elke 30m gedurende 5s
+  melding waarschuwing "Het roetfilterlampje brandt. Rij eens 20 minuten of langer op een vrije weg zodat het filter kan schoonbranden en volg de handleiding van je auto. Blijft het lampje aan, ga dan naar de garage."

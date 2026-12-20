@@ -1,0 +1,71 @@
+{
+ "schema": 1,
+ "group": "tesla_more",
+ "label": "Tesla (instellingen op het scherm)",
+ "research": "alleen zoekresultaten; geen pagina geopend",
+ "tool_nl": "Eigen scherm van de auto",
+ "hardware_nl": "Geen.",
+ "items": [
+  {
+   "id": "tesla_sentry_mode",
+   "name_nl": "Wachtmodus (Sentry Mode) aanzetten",
+   "what_nl": "De camera's van de auto letten op de omgeving als hij geparkeerd staat. De functie moet je zelf aanzetten.",
+   "category": "comfort",
+   "makes": [
+    "tesla"
+   ],
+   "models": [],
+   "reported_for": "Tesla-modellen met de functie in de software; modellen en jaren niet nader bepaald",
+   "confidence": "onbevestigd",
+   "confidence_nl": "Alleen zoekresultaten gezien (samenvattingen van nieuwsberichten, 2019). De pagina's zijn niet geopend. Niet bevestigd voor de huidige softwareversie.",
+   "sources": [
+    "https://www.caradvice.com.au/news/tesla-adds-dog-mode-sentry-mode/",
+    "https://www.ubergizmo.com/2019/02/tesla-dog-and-sentry-modes-cars"
+   ],
+   "hardware_needed": "Geen. Het is een instelling op het scherm of in de app.",
+   "tool": "Aanraakscherm van de auto (geen extra tool)",
+   "risk": "laag",
+   "safety_relevant": false,
+   "apply_mode": "tool",
+   "requires_alignment": null,
+   "steps_nl": [
+    "Open het instellingenscherm van de auto en zoek de wachtstand (Sentry). Zet hem aan."
+   ],
+   "check_nl": "Het scherm of de app toont dat de wachtstand aan staat.",
+   "warnings_nl": [
+    "De functie verbruikt volgens bronnen een paar procent accu per dag. Zet hem uit als je veilig thuis staat."
+   ]
+  },
+  {
+   "id": "tesla_dog_mode",
+   "name_nl": "Hondenstand (Dog Mode) aanzetten",
+   "what_nl": "De klimaatregeling blijft aan en het scherm toont een boodschap dat er een dier in de auto zit.",
+   "category": "comfort",
+   "makes": [
+    "tesla"
+   ],
+   "models": [],
+   "reported_for": "Tesla-modellen met de functie in de software; modellen en jaren niet nader bepaald",
+   "confidence": "onbevestigd",
+   "confidence_nl": "Alleen zoekresultaten gezien (samenvattingen van nieuwsberichten, 2019). De pagina's zijn niet geopend. Niet bevestigd voor de huidige softwareversie.",
+   "sources": [
+    "https://www.caradvice.com.au/news/tesla-adds-dog-mode-sentry-mode/",
+    "https://www.ubergizmo.com/2019/02/tesla-dog-and-sentry-modes-cars"
+   ],
+   "hardware_needed": "Geen. Het is een instelling op het scherm of in de app.",
+   "tool": "Aanraakscherm van de auto (geen extra tool)",
+   "risk": "laag",
+   "safety_relevant": false,
+   "apply_mode": "tool",
+   "requires_alignment": null,
+   "steps_nl": [
+    "Zet de hondenstand aan op het scherm of in de app. Controleer of het scherm bevestigt dat hij aan staat."
+   ],
+   "check_nl": "Het scherm toont het bericht over de binnentemperatuur.",
+   "warnings_nl": [
+    "Een bron zegt dat de hondenstand en de wachtmodus niet tegelijk aan kunnen staan. Zie wat jouw auto doet.",
+    "Laat nooit een dier lang alleen in een auto."
+   ]
+  }
+ ]
+}

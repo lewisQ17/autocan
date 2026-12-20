@@ -1,0 +1,23 @@
+# beschrijving: Houdt tijdens elke rit de hardste optrekking en de hardste remming bij en schrijft ze aan het einde in het logboek.
+# categorie: track
+# moeilijkheid: makkelijk
+# let-op: Dit is een berekening uit de snelheid, geen versnellingsmeter.
+# bron: g-kracht is uit de snelheid uitgerekend (session/derived.py, afgeleid.versnelling_g): in de rijrichting, geen dwarskracht.
+script "Hardste optrekken en remmen per rit"
+verouderd na 15s
+
+bij start rit
+  zet hoogste = g_kracht
+  zet laagste = g_kracht
+
+elke 1s
+  als bekend(g_kracht)
+    als bekend(hoogste)
+      zet hoogste = max(hoogste, g_kracht)
+      zet laagste = min(laagste, g_kracht)
+    anders
+      zet hoogste = g_kracht
+      zet laagste = g_kracht
+
+bij einde rit
+  log "Einde rit. Hardste optrekking {afgerond(hoogste, 2)} g, hardste remming {afgerond(laagste, 2)} g."

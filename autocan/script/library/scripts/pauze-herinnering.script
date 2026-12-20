@@ -1,0 +1,10 @@
+# beschrijving: Herinnert je er na twee uur rijden aan om even te pauzeren.
+# categorie: rijstijl
+# moeilijkheid: makkelijk
+# let-op: Gebaseerd op de tijd dat de motor draait; stilstaan met draaiende motor telt mee. Twee uur is een voorbeeld: neem eerder pauze als je moe bent. Niet elke auto geeft de looptijd door.
+# bron: eigen keuze van de tijd.
+script "Pauze nemen"
+verouderd na 30s
+
+zolang looptijd_motor > 7200 elke 1u gedurende 5s
+  melding info "De motor draait al twee uur. Tijd voor een pauze om wakker te blijven."

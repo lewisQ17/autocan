@@ -1,0 +1,122 @@
+{
+  "schema": 1,
+  "group": "bmw",
+  "label": "BMW",
+  "research": "docs/research/features.md hoofdstuk 4; bimmercode.app en bimmerbench.com niet opnieuw geopend in deze stap, tekst uit het onderzoeksverslag",
+  "tool_nl": "BimmerCode",
+  "hardware_nl": "BimmerCode (iOS, Android, Windows, macOS) met een ondersteunde adapter; de lijst van adapters en een voertuigcheck staan op https://bimmercode.app/ . Bij de G20 werken volgens een gebruiker sommige adapters niet.",
+  "items": [
+    {
+      "id": "bmw_lock_beep", "name_nl": "Piep bij het vergrendelen of ontgrendelen",
+      "what_nl": "De auto laat een kort geluid horen als je hem op slot doet of opent.",
+      "category": "comfort", "makes": ["bmw"], "models": ["g20"],
+      "reported_for": "G20 (3-serie): lijst met 173 instellingen op bimmerbench; de lijst is afkomstig uit BimmerCode en Carly",
+      "confidence": "een_bron",
+      "confidence_nl": "Genoemd als 'Easy' in een onafhankelijke optielijst (bimmerbench). Module en optienaam staan niet in het verslag.",
+      "sources": ["https://bimmerbench.com/coding/g20/"],
+      "hardware_needed": "Geen extra hardware.",
+      "tool": "BimmerCode", "risk": "laag", "safety_relevant": false, "apply_mode": "tool", "requires_alignment": false,
+      "steps_nl": ["Zoek de optie voor het slotgeluid in BimmerCode voor jouw auto (de app toont per auto de beschikbare opties). Maak eerst een back-up in de app."]
+    },
+    {
+      "id": "bmw_start_stop_default_off", "name_nl": "Start-stop standaard uit",
+      "what_nl": "Start-stop staat bij elke start uit in plaats van aan.",
+      "category": "rijden", "makes": ["bmw"], "models": ["g20"],
+      "reported_for": "G20 (bimmerbench, 'Easy')",
+      "confidence": "een_bron",
+      "confidence_nl": "Genoemd in een onafhankelijke optielijst (bimmerbench).",
+      "sources": ["https://bimmerbench.com/coding/g20/"],
+      "hardware_needed": "Geen extra hardware.",
+      "tool": "BimmerCode", "risk": "laag", "safety_relevant": false, "apply_mode": "tool", "requires_alignment": false,
+      "steps_nl": ["Zoek de optie voor start-stop in BimmerCode voor jouw auto. Maak eerst een back-up in de app."]
+    },
+    {
+      "id": "bmw_drl_options", "name_nl": "Dagrijlicht en 'angel eyes'-opties",
+      "what_nl": "Hoe het dagrijlicht en de lichtringen werken.",
+      "category": "verlichting", "makes": ["bmw"], "models": ["g20"],
+      "reported_for": "G20 (bimmerbench, 'Easy')",
+      "confidence": "een_bron",
+      "confidence_nl": "Genoemd in een onafhankelijke optielijst (bimmerbench). Verlichting is wettelijk geregeld.",
+      "sources": ["https://bimmerbench.com/coding/g20/"],
+      "hardware_needed": "Geen extra hardware.",
+      "tool": "BimmerCode", "risk": "laag", "safety_relevant": true, "apply_mode": "tool", "requires_alignment": false,
+      "safety_note_nl": "Verlichting is wettelijk geregeld; bimmerbench laat veiligheidsrelevante opties bewust weg.",
+      "steps_nl": ["Zoek de dagrijlichtopties in BimmerCode voor jouw auto. Maak eerst een back-up in de app."]
+    },
+    {
+      "id": "bmw_folding_mirrors", "name_nl": "Spiegels inklappen",
+      "what_nl": "Spiegels klappen in bij het vergrendelen.",
+      "category": "spiegels", "makes": ["bmw"], "models": ["g20"],
+      "reported_for": "G20 (bimmerbench, 'Easy')",
+      "confidence": "een_bron",
+      "confidence_nl": "Genoemd in een onafhankelijke optielijst (bimmerbench).",
+      "sources": ["https://bimmerbench.com/coding/g20/"],
+      "hardware_needed": "Elektrisch inklapbare spiegels.",
+      "tool": "BimmerCode", "risk": "laag", "safety_relevant": false, "apply_mode": "tool", "requires_alignment": false,
+      "steps_nl": ["Zoek de optie voor het inklappen van de spiegels in BimmerCode voor jouw auto. Maak eerst een back-up in de app."]
+    },
+    {
+      "id": "bmw_home_lights", "name_nl": "Thuiskomstverlichting (home lights)",
+      "what_nl": "Lampen blijven even aan nadat je de auto hebt verlaten.",
+      "category": "verlichting", "makes": ["bmw"], "models": ["g20"],
+      "reported_for": "G20 (bimmerbench, 'Easy')",
+      "confidence": "een_bron",
+      "confidence_nl": "Genoemd in een onafhankelijke optielijst (bimmerbench).",
+      "sources": ["https://bimmerbench.com/coding/g20/"],
+      "hardware_needed": "Geen extra hardware.",
+      "tool": "BimmerCode", "risk": "laag", "safety_relevant": false, "apply_mode": "tool", "requires_alignment": false,
+      "steps_nl": ["Zoek de optie voor thuiskomstverlichting in BimmerCode voor jouw auto. Maak eerst een back-up in de app."]
+    },
+    {
+      "id": "bmw_sport_displays", "name_nl": "Sportweergave in het instrumentenpaneel",
+      "what_nl": "Extra sportmeters in het display.",
+      "category": "rijden", "makes": ["bmw"], "models": ["g20"],
+      "reported_for": "G20 (bimmerbench, 'Easy')",
+      "confidence": "een_bron",
+      "confidence_nl": "Genoemd in een onafhankelijke optielijst (bimmerbench).",
+      "sources": ["https://bimmerbench.com/coding/g20/"],
+      "hardware_needed": "Geen extra hardware.",
+      "tool": "BimmerCode", "risk": "laag", "safety_relevant": false, "apply_mode": "tool", "requires_alignment": false,
+      "steps_nl": ["Zoek de sportweergaves in BimmerCode voor jouw auto. Maak eerst een back-up in de app."]
+    },
+    {
+      "id": "bmw_sport_expert", "name_nl": "Sportstand 'Expert' (expertmodus)",
+      "what_nl": "De sportstand van de auto op de 'Expert'-variant zetten via de expertmodus van BimmerCode.",
+      "category": "rijden", "makes": ["bmw"], "models": ["g20"],
+      "reported_for": "G20, bijlage op de G20-forum van Bimmerpost (jaar niet vermeld in het verslag)",
+      "confidence": "een_bron",
+      "confidence_nl": "Eén forumbijlage. De gebruiker meldt dat het laden van de BDC ongeveer 5 minuten duurt en dat er tijdelijk een parkeerlichtfout verscheen.",
+      "sources": ["https://g20.bimmerpost.com/forums/attachment.php?attachmentid=2360500&d=1594433704"],
+      "hardware_needed": "Een adapter die met de G20 werkt (sommige werken niet).",
+      "tool": "BimmerCode (Expert-modus)", "risk": "hoog", "safety_relevant": false, "apply_mode": "tool", "requires_alignment": false,
+      "steps_nl": ["BimmerCode > BDC_Body3 > Expert > 3221 PfFesMaster > FesSportWorldMode1: van SportDynamic naar SportExpert."],
+      "warnings_nl": ["Expertmodus is riskanter dan de gewone opties van de app: je wijzigt de waarde zelf."]
+    },
+    {
+      "id": "bmw_comfort_plus", "name_nl": "Comfort Plus-stand",
+      "what_nl": "Een extra comfortstand voor de rijmodus.",
+      "category": "rijden", "makes": ["bmw"], "models": ["g20"],
+      "reported_for": "G20, bijlage op de G20-forum van Bimmerpost",
+      "confidence": "een_bron",
+      "confidence_nl": "Eén forumbijlage (zelfde als hierboven). 'En andere' instellingen worden in het verslag niet opgesomd.",
+      "sources": ["https://g20.bimmerpost.com/forums/attachment.php?attachmentid=2360500&d=1594433704"],
+      "hardware_needed": "Een adapter die met de G20 werkt.",
+      "tool": "BimmerCode (Expert-modus)", "risk": "hoog", "safety_relevant": false, "apply_mode": "tool", "requires_alignment": false,
+      "steps_nl": ["Expert: ComfortWorldMode1 = ComfortPlus, en in HU_MGU de instelling FES_COMFORT_PLUS = Active (volgens de bijlage; verdere instellingen staan er ook)."],
+      "warnings_nl": ["Expertmodus is riskanter dan de gewone opties van de app."]
+    },
+    {
+      "id": "bmw_video_in_motion", "name_nl": "Video tijdens het rijden",
+      "what_nl": "Video afspelen op het scherm terwijl de auto rijdt.",
+      "category": "veiligheid", "makes": ["bmw"], "models": ["f30"],
+      "reported_for": "F30 (BimmerCode-pagina; hoofdeenheid HU_CIC, NBT of NBT_EVO)",
+      "confidence": "een_bron",
+      "confidence_nl": "Staat als optie op de site van BimmerCode zelf (met 'Use a backup to revert'). Dat is de maker van de app, niet BMW, en de pagina is niet door ons geopend (uit het onderzoeksverslag).",
+      "sources": ["https://bimmercode.app/vehicles/f30/"],
+      "hardware_needed": "Hoofdeenheid HU_CIC, NBT of NBT_EVO.",
+      "tool": "BimmerCode", "risk": "hoog", "safety_relevant": true, "apply_mode": "tool", "requires_alignment": false,
+      "safety_note_nl": "Video tijdens het rijden leidt de bestuurder af en is wettelijk beperkt. Bimmerbench laat zulke opties bewust weg.",
+      "steps_nl": ["Zoek in BimmerCode voor een F30 de optie voor video in beweging (module HU_CIC/NBT/NBT_EVO)."]
+    }
+  ]
+}

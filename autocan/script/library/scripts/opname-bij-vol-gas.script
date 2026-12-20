@@ -1,0 +1,11 @@
+# beschrijving: Neemt een halve minuut op zodra je het gaspedaal bijna helemaal indrukt. Handig om een volle trekker later terug te kijken.
+# categorie: opnames
+# moeilijkheid: makkelijk
+# let-op: Gebruik vol gas alleen waar en wanneer het verkeer het toelaat.
+# bron: Eigen keuze: 90 procent pedaal telt als vol gas; 30 seconden is genoeg voor één optrekbeweging.
+script "Opname bij vol gas"
+
+als gaspedaal > 90 gedurende 2s cooldown 5m
+  start opname "Vol gas"
+  wacht 30s
+  stop opname

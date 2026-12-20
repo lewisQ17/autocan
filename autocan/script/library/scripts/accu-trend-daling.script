@@ -1,0 +1,11 @@
+# beschrijving: Waarschuwt als de spanning tijdens het rijden in vijf minuten duidelijk zakt, ook al is ze nog niet laag.
+# categorie: accu
+# moeilijkheid: gemiddeld
+# let-op: Een slimme dynamo laadt bewust minder als de accu vol is; één meting zegt weinig.
+# bron: Eigen keuze: een daling van meer dan 0,5 volt in 5 minuten onder 13,5 volt.
+# bron: AutoCAN-kennisbank (kb/ranges.py): motor aan 13,5 tot 14,7 volt.
+script "Accu zakt tijdens het rijden"
+verouderd na 10s
+
+zolang toerental > 1000 en accu < 13.5 en verschil(accu, 5m) < -0.5 elke 10m gedurende 10s
+  melding waarschuwing "De spanning zakt: {afgerond(verschil(accu, 5m), 1)} V in 5 minuten, nu {afgerond(accu, 1)} V. Veel stroomverbruikers aan of een dynamo die achterblijft? Laat de accu en dynamo testen als dit blijft."

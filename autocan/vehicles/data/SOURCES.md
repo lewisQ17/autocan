@@ -1,0 +1,15 @@
+# Bundled data in autocan/vehicles/data
+
+| Folder | Source | Licence | What |
+|---|---|---|---|
+| `obdb/` | https://github.com/OBDb (647 repos with data, 240 empty repos listed only) | CC-BY-SA-4.0 (`obdb/LICENSE`, `obdb/NOTICE.md`) | signalsets per make/model/year: what a car can answer and how to decode it |
+| `opendbc/` | https://github.com/commaai/opendbc @ 27fa1c5d (58 `.dbc`) | MIT (`opendbc/LICENSE`) | CAN message databases (id fingerprint, names) |
+| `dtc/obdex_generic.json.gz` | https://github.com/foerbsnavi/OBDex @ 9ba1ffa0 | data CC0-1.0 (`dtc/LICENSE-OBDex-CC0`) | 9,533 generic codes: causes, symptoms, repair estimate (English; long descriptions dropped) |
+| `dtc/wal33d_fca.json.gz` | https://github.com/Wal33D/dtc-database @ 04c43d72, `data/source-data/{chrysler,dodge,jeep}_codes.txt` | MIT (`dtc/LICENSE-Wal33D-MIT`) | 336 manufacturer-specific Chrysler/Dodge/Jeep codes (English) |
+| `packs/voorbeeld-pack.json` | written for AutoCAN | - | an example car pack (format demonstration, untested) |
+
+Not bundled on purpose (docs/V3.md): danardi78 PIDs, forum PID lists, BACCAble, WiCAN profile data, Multiecuscan/AlfaOBD content. Users
+can import their own files (Torque CSV, Car Scanner CSV/.csp, OBDb JSON, AutoCAN packs).
+
+Rebuild: `python -I autocan/vehicles/tools/fetch_obdb.py <dir>` then `python -I autocan/vehicles/tools/build_data.py --obdb <dir> --opendbc <dir> --dtc <dir> --out autocan/vehicles/data`.
+Dutch DTC titles that kb/data/dtc_generic.json and kb/dtc_curated.py already have are never replaced (see autocan/kb/dtc_packs.py).

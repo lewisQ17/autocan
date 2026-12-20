@@ -1,0 +1,256 @@
+{
+ "schema": 2,
+ "group": "brand_ford",
+ "label": "Ford: algemene diagnose (openbare bronnen)",
+ "licence_nl": "Alleen nummers uit de openbare standaard ISO 14229. Niets gekopieerd uit OBDb (CC BY-SA 4.0).",
+ "items": [
+  {
+   "id": "ford_ecm_identificatie",
+   "kind": "service",
+   "category": "module",
+   "name_nl": "Motorcomputer herkennen (Ford)",
+   "what_nl": "AutoCAN leest uit de motorcomputer welk onderdeel- en softwarenummer erin zit.",
+   "explain_nl": "Dit leest alleen. Er wordt niets veranderd. De nummers komen uit de standaard voor autodiagnose (ISO 14229); niet elke module beantwoordt ze allemaal. Een nummer dat de module niet geeft, blijft 'onbekend'.",
+   "makes": [
+    "ford"
+   ],
+   "models": [],
+   "platform": "ford_uds",
+   "sim_only": false,
+   "module": {
+    "role": "ecm",
+    "names": [
+     "ECM",
+     "ENGINE"
+    ],
+    "tx_id": null,
+    "rx_id": null,
+    "extended": false,
+    "bus": 0
+   },
+   "critical": true,
+   "confidence": "onbevestigd",
+   "sources": [
+    "https://www.iso.org/standard/72439.html",
+    "https://udsoncan.readthedocs.io/en/latest/udsoncan/standard.html"
+   ],
+   "bron": "https://www.iso.org/standard/72439.html",
+   "security": {
+    "level": null,
+    "needs_key_file": false
+   },
+   "session": 1,
+   "preconditions": {
+    "speed_zero": true,
+    "engine": "maakt_niet_uit",
+    "battery_min_v": 12.0,
+    "wired": true,
+    "estop_off": true,
+    "extra_nl": []
+   },
+   "max_seconds": 30,
+   "params": [],
+   "steps": [
+    {
+     "id": "s1",
+     "type": "ask",
+     "text_nl": "De auto staat stil en het contact staat aan."
+    }
+   ],
+   "verify": [
+    {
+     "type": "read_did",
+     "did": "0xF187",
+     "expect": "",
+     "text_nl": "Onderdeelnummer"
+    },
+    {
+     "type": "read_did",
+     "did": "0xF189",
+     "expect": "",
+     "text_nl": "Softwareversie"
+    },
+    {
+     "type": "read_did",
+     "did": "0xF18A",
+     "expect": "",
+     "text_nl": "Leverancier"
+    },
+    {
+     "type": "read_did",
+     "did": "0xF191",
+     "expect": "",
+     "text_nl": "Hardwarenummer"
+    },
+    {
+     "type": "read_did",
+     "did": "0xF194",
+     "expect": "",
+     "text_nl": "Softwarenummer leverancier"
+    }
+   ],
+   "on_stop": [],
+   "target_board_nl": [],
+   "learn_hint_nl": null,
+   "status": "klaar",
+   "risk": "laag",
+   "warnings_nl": [
+    "Niet getest op een echte auto. Controleer of dit past bij jouw auto."
+   ]
+  },
+  {
+   "id": "ford_ecm_foutcodes",
+   "kind": "service",
+   "category": "module",
+   "name_nl": "Foutcodes motorcomputer controleren (Ford)",
+   "what_nl": "AutoCAN kijkt of de motorcomputer nog actieve foutcodes heeft.",
+   "explain_nl": "Dit leest alleen. Foutcodes worden niet gewist. De leesdienst komt uit de standaard voor autodiagnose (ISO 14229, dienst 0x19).",
+   "makes": [
+    "ford"
+   ],
+   "models": [],
+   "platform": "ford_uds",
+   "sim_only": false,
+   "module": {
+    "role": "ecm",
+    "names": [
+     "ECM",
+     "ENGINE"
+    ],
+    "tx_id": null,
+    "rx_id": null,
+    "extended": false,
+    "bus": 0
+   },
+   "critical": true,
+   "confidence": "onbevestigd",
+   "sources": [
+    "https://www.iso.org/standard/72439.html",
+    "https://udsoncan.readthedocs.io/en/latest/udsoncan/standard.html"
+   ],
+   "bron": "https://www.iso.org/standard/72439.html",
+   "security": {
+    "level": null,
+    "needs_key_file": false
+   },
+   "session": 1,
+   "preconditions": {
+    "speed_zero": true,
+    "engine": "maakt_niet_uit",
+    "battery_min_v": 12.0,
+    "wired": true,
+    "estop_off": true,
+    "extra_nl": []
+   },
+   "max_seconds": 30,
+   "params": [],
+   "steps": [
+    {
+     "id": "s1",
+     "type": "ask",
+     "text_nl": "De auto staat stil en het contact staat aan."
+    }
+   ],
+   "verify": [
+    {
+     "type": "dtc_absent",
+     "codes": [],
+     "text_nl": "Geen actieve foutcodes."
+    }
+   ],
+   "on_stop": [],
+   "target_board_nl": [],
+   "learn_hint_nl": null,
+   "status": "klaar",
+   "risk": "laag",
+   "warnings_nl": [
+    "Niet getest op een echte auto. Controleer of dit past bij jouw auto."
+   ]
+  },
+  {
+   "id": "ford_ipc_service_reset",
+   "kind": "service",
+   "category": "olie",
+   "name_nl": "Servicebeurt-teller terugzetten (Ford)",
+   "what_nl": "Zet de teller van de onderhoudsbeurt in het instrumentenpaneel terug.",
+   "explain_nl": "Voor dit merk is het routinenummer niet openbaar bekend, dus AutoCAN verzint er geen. Neem de functie eenmalig op met je eigen toestel via Leren. De dienst zelf (routine starten) is openbaar beschreven in ISO 14229.",
+   "makes": [
+    "ford"
+   ],
+   "models": [],
+   "platform": "ford_uds",
+   "sim_only": false,
+   "module": {
+    "role": "ipc",
+    "names": [
+     "IPC",
+     "CLUSTER"
+    ],
+    "tx_id": null,
+    "rx_id": null,
+    "extended": false,
+    "bus": 0
+   },
+   "critical": false,
+   "confidence": "onbevestigd",
+   "sources": [
+    "https://www.iso.org/standard/72439.html",
+    "https://github.com/OBDb"
+   ],
+   "bron": "https://www.iso.org/standard/72439.html",
+   "security": {
+    "level": null,
+    "needs_key_file": false
+   },
+   "session": 3,
+   "preconditions": {
+    "speed_zero": true,
+    "engine": "maakt_niet_uit",
+    "battery_min_v": 12.0,
+    "wired": true,
+    "estop_off": true,
+    "extra_nl": []
+   },
+   "max_seconds": 30,
+   "params": [],
+   "steps": [
+    {
+     "id": "s1",
+     "type": "ask",
+     "text_nl": "Weet je zeker dat de onderhoudsbeurt is gedaan?"
+    },
+    {
+     "id": "s2",
+     "type": "session",
+     "session": 3
+    },
+    {
+     "id": "s3",
+     "type": "routine",
+     "op": "start",
+     "rid": null,
+     "data": "",
+     "expect": null,
+     "timeout_s": 10,
+     "text_nl": "De teller van de onderhoudsbeurt wordt teruggezet."
+    }
+   ],
+   "verify": [
+    {
+     "type": "routine_result",
+     "rid": null,
+     "expect": null,
+     "text_nl": "De module meldt dat het gelukt is."
+    }
+   ],
+   "on_stop": [],
+   "target_board_nl": [],
+   "learn_hint_nl": "Neem deze functie een keer op met je eigen toestel via de meekijkkabel: Leren > Opnemen. Zonder opname blijven de nummers onbekend.",
+   "status": "leren_nodig",
+   "risk": "middel",
+   "warnings_nl": [
+    "Niet getest op een echte auto. Controleer of dit past bij jouw auto."
+   ]
+  }
+ ]
+}

@@ -1,0 +1,11 @@
+# beschrijving: Na anderhalf uur rijden een herinnering om te pauzeren, wat te drinken en kort de meters te bekijken.
+# categorie: rijstijl
+# moeilijkheid: makkelijk
+# let-op: Dit is een herinnering, geen vermoeidheidsmeting. Pauzeer ook eerder als je moe bent.
+# bron: Gangbaar rijadvies om bij een lange rit elke twee uur te pauzeren; er is geen wettelijke regel voor personenwagens. Anderhalf uur is een eigen, voorzichtiger keuze.
+# bron: De drempels in het script zijn eigen keuzes.
+script "Lange rit: pauze en controle"
+verouderd na 30s
+
+zolang looptijd_motor > 5400 elke 90m gedurende 5s
+  melding "Je rijdt al anderhalf uur. Pauzeer even: stap uit, rek je uit, drink wat. De koelvloeistof staat nu op {afgerond(koelvloeistof)} °C."

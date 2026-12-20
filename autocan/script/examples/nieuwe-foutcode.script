@@ -1,0 +1,6 @@
+# Meldt elke foutcode die er na de eerste uitlezing bijkomt, met een markering in de opname.
+script "Nieuwe foutcode melden"
+
+bij foutcode nieuw
+  melding waarschuwing "Nieuwe foutcode: {foutcode}"
+  markeer "Nieuwe foutcode {foutcode}"
