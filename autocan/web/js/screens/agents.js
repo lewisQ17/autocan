@@ -39,7 +39,7 @@ function LevelPicker({ level, onPick, busy }) {
       return html`<label key=${l.n} class="row top" style=${`cursor:pointer;gap:12px;padding:12px 14px;border-radius:var(--radius-s);border:1px solid ${on ? 'var(--accent)' : 'var(--line)'};background:${on ? 'var(--accent-soft)' : 'var(--glass)'}`}>
         <input type="radio" name="agent-level" checked=${on} disabled=${busy} onChange=${() => onPick(l)} style="width:18px;height:18px;margin-top:2px;accent-color:var(--accent);flex:none" />
         <span class="grow col" style="gap:2px">
-          <span class="row wrap" style="gap:2px 10px"><b>${l.name}</b><span class="tiny faint">${l.short}</span></span>
+          <span class="row wrap" style="gap:2px 10px"><b>${l.name}</b><span class="tiny muted">${l.short}</span></span>
           <span class="small muted">${l.can}</span>
         </span>
       </label>`;

@@ -19,6 +19,8 @@ export function CriticalCoding({ mod }) {
   const [target, setTarget] = useState(null);      // backup id to put back
   const loadBackups = () => api.get('/api/coding/backups').then((r) => setBackups((r.items || []).filter((b) => b.ecu && b.ecu.key === mod.key)), () => {});
   useEffect(() => { loadBackups(); }, [mod.key]);
+  // the backup of the write shown above has its own button there
+  const older = backups.filter((b) => !(done && done.kind === 'apply' && b.id === done.backup_id));
   const did = f.did.trim().replace(/^0x/i, '');
   const val = f.value.replace(/\s+/g, '');
   const valid = /^[0-9a-f]{4}$/i.test(did) && val.length > 0 && val.length % 2 === 0 && HEX.test(val);
@@ -46,7 +48,7 @@ export function CriticalCoding({ mod }) {
     ${done ? html`<div class="b-note ok" role="status"><p>${done.kind === 'apply' ? t('Geschreven en teruggelezen.') : t('Teruggezet en teruggelezen.')} ${done.verified ? t('De module geeft de verwachte waarde terug.') : t('AutoCAN kon het resultaat niet bevestigen.')}
       ${done.kind === 'apply' ? html` ${t('Back-up:')} <span class="m">${done.backup_id}</span>.` : null}</p></div>
       ${done.kind === 'apply' ? html`<div class="row v7-row"><button class="b-btn" disabled=${act.busy} onClick=${() => { setTarget(done.backup_id); setDlg('restore'); }}>${t('Terugzetten\u2026')}</button></div>` : null}` : null}
-    ${backups.length ? html`<${Sec} title=${t('Back-ups van deze module')} /><ul class="v7-backups">${backups.map((b) => html`<li key=${b.id}><span class="grow">${dateTime(b.created)} · DID <span class="m">${Number(b.did).toString(16).toUpperCase().padStart(4, '0')}</span>${b.reason ? ` · ${b.reason}` : ''}</span>
+    ${older.length ? html`<${Sec} title=${t('Back-ups van deze module')} /><ul class="v7-backups">${older.map((b) => html`<li key=${b.id}><span class="grow">${dateTime(b.created)} · DID <span class="m">${Number(b.did).toString(16).toUpperCase().padStart(4, '0')}</span>${b.reason ? ` · ${b.reason}` : ''}</span>
       <button class="b-btn" disabled=${act.busy} onClick=${() => { setTarget(b.id); setDlg('restore'); }}>${t('Terugzetten\u2026')}</button></li>`)}</ul>` : null}
     <${CriticalDialog} open=${!!dlg} module=${mod.name} busy=${act.busy} what_nl=${dlg === 'restore' ? t('Je zet de oude waarde terug.') : t('Je schrijft een nieuwe waarde.')}
       onCancel=${() => setDlg(null)} onConfirm=${go} />

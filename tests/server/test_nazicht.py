@@ -118,7 +118,7 @@ def test_dbc_unknown_multiplexer_value_keeps_the_plain_signals(home):
 # ---- macOS Bluetooth ----------------------------------------------------------------------------------------------------------------
 async def test_bluetooth_that_macos_forbids_gives_a_message_not_a_crash(monkeypatch):
     from autocan.core.transport import BleTransport
-    monkeypatch.setattr(discovery, "_mac_ble_ok", False)
+    monkeypatch.setattr(discovery, "mac_ble_allowed", lambda: False)   # as on a Mac that refuses, also when run on Linux
     notes = {}
     assert await discovery._scan_ble(0.1, notes) == [] and discovery.BLE_BLOCKED_NL in str(notes)
     with pytest.raises(AdapterError, match="Bluetooth"):

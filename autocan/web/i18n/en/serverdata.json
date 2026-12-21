@@ -3504,5 +3504,20 @@
  "{where}: zonder bron-adres is 'source_note_nl' verplicht": "{where}: without a source address, 'source_note_nl' is required",
  "{where}: {key} ontbreekt of is leeg": "{where}: {key} is missing or empty",
  "{which} van '{tname}'": "{which} of '{tname}'",
- "…[te diep genest]": "…[nested too deeply]"
+ "…[te diep genest]": "…[nested too deeply]",
+ "Koppelgrens (sim)": "Torque limit (sim)",
+ "Gaspedaal naar koppel (sim)": "Accelerator pedal to torque (sim)",
+ "Boostdoel (sim)": "Boost target (sim)",
+ "Basisontsteking (sim)": "Base ignition (sim)",
+ "Mengsel bij vol gas (sim)": "Mixture at full throttle (sim)",
+ "Toerentalbegrenzer (sim)": "Rev limiter (sim)",
+ "Snelheidsbegrenzer (sim)": "Speed limiter (sim)",
+ "Koelventilator start (sim)": "Cooling fan start (sim)",
+ "EGR-doel (sim)": "EGR target (sim)",
+ "Katalysator opwarmen (sim)": "Catalyst warm-up (sim)",
+ "Kilometerstand (sim)": "Mileage (sim)",
+ "Sleutelcode (sim)": "Key code (sim)",
+ "% van max": "% of max",
+ "° voor TDC": "° before TDC",
+ "Sim-stock, gelezen met AutoCAN": "Sim stock, read with AutoCAN"
 }

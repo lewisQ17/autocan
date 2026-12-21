@@ -165,6 +165,7 @@ def test_every_library_autocan_imports_is_declared_in_pyproject():
                 if m in sys.stdlib_module_names or m == "autocan" or m in developer_scripts:
                     continue
                 owners = {d.lower().replace("_", "-") for d in dists.get(m, [])} | ({"pywebview"} if m == "webview" else set())   # extra, often not installed
+                owners |= {"bleak"} if m == "CoreBluetooth" else set()    # macOS only: bleak itself installs it there
                 allowed = declared | desktop if p.relative_to(ROOT).parts[:2] == ("autocan", "desktop") else declared   # the window app is an extra
                 if not owners & allowed:
                     missing.setdefault(m, str(p.relative_to(ROOT)))

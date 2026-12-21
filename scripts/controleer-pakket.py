@@ -116,6 +116,7 @@ def main(argv=None) -> int:
     ap.add_argument("--keep", action="store_true", help="de tijdelijke map niet opruimen (om te kijken)")
     ap.add_argument("--python", default=sys.executable, help="de Python waarmee de testomgeving wordt gemaakt (3.11 of nieuwer)")
     args = ap.parse_args(argv)
+    os.environ.pop("PYTHONPATH", None)          # a developer's search path would load the source folder instead of the installed wheel
     tmp = Path(tempfile.mkdtemp(prefix="autocan-pakket-"))
     problems: list[str] = []
     proc = None

@@ -34,7 +34,7 @@ def test_new_screens_are_routes_and_in_the_tree():
 
 
 def test_every_new_ui_call_has_a_demo_route():
-    mock = _src("mock_v7.js") + _src("mock_v6.js")
+    mock = _src("mock_v7.js") + _src("mock_v6.js") + _src("mock_v2.js")  # v2 serves /coding/backups
     ui = "".join(_src("js", "screens", "v7", f) for f in ("odo.js", "tpms.js", "share.js", "owner.js", "critcoding.js"))
     for path in ("odocheck/run", "tpms/read", "share/export", "share/import", "critical/plan", "critical/apply", "critical/restore"):
         assert path.split("/")[0] in mock and path.split("/")[1] in mock, path
