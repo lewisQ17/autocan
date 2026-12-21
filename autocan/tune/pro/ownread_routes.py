@@ -24,6 +24,7 @@ def add_routes(app: web.Application, session: Any, mgr: Any) -> OwnRead:
     from ...server.app import body_json, ok, ui_token_ok
 
     svc = OwnRead(session, mgr)
+    mgr.ownread = svc          # manager.on_the_bus() also counts a running own-method read
     app[OWNREAD_KEY] = svc
 
     def is_human(r: web.Request) -> bool:

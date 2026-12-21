@@ -54,7 +54,12 @@ def test_gap_inside_pull_is_bridged_but_long_gap_splits():
 
 def test_pedal_below_threshold_is_not_wot():
     log = make_log("part")
-    log.cols["pedal"] = [80.0 if v == 100.0 else v for v in log.cols["pedal"]]
+    full = list(log.cols["pedal"])
+    log.cols["pedal"] = [60.0 if v == 100.0 else v for v in full]
+    assert detect_wot(log) == []
+    log.cols["pedal"] = [80.0 if v == 100.0 else v for v in full]      # some pedals top out near 80 %: the open throttle confirms it
+    assert len(detect_wot(log)) == 2
+    log.cols["throttle"] = log.cols["load"] = [50.0] * len(log)
     assert detect_wot(log) == []
 
 

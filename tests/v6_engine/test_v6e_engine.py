@@ -103,6 +103,18 @@ async def test_stop_runs_cleanup(tmp_path):
     assert await _cleanup_seen(s) and j["cleanup"]["done"]
 
 
+async def test_stop_while_waiting_for_the_write_lock_frees_the_engine(tmp_path):
+    s, _, _, e = build(tmp_path, [recipe()])
+    refresh = s._refresh_safety_signals
+    job = await start(e)
+    run = e._runs[job["id"]]
+    run.task.cancel()                       # stopped before the first step
+    await e._stop_run(run, "Stop.") if not run.task.done() else None
+    assert e.active() is None and e.job(job["id"])["state"] == "gestopt"
+    assert sent_to(s.adapter, ABS_TX).count("2f4a100301") == 0 and refresh is not None
+    assert (await run_to_end(e, await start(e)))["state"] == "gelukt"
+
+
 async def test_error_runs_cleanup(tmp_path):
     steps = [{"id": "s1", "type": "session", "session": 3},
              {"id": "s2", "type": "io", "did": "0x4A10", "_did": 0x4A10, "control": "short_term_adjust", "state": "01", "hold_s": 0},

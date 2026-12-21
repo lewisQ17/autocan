@@ -3,6 +3,7 @@ import { html, useState, useEffect, useCallback } from '../../lib.js';
 import * as API from '../../api.js';
 import { StatusMark } from '../../shell/marks.js';
 import { recipeBadge, hexId } from './model.js';
+import { localeTag } from '../../i18n-data.js';
 
 export { StatusMark };
 export const api = API;
@@ -52,7 +53,7 @@ export function addr(m) {
 export const fmtTime = (t) => {
   if (!Number.isFinite(t)) return '';
   const d = new Date(t * 1000);
-  return d.toLocaleTimeString('nl-BE', { hour: '2-digit', minute: '2-digit', second: '2-digit' });
+  return d.toLocaleTimeString(localeTag(), { hour: '2-digit', minute: '2-digit', second: '2-digit' });
 };
 
 export function go(hash) { const h = hash.startsWith('#') ? hash : `#${hash}`; if (location.hash !== h) location.hash = h; }

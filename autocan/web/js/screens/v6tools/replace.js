@@ -3,7 +3,7 @@ import { html, useState } from '../../lib.js';
 import { useProps } from '../../shell/props.js';
 import { t } from '../../i18n.js';
 import { StatusMark } from '../../shell/marks.js';
-import { api, useGet, Sec, PageHead, Err, useAction, refreshTree } from './common.js';
+import { api, useGet, Sec, PageHead, Err, useAction, refreshTree, rowProps } from './common.js';
 
 const steps = () => [t('Oude module vastleggen'), t('Module wisselen'), t('Nieuwe module lezen'), t('Verschil bekijken'), t('Toepassen')];
 
@@ -33,14 +33,14 @@ export function ReplaceScreen({ go }) {
   });
   const doPlan = () => act.run(async () => setPlan(await api.post(`/api/v6/replace/${encodeURIComponent(key)}/plan`, { snapshot_id: snap.snapshot_id })));
   const apply = () => act.run(async () => { setDone(await api.post(`/api/v6/replace/plans/${plan.plan_id}/apply`, {})); refreshTree(); });
-  const undo = () => act.run(async () => { await api.post(`/api/v6/replace/plans/${plan.plan_id}/undo`, {}); setDone(null); refreshTree(); });
+  const undo = () => act.run(async () => { const r = await api.post(`/api/v6/replace/plans/${plan.plan_id}/undo`, {}); setDone(r.undone ? null : { ...r, applied: false }); refreshTree(); });
 
   return html`<div class="b-scroll v6t">
     <${PageHead} title=${t('Module vervangen')} sub=${t('Leg de instellingen van de oude module vast en zet ze over op de nieuwe, stap voor stap.')} />
     <ol class="b-steps">${steps().map((s, i) => html`<li class=${i < step ? 'ok' : i === step ? 'loopt' : 'wacht'}>${s}</li>`)}</ol>
     <${Err} e=${act.err || cands.err} />
     ${step === 0 && html`<div>
-      <table class="b-t"><tbody>${items.map((c) => html`<tr key=${c.key} class=${c.key === key ? 'on' : ''} onClick=${() => c.offered && setKey(c.key)}>
+      <table class="b-t"><tbody>${items.map((c) => html`<tr key=${c.key} class=${c.key === key ? 'on' : ''} ...${c.offered ? rowProps(() => setKey(c.key)) : {}}>
         <td><${StatusMark} kind=${c.offered ? 'ok' : 'lock'} label=${c.offered ? t('kan') : t('niet mogelijk')} /> ${c.name}</td><td class="d">${c.role || '?'}</td>
         <td class="d">${c.reason_nl || t('variantcodering kopiëren')}</td></tr>`)}</tbody></table>
       ${cur && html`<div class="b-ff"><label class="b-field">${t('Codeblokken (DID, leeg = laatst gelezen blok)')} <input value=${dids} onInput=${(e) => setDids(e.target.value)} placeholder=${t('bijv. 0x2023')} /></label>
@@ -55,6 +55,8 @@ export function ReplaceScreen({ go }) {
       ${plan.refused_nl.length > 0 && html`<div class="b-note warn"><ul>${plan.refused_nl.map((r) => html`<li>${r}</li>`)}</ul></div>`}
       ${plan.recipes.length > 0 && html`<div><${Sec} title=${t('Recepten voor deze module')} /><ul>${plan.recipes.map((r) => html`<li key=${r}><a href=${`#service?recipe=${r}&ecu=${encodeURIComponent(key)}`}>${r}</a></li>`)}</ul></div>`}
       <button class="b-btn pri" disabled=${act.busy || plan.coding_changes.length === 0} onClick=${apply}>${t('Toepassen (met back-up)')}</button></div>`}
-    ${step === 4 && html`<div class="b-note ok">${done.text_nl}<br /><button class="b-btn" disabled=${act.busy} onClick=${undo}>${t('Ongedaan maken')}</button></div>`}
+    ${step === 4 && html`<div class=${`b-note ${done.applied ? 'ok' : 'err'}`} role="status"><p>${done.text_nl}</p>
+      ${done.applied || (done.backups || done.results || []).length ? html`<button class="b-btn" disabled=${act.busy} onClick=${undo}>${t('Ongedaan maken')}</button>` : null}
+      ${done.applied ? null : html` <button class="b-btn" onClick=${() => { setDone(null); setPlan(null); }}>${t('Opnieuw vergelijken')}</button>`}</div>`}
   </div>`;
 }

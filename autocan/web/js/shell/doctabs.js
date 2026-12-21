@@ -24,10 +24,10 @@ export function DocTabs({ go, onEmpty }) {
     if (j != null) { e.preventDefault(); tabs[j].focus(); go(docs[j].hash); }
   };
   return html`<div class="b-doc" role="tablist" aria-label=${t('Open schermen')} ref=${box}>
-    ${docs.map((d, i) => html`<div key=${d.id} class=${`b-dt${d.id === active ? ' on' : ''}`}>
+    ${docs.map((d, i) => html`<div key=${d.id} role="presentation" class=${`b-dt${d.id === active ? ' on' : ''}`}>
       <button role="tab" id=${`doc-${i}`} aria-selected=${d.id === active ? 'true' : 'false'} aria-controls="b-workspace" tabindex=${d.id === active ? 0 : -1}
-        onClick=${() => go(d.hash)} onKeyDown=${(e) => onKey(e, i)} title=${t(d.title)}>${t(d.title)}</button>
-      <button class="x" onClick=${() => close(d.id)} aria-label=${t('{titel} sluiten', { titel: t(d.title) })} tabindex="-1">×</button>
+        onClick=${() => go(d.hash)} onKeyDown=${(e) => onKey(e, i)} aria-keyshortcuts="Delete" title=${t(d.title)}>${t(d.title)}</button>
+      <span class="x" aria-hidden="true" title=${t('{titel} sluiten', { titel: t(d.title) })} onClick=${() => close(d.id)}>×</span>
     </div>`)}
   </div>`;
 }

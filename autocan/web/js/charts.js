@@ -3,6 +3,7 @@ import { html, useEffect, useRef } from './lib.js';
 import uPlot from '../vendor/uPlot.esm.js';
 import { autoNum, num, DASH } from './format.js';
 import { t } from './i18n.js';
+import { localeTag } from './i18n-data.js';
 
 const CX = 60, CY = 58, R = 46, A0 = 150, SWEEP = 240;
 const pt = (deg, r = R) => {
@@ -87,7 +88,7 @@ function tickLabels(vals) {
 }
 function clockLabel(t) {
   const d = new Date(t * 1000);
-  return d.toLocaleTimeString('nl-BE', { minute: '2-digit', second: '2-digit' });
+  return d.toLocaleTimeString(localeTag(), { minute: '2-digit', second: '2-digit' });
 }
 
 /** One uPlot panel: one y-axis, one unit. x0/x1 come in through a ref so new data does not rebuild the plot. */

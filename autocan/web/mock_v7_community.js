@@ -18,13 +18,13 @@ export function install(ctx) {
   return async (method, p, seg, body = {}) => {
     if (seg[0] !== 'v7' || seg[1] !== 'community') return undefined;
     const b = body || {};
-    if (seg[2] === 'info') return { community_updates: optin, app_version: '3.9.1', os: 'Demo OS', repo: 'lewisQ17/autocan', issue_base: 'https://github.com/lewisQ17/autocan/issues/new' };
+    if (seg[2] === 'info') return { community_updates: optin, app_version: '0.7.1', os: 'Demo OS', repo: 'lewisQ17/autocan', issue_base: 'https://github.com/lewisQ17/autocan/issues/new' };
     if (seg[2] === 'settings' && method === 'PUT') { optin = b.community_updates === true; return { community_updates: optin }; }
     if (seg[2] === 'report' && method === 'POST') {
       const counts = {};
       const car = [b.make, b.model, b.year, b.engine].map((x) => strip(String(x || ''), counts)).filter(Boolean).join(' ');
       const lines = ['## AutoCAN test report', '', `**Vehicle:** ${car || '-'}`, `**Adapter:** ${strip(`${b.adapter_type || ''} ${b.adapter || ''}`.trim(), counts) || '-'}`,
-        '**AutoCAN:** 3.9.1  |  **OS:** Demo OS', `**Recipe:** ${strip(String(b.recipe || ''), counts) || '-'}`, `**Result:** ${RES[b.result] || '-'}${b.nrc ? `  |  **NRC:** ${strip(String(b.nrc), counts)}` : ''}`];
+        '**AutoCAN:** 0.7.1  |  **OS:** Demo OS', `**Recipe:** ${strip(String(b.recipe || ''), counts) || '-'}`, `**Result:** ${RES[b.result] || '-'}${b.nrc ? `  |  **NRC:** ${strip(String(b.nrc), counts)}` : ''}`];
       const mods = Array.isArray(b.modules) ? b.modules : [];
       if (mods.length) {
         lines.push('', '### Modules');

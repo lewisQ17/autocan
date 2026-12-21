@@ -8,6 +8,7 @@ import { durText } from '../../format.js';
 import { T, list, LoadError, toast, errText, when } from './common.js';
 import { signalName, mappingOverride } from './pure.js';
 import { t } from '../../i18n.js';
+import { decSep } from '../../i18n-data.js';
 
 const colName = (c) => (c ? (signalName(c) !== c ? signalName(c) : c) : 'weggelaten');
 
@@ -82,7 +83,7 @@ function CompareCard({ refreshKey }) {
   const bins = list(res, 'bins');
   const cols = [...new Set(bins.map((x) => x.column))];
   const rows = bins.filter((x) => x.column === col).sort((x, y) => x.rpm - y.rpm);
-  const f = (v) => (v == null ? '—' : String(Math.round(v * 100) / 100).replace('.', ','));
+  const f = (v) => (v == null ? '—' : String(Math.round(v * 100) / 100).replace('.', decSep()));
   const sign = (v) => (v == null ? '—' : `${v > 0 ? '+' : ''}${f(v)}`);
   return html`<${Card} title=${t('Twee logs naast elkaar')} icon="layers" sub=${t('Per toerentalvak van 500 tpm, alleen tijdens volgas')} id="tn-ai-compare">
     <div class="stack" data-tune-compare>

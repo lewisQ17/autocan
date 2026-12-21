@@ -9,10 +9,11 @@ import { dateTime } from '../../../format.js';
 
 import { PRO_SIGNALS } from '../../../names.js';
 import { t } from '../../../i18n.js';
+import { decSep } from '../../../i18n-data.js';
 const { LEVEL, KIND, NOT_TESTED } = PRO_SIGNALS;
 const P = '/api/tune/pro/discover';
 const val = (e) => e.currentTarget.value;
-const f2 = (v) => (v == null ? '—' : String(Math.round(v * 100) / 100).replace('.', ','));
+const f2 = (v) => (v == null ? '—' : String(Math.round(v * 100) / 100).replace('.', decSep()));
 const run = async (fn, ok) => { try { await fn(); if (ok) toast('ok', ok); return true; } catch (e) { toast('error', errText(e)); return false; } };
 const useData = (path) => {
   const [s, set] = useState({ data: null, error: null, tick: 0 });
@@ -92,7 +93,7 @@ export function DiscoverScreen() {
         <${Field} label=${t('Module')}>${(status.modules || []).length
           ? html`<select class="inp" data-discover-module value=${f.ecu} onChange=${(e) => setF({ ...f, ecu: val(e) })}><option value="">${t('Kies een module uit de scan')}</option>
               ${status.modules.map((m) => html`<option key=${m.key} value=${m.key}>${m.name} (${m.key})${m.critical ? ' · motor/veiligheid: alleen jij' : ''}</option>`)}</select>`
-          : html`<span class="small muted" data-discover-noscan>Nog geen modules: doe eerst een scan (Auto > ${t('Scannen).')}</span>`}<//>
+          : html`<span class="small muted" data-discover-noscan>${t('Nog geen modules: doe eerst een scan (Auto > Scannen).')}</span>`}<//>
         <${Field} label=${t('DID\'s (hex, gescheiden door spatie)')} cls="grow"><input class="inp" type="text" value=${f.dids} onInput=${(e) => setF({ ...f, dids: val(e) })} placeholder="1A2B 1A2C" /><//>
         <${Field} label=${t('Per DID (Hz)')}><input class="inp num" type="text" inputmode="decimal" value=${f.hz} onInput=${(e) => setF({ ...f, hz: val(e) })} style="width:5rem" /><//>
       </div>

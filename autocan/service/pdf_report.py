@@ -8,6 +8,7 @@ import time
 from datetime import datetime
 from typing import Any
 
+from ..i18n import tr_text
 from .report import NOT_TESTED_NL, mask_vin
 
 PAGE_W, PAGE_H, MARGIN = 595.28, 841.89, 50.0
@@ -21,7 +22,7 @@ _W = [278, 278, 355, 556, 556, 889, 667, 191, 333, 333, 389, 584, 278, 333, 278,
 
 def _clean(s: Any) -> str:
     """Make text safe for WinAnsi: unknown characters become '?'. Control characters become spaces."""
-    t = "" if s is None else str(s)
+    t = "" if s is None else tr_text(str(s))
     out = []
     for ch in t:
         if ch in "\n\r\t":

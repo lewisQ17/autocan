@@ -1,8 +1,9 @@
 // The status bar, as data (pure, tested in node). Only what the server says: a missing field becomes 'onbekend', never a made-up number.
 import { t } from '../i18n.js';
+import { decSep } from '../i18n-data.js';
 // statusSegments(status from GET /api/v6/status | null, appState | null) -> [{id, label, value, mark}]
 
-const nl = (v, d = 1) => Number(v).toFixed(d).replace('.', ',');
+const nl = (v, d = 1) => Number(v).toFixed(d).replace('.', decSep());
 const isNum = (v) => typeof v === 'number' && Number.isFinite(v);
 
 /** VIN for a screen: brand code and the last six characters, the rest hidden (ZAR********123456 -> ZAR********23456 style). */

@@ -1010,6 +1010,11 @@ class Elm327Adapter(Adapter):
                 await self._switch_id_width(ext)
             if len(payload) > 7 and not self._is_stn:
                 raise Unsupported(_t("Deze ELM327 kan geen verzoek langer dan 7 bytes sturen."))
+            if len(payload) > 7 and not self._cache.get("tx_seg"):
+                # An STN chip only builds ISO-TP first/consecutive frames after this command; it is off after a reset.
+                if await self._at("STCSEGT1", optional=True) is None:
+                    raise Unsupported(_t("Deze adapter kan geen verzoek langer dan 7 bytes sturen."))
+                self._cache["tx_seg"] = True
             functional = req.tx_id is None
             tx = (OBD_FUNCTIONAL_29 if ext else OBD_FUNCTIONAL_11) if functional else int(req.tx_id)  # type: ignore[arg-type]
             rx = None if functional else (req.rx_id if req.rx_id is not None else physical_response_id(tx, ext))
@@ -1322,6 +1327,11 @@ class Elm327Adapter(Adapter):
             await self._at("ATCSM0", optional=True)       # acknowledge frames (active monitor)
             self._cache["csm"] = 0
         self._mon_hw_filter = False
+        # A request to one module leaves its receive filter (ATCRA) in the adapter: the monitor would then show only that
+        # module, i.e. nothing. Clear it every time; the next diagnostic request sets its own filter again.
+        if await self._at("ATCRA", optional=True) is None:
+            await self._at("ATCM" + ("00000000" if self._proto_ext() else "000"), optional=True)
+        self._cache.pop("cra", None)
         if filters:
             await self._set_hw_filter(filters)
         cmd = "STMA" if self._is_stn and self._stma_ok else "ATMA"

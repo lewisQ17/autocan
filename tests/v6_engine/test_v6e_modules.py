@@ -91,6 +91,22 @@ async def test_clear_human_stationary_sgw(tmp_path):
     assert (abs_ecu.tx, b"\x14\xff\xff\xff") in s.adapter.sent
 
 
+async def test_clear_checks_again_right_before_sending(tmp_path):
+    s, abs_ecu, _ = make(tmp_path / "h")
+    ms = wire(s)
+    s.facts(speed=0)
+    count = ms._count
+
+    async def estop_meanwhile(e):
+        s.guard._estop = True
+        return await count(e)
+
+    ms._count = estop_meanwhile
+    with pytest.raises(Blocked):
+        await ms.clear_dtcs(f"{ABS_TX:X}", human=True)
+    assert (abs_ecu.tx, b"\x14\xff\xff\xff") not in s.adapter.sent
+
+
 async def test_read_dids_limits(tmp_path):
     s, abs_ecu, _ = make(tmp_path / "h")
     ms = wire(s)

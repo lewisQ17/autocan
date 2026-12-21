@@ -30,6 +30,8 @@ AutoCAN reads what your car reports itself (fault codes, battery voltage, live v
 
 Keep the black window open as long as you use AutoCAN. Close the window to stop. If you double-click the start file again while AutoCAN is already running, it simply opens the browser.
 
+Starting from source builds one small part on your own computer. That needs build tools: on Windows *Visual Studio Build Tools* (workload "Desktop development with C++") and [Rust](https://rustup.rs), on a Mac `xcode-select --install` and Rust. If you would rather not, use the ready-made program below.
+
 ## Connecting your car
 
 On the first screen (*Home*) there is a card **New here? This is how you start** with drawings. In short:
@@ -45,13 +47,10 @@ On the first screen (*Home*) there is a card **New here? This is how you start**
 
 ## As a program in its own window (without a browser)
 
-Besides the start files, you can also get AutoCAN as an ordinary program: its own window, no browser needed. It is the same AutoCAN, with the same safety rules. The program does have to be built first (this does not happen on your own Mac).
+Besides the start files, you can also get AutoCAN as an ordinary program: its own window, no browser needed. It is the same AutoCAN, with the same safety rules.
 
-> **Honest up front.** The program is written and its logic has been tested, but it has not really been built or opened on a Mac or Windows PC yet.
-> The first build is done with GitHub (below). Please report it if something goes wrong.
-
-1. **Building.** On GitHub, open the *Actions* tab, choose *Programma bouwen* (Build program) and press *Run workflow*. After a few minutes a file for Mac (`AutoCAN.dmg`) and one for Windows (`AutoCAN-windows.zip`, and `AutoCAN-Setup.exe` if the installer builder was available) appear under *Artifacts*. The build tests itself: the program starts without a window, requests the start page and stops again.
-2. **Mac.** Open `AutoCAN.dmg` and drag AutoCAN to Programs. The first time: right-click AutoCAN, choose *Open* and then *Open* again (the program is not signed).
+1. **Download.** Pick your file on **[GitHub Releases](https://github.com/lewisQ17/autocan/releases/latest)**: the `.dmg` for your Mac (Apple Silicon or Intel), or the zip or installer for Windows. The build tests itself (the program starts and stops again), but nobody has used it with a real car yet. Please report it if something goes wrong.
+2. **Mac.** Open `AutoCAN.dmg` and drag AutoCAN to Applications. The first time: right-click AutoCAN, choose *Open* and then *Open* again (the program is not signed). If your Mac does not offer that: *System Settings > Privacy & Security > Open Anyway*.
 3. **Windows.** Unzip the zip file and double-click `AutoCAN.exe` (or run `AutoCAN-Setup.exe`). If Windows shows *Windows heeft uw pc beschermd* (Windows protected your PC), click *Meer info* (More info) and then *Toch uitvoeren* (Run anyway).
 4. **Using it.** The window opens by itself. If you close the window, AutoCAN stops and your OBD plug is released properly. If you start AutoCAN a second time while it is already running, it says that it is already running (only one AutoCAN at a time can use the plug).
 

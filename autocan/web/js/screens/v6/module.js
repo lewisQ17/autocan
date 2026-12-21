@@ -35,14 +35,14 @@ export function ModuleScreen() {
   const setTab = (id) => (NAV.setHashParam ? NAV.setHashParam('tab', id) : go(`module?key=${enc(key)}&tab=${id}`));
   return html`<section class="v6 v6-module">
     <${PageHead} title=${mod ? mod.name : key} sub=${t('Wat deze module is, haar foutcodes, live waarden en wat je ermee kunt doen.')} />
-    <${Sec} right=${mod && mod.critical ? html`<span>${t('Rijkritisch: alleen lezen, behalve gekeurde recepten')}</span>` : null}>
+    <${Sec} right=${mod && mod.critical ? html`<span>${t('Rijkritisch: schrijven vraagt een extra bevestiging')}</span>` : null}>
       ${mod ? html`<span><${StatusMark} kind=${mod.status} label=${tm(MODULE_STATUS_NL, mod.status, t('Onbekend'))} size=${12} /> ${mod.short}</span><span class="mono">${addr(mod)}</span>` : null}
     </${Sec}>
     <div class="b-tabs v6-modtabs" role="tablist" aria-label=${t('Onderdelen van de module')}>
       ${tabs.map((tb) => html`<button key=${tb.id} role="tab" aria-selected=${tb.id === tab} onClick=${() => setTab(tb.id)}>${t(tb.label)}</button>`)}
     </div>
     <${ErrorLine} err=${res.err} />
-    ${mod ? html`<div class="v6-tabbody" role="tabpanel"><${Tab} mod=${mod} reload=${res.reload} /></div>`
+    ${mod ? html`<div class="v6-tabbody" role="tabpanel"><${Tab} key=${mod.key} mod=${mod} reload=${res.reload} /></div>`
       : (res.loading ? html`<div class="b-empty">${t('Module laden…')}</div>` : null)}
   </section>`;
 }

@@ -308,6 +308,8 @@ class ServiceEngine:
         refresh = getattr(self.s, "_refresh_safety_signals", None)
         if refresh is not None:
             await refresh()
+            if self._active is not None or lock.locked():          # someone else started while we were measuring
+                raise Blocked(_t("AutoCAN schrijft al iets naar de auto (codering of een andere functie). Wacht tot dat klaar is."))
         key_fn, key_why = self._load_key(recipe)
         onb_ok = confirm.get("onbevestigd_ok") is True
         crit_ok = _names_module(confirm.get("critical_module"), ecu)
@@ -423,6 +425,12 @@ class ServiceEngine:
         if not run.cleaning:
             task.cancel()
         await asyncio.wait({task}, timeout=30)
+        if task.done() and self._active is run:          # stopped before the first step: _run never reached its own cleanup
+            job = run.job
+            job["state"], job["stop_reason_nl"], job["ended"] = "gestopt", run.stop_reason or "Gestopt.", self._clock()
+            job["cleanup"] = {"done": True, "detail_nl": "Er was nog niets gestuurd."}
+            self._active = None
+            self._finish(run)
 
     async def stop_all(self, reason_nl: str) -> None:
         run = self._active

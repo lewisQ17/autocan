@@ -222,13 +222,16 @@ def average_runs(a: dict, b: dict) -> dict:
 
 # ---------------------------------------------------------------- coast-down fit
 def fit_road_load(samples: list[tuple], weight_kg: float, rot: float = 0.04, extra_kg: float = 0.0) -> dict:
-    """Fit m_eff * a = -(F0 + F2 v^2) over coasting samples (pedal <= 2 % or unknown with deceleration, 20-160 km/h).
+    """Fit m_eff * a = -(F0 + F2 v^2) over coasting samples (pedal released or unknown with deceleration, 20-160 km/h).
     F0 = Crr * m * g, F2 = 0.5 * rho * CdA. Valid for coasting in NEUTRAL: engine braking in gear inflates F0 (then it is an upper
     bound). Returns crr, cda_m2 or raises BadRequest."""
     s = sorted(((t, v, r, p) for t, v, r, p in samples if v is not None), key=lambda x: x[0])
     acc = xd._accels(s)
+    # Many pedals do not read 0 when released (PID 0x49 commonly rests near 15 %): take the lowest value as released, if it is plausible.
+    rest = min((x[3] for x in s if x[3] is not None), default=0.0)
+    released = (rest if rest <= 25.0 else 0.0) + 2.0
     pts = [(s[i][1] / 3.6, acc[i]) for i in range(len(s))
-           if acc[i] is not None and acc[i] < -0.05 and 20 <= s[i][1] <= 160 and (s[i][3] is None or s[i][3] <= 2.0)]
+           if acc[i] is not None and acc[i] < -0.05 and 20 <= s[i][1] <= 160 and (s[i][3] is None or s[i][3] <= released)]
     if len(pts) < 10 or (max(p[0] for p in pts) - min(p[0] for p in pts)) * 3.6 < 30:
         raise BadRequest(_t("Te weinig uitrolmetingen: rol in neutraal uit van minstens 30 km/u verschil (bv. 120 naar 60), vlakke weg."))
     m = weight_kg + extra_kg

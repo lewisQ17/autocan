@@ -5,13 +5,14 @@ import { Card, Btn, AsyncBtn, Status, Empty, ErrorNote, Field, Dialog, useConfir
 import { num, DASH } from '../format.js';
 import { listOf } from './export.js';
 import { t } from '../i18n.js';
+import { localeTag } from '../i18n-data.js';
 
 const dateOnly = (v) => {
   if (!v) return null;
   const d = typeof v === 'number' ? new Date(v * 1000) : new Date(v);
   return Number.isNaN(d.getTime()) ? null : d;
 };
-const dateNl = (v) => { const d = dateOnly(v); return d ? d.toLocaleDateString('nl-BE', { day: 'numeric', month: 'short', year: 'numeric' }) : DASH; };
+const dateNl = (v) => { const d = dateOnly(v); return d ? d.toLocaleDateString(localeTag(), { day: 'numeric', month: 'short', year: 'numeric' }) : DASH; };
 const numOrNull = (s) => { const n = Number(String(s).replace(',', '.')); return s === '' || s == null || !Number.isFinite(n) ? null : n; };
 
 /** Reminder state from what is actually known: no km or no date means that half simply does not count. */

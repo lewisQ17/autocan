@@ -9,6 +9,7 @@ import { SgwCard } from '../sgw.js';
 import { useExpert } from '../widgets.js';
 import { StartGuide } from './start.js';
 import { t } from '../i18n.js';
+import { localeTag } from '../i18n-data.js';
 
 const discoverStore = createStore({ result: null, loading: false, error: null, ble: null, at: 0 }, 'discover');
 export const connAttempt = createStore({ pending: null, error: null }, 'connAttempt');
@@ -398,7 +399,7 @@ export function ConnectScreen({ go }) {
   return html`<div class="page p-form">
     <div class="ph"><div><h1>${t('Verbinden')}</h1><p>${expert ? t('Kies je OBD-adapter. Kabel, Bluetooth, BLE, WiFi en ruwe CAN-adapters werken allemaal.') : t('Koppel AutoCAN aan je auto met een adapter in de diagnosepoort.')}</p></div></div>
     <${ConnectionCard} go=${go} />
-    <${Card} title=${t('Gevonden adapters')} icon="search" sub=${disc.at ? t('Gezocht om {toLocaleTimeString}', { toLocaleTimeString: new Date(disc.at).toLocaleTimeString('nl-BE', { hour: '2-digit', minute: '2-digit' }) }) : null}
+    <${Card} title=${t('Gevonden adapters')} icon="search" sub=${disc.at ? t('Gezocht om {toLocaleTimeString}', { toLocaleTimeString: new Date(disc.at).toLocaleTimeString(localeTag(), { hour: '2-digit', minute: '2-digit' }) }) : null}
       actions=${!nothingFound && html`<${Btn} sm icon="refresh" busy=${disc.loading} onClick=${() => runDiscover(ble)}>${disc.loading ? (disc.ble && expert ? t('Zoeken (BLE 5 s)…') : t('Zoeken…')) : t('Zoek opnieuw')}<//>`}>
       <div class="col" style="gap:14px">
         ${disc.error && html`<${ErrorNote} title=${t('Zoeken lukte niet')} error=${disc.error} onRetry=${() => runDiscover(ble)} />`}

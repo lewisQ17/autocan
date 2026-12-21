@@ -57,6 +57,18 @@ def job(tmp_path, plugin):
                        checksum=OkChecksum(), adapter_kind="gvret", wired=True)
 
 
+async def test_a_bug_in_the_owner_plugin_ends_the_job(tmp_path):
+    class Buggy(WithKey):
+        async def write(self, uds, image, progress):
+            progress("overdracht", 0.5, "bezig")
+            raise ValueError("SLEUTEL-GEHEIM")
+
+    j = job(tmp_path, Buggy())
+    j.preflight = lambda *a, **k: []
+    st = await j.run(b"\x00" * SIZE, battery_v=13.0, charger_confirmed=True, typed_serial="SER123", backup_id="b1", human=True)
+    assert st["state"] == "mislukt" and "ValueError" in str(st) and "GEHEIM" not in str(st) and j.recovery
+
+
 async def test_no_plugin_says_key_or_signature_needs_own_plugin(tmp_path):
     r = await job(tmp_path, None).dry_run(b"\x00" * SIZE)
     assert not r["ok"]

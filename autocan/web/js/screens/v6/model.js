@@ -1,5 +1,5 @@
 // Pure logic of the v6 pro screens (docs/V6.md §7). Only imports the pure i18n.js, no DOM: tested in node (tests/v6_screens).
-import { t } from '../../i18n.js';
+import { t, tc } from '../../i18n.js';
 
 /** Label from a Dutch map (CATEGORY_NL ...) translated at call time; `fb` is returned as is when the key is unknown. */
 export const tm = (map, key, fb) => (map && map[key] != null ? t(map[key]) : fb);
@@ -150,7 +150,7 @@ export function recipeBadge(r) {
   if (r.source === 'eigen' || r.confidence === 'eigen') return { kind: 'eigen', mark: r.tested_by_owner ? 'ok' : 'warn', text_nl: r.tested_by_owner ? t('Eigen recept') : t('Eigen recept, nog niet getest') };
   if (r.status === 'leren_nodig') return { kind: 'leren_nodig', mark: 'unknown', text_nl: t('Leren nodig') };
   if (r.confidence === 'onbevestigd') return { kind: 'onbevestigd', mark: 'warn', text_nl: t('Onbevestigd') };
-  if (r.status === 'klaar') return { kind: 'klaar', mark: 'ok', text_nl: t('Klaar') };
+  if (r.status === 'klaar') return { kind: 'klaar', mark: 'ok', text_nl: tc('recept', 'Klaar') };
   return { kind: 'unknown', mark: 'unknown', text_nl: t('Onbekend') };
 }
 

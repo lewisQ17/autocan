@@ -1,6 +1,6 @@
 // Topologie (wiTECH-stijl): buses as lines, the gateway in the middle, every module a box with its status shape. Click = select
 // (properties pane), double-click or Enter = open the module. A dense table shows the same data.
-import { html, useState, useEffect } from '../../lib.js';
+import { html, useState, useEffect, useRef } from '../../lib.js';
 import { useStore } from '../../store.js';
 import { useProps } from '../../shell/props.js';
 import { t } from '../../i18n.js';
@@ -93,8 +93,18 @@ function NetMap({ data, sel, onSel, onOpen }) {
   const gw = L.gateway.key ? byKey.get(L.gateway.key) : null;
   const gwState = (data.gateway && data.gateway.state) || null;
   const key = (m) => (ev) => { if (ev.key === 'Enter') { ev.preventDefault(); onOpen(m); } else if (ev.key === ' ') { ev.preventDefault(); onSel(m.key); } };
-  return html`<div class="b-scroll v6-map-wrap">
-    <div class="v6-map" style=${`width:${L.width}px;height:${L.height}px`} role="group" aria-label=${t('Netwerkkaart')}>
+  // The whole map fits the pane when it can; below 72 % the names get too small to read, so then it scrolls.
+  const wrap = useRef(null);
+  const [fit, setFit] = useState(1);
+  useEffect(() => {
+    if (!wrap.current || typeof ResizeObserver === 'undefined') return undefined;
+    let raf = 0;         // after the frame: resizing inside the callback would make the observer fire on itself
+    const ro = new ResizeObserver(([e]) => { const w = e.contentRect.width; cancelAnimationFrame(raf); raf = requestAnimationFrame(() => setFit(Math.max(0.72, Math.min(1, w / L.width)))); });
+    ro.observe(wrap.current);
+    return () => { cancelAnimationFrame(raf); ro.disconnect(); };
+  }, [L.width]);
+  return html`<div class="b-scroll v6-map-wrap" ref=${wrap}>
+    <div class="v6-map" style=${`width:${L.width}px;height:${L.height}px;zoom:${fit.toFixed(3)}`} role="group" aria-label=${t('Netwerkkaart')}>
       <svg class="v6-map-lines" width=${L.width} height=${L.height} aria-hidden="true">
         ${L.buses.map((b) => html`<g key=${b.index}><line x1=${b.x1} y1=${b.y} x2=${b.x2} y2=${b.y} /><text x=${b.x1 + 2} y=${b.y - 4}>${b.name}</text></g>`)}
         ${L.nodes.map((n) => { const busY = L.buses.find((b) => b.index === n.bus).y; const cx = n.x + n.w / 2; const y1 = n.y + n.h <= busY ? n.y + n.h : n.y;

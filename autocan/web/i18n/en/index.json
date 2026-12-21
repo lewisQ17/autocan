@@ -1,12 +1,1 @@
-{
- "areas": [
-  "screens",
-  "nav",
-  "shell",
-  "server",
-  "data",
-  "v6v7",
-  "tune",
-  "community"
- ]
-}
+{"areas": ["serverdata", "screens", "nav", "shell", "server", "data", "v6v7", "tune", "community"]}

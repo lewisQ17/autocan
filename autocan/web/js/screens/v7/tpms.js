@@ -5,8 +5,9 @@ import { useProps } from '../../shell/props.js';
 import { t } from '../../i18n.js';
 import { useExpert } from '../../widgets.js';
 import { api, useGet, Sec, PageHead, Err, useAction, notTested, go } from './common.js';
+import { decSep } from '../../i18n-data.js';
 
-const bar = (kpa) => (kpa == null ? '\u2013' : `${(kpa / 100).toFixed(2).replace('.', ',')} bar`);
+const bar = (kpa) => (kpa == null ? '\u2013' : `${(kpa / 100).toFixed(2).replace('.', decSep())} bar`);
 const ST = { gelezen: 'Gelezen', leren_nodig: 'Leren nodig', niet_gevonden: 'Module niet gevonden', niet_ondersteund: 'Geen antwoord', geen_antwoord: 'Geen antwoord', ongeldig: 'Ongeldig antwoord' };   // Dutch source, shown via t(ST[..])
 
 export function TpmsScreen() {

@@ -136,7 +136,8 @@ async def test_freeze_frame_and_mode6():
         bytes([2, 0x02, 0, 0x04, 0, 0x05, 0]): [(0x7E8, "420200013304004c050078")],
         bytes([2, 0x0C, 0, 0x0D, 0]): [(0x7E8, "420c000fa00d0000")],
         b"\x06\x00": [(0x7E8, "4600c0000000")],
-        bytes([6, 0x01, 0x02]): [(0x7E8, "46010a0b0bb80000ffff" "02850b0064000000c8")],
+        b"\x06\x01": [(0x7E8, "46010a0b0bb80000ffff")],
+        b"\x06\x02": [(0x7E8, "4602850b0064000000c8")],
     })
     ff = await Obd(a).freeze_frame()
     assert ff[0x7E8][0x02] == b"\x01\x33" and ff[0x7E8][0x0C] == b"\x0f\xa0"
@@ -190,3 +191,10 @@ async def test_discover_ecus_on_fake_bus():
     assert steps[-1][0] == 1.0 and all(0 <= v <= 1 for v, _ in steps)
     # never transmitted on the OBD response ids
     assert not any(0x7E8 <= f.arb_id <= 0x7EF for f in a.sent if not f.extended and f.data[0] >> 4 != 3)
+
+
+async def test_unanswered_freeze_frame_batch_does_not_slow_live_data():
+    a = ScriptAdapter({b"\x02\x00\x00": [(0x7E8, "42000018180000")], bytes([2, 0x04, 0]): [(0x7E8, "4204004c")], bytes([2, 0x05, 0]): [(0x7E8, "42050078")]})
+    before = Obd(a).batch_size
+    await Obd(a).freeze_frame()
+    assert Obd(a).batch_size == before > 1

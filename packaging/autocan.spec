@@ -15,7 +15,7 @@ try:
 except ImportError:
     raise SystemExit("autocan_native ontbreekt: bouw eerst het Rust-onderdeel (maturin build --release in native/) en installeer de wheel.")
 
-datas = collect_data_files("autocan")          # autocan/web, dbc, kb, ... (everything that is not .py)
+datas = [(str(ROOT / "LICENSE"), "."), (str(ROOT / "THIRD_PARTY.md"), ".")] + collect_data_files("autocan")          # autocan/web, dbc, kb, ... (everything that is not .py)
 hidden = (
     collect_submodules("autocan")
     + collect_submodules("webview")

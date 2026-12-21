@@ -9,7 +9,7 @@ import { ArcGauge, MiniBar } from './charts.js';
 import { num, autoNum, DASH, CHART_COLORS, batteryInfo } from './format.js';
 import { openHelp } from './help.js';
 import { t } from './i18n.js';
-import { tx } from './i18n-data.js';
+import { tx, decSep } from './i18n-data.js';
 
 // ---------------------------------------------------------------- Eenvoudig / Expert (docs/V3.md UI principles)
 export const uiMode = createStore(loadPref('mode', 'eenvoudig') === 'expert' ? 'expert' : 'eenvoudig', 'mode');
@@ -146,7 +146,7 @@ export function contextStates(vals, k = SITUATION) {
   }
   return out;
 }
-const fmtNum = (v) => (Number.isInteger(v) ? String(v) : v.toFixed(1).replace(/0+$/, '').replace(/\.$/, '').replace('.', ','));
+const fmtNum = (v) => (Number.isInteger(v) ? String(v) : v.toFixed(1).replace(/0+$/, '').replace(/\.$/, '').replace('.', decSep()));
 export function rangeText(rule, unit) {
   const { lo, hi } = rule;
   const u = unit ? ` ${unit}` : '';
@@ -291,7 +291,7 @@ export function useNotMeaning() {
 
 /** One plain line "Ziet er normaal uit / Afwijkend / Onbekend"; a tap opens why, the range and the source (plain: text only, for use inside a button). */
 // "Onbekend" next to a number that is plainly known ("862 tpm - Onbekend") reads as if the value is unknown. It is the VERDICT that is missing.
-export const verdictLabel = (a) => (a.verdict !== 'onbekend' ? t(a.label_nl) : (/geen richtwaarde/i.test(a.why_nl || '') || a.why_nl === t('Hiervoor hebben we geen richtwaarde, dus we zeggen er niets over.')) ? t('Geen richtwaarde') : t('Geen oordeel'));
+export const verdictLabel = (a) => (a.verdict !== 'onbekend' ? t(a.label_nl) : (/geen richtwaarde|no reference/i.test(a.why_nl || '') || a.why_nl === t('Hiervoor hebben we geen richtwaarde, dus we zeggen er niets over.')) ? t('Geen richtwaarde') : t('Geen oordeel'));
 export function VerdictLine({ a, name, plain = false }) {
   if (!a) return null;
   a = { ...a, label_nl: verdictLabel(a) };

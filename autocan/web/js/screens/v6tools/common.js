@@ -1,6 +1,7 @@
 // Small shared pieces of the v6 tools screens.
 import { html, useState, useEffect, useCallback } from '../../lib.js';
 import * as API from '../../api.js';
+import { localeTag } from '../../i18n-data.js';
 
 export const api = API;
 
@@ -19,6 +20,8 @@ export function useGet(path, deps = []) {
   return { ...st, reload };
 }
 
+/** Props for a table row that opens something: mouse, Tab + Enter and Space. */
+export const rowProps = (fn) => ({ tabindex: 0, onClick: fn, onKeyDown: (e) => { if (e.target === e.currentTarget && (e.key === 'Enter' || e.key === ' ')) { e.preventDefault(); fn(); } } });
 export const errMsg = (e) => (e ? API.errText(e) : '');
 
 export function Sec({ title, children, right }) {
@@ -45,6 +48,6 @@ export function useAction() {
   return { busy, err, run, clear: () => setErr(null) };
 }
 
-export const when = (t) => (t ? new Date(t * 1000).toLocaleString('nl-BE', { dateStyle: 'short', timeStyle: 'short' }) : '\u2013');
+export const when = (t) => (t ? new Date(t * 1000).toLocaleString(localeTag(), { dateStyle: 'short', timeStyle: 'short' }) : '\u2013');
 /** Tell the module tree (shell/tree.js) to reload after a change to modules or recipes. */
 export const refreshTree = () => { if (typeof window !== 'undefined') window.dispatchEvent(new Event('autocan:v6-refresh')); };

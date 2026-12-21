@@ -19,7 +19,7 @@ from typing import Any, Callable
 
 from autocan_native import is_diag_id  # Rust (native/, the autocan-native package); re-exported, other modules import it from here
 from ..core.adapter import Adapter
-from ..core.model import (AdapterError, AdapterTimeout, Blocked, CanFrame, Capability, ConnState, DiagRequest, NoData,
+from ..core.model import (AdapterError, AdapterTimeout, Blocked, Busy, CanFrame, Capability, ConnState, DiagRequest, NoData,
                           Unsupported)
 from ..kb import dtc as kb_dtc
 from ..kb import obd_info, pids as kb_pids, uds_info
@@ -284,6 +284,7 @@ class Session:
         self.didscan = DidScanner(self._diag)
         from ..vehicles import commands as _veh_commands
         _veh_commands.set_critical_check(self.guard.is_dbc_critical_id)   # manufacturer values never on a drive-critical id
+        self.flash_busy: Callable[[], bool] | None = None      # set by the tune routes: a flash or full read is running
         self.coding = CodingManager(self.guard, self._diag, self.home / "backups", self._ecu, vin=self._vin,
                                     battery=self._battery_v, sgw=self.sgw,
                                     make=lambda: ((self.vehicle or {}).get("vin_info") or {}).get("manufacturer"),
@@ -515,11 +516,27 @@ class Session:
         return {"ok": True, "item": item}
 
     # ---- connection -------------------------------------------------------------------------
+    def _writing_to_car(self) -> bool:
+        """True while a flash, a full read or a coding write is on the bus. A v6 service run also holds the write lock, but that one
+        can be stopped cleanly, so it does not count here."""
+        if self.flash_busy is not None and self.flash_busy():
+            return True
+        engine = self._v6_engine()
+        return self.coding.write_lock.locked() and (engine is None or engine.active() is None)
+
+    def _refuse_while_writing(self) -> None:
+        """Any other request (a session change above all) or a closed adapter in the middle of a write can leave a module half
+        written, so nothing else gets on the bus until the write is finished."""
+        if self._writing_to_car():
+            raise Busy(_t("AutoCAN schrijft of leest nu een module. Wacht tot dat klaar is: onderbreken kan de module onbruikbaar maken."))
+
     async def connect(self, body: dict) -> dict:
+        self._refuse_while_writing()
         await self.conn.connect(body, self._stop_activity)
         return self.state_json()
 
     async def disconnect(self) -> dict:
+        self._refuse_while_writing()
         await self.conn.disconnect(self._stop_activity)
         log.info("Verbinding verbroken")
         self._lock_send_write("verbinding verbroken")
@@ -859,6 +876,7 @@ class Session:
         return ad
 
     def start_scan(self, deep: bool) -> dict:
+        self._refuse_while_writing()
         ad = self._diag()
 
         async def run(job) -> None:
@@ -974,6 +992,7 @@ class Session:
         self.mark_state()
 
     async def dtc_read(self) -> dict:
+        self._refuse_while_writing()
         ad = self._diag()
         v = self._ensure_vehicle(ad)
         ecus = {e["key"]: e for e in v["ecus"]}
@@ -992,6 +1011,8 @@ class Session:
         if not isinstance(body, dict) or body.get("confirm") is not True:
             raise ConfirmRequired(_t("Bevestig eerst dat je de foutcodes wilt wissen (confirm: true)."))
         ad = self._diag()
+        if self.coding.write_lock.locked():
+            raise Busy(_t("AutoCAN schrijft al iets naar de auto. Wacht tot dat klaar is."))
         if self.guard.estop:
             raise Blocked(_t("De noodstop staat aan. Foutcodes wissen kan pas nadat je hem zelf hebt vrijgegeven."))
         # Mode 04 also resets readiness tests and freeze frames in the engine ECU; some ECUs reset adaptations too. Only while
@@ -1014,7 +1035,13 @@ class Session:
         v["dtcs_before_clear"] = {"at": time.time(), "dtcs": before, "freeze": list(self.freeze or [])}
         log.warning("Foutcodes wissen (OBD mode 04) op vraag van de gebruiker; vooraf bewaard: %s",
                     ", ".join(str(d.get("code")) for d in before if isinstance(d, dict)) or "geen")
-        res = await Obd(ad).clear_dtcs()
+        async with self.coding.write_lock:         # reading the codes took a while: check again right before sending
+            if self.guard.estop:
+                raise Blocked(_t("De noodstop staat aan. Foutcodes wissen kan pas nadat je hem zelf hebt vrijgegeven."))
+            await self._refresh_safety_signals()
+            if self.guard.known_speed() != 0 or self.guard.estop:
+                raise Blocked(_t("Foutcodes wissen kan alleen bij stilstand, en de snelheid is intussen veranderd of niet meer gekend."))
+            res = await Obd(ad).clear_dtcs()
         per_ecu: dict[str, bool] = {}
         for rx, ok in res.items():
             e = scan._ecu_for_rx(ecus, rx)
@@ -1240,6 +1267,9 @@ class Session:
             raise Blocked(_t("Dienst {sid} ({v}) kan iets wijzigen in de module en staat uit. Zet 'Wijzigen in de auto toestaan' aan bij Instellingen als je weet wat je doet.", sid=format(sid, "02X"), v=uds_info.service_name(sid)))
         ad = self._diag()
         writing = needs_write(payload, functional)
+        self._refuse_while_writing()
+        if sid == 0x10 and self.coding.write_lock.locked():      # would drop the session of a running service function
+            raise Busy(_t("Er loopt een functie op de auto. Wacht tot die klaar is voor je een sessie wisselt."))
         req = DiagRequest(payload=payload, tx_id=tx, rx_id=rx, extended=ext, bus=bus, timeout=to, expect_multiple=False)
         known = self._ecu_by_tx(tx, ext)
         v6base = {"tx_id": tx, "ext": ext, "bus": bus, "source": "console", "ecu_key": known.get("key") if known else None}
@@ -1488,7 +1518,11 @@ class Session:
                     log.warning("CAN-bericht zenden op bus %d: %X%s %s", bus, arb, "x" if ext else "", data.hex())
                     await ad.send_frame(CanFrame(arb_id=arb, data=data, bus=bus, extended=ext, fd=len(data) > 8, rx=True))
                 return {"ok": True}
+            self._refuse_while_writing()
+            if svc and svc[0] == 0x10 and self.coding.write_lock.locked():
+                raise Busy(_t("Er loopt een functie op de auto. Wacht tot die klaar is voor je een sessie wisselt."))
         else:
+            self._refuse_while_writing()
             # An ordinary id: the same limits as a learned action (comfort bus, known speed under the cap, rate limit).
             self.guard.check_raw_send(arb, bus)
         log.warning("CAN-bericht zenden op bus %d: %X%s %s", bus, arb, "x" if ext else "", data.hex())
@@ -1946,7 +1980,12 @@ class Session:
             engine.stop_all_soon("Noodstop: AutoCAN stopt meteen en zet de module terug.")
         log.warning("Noodstop ingedrukt")
         self.mark_state()
-        self.toast("error", "Noodstop actief: scripts en acties zijn gestopt.")
+        if self.flash_busy is not None and self.flash_busy():
+            # stopping half-way is what breaks the engine computer, so the emergency stop never cuts a flash: say so
+            self.toast("error", "Noodstop actief: scripts en acties zijn gestopt. Het schrijven of lezen van de motorcomputer loopt door: "
+                                "zet het contact niet uit en laat de kabel zitten.")
+        else:
+            self.toast("error", "Noodstop actief: scripts en acties zijn gestopt.")
         return {"estop": True}
 
     async def script_estop_release(self, body: dict) -> dict:

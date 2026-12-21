@@ -240,7 +240,7 @@ export function DriveScreen() {
   const expert = useExpert();
   const knockPart = isDiesel(car) || isHybrid(car) || isEv(car) || !shows(car, 'timing') ? '' : t('Klop (indirect) is een schatting uit de ontstekingsvervroeging, geen meting van de klopsensor. ');
   const noGearHere = car.scanned && carHas(car, 'gear') === false && !car.gear_estimate;     // this car reports no gear and AutoCAN estimates none
-  const estimates = [noGearHere ? null : t('versnelling (als ze geschat is)'), isEv(car) ? null : 'vermogen', isEv(car) ? null : 'verbruik', t('G-kracht')].filter(Boolean);
+  const estimates = [noGearHere ? null : t('versnelling (als ze geschat is)'), isEv(car) ? null : t('vermogen'), isEv(car) ? null : t('verbruik'), t('G-kracht')].filter(Boolean);
   const footNote = expert ? t('{knockPart}{v} Kijk nooit langer naar dit scherm dan veilig is.', { knockPart, v: estimates.length > 1
     ? t('{replace} en {v} zijn schattingen uit andere waarden en kunnen flink afwijken.', { replace: estimates.slice(0, -1).join(', ').replace(/^./, (c) => c.toUpperCase()), v: estimates[estimates.length - 1] })
     : t('G-kracht is een schatting uit andere waarden en kan flink afwijken.') })

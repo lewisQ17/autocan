@@ -30,12 +30,30 @@ function applyToPage(l) {
   try { if (typeof document !== 'undefined' && document.documentElement) document.documentElement.lang = l === 'en' ? 'en' : 'nl-BE'; } catch { /* no DOM */ }
 }
 
+/** Downloads and printed reports are opened by address, without our request header: the server reads this cookie then (autocan/i18n.py). */
+function rememberForServer(l) {
+  try { if (typeof document !== 'undefined') document.cookie = `autocan_lang=${l}; path=/; max-age=31536000; SameSite=Strict`; } catch { /* no DOM */ }
+}
+
+/** The viewer picks another language: text that already came from the server is in the old one, so the page loads again. */
+export async function switchLang(l) {
+  if (norm(l) === lang) return;
+  await setLang(l);
+  try { if (new URLSearchParams(location.search).get('mock') !== '1') location.reload(); } catch { /* no page */ }
+}
+
 export const getLang = () => lang;
 export const subscribe = (fn) => { listeners.add(fn); return () => listeners.delete(fn); };
 
 /** Merge catalog entries (used by loadCatalogs and by tests). */
-export function addCatalog(entries) { Object.assign(catalog, entries || {}); }
-export function resetCatalog() { catalog = Object.create(null); loaded = false; }
+let version = 0;   // bumps when the catalog changes (js/i18n-server.js rebuilds its index)
+export const catalogVersion = () => version;
+export function addCatalog(entries) { Object.assign(catalog, entries || {}); version++; }
+export function resetCatalog() { catalog = Object.create(null); loaded = false; version++; }
+
+/** Read access for js/i18n-server.js (server texts). */
+export const catalogEntries = () => catalog;
+export const catalogText = (s) => { const e = Object.prototype.hasOwnProperty.call(catalog, s) ? catalog[s] : null; return typeof e === 'string' && e ? e : null; };
 
 /** Fetch every area file listed in i18n/en/index.json ({"areas": ["nav", ...]}). Works the same in ?mock=1 (plain static files, not /api). */
 export async function loadCatalogs({ fetchFn, base } = {}) {
@@ -66,6 +84,7 @@ export async function setLang(l, { save = true, ...opts } = {}) {
   lang = next;
   if (save) { try { localStorage.setItem(KEY, next); } catch { /* private mode */ } }
   applyToPage(next);
+  rememberForServer(next);
   listeners.forEach((fn) => { try { fn(next); } catch (e) { console.error(e); } });
   return next;
 }

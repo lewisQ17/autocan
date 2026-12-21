@@ -13,6 +13,7 @@ import { LiveChart } from '../charts.js';
 import { lapEvents } from './alerttap.js';
 import { Help } from '../help.js';
 import { t } from '../i18n.js';
+import { localeTag, decSep } from '../i18n-data.js';
 
 const TABS = () => ([{ value: 'dyno', label: t('Vermogen'), icon: 'engine' }, { value: 'perf', label: t('Optrekken'), icon: 'timer' }, { value: 'laps', label: t('Rondetijden'), icon: 'flag' }]);
 const when = (t) => (t ? dateTime(t) : DASH);
@@ -22,7 +23,7 @@ export function lapText(s) {
   if (typeof s !== 'number' || !Number.isFinite(s)) return DASH;
   const m = Math.floor(s / 60);
   const rest = s - m * 60;
-  const t = rest.toFixed(2).replace('.', ',').padStart(5, '0');
+  const t = rest.toFixed(2).replace('.', decSep()).padStart(5, '0');
   return m ? `${m}:${t}` : `${t} s`;
 }
 
@@ -213,7 +214,7 @@ export function AccelTimer() {
   const warn = String(perf.warning_nl || '').replace(/^Alleen op een afgesloten terrein[^.]*\.\s*/, '');
   const accuracyText = [warn, perf.hint && perf.hint.uitleg_nl].filter(Boolean).join(' ');
   const accuracy = accuracyText ? { t: t('Hoe nauwkeurig is de tijd?'), x: accuracyText } : null;
-  const rows = () => results.map((r) => ({ meting: KIND_NL()[r.kind] || r.label || r.kind, 'tijd (s)': r.seconds, datum: r.t ? new Date(r.t * 1000).toLocaleString('nl-BE') : '', 'opmerking': r.note_nl || '' }));
+  const rows = () => results.map((r) => ({ meting: KIND_NL()[r.kind] || r.label || r.kind, 'tijd (s)': r.seconds, datum: r.t ? new Date(r.t * 1000).toLocaleString(localeTag()) : '', 'opmerking': r.note_nl || '' }));
   return html`<div class="stack">
     <${Card} title=${t('Optrekken en remmen')} icon="timer" sub=${t('De tijd start vanzelf vanuit stilstand')}>
       <div class="col" style="gap:12px">
@@ -230,11 +231,11 @@ export function AccelTimer() {
     <${Card} title=${t('Je beste tijden')} icon="star" actions=${results.length > 0 && html`<${ExportButton} rows=${rows} filename="autocan-optrekken" label=${t('Exporteren')} />`}>
       ${results.length === 0 ? html`<${Empty} icon="timer" title=${t('Nog geen metingen')}>${t('Zet een meting klaar, sta stil en rij weg waar het veilig en toegestaan is.')}<//>` : html`<div class="grid g2">
         ${KINDS().filter((k) => best[k.value]).map((k) => html`<div class="col" style="gap:2px" key=${k.value}><span class="small muted">${KIND_NL()[k.value]}</span>
-          <span class="num" style="font:300 30px var(--display)">${num(best[k.value].seconds, 2)} s</span><span class="small muted">${best[k.value].t ? new Date(best[k.value].t * 1000).toLocaleDateString('nl-BE') : ''}</span></div>`)}
+          <span class="num" style="font:300 30px var(--display)">${num(best[k.value].seconds, 2)} s</span><span class="small muted">${best[k.value].t ? new Date(best[k.value].t * 1000).toLocaleDateString(localeTag()) : ''}</span></div>`)}
       </div>
       <div class="list" style="margin-top:12px">${results.slice(0, 20).map((r, i) => html`<div class="li" key=${i} style="padding-left:0;padding-right:0">
         <div class="grow col" style="gap:1px"><span class="t">${KIND_NL()[r.kind] || r.label || r.kind}</span>${r.note_nl && html`<span class="s">${r.note_nl}</span>`}</div>
-        <b class="num">${num(r.seconds, 2)} s</b><span class="faint tiny num">${r.t ? new Date(r.t * 1000).toLocaleDateString('nl-BE') : ''}</span></div>`)}</div>`}
+        <b class="num">${num(r.seconds, 2)} s</b><span class="faint tiny num">${r.t ? new Date(r.t * 1000).toLocaleDateString(localeTag()) : ''}</span></div>`)}</div>`}
     <//>
   </div>`;
 }

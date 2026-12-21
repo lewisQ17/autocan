@@ -672,6 +672,10 @@ class FlashJob:
         except (AdapterError, OSError) as e:
             self._fail("mislukt", str(e))
             return self.status()
+        except Exception as e:  # noqa: BLE001 - a bug in the owner's plug-in; never its text (could hold key material)
+            log.error("methode-plug-in gaf een fout: %s", type(e).__name__)
+            self._fail("mislukt", f"De methode-plug-in gaf een fout ({type(e).__name__}).")
+            return self.status()
         self._journal_close()
         self.state = "gelukt"
         self.result = {"ok": True, "image_sha256": sha256(img), "reset_ok": reset_ok, "verified": True}

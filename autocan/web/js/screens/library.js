@@ -108,7 +108,7 @@ function packFit(pack) {
   const total = items.length;
   const n = (k) => items.filter((i) => i.compatible === k).length;
   const ja = n('ja'), deels = n('deels'), nee = n('nee');
-  const known = !/verbind je auto/i.test(pack.summary_nl || '') && (ja + nee > 0);
+  const known = !/verbind je auto|connect your car/i.test(pack.summary_nl || '') && (ja + nee > 0);
   const score = total ? (ja + deels * 0.5) / total : 0;
   let text;
   if (!total) text = t('Dit pakket is leeg.');

@@ -34,11 +34,11 @@ class FakeCoding:
 
     async def apply(self, pid, confirm, charger=False):
         self.written.append(self.plans[pid])
-        return {"verified": True, "backup": f"bk_{pid}"}
+        return {"ok": True, "verified": True, "backup": f"bk_{pid}"}
 
     async def restore(self, bid, confirm, charger=False):
         self.restored.append(bid)
-        return {"verified": True}
+        return {"ok": True, "verified": True}
 
 
 def old_new():
@@ -77,6 +77,37 @@ async def test_replace_body_plan_apply_undo_and_forbidden_dids(session, home):
     assert r["applied"] and cod.written and r["backups"]
     u = await rp.undo(plan["plan_id"], human=True)
     assert u["undone"] and cod.restored == r["backups"]
+
+
+async def test_replace_refused_write_is_not_a_success_and_undo_can_be_retried(session, home):
+    cod = session.coding = FakeCoding()
+    old, new = old_new()
+    for did in (0x2023, 0x2024):
+        cod.blocks[("740:748", did)] = old
+    rp = ModuleReplacement(session, home)
+    snap = await rp.snapshot("740:748", [0x2023, 0x2024])
+    for did in (0x2023, 0x2024):
+        cod.blocks[("740:748", did)] = new
+    plan = await rp.plan("740:748", snap["snapshot_id"], index_base=0)
+    good_apply, good_restore = cod.apply, cod.restore
+
+    async def second_refused(pid, confirm, charger=False):
+        r = await good_apply(pid, confirm, charger)
+        return r if len(cod.written) == 1 else {"ok": False, "verified": False, "written": False, "backup": "bk_no", "explain": "Toegang geweigerd."}
+
+    cod.apply = second_refused
+    r = await rp.apply(plan["plan_id"], human=True)
+    assert r["applied"] is False and "Toegang geweigerd" in r["text_nl"] and "2024" in r["text_nl"]
+    assert [x["verified"] for x in r["results"]] == [True, False] and "bk_no" not in r["backups"] and len(r["backups"]) == 1
+
+    async def refused(bid, confirm, charger=False):
+        return {"ok": False, "verified": False, "explain": "Toegang geweigerd."}
+
+    cod.restore = refused
+    u = await rp.undo(plan["plan_id"], human=True)
+    assert u["undone"] is False and "bewaard" in u["text_nl"]
+    cod.restore = good_restore
+    assert (await rp.undo(plan["plan_id"], human=True))["undone"] and cod.restored == r["backups"]
 
 
 async def test_replace_critical_only_recipes(session, home):

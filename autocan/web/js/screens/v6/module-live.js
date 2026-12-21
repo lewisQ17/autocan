@@ -5,7 +5,7 @@ import { t } from '../../i18n.js';
 import { useExpert } from '../../widgets.js';
 import { LiveChart } from '../../charts.js';
 import { CHART_COLORS } from '../../format.js';
-import { parseDidList, didLabel, didNumber } from './model.js';
+import { identRows, parseDidList, didLabel, didNumber } from './model.js';
 import { api, Sec, ErrorLine, enc, go } from './common.js';
 
 const MAX = 8;
@@ -13,7 +13,7 @@ const explain = () => t('Hier lees je waarden rechtstreeks uit deze ene module, 
 
 export function LiveTab({ mod }) {
   const expert = useExpert();
-  const known = (Array.isArray(mod.ident) ? mod.ident : []).map((r) => ({ did: r.did, name: r.name }));
+  const known = identRows(mod).filter((r) => Number.isInteger(r.did)).map((r) => ({ did: r.did, name: r.name }));
   const [chosen, setChosen] = useState(() => known.slice(0, 2).map((k) => k.did));
   const [typed, setTyped] = useState('');
   const [typedBad, setTypedBad] = useState([]);

@@ -16,7 +16,7 @@ below is compatible with GPL-3.0 for the way it is used here. Full licence texts
 | medc17-checksum-tool, re-implemented, read-only (Connor Howell) | `autocan/tune/pro/checksum_medc17.py` | MIT | yes | notice in `docs/research/tune-pro-bronnen.md` |
 
 Python dependencies (`aiohttp`, `pyserial`, `bleak`, `python-can`, `cantools`, `pywebview`, `PyInstaller`) are installed from PyPI, not
-copied into this repository. Note for the desktop build: the PyInstaller bundle contains them; `python-can` and `cantools` are LGPL-3.0,
+copied into this repository. Note for the desktop build: the PyInstaller bundle contains them; `python-can` is LGPL-3.0, `cantools` MIT,
 `PyInstaller` is GPL-2.0-or-later with a bootloader exception, `pywebview` is BSD-3-Clause, `bleak` MIT, `aiohttp` Apache-2.0 and
 `pyserial` BSD-3-Clause. All are usable in a GPL-3.0 program. The Rust module in `native/` uses `pyo3` (Apache-2.0 OR MIT).
 

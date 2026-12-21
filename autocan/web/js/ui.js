@@ -118,7 +118,7 @@ export function ErrorNote({ error, code, detail, transport, title = t('Dat lukte
 
 export function Progress({ value, indeterminate }) {
   const pct = Math.max(0, Math.min(1, value || 0)) * 100;
-  return html`<div class=${`prog ${indeterminate ? 'ind' : ''}`} role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow=${Math.round(pct)}><i style=${`width:${pct}%`}></i></div>`;
+  return html`<div class=${`prog ${indeterminate ? 'ind' : ''}`} role="progressbar" aria-label=${t('Voortgang')} aria-valuemin="0" aria-valuemax="100" aria-valuenow=${Math.round(pct)}><i style=${`width:${pct}%`}></i></div>`;
 }
 
 export function Toggle({ checked, onChange, title, sub, danger, disabled }) {

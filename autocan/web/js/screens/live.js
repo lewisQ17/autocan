@@ -17,6 +17,7 @@ import { INTERVALS, intervalLabel, NAMES, countNum } from '../names.js';
 import { listOf, usePoll, confidenceText, PickFile, saveFile } from './export.js';
 import { layoutStore } from './dashboards.js';
 import { t } from '../i18n.js';
+import { decSep } from '../i18n-data.js';
 
 const isBitmapPid = (p) => p % 0x20 === 0 && p <= 0xe0;
 const pidHex = (p) => p.toString(16).toUpperCase().padStart(2, '0');
@@ -93,7 +94,7 @@ function ValueRow({ k, meta, inChart, toggleChart, colour, now, assessor, vals, 
     ${open && html`<div class="lv-detail">
       <p>${(m && m.explain_nl) || t('Geen uitleg beschikbaar voor deze waarde.')}</p>
       ${m && m.normal_nl && html`<p class="muted"><b>${t('Normaal:')}</b> ${m.normal_nl}</p>`}
-      ${hzText(measuredHz(s.pts)) && html`<p class="tiny faint" style="margin:0" data-hz=${measuredHz(s.pts).toFixed(2)} data-key=${k}>${t('Komt nu')} ${hzText(measuredHz(s.pts))} ${t('binnen')}.</p>`}
+      ${hzText(measuredHz(s.pts)) && html`<p class="tiny faint" style="margin:0" data-hz=${measuredHz(s.pts).toFixed(2)} data-key=${k}>${t('Komt nu {hz} binnen.', { hz: hzText(measuredHz(s.pts)) })}</p>`}
       ${a && html`<div class="col" style="gap:4px"><${VerdictLine} plain a=${a} />
         <p class="small muted" style="margin:0">${a.why_nl}</p>
         ${a.source_nl && html`<p class="tiny faint" style="margin:0">${t('Bron')}: ${a.source_nl} ${t('Het is een richtwaarde, geen grens van de fabrikant')}.</p>`}</div>`}
@@ -151,7 +152,7 @@ function MfrValues({ expert }) {
 // DPF / regeneratie for diesels. General explanation + what the car itself answers. Which values a given diesel gives for its particulate
 // filter is NOT verified (docs/research/wishes.md section 10), so only values the car really answered are shown, never a made-up level.
 const DPF_PID_KEYS = new Set(['dpf_temp', 'dpf_diff_pressure_b1', 'dpf_b2']);
-const isDpfValue = (v) => /dpf|roet|regenera/i.test(`${v.key || ''} ${v.label_nl || ''}`);
+const isDpfValue = (v) => /dpf|roet|regenera|particulate|soot/i.test(`${v.key || ''} ${v.label_nl || ''}`);
 function DpfCard({ fuel, assessor, vals, byPid }) {
   const [mfr, setMfr] = useState([]);
   usePoll(async () => {
@@ -185,7 +186,7 @@ const EMPTY_COND = { signal: '', op: '>', value: '' };
 const COND_OPS = () => ([['>', 'boven'], ['>=', 'minstens'], ['<', 'onder'], ['<=', 'hoogstens'], ['==', 'precies'], ['!=', t('niet gelijk aan')]]);
 const condBody = (c) => (c && c.signal && String(c.value).trim() !== '' ? { signal: c.signal, op: c.op, value: String(c.value).trim() } : null);
 const condFrom = (c) => (c ? { signal: c.signal, op: c.op, value: String(c.value) } : EMPTY_COND);
-const condPhrase = (c, name) => { const op = COND_OPS().find((o) => o[0] === c.op); return t('alleen als {v} {v2} {replace} is', { v: name || c.signal, v2: op ? op[1] : c.op, replace: String(c.value).replace('.', ',') }); };
+const condPhrase = (c, name) => { const op = COND_OPS().find((o) => o[0] === c.op); return t('alleen als {v} {v2} {replace} is', { v: name || c.signal, v2: op ? op[1] : c.op, replace: String(c.value).replace('.', decSep()) }); };
 
 /** "Alleen lezen als <waarde> <boven/onder/…> <getal>": one plain sentence in three fields; empty = always read. */
 function ConditionFields({ c, setC, options }) {
@@ -467,7 +468,7 @@ export function LiveScreen() {
 
     <${Card} title=${t('Lijst met waarden')} icon="list" flush sub=${keys.length ? t('{v} waarden · tik voor uitleg', { v: term ? t('{length} van {length2}', { length: shownKeys.length, length2: keys.length }) : keys.length }) : null}
       actions=${keys.length > 0 && !live.running && html`<${Btn} sm kind="ghost" icon="trash" onClick=${clearLive}>${t('Wis')}<//>`}>
-      ${keys.length > 0 && html`<p class="small muted" id="verdict-tally" style="margin:6px 16px 0">${tally.afwijkend ? html`<b class="c-warn">${tally.afwijkend} ${tally.afwijkend === 1 ? t('waarde is') : t('waarden zijn')} ${t('afwijkend')}</b> · ` : ''}${tally.normaal} ${tally.normaal === 1 ? 'ziet' : 'zien'} ${t('er normaal uit')}${expert ? t(' · {onbekend} zonder oordeel (geen richtwaarde of de situatie is niet bekend). Richtwaarden gelden voor een gezonde auto en zijn geen grenzen van de fabrikant.', { onbekend: tally.onbekend }) : '.'}</p>`}
+      ${keys.length > 0 && html`<p class="small muted" id="verdict-tally" style="margin:6px 16px 0">${tally.afwijkend ? html`<b class="c-warn">${tally.afwijkend} ${tally.afwijkend === 1 ? t('waarde is') : t('waarden zijn')} ${t('afwijkend')}</b> · ` : ''}${tally.normaal} ${tally.normaal === 1 ? t('ziet er normaal uit') : t('zien er normaal uit')}${expert ? t(' · {onbekend} zonder oordeel (geen richtwaarde of de situatie is niet bekend). Richtwaarden gelden voor een gezonde auto en zijn geen grenzen van de fabrikant.', { onbekend: tally.onbekend }) : '.'}</p>`}
       ${(keys.length > 0 || term) && html`<div style="margin:8px 16px 0"><${SearchInput} value=${q} onInput=${setQ} placeholder=${t('Zoek een waarde: motor, accu, snelheid…')} label=${t('Zoek in de waarden')} /></div>`}
       ${keys.length && !shownKeys.length ? html`<${Empty} icon="search" title=${t('Niets gevonden')} action=${html`<${Btn} kind="primary" onClick=${() => setQ('')}>${t('Toon alle waarden')}<//>`}>${t('Geen waarde past bij')} “${q.trim()}”. ${t('Waarden die je auto niet geeft, staan hier niet')}.<//>`
         : keys.length ? html`<div class="list" style="margin-top:8px">${shownKeys.map((k) => html`<${ValueRow} key=${k} k=${k} meta=${meta} batt=${batt}

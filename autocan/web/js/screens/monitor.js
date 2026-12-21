@@ -9,7 +9,7 @@ import { hexId, hexBytes, num, clockMs, clock, parseIdHex, cleanHex, isHex, DASH
 import { usePoll, listOf } from './export.js';
 import { pearson } from './discover.js';
 import { messageKinds } from '../counts.js';
-import { t } from '../i18n.js';
+import { t, tc } from '../i18n.js';
 
 function Bytes({ d, chg }) {
   const bytes = (d || '').toUpperCase().match(/.{1,2}/g) || [];
@@ -341,7 +341,7 @@ export function MonitorScreen() {
     <//>`}
 
     <div class="row wrap"><${Seg} label=${t('Weergave')} value=${tab} onChange=${chooseTab} options=${[
-      { value: 'table', label: t('Tabel'), icon: 'list' }, { value: 'raw', label: t('Stroom'), icon: 'wave' },
+      { value: 'table', label: t('Tabel'), icon: 'list' }, { value: 'raw', label: tc('monitor', 'Stroom'), icon: 'wave' },
       { value: 'dbc', label: 'DBC', icon: 'doc' }, { value: 'find', label: t('Zoek signaal'), icon: 'search' }, { value: 'send', label: t('Zenden'), icon: s && s.settings && s.settings.allow_send ? 'send' : 'lock' }]} />
       <span class="spacer"></span>
       ${(tab === 'table' || tab === 'raw') && html`<${Btn} sm kind="ghost" icon="trash" onClick=${clear}>${t('Wis tabel')}<//>`}</div>

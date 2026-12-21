@@ -146,7 +146,7 @@ export function useVerdict() {
   return { d: verdictFrom({ connected, vehicle: v, dtcs, advice }), dtcs, codes, connected, v };
 }
 
-const isDpf = (...texts) => /roetfilter|dpf/i.test(texts.filter(Boolean).join(' '));
+const isDpf = (...texts) => /roetfilter|dpf|particulate/i.test(texts.filter(Boolean).join(' '));
 
 /**
  * "Kan ik rijden?" — the one place this sentence is written.

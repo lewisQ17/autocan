@@ -385,6 +385,9 @@ class BleTransport(_BufferedTransport):
             from bleak.exc import BleakError
         except ImportError as e:  # pragma: no cover - dependency is declared
             raise Unsupported("Bluetooth LE-ondersteuning (bleak) is niet geïnstalleerd.") from e
+        from .discovery import BLE_BLOCKED_NL, mac_ble_allowed
+        if not await asyncio.to_thread(mac_ble_allowed):
+            raise AdapterError(BLE_BLOCKED_NL)
         timeout = float(self.options.get("ble_timeout", 15.0))
         client = BleakClient(self.address, disconnected_callback=self._on_disconnect, timeout=timeout)
         self._client = client

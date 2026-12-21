@@ -4,8 +4,9 @@ import { html } from '../lib.js';
 import { useStore } from '../store.js';
 import { propsStore } from './props.js';
 import { t } from '../i18n.js';
+import { decSep } from '../i18n-data.js';
 
-const fmt = (v) => (v == null || v === '' ? '–' : typeof v === 'number' ? String(v).replace('.', ',') : v);
+const fmt = (v) => (v == null || v === '' ? '–' : typeof v === 'number' ? String(v).replace('.', decSep()) : v);
 
 export function PropsPane({ fallback, open, setOpen, onClose }) {
   const own = useStore(propsStore);   // props of a selection on the screen; the fallback is the route, whose name is already in the location line and the h1

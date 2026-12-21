@@ -2,13 +2,13 @@
 import { html, useState } from '../../lib.js';
 import * as NAV from '../../nav.js';
 import { useProps } from '../../shell/props.js';
-import { t, tn } from '../../i18n.js';
+import { t, tn, tc } from '../../i18n.js';
 import { groupRecipes, moduleForRecipe, recipeBadge, CATEGORY_NL, KIND_NL, RISK_NL, tm } from './model.js';
 import { useGet, Sec, PageHead, Badge, ErrorLine, enc, go } from './common.js';
 import { Wizard } from './wizard.js';
 
 const explain = () => t('Dit zijn de klusjes die een werkplaatstablet kan: onderhoud terugzetten, remmen in servicemodus, kalibreren, onderdelen testen. Elk recept zegt hoe zeker het is: "Klaar" (getest op de simulator), "Onbevestigd" (de nummers zijn niet bewezen voor jouw auto), "Leren nodig" (neem het eerst één keer op met AlfaOBD, MultiECUScan of wiTECH) of "Eigen recept" (door jou geleerd).');
-const statusFilters = () => [['', t('Alle')], ['klaar', t('Klaar')], ['onbevestigd', t('Onbevestigd')], ['leren_nodig', t('Leren nodig')], ['eigen', t('Eigen')]];
+const statusFilters = () => [['', t('Alle')], ['klaar', tc('recept', 'Klaar')], ['onbevestigd', t('Onbevestigd')], ['leren_nodig', t('Leren nodig')], ['eigen', t('Eigen')]];
 
 export function ServiceScreen() {
   const recipe = NAV.useHashParam('recipe');
@@ -45,7 +45,7 @@ function Catalogue() {
     actions: r.status === 'leren_nodig' ? [{ label: t('Naar Leren'), kind: 'normal', onClick: () => go('leren') }]
       : [{ label: t('Openen'), kind: 'pri', disabled: !ecuOf(r), onClick: () => open(r) }],
   } : { title: '', explain_nl: explain(),
-    groups: [{ h: t('Catalogus'), rows: [[t('Recepten'), String(all.length)], [t('Klaar'), String(all.filter((x) => recipeBadge(x).kind === 'klaar').length)],
+    groups: [{ h: t('Catalogus'), rows: [[t('Recepten'), String(all.length)], [tc('recept', 'Klaar'), String(all.filter((x) => recipeBadge(x).kind === 'klaar').length)],
       [t('Leren nodig'), String(all.filter((x) => x.status === 'leren_nodig').length)]] }] }, [sel, all.length, modules.length, kind, cat]);
 
   return html`<section class="v6 v6-catalogue">
@@ -67,7 +67,7 @@ function Catalogue() {
       : html`<div class="b-scroll v6-group"><table class="b-t v6-cat"><thead><tr><th>${t('Status')}</th><th>${t('Naam')}</th><th class="c-kind">${t('Soort')}</th><th class="c-ex">${t('Uitleg')}</th><th class="r"><span class="b-sr">${t('Actie')}</span></th></tr></thead>
         ${groups.map((g) => html`<tbody key=${g.id}><tr class="v6-grp"><th colspan="5" scope="colgroup">${g.label}</th></tr>
         ${g.items.map((x) => { const k = ecuOf(x); return html`<tr key=${x.id} class=${sel === x.id ? 'on' : ''} tabindex="0" onClick=${() => setSel(x.id)} onKeyDown=${(e) => { if (e.key === 'Enter') setSel(x.id); }}>
-          <td><${Badge} recipe=${x} /></td><td>${x.name_nl}</td><td class="d c-kind">${tm(KIND_NL, x.kind, x.kind)}</td><td class="d v6-clip c-ex">${x.explain_nl || x.what_nl}</td>
+          <td><${Badge} recipe=${x} /></td><td>${x.name_nl}</td><td class="d c-kind">${tm(KIND_NL, x.kind, x.kind)}</td><td class="d c-ex"><div class="v6-clip2" title=${x.explain_nl || x.what_nl}>${x.explain_nl || x.what_nl}</div></td>
           <td class="r">${x.status === 'leren_nodig' ? html`<a class="b-btn" href="#leren">${t('Leren')}</a>`
             : k ? html`<button class="b-btn" onClick=${(e) => { e.stopPropagation(); open(x); }}>${t('Openen')}</button>`
             : html`<span class="d" title=${t('Deze module zit niet in de laatste scan.')}>${t('module niet gevonden')}</span>`}</td></tr>`; })}

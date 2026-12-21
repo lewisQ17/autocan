@@ -1,6 +1,7 @@
 // HTTP + WebSocket client for docs/API.md, and the app-wide stores fed by it.
 import { t, getLang } from './i18n.js';
 import { tx } from './i18n-data.js';
+import { trData } from './i18n-server.js';
 import { createStore } from './store.js';
 import { applyServerTheme } from './shell/theme.js';
 
@@ -110,6 +111,7 @@ export async function api(path, opts = {}) {
         throw new ApiError(t('Onverwacht antwoord van de server.'), 'internal', res.status);
       }
     }
+    trData(data);   // English viewer: Dutch display texts of the server become English here, once
     if (!res.ok) {
       const msg = cleanServerMessage(data && data.error) || STATUS_MSG[res.status] || t('Fout {status}.', { status: res.status });
       throw new ApiError(msg, (data && data.code) || 'internal', res.status, data);
@@ -425,7 +427,7 @@ export function openWs() {
     lastMsgAt = Date.now();
     let msg;
     try { msg = JSON.parse(ev.data); } catch (e) { console.warn('WebSocket: ongeldig bericht', e); return; }
-    try { dispatch(msg); } catch (e) { console.error('WebSocket: bericht verwerken mislukt', msg && msg.type, e); }
+    try { dispatch(trData(msg)); } catch (e) { console.error('WebSocket: bericht verwerken mislukt', msg && msg.type, e); }
   };
   sock.onerror = () => { console.warn('WebSocket-fout; opnieuw verbinden volgt'); };
   sock.onclose = () => {

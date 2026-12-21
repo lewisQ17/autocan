@@ -113,7 +113,11 @@
 .v6-cat th:nth-child(1) { width: 140px; }
 .v6-cat th:nth-child(3) { width: 120px; }
 .v6-cat th:nth-child(5) { width: 96px; }
-.v6-cat td { overflow: hidden; text-overflow: ellipsis; height: 32px; }
+.v6-cat th:nth-child(2) { width: 38%; }
+.v6-cat td { overflow: hidden; text-overflow: ellipsis; height: 36px; padding-top: 4px; padding-bottom: 4px; }
+.v6-cat td:nth-child(2) { white-space: normal; line-height: 1.35; }
+.v6-clip2 { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; white-space: normal; line-height: 1.35; }
+.v6-cat td.r { white-space: normal; }
 .v6-cat td.r { text-align: right; }
 .v6-cat td.r .b-btn { min-width: 72px; }
 .v6-cat .v6-clip { max-width: none; }

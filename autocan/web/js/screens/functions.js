@@ -493,7 +493,7 @@ function KnowledgeLine({ count, tools, readsInCar }) {
     return plainWords(r.text_nl, expert);
   };
   return html`<div class="fn-know" id="car-knowledge">
-    <p class="small" style="margin:0"><b>${t('Voor')} ${k.make}:</b> ${parts.join(' · ')}</p>
+    <p class="small" style="margin:0"><b>${t('Voor {merk}:', { merk: k.make })}</b> ${parts.join(' · ')}</p>
     <${Disclosure} summary=${html`<span class="small">${t('Wat weet AutoCAN over dit merk?')}</span>`}>
       <div class="list">${(k.rows || []).map((r) => {
         const [lvl, icon, w] = KNOW_LOOK()[r.state] || KNOW_LOOK().onbekend;

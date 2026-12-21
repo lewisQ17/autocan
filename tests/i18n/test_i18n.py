@@ -75,3 +75,17 @@ async def test_middleware_sets_language_per_request():
         again = await (await c.get("/x", headers={i18n.LANG_HEADER: "en"})).json()
     assert en == {"lang": "en", "msg": "Not found."} == again
     assert nl == {"lang": "nl", "msg": "Niet gevonden."}
+
+
+def test_server_text_in_the_browser_and_in_documents():
+    r = subprocess.run(["node", str(Path(__file__).parent / "test_i18n_server.mjs")], capture_output=True, text=True, timeout=60)
+    assert r.returncode == 0, r.stdout + r.stderr
+
+
+def test_html_report_is_translated_but_markup_is_not():
+    tok = i18n.set_lang("en")
+    try:
+        out = i18n.tr_html("<p class='Klaar'>Katalysator</p>")
+    finally:
+        i18n.reset_lang(tok)
+    assert out == "<p class='Klaar'>Catalytic converter</p>"

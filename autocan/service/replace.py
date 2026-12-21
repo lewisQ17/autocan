@@ -17,7 +17,7 @@ from typing import Any
 from ..functions import learn as fl
 from ..session.durable import write_text_durable
 from ..session.errors import BadRequest, NotFound
-from ..core.model import Blocked
+from ..core.model import AdapterError, Blocked
 
 ID_RE = re.compile(r"^[a-f0-9]{12}$")
 RECIPE_CATS = {"module", "adas", "stuur", "bak", "motor", "remmen", "accu"}
@@ -217,28 +217,56 @@ class ModuleReplacement:
         by_did: dict[str, list[dict]] = {}
         for c in plan["coding_changes"]:
             by_did.setdefault(c["did"], []).append(c["change"])
-        results = []
+        results: list[dict] = []
+        backups = [b for b in plan["backups"] if b]
+        problem: str | None = None
         for did_s, chs in by_did.items():
             did = int(did_s, 16)
-            p = await self.s.coding.plan(plan["key"], did, chs, index_base=plan.get("index_base") if plan.get("index_base") in (0, 1) else None)
-            r = await self.s.coding.apply(p["plan_id"], True, charger_connected)
-            plan["backups"].append(r.get("backup"))
-            results.append({"did": did_s, "verified": bool(r.get("verified", True))})
+            try:
+                p = await self.s.coding.plan(plan["key"], did, chs, index_base=plan.get("index_base") if plan.get("index_base") in (0, 1) else None)
+                r = await self.s.coding.apply(p["plan_id"], True, charger_connected)
+            except AdapterError as e:
+                if not results:
+                    raise                               # nothing written yet: the plain error says it all
+                problem = f"Blok {did_s}: {e}"
+                results.append({"did": did_s, "verified": False, "written": False})
+                break
+            if r.get("backup") and r.get("written") is not False:
+                backups.append(r["backup"])
+                plan["backups"] = backups
+                self._put("plans", plan_id, plan)       # after every block: undo keeps working whatever happens next
+            good = r.get("ok") is True and r.get("verified") is True
+            results.append({"did": did_s, "verified": good, "written": True if good else r.get("written")})
+            if not good:
+                problem = f"Blok {did_s}: {r.get('explain') or 'de module bevestigde de wijziging niet.'}"
+                break
+        if problem is not None:
+            todo = [d for d in by_did if d not in {r["did"] for r in results if r["verified"]}]
+            text = f"Niet (volledig) toegepast. {problem} Niet overgenomen: {', '.join(todo)}."
+            if backups:
+                text += " Wat al geschreven is kun je ongedaan maken."
+            return {"applied": False, "results": results, "backups": backups, "text_nl": text}
         plan["applied"] = True
         self._put("plans", plan_id, plan)
-        return {"applied": True, "results": results, "backups": plan["backups"],
+        return {"applied": True, "results": results, "backups": backups,
                 "text_nl": "Toegepast, teruggelezen en back-up gemaakt. Je kunt dit ongedaan maken."}
 
     async def undo(self, plan_id: str, *, human: bool, charger_connected: bool = False) -> dict:
         if not human:
             raise BadRequest(_t("Alleen een mens kan een vervangingsplan ongedaan maken."))
         plan = self._get("plans", plan_id)
-        if not plan.get("applied") or not plan.get("backups"):
+        if not plan.get("backups"):
             raise BadRequest(_t("Dit plan is niet toegepast: er valt niets ongedaan te maken."))
-        out = []
+        out: list[dict] = []
         for b in reversed([b for b in plan["backups"] if b]):
             r = await self.s.coding.restore(b, True, charger_connected)
-            out.append({"backup": b, "verified": bool(r.get("verified", True))})
+            good = r.get("ok") is True and r.get("verified") is True
+            out.append({"backup": b, "verified": good})
+            if not good:
+                return {"undone": False, "results": out,
+                        "text_nl": f"Terugzetten is niet (volledig) gelukt. {r.get('explain') or ''} De back-up blijft bewaard: probeer het opnieuw.".replace("  ", " ")}
+            plan["backups"] = [x for x in plan["backups"] if x != b]
+            self._put("plans", plan_id, plan)
         plan["applied"] = False
         plan["backups"] = []
         self._put("plans", plan_id, plan)

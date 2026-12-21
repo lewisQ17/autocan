@@ -1,6 +1,6 @@
 /* v7 screens (docs/V7.md): kilometerstand-check, bandenspanning, recepten delen, eigen methode, rijkritische bevestiging.
    Direction B: rectangular, hairlines, spacing tokens of v6-tools.css, no glow. Tables scroll inside .v7-tablewrap, never the page. */
-.v7 .v7-row { display: flex; gap: var(--sp-2); align-items: center; margin: var(--sp-2) 0 var(--sp-3); }
+.v7 .v7-row { display: flex; flex-wrap: wrap; gap: var(--sp-2) var(--sp-4); align-items: center; margin: var(--sp-2) 0 var(--sp-3); }
 .v7 .v7-row .sp { flex: 1; }
 .v7 .v7-tablewrap { overflow-x: auto; max-width: 100%; border: 1px solid var(--line); margin: var(--sp-2) 0 var(--sp-3); }
 .v7 .v7-tablewrap .b-t td { height: auto; min-height: 24px; padding-top: 4px; padding-bottom: 4px; }
@@ -13,7 +13,8 @@
 .v7 .v7-kv { display: flex; justify-content: space-between; gap: var(--sp-3); }
 .v7 textarea { width: 100%; box-sizing: border-box; background: var(--sf); color: var(--ink); border: 1px solid var(--line-strong); border-radius: var(--radius-s); font: inherit; }
 .v7 .v6-check { flex-direction: row; align-items: flex-start; gap: var(--sp-2); margin: var(--sp-1) 0; }
-.v7 .v6-check input { margin-top: 3px; flex: none; }
+.v7 .v6-check { color: var(--ink); font-size: 13px; }
+.v7 .v6-check input { margin-top: 1px; flex: none; }
 .v7 .v6-err { color: var(--err); font-size: var(--fs-s); margin: 0 0 var(--sp-2); }
 /* verdict: shape + word, never colour alone */
 .v7-verdict { display: inline-flex; align-items: center; gap: var(--sp-2); font-size: 15px; }
@@ -34,3 +35,7 @@
 .v7-crit .v7-row { display: flex; gap: var(--sp-2); align-items: center; }
 .v7-crit .v7-row .sp { flex: 1; }
 @media (max-width: 699px) { .v7 .v7-wrap { min-width: 9em; } .v7 .v6t-form { grid-template-columns: 1fr; } }
+
+.v7-backups { list-style: none; margin: 0; padding: 0; }
+.v7-backups li { display: flex; align-items: center; gap: var(--sp-3); padding: var(--sp-2) 0; border-bottom: 1px solid var(--line); }
+.v7-backups .grow { flex: 1; min-width: 0; }

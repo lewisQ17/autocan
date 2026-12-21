@@ -384,12 +384,12 @@ class TuneLogger:
         idx = {c: i for i, (c, _k) in enumerate(self._cols)}
         get = lambda c: vals[idx[c]] if c in idx else None  # noqa: E731
         rpm = get("rpm")
-        demand, thr = None, WOT_PEDAL_MIN
-        for c, th in (("pedal", WOT_PEDAL_MIN), ("throttle", WOT_PEDAL_MIN), ("load", WOT_LOAD_MIN)):
+        demand, source = None, "pedal"
+        for c, label in (("pedal", "pedal"), ("throttle", "gasklep"), ("load", "belasting")):
             if get(c) is not None:
-                demand, thr = get(c), th
+                demand, source = get(c), label
                 break
-        wot = demand is not None and rpm is not None and demand >= thr and rpm >= WOT_RPM_MIN
+        wot = rpm is not None and rpm >= WOT_RPM_MIN and full_throttle(source, demand, get("throttle"), get("load"))
         if wot:
             if self._ev_wot_since is None:
                 self._ev_wot_since = t
@@ -589,6 +589,7 @@ def load_log(log_id: str, home: Path | None = None) -> Log:
 # ---- WOT detection -------------------------------------------------------------------------------------------------------
 # AutoCAN heuristics for "the driver floors it": not manufacturer facts.
 WOT_PEDAL_MIN = 90.0         # % pedal (or throttle when no pedal signal)
+WOT_PEDAL_CONFIRMED = 70.0   # % pedal that counts when throttle or load says the same
 WOT_LOAD_MIN = 85.0          # % engine load, last resort when neither pedal nor throttle is logged
 WOT_RPM_MIN = 1800.0
 WOT_GAP_MAX = 0.6            # s; shorter holes in the data do not split a pull
@@ -612,6 +613,19 @@ class WotWindow:
         return self.t_to - self.t_from
 
 
+def full_throttle(source: str, demand: float | None, throttle: float | None, load: float | None) -> bool:
+    """Does the driver floor it? Some pedals top out near 80 %; those count when the throttle or the load confirms it. A wide open
+    throttle alone is not enough while a pedal value exists: diesels often run with an open plate."""
+    if demand is None:
+        return False
+    if source == "belasting":
+        return demand >= WOT_LOAD_MIN
+    if demand >= WOT_PEDAL_MIN:
+        return True
+    return source == "pedal" and demand >= WOT_PEDAL_CONFIRMED and (
+        (throttle is not None and throttle >= WOT_PEDAL_MIN) or (load is not None and load >= WOT_LOAD_MIN))
+
+
 def _demand_column(log: Log) -> tuple[str, list[float | None], float] | None:
     for col, label, thr in (("pedal", "pedal", WOT_PEDAL_MIN), ("throttle", "gasklep", WOT_PEDAL_MIN),
                             ("load", "belasting", WOT_LOAD_MIN)):
@@ -627,13 +641,15 @@ def detect_wot(log: Log) -> list[WotWindow]:
     rpm = log.col("rpm")
     if dem is None or rpm is None or len(log) < 3:
         return []
-    source, dcol, thr = dem
+    source, dcol, _thr = dem
+    none = [None] * len(log)
+    tcol, lcol = log.col("throttle") or none, log.col("load") or none
     wins: list[WotWindow] = []
     start: int | None = None
     last: int | None = None
     for i, tt in enumerate(log.t):
         d, r = dcol[i], rpm[i]
-        ok = d is not None and r is not None and d >= thr and r >= WOT_RPM_MIN
+        ok = r is not None and full_throttle(source, d, tcol[i], lcol[i]) and r >= WOT_RPM_MIN
         if ok:
             if start is None:
                 start = i

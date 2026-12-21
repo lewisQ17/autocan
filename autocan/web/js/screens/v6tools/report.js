@@ -3,7 +3,7 @@ import { html, useState } from '../../lib.js';
 import { t } from '../../i18n.js';
 import { saveBlob } from '../../widgets.js';
 import { useProps } from '../../shell/props.js';
-import { api, useGet, Sec, PageHead, Err, useAction, when } from './common.js';
+import { api, useGet, Sec, PageHead, Err, useAction, when, rowProps } from './common.js';
 import { reportDiff } from './model.js';
 
 export function ReportScreen() {
@@ -37,7 +37,7 @@ export function ReportScreen() {
     <${Err} e=${act.err || list.err || rep.err} />
     <div class="b-ff v6t-form"><label class="b-field">${t('Nieuw rapport')} <input value=${label} placeholder=${t('bijv. Motorlampje brandt')} onInput=${(e) => setLabel(e.target.value)} /></label>
       <button class="b-btn pri" disabled=${act.busy || !label.trim()} onClick=${start}>${t('Voor-meting starten')}</button></div>
-    <table class="b-t"><tbody>${((list.data && list.data.items) || []).map((x) => html`<tr key=${x.id} class=${x.id === sel ? 'on' : ''} onClick=${() => setSel(x.id)}>
+    <table class="b-t"><tbody>${((list.data && list.data.items) || []).map((x) => html`<tr key=${x.id} class=${x.id === sel ? 'on' : ''} ...${rowProps(() => setSel(x.id))}>
       <td>${x.label}</td><td class="d">${x.car_nl}</td><td class="d">${when(x.started)}</td><td class="d">${x.finished ? t('afgesloten') : t('loopt')}</td></tr>`)}</tbody></table>
     ${r && html`<div><${Sec} title=${r.label} right=${html`<span>
         ${!r.finished && html`<button class="b-btn pri" disabled=${act.busy} onClick=${finish}>${t('Na-meting doen en afsluiten')}</button>`}

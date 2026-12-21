@@ -1,6 +1,7 @@
 // Tunen: pure helpers and Dutch name tables. Only imports i18n.js (no DOM), so a node test can load this file as it is (tests/web/test_web_tune.py).
 // The tables keep Dutch source text; it is translated where it is looked up (t(table[key])), never at module load.
 import { t } from '../../i18n.js';
+import { localeTag } from '../../i18n-data.js';
 // Nothing here knows anything about a real ECU: names and explanations are generic words for generic kinds of tables.
 
 // ---------------------------------------------------------------- names
@@ -98,7 +99,7 @@ export function decimalsFor(values) {
 }
 export function fmt(v, d = 0) {
   if (typeof v !== 'number' || !Number.isFinite(v)) return '—';
-  return v.toLocaleString('nl-BE', { minimumFractionDigits: d, maximumFractionDigits: d, useGrouping: false });
+  return v.toLocaleString(localeTag(), { minimumFractionDigits: d, maximumFractionDigits: d, useGrouping: false });
 }
 /** "+5,6 %" or "−2 %"; null when there is no stock value or it is zero (a percentage of zero says nothing). */
 export function deltaPct(now, stock) {
@@ -107,7 +108,7 @@ export function deltaPct(now, stock) {
 }
 export function pctText(p, d = 1) {
   if (p == null) return '—';
-  const s = Math.abs(p).toLocaleString('nl-BE', { minimumFractionDigits: 0, maximumFractionDigits: d });
+  const s = Math.abs(p).toLocaleString(localeTag(), { minimumFractionDigits: 0, maximumFractionDigits: d });
   return `${p > 0.0005 ? '+' : p < -0.0005 ? '−' : ''}${s} %`;
 }
 export const nearlyEqual = (a, b) => Math.abs(a - b) <= 1e-9 * Math.max(1, Math.abs(a), Math.abs(b));

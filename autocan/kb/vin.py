@@ -46,7 +46,7 @@ _COUNTRY_RANGES: list[tuple[str, str, str]] = [
     ("ZA", "ZR", "Italië"), ("ZX", "Z2", "Slovenië"), ("Z3", "Z5", "Litouwen"), ("Z6", "Z0", "Rusland"),
     ("1A", "10", "Verenigde Staten"), ("2A", "20", "Canada"), ("3A", "3W", "Mexico"), ("3X", "37", "Costa Rica"),
     ("4A", "40", "Verenigde Staten"), ("5A", "50", "Verenigde Staten"),
-    ("6A", "6W", "Australië"), ("7A", "7E", "Nieuw-Zeeland"),
+    ("6A", "6W", "Australië"), ("7A", "7E", "Nieuw-Zeeland"), ("7F", "70", "Verenigde Staten"),
     ("8A", "8E", "Argentinië"), ("8F", "8K", "Chili"), ("8L", "8R", "Ecuador"), ("8S", "8W", "Peru"), ("8X", "82", "Venezuela"),
     ("9A", "9E", "Brazilië"), ("9F", "9K", "Colombia"), ("9L", "9R", "Paraguay"), ("9S", "9W", "Uruguay"),
     ("93", "99", "Brazilië"),
@@ -70,6 +70,8 @@ def _country(wmi: str) -> tuple[str | None, str | None]:
         if lo <= c0 <= hi:
             region = name
             break
+    if c0 == "7" and country == "Verenigde Staten":
+        region = "Noord-Amerika"
     return country, region
 
 
@@ -266,7 +268,9 @@ def decode(vin: str) -> dict:
         notes.append("Fabrikant onbekend in onze lijst" + (f" (land: {country})." if country else "."))
     if wmi[2] == "9":
         notes.append("Derde teken 9: kleine fabrikant; de fabrikant staat ook in de tekens 12-14.")
-    north_america = vin[0] in "12345"
+    # North American rules (position 7 for the year, a mandatory check digit) also hold for the US 7F-70 range. Not for a car built
+    # there for Europe: those carry ZZZ in positions 4-6 and no check digit.
+    north_america = (vin[0] in "12345" or country == "Verenigde Staten") and vin[3:6] != "ZZZ" and vin[8] in "0123456789X"
     year, cands = _model_years(vin[9], vin[6], north_america)
     out["model_year"], out["model_year_candidates"] = year, cands
     if year is not None and cands:

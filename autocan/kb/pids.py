@@ -472,9 +472,9 @@ def _bank_pair(pid: int, key: str, labels: list[str], conv, unit: str, dec: int,
     return _mk_slot(pid, key, labels, conv, unit, dec, width)
 
 
-_add(0x73, "exhaust_pressure", "kPa", 0, 6553.5, UITLAAT, 5,
-     custom=_bank_pair(0x73, "exh_p", ["Uitlaatdruk bank 1", "Uitlaatdruk bank 2"], lambda c: _u16(c) / 10, "kPa", 1, 2),
-     multi=True, formula="(256 B + C)/10 ; (256 D + E)/10", certain=True)
+_add(0x73, "exhaust_pressure", "kPa", 0, 655.35, UITLAAT, 5,
+     custom=_bank_pair(0x73, "exh_p", ["Uitlaatdruk bank 1", "Uitlaatdruk bank 2"], lambda c: _u16(c) / 100, "kPa", 2, 2),
+     multi=True, formula="(256 B + C)/100 ; (256 D + E)/100", certain=True)
 _add(0x74, "turbo_rpm", "tpm", 0, 655350, DIESEL, 5,
      custom=_bank_pair(0x74, "turbo_rpm", ["Turbo A toerental", "Turbo B toerental"], lambda c: _u16(c) * 10, "tpm", 0, 2),
      multi=True, formula="10 (256 B + C) ; 10 (256 D + E)", certain=True)
@@ -521,9 +521,9 @@ def _dec_nox(data: bytes) -> list[Value]:
 _add(0x83, "nox_sensor", "ppm", 0, 65535, DIESEL, 9, custom=_dec_nox, multi=True, certain=False,
      formula="256 B + C ppm per sensor")
 _one(0x84, "manifold_surface_temp", "°C", -40, 215, TEMP, 1, lambda d: d[0] - 40, formula="A - 40", certain=False)
-_add(0x86, "pm_sensor", "mg/m³", 0, 655.35, DIESEL, 5,
-     custom=_bank_pair(0x86, "pm", ["Fijnstof bank 1", "Fijnstof bank 2"], lambda c: _u16(c) / 100, "mg/m³", 2, 2),
-     multi=True, certain=False, formula="(256 B + C)/100 mg/m³")
+_add(0x86, "pm_sensor", "mg/m³", 0, 819.1875, DIESEL, 5,
+     custom=_bank_pair(0x86, "pm", ["Fijnstof bank 1", "Fijnstof bank 2"], lambda c: _u16(c) / 80, "mg/m³", 2, 2),
+     multi=True, certain=False, formula="(256 B + C)/80 mg/m³")
 _one(0x8D, "throttle_g", "%", 0, 100, MOTOR, 1, lambda d: d[0] * 100 / 255, dec=1, formula="100/255 A")
 _one(0x8E, "friction_torque", "%", -125, 130, MOTOR, 1, lambda d: d[0] - 125, formula="A - 125")
 _add(0x9D, "fuel_rate_g", "g/s", 0, 1310.7, BRANDSTOF, 4,

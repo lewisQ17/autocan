@@ -446,6 +446,11 @@ class TuneManager:
         log.warning("tune-grenzen gewijzigd door de mens: %s", self.limits_json())
         return self.limits_json()
 
+    def on_the_bus(self) -> bool:
+        """A flash, a backup read or an own-method read is running."""
+        own = getattr(getattr(self, "ownread", None), "_task", None)
+        return any(t is not None and not t.done() for t in (self._task, own))
+
     def _refuse_while_writing(self) -> None:
         """Nothing may touch the bus, the plug-in set or the job while a write or a backup read is running (T4)."""
         if (self._task is not None and not self._task.done()) or self._write_lock().locked():

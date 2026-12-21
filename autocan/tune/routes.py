@@ -91,6 +91,7 @@ def add_routes(app: web.Application, session: Any, manager: TuneManager | None =
 
     mgr = manager or TuneManager(session)
     app[TUNE_KEY] = mgr
+    session.flash_busy = mgr.on_the_bus          # nothing else may use the adapter while a flash or a full read runs
     audit = getattr(getattr(session, "agent", None), "_log", None)
     if callable(audit) and mgr.requests.on_audit is None:
         mgr.requests.on_audit = audit          # v4.2 requests also show up in the agent log (Agents screen)

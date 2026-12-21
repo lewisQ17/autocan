@@ -1,6 +1,6 @@
 // Tunen > Profielen: four goals, each gives a PROPOSAL (a diff with a reason per change). Nothing happens until a person presses apply on
 // exactly that diff (docs/V4.md T7). A profile only touches tables whose role is known and only inside the limits of the backend.
-import { html, useState } from '../../lib.js';
+import { html, useState, useEffect } from '../../lib.js';
 import { Card, Btn, AsyncBtn, Note, Empty, Field, Dialog } from '../../ui.js';
 import { useExpert } from '../../widgets.js';
 import { openTab } from '../../nav.js';
@@ -103,6 +103,7 @@ export function TuneProfiles() {
   const [err, setErr] = useState(null);
   const [done, setDone] = useState(null);
   const { base, image, def } = sel;
+  useEffect(() => { setProp(null); }, [image, def]);       // a proposal only fits the image it was made for
   if (!base.loaded) return html`<div class="page"><div class="prog ind"><i></i></div></div>`;
   const st = base.status || {};
   const ready = image && def;

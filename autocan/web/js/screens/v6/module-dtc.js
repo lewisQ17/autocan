@@ -1,7 +1,7 @@
 // Module tab Foutcodes: codes of this one module with the 8 status bits, momentopname (freeze frame), extended data and wissen.
 import { html, useState, useEffect } from '../../lib.js';
 import { useProps } from '../../shell/props.js';
-import { t, tn } from '../../i18n.js';
+import { t, tn, tc } from '../../i18n.js';
 import { statusBits, hex2, clearState, autoAskClear } from './model.js';
 import { useHashParam, setHashParam } from '../../nav.js';
 import { api, useGet, Sec, StatusMark, ErrorLine, fmtTime, enc } from './common.js';
@@ -56,7 +56,7 @@ export function DtcTab({ mod }) {
 
   return html`<div class="v6-pane v6-dtc">
     <${Sec} title=${t('Foutcodes')} right=${html`<button class="b-btn" disabled=${busy} onClick=${read}>${busy ? t('Bezig…') : t('Lezen')}</button>
-      <button class="b-btn danger" disabled=${busy || !cs.enabled} title=${cs.why_nl} onClick=${() => setAsk(true)}>${t('Wissen')}</button>`}>
+      <button class="b-btn danger" disabled=${busy || !cs.enabled} title=${cs.why_nl} onClick=${() => setAsk(true)}>${tc('foutcodes', 'Wissen')}</button>`}>
       <span>${dtcs ? tn('{n} code', '{n} codes', dtcs.length) : t('nog niet gelezen')}</span>${cur && cur.read_at ? html`<span>${t('gelezen {tijd}', { tijd: fmtTime(cur.read_at) })}</span>` : null}
     </${Sec}>
     ${!cs.enabled && dtcs ? html`<div class="b-note info">${cs.why_nl}</div>` : null}

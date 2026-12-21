@@ -290,7 +290,7 @@ class Obd:
                 try:
                     for rx, data in (await self.read_pid(pid, mode, frame)).items():
                         out.setdefault(rx, {})[pid] = data
-                    if len(chunk) > 1 and not getattr(self.adapter, "obd_single_only", False):
+                    if mode == 1 and len(chunk) > 1 and not getattr(self.adapter, "obd_single_only", False):
                         # this PID answers alone but was skipped in the batch: batching is unreliable here
                         log.info("Deze adapter/auto beantwoordt gebundelde PID-verzoeken niet volledig; "
                                  "voortaan één PID per verzoek.")
@@ -362,27 +362,13 @@ class Obd:
         sup = await self.supported_pids(mode=6)
         mids = sorted({m for s in sup.values() for m in s if m % 0x20 != 0})
         out: dict[int | None, list[dict]] = {}
-        size = self.batch_size
-        for i in range(0, len(mids), size):
-            chunk = mids[i:i + size]
+        # One monitor per request: J1979 lets a module answer only the first of several, and the rest would silently be missing.
+        for mid in mids:
             try:
-                resps = await self._ask(bytes([0x06, *chunk]))
+                resps = await self._ask(bytes([0x06, mid]))
             except NoData:
-                resps = []
-            got = False
+                continue
             for r in resps:
-                if r.negative or r.payload[:1] != b"\x46":
-                    continue
-                recs = parse_mode6(r.payload)
-                if recs:
-                    got = True
-                    out.setdefault(r.rx_id, []).extend(recs)
-            if not got and len(chunk) > 1:
-                for mid in chunk:
-                    try:
-                        for r in await self._ask(bytes([0x06, mid])):
-                            if not r.negative and r.payload[:1] == b"\x46":
-                                out.setdefault(r.rx_id, []).extend(parse_mode6(r.payload))
-                    except NoData:
-                        continue
+                if not r.negative and r.payload[:1] == b"\x46":
+                    out.setdefault(r.rx_id, []).extend(parse_mode6(r.payload))
         return out

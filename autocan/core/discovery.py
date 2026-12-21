@@ -7,6 +7,7 @@ from __future__ import annotations
 
 import asyncio
 import logging
+import subprocess
 import sys
 import threading
 from typing import Any
@@ -130,11 +131,50 @@ async def _scan_serial(notes: dict) -> list[dict]:
     return []
 
 
+_MAC_BLE_PROBE = "import asyncio; from bleak import BleakScanner; asyncio.run(BleakScanner.discover(timeout=0.2))"
+_mac_ble_ok: bool | None = None
+
+
+def _mac_ble_undecided() -> bool:
+    try:
+        from CoreBluetooth import CBManager
+        return int(CBManager.authorization()) == 0
+    except Exception:  # noqa: BLE001 - no pyobjc or an old macOS: let bleak report it
+        return False
+
+
+def mac_ble_allowed() -> bool:
+    """False when macOS would kill this process for touching Bluetooth.
+
+    macOS aborts a program (no exception, just gone) when the program that started it, for instance an editor with a built-in
+    terminal, has no Bluetooth usage description. The packaged AutoCAN.app has one. From source, and only while macOS has not decided
+    yet, a throw-away child process tries first: if macOS kills that one, AutoCAN stays alive and says what to do."""
+    global _mac_ble_ok
+    if sys.platform != "darwin" or getattr(sys, "frozen", False):
+        return True
+    if _mac_ble_ok is None:
+        if not _mac_ble_undecided():
+            return True
+        try:
+            r = subprocess.run([sys.executable, "-c", _MAC_BLE_PROBE], stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL, timeout=15)
+            _mac_ble_ok = r.returncode >= 0           # negative = killed by a signal; any other failure is bleak's to report
+        except (OSError, subprocess.SubprocessError):
+            return True                               # still waiting: macOS is asking the user
+    return _mac_ble_ok
+
+
+BLE_BLOCKED_NL = ("macOS laat het programma waarmee je AutoCAN startte geen Bluetooth gebruiken. Start AutoCAN via de app (AutoCAN.app) "
+                  "of via start.command, en sta Bluetooth toe als macOS het vraagt.")
+
+
 async def _scan_ble(timeout: float, notes: dict) -> list[dict]:
     try:
         from bleak import BleakScanner
     except ImportError:
         notes["ble"] = "Bluetooth LE-ondersteuning (bleak) is niet geïnstalleerd."
+        return []
+    if not await asyncio.to_thread(mac_ble_allowed):
+        notes["ble"] = BLE_BLOCKED_NL
         return []
     try:
         found = await asyncio.wait_for(BleakScanner.discover(timeout=timeout, return_adv=True), timeout + 5.0)

@@ -1,4 +1,7 @@
 /* v6 tools screens (leren, vervangen, rapport, displays). Tokens only, no hex colours, no glow, no gradients. */
+/* section headings line up with the text below them */
+.v6t > .b-sec, .v6t > div > .b-sec { padding-left: 0; padding-right: 0; margin-top: var(--sp-4); }
+.v6t .b-empty { padding: var(--sp-3) 0; text-align: left; }
 .v6t { padding: 0 0 var(--sp-5); font-family: var(--sans); color: var(--ink); }
 .v6t .b-ff { display: flex; flex-wrap: wrap; gap: 8px 12px; align-items: end; margin: 8px 0; }
 .v6t .b-field { display: flex; flex-direction: column; gap: var(--sp-1); font-size: var(--fs-s); color: var(--dim); }
@@ -9,6 +12,7 @@
 .v6t .tx-list tr { cursor: pointer; }
 .v6t .b-t tbody tr[onclick], .v6t table.b-t tr.on { background: var(--sel); }
 .v6t .d { color: var(--dim); }
+.v6t td.d { white-space: normal; line-height: 1.35; }
 .v6t .m { font-family: var(--mono); }
 .v6t ul, .v6t ol { margin: 4px 0 8px; padding-left: 24px; }
 .v6t .v6t-cols { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; margin: 8px 0; }

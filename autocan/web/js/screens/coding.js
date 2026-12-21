@@ -14,7 +14,7 @@ import { StatusMark } from '../shell/marks.js';
 import { t } from '../i18n.js';
 
 // Display only: the backend guard is the authority over which modules accept coding (docs/V2.md rule 2).
-const READ_ONLY_RE = /motor|\becm\b|tcm|versnelling|\babs\b|\besc\b|\beps\b|stuur|airbag|\borc\b|radar|camera|gateway|sgw/i;
+const READ_ONLY_RE = /motor|\becm\b|tcm|versnelling|engine|gearbox|steering|brake|\babs\b|\besc\b|\beps\b|stuur|airbag|\borc\b|radar|camera|gateway|sgw/i;
 const isReadOnlyEcu = (e) => READ_ONLY_RE.test(e.name || '');
 
 const toByte = (v) => {
@@ -46,7 +46,7 @@ function CatalogRow({ fn, checked, onToggle, optionValue, onOption }) {
     </label>
     <div class="fn-meta tiny">
       <span class="mono">Byte ${fn.byte}${fn.mask != null ? ` |= ${String(fn.mask).toUpperCase()}` : ''}</span>
-      <span>${t('Nu:')} <b>${fn.state && fn.state !== 'onbekend' ? fn.state : 'onbekend'}</b>${fn.current != null ? html` <span class="mono">(${String(fn.current).toUpperCase()})</span>` : ''}</span>
+      <span>${t('Nu:')} <b>${fn.state && fn.state !== 'onbekend' ? fn.state : t('onbekend')}</b>${fn.current != null ? html` <span class="mono">(${String(fn.current).toUpperCase()})</span>` : ''}</span>
     </div>
     ${options && !blocked && html`<div style="margin-top:6px"><select class="inp" value=${optionValue ?? options[0][0]} aria-label=${t('Stand kiezen')} onChange=${(e) => onOption(e.currentTarget.value)}>
       ${options.map(([v, label]) => html`<option value=${v}>${v.toUpperCase()}: ${label}</option>`)}
@@ -175,7 +175,8 @@ function BackupList({ refreshKey, onRestored }) {
         <div class="grow col" style="gap:0"><span class="t ellipsis">${ecuName(b)} · DID ${b.did != null ? b.did.toString(16).toUpperCase() : DASH}</span>
           <span class="s">${b.created ? ago(b.created) : DASH}${b.reason ? ` · ${b.reason}` : ''}${b.hex ? ` · ${b.hex.length / 2} bytes` : ''}</span></div>
         <${FileBtn} path=${`/api/coding/backups/${encodeURIComponent(b.id)}/download?format=json`} name=${`autocan-backup-${String(b.id).replace(/[^A-Za-z0-9_-]+/g, '_').slice(-40)}.json`}>${t('Download')}<//>
-        <${AsyncBtn} sm icon="backup" onClick=${() => restore(b)}>${t('Terugzetten')}<//>
+        ${b.critical ? html`<a class="btn sm" href=${`#module?key=${encodeURIComponent((b.ecu && b.ecu.key) || '')}&tab=coderen`}>${t('Terugzetten bij de module')}</a>`
+          : html`<${AsyncBtn} sm icon="backup" onClick=${() => restore(b)}>${t('Terugzetten')}<//>`}
       </div>`)}</div>
       <p class="small muted" style="margin:8px 16px 14px">${t('Bewaar een kopie buiten je computer (Download hierboven, of Exporteren > Coding-backups). Het bestand bevat het hele blok en kan met elke UDS-tool worden teruggezet, ook zonder AutoCAN.')}</p>`}
     ${dlg}
@@ -238,6 +239,7 @@ export function CodingScreen() {
   const [reading, setReading] = useState(false);
   const [selected, setSelected] = useState({});   // fn key -> option value or true
   const [plan, setPlan] = useState(null);
+  useEffect(() => { setPlan(null); }, [ecu, did, indexBase, selected]);     // a plan belongs to exactly this choice
   const [planning, setPlanning] = useState(false);
   const [confirmOpen, setConfirmOpen] = useState(false);
   const [ack, setAck] = useState(false);
@@ -293,12 +295,12 @@ export function CodingScreen() {
   const row = (f) => html`<${CatalogRow} key=${fnKey(f)} fn=${f} checked=${fnKey(f) in selected} onToggle=${() => toggle(f)}
     optionValue=${selected[fnKey(f)] === true ? undefined : selected[fnKey(f)]} onOption=${(v) => setOption(f, v)} />`;
   return html`<div class="page">
-    <div class="ph"><div><h1>${t('Coderen')}</h1><p>${t('Instellingen in carrosseriemodules aanpassen, met een backup en controle per stap. Motor, bak, ABS, stuur en airbag blijven altijd alleen-lezen.')}</p></div></div>
+    <div class="ph"><div><h1>${t('Coderen')}</h1><p>${t('Instellingen in carrosseriemodules aanpassen, met een backup en controle per stap. Motor, bak, ABS, stuur en airbag kun je hier alleen lezen; die codeer je in Expert bij de module zelf, met een extra bevestiging.')}</p></div></div>
     <${Note} level="warn" title=${t('Nog nooit op een echte auto getest')}>
       ${applies === true ? t('Dit is opgebouwd uit eigen notities en alleen in een test uitgeprobeerd. ') : t('AutoCAN schrijft alleen wat bij jouw auto past. ')}${t('Ga er niet van uit dat het op jouw auto werkt. Gebruik altijd een acculader, verander één ding tegelijk en weet waar je back-up staat (onderaan')}).
     <//>
     ${sgw && html`<div class="row small" style="padding:0 2px"><${SgwLine} data=${sgw} /></div>`}
-    ${!allowWrite && html`<${Note} level="info" title=${t('Schrijven staat uit')}>${t('Lezen kan altijd. Om te schrijven moet je')} <a href="#settings">${NAMES.schrijven}</a> ${t('aanzetten.')}<//>`}
+    ${!allowWrite && html`<${Note} level="info" title=${t('Schrijven staat uit')}>${t('Lezen kan altijd. Om te schrijven zet je dit eerst aan bij Instellingen:')} <a href="#settings">${NAMES.schrijven}</a>.<//>`}
 
     <${Card} title=${t('1. Module en blok')} icon="chip">
       <div class="col" style="gap:12px">
@@ -315,7 +317,7 @@ export function CodingScreen() {
           <div class="mono tiny" style="overflow-wrap:anywhere;max-height:90px;overflow:auto">${readHex ? hexBytes(readHex) : t('Leeg')}</div>
           ${block.backup && html`<div class="small muted" style="margin-top:6px">${t('Backup gemaakt.')}</div>`}
           ${block.candidate && (block.candidate.evidence || []).length > 0 && html`<ul>${block.candidate.evidence.map((x, i) => html`<li key=${i}>${x}</li>`)}</ul>`}
-          ${block.candidate && html`<div class="small muted">${t('Of dit de proxi is, blijft een vermoeden. Bytes tellen vanaf')}: ${block.candidate.index_base ?? 'onbekend'}.</div>`}<//>`}
+          ${block.candidate && html`<div class="small muted">${t('Of dit de proxi is, blijft een vermoeden. Bytes tellen vanaf')}: ${block.candidate.index_base ?? t('onbekend')}.</div>`}<//>`}
         ${block && html`<${ProbeWrite} key=${`${ecu}:${did}`} ecu=${ecu} did=${did} allowWrite=${allowWrite} connected=${connected} onDone=${() => setBackupKey((k) => k + 1)} />`}
         <details class="disc-native"><summary class="small">${t('DID zoeken (scan)')}</summary><div style="margin-top:10px"><${DidScan} ecu=${ecu} connected=${connected} onPick=${setDid} /></div></details>
       </div>

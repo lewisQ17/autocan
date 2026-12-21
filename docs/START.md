@@ -34,6 +34,10 @@ met een OBD-poort, van elk merk. Alles blijft op je eigen computer.
 Laat het zwarte venster open zolang je AutoCAN gebruikt. Sluit het venster om te stoppen. Dubbelklik je nog eens terwijl AutoCAN al
 draait, dan opent het gewoon de browser.
 
+Starten vanuit de broncode bouwt een klein onderdeel op je eigen computer. Daarvoor is een bouwprogramma nodig: op Windows *Visual Studio
+Build Tools* (onderdeel "Desktop development with C++") en [Rust](https://rustup.rs), op een Mac `xcode-select --install` en Rust. Wil je dat
+niet, neem dan het kant-en-klare programma hieronder.
+
 ## Je auto aansluiten
 
 Op het eerste scherm (*Thuis*) staat een kaart **Nieuw hier? Zo begin je** met tekeningen. Kort:
@@ -51,16 +55,13 @@ Op het eerste scherm (*Thuis*) staat een kaart **Nieuw hier? Zo begin je** met t
 ## Als programma in een eigen venster (zonder browser)
 
 Naast de startbestanden kun je AutoCAN ook als gewoon programma krijgen: een eigen venster, geen browser nodig. Het is dezelfde AutoCAN,
-met dezelfde veiligheidsregels. Je moet het programma wel eerst laten bouwen (dat gebeurt niet op je eigen Mac).
+met dezelfde veiligheidsregels.
 
-> **Eerlijk vooraf.** Het programma is geschreven en de logica is getest, maar het is nog niet echt gebouwd of op een Mac of Windows-pc
-> geopend. De eerste bouw doe je met GitHub (hieronder). Meld het als er iets misgaat.
-
-1. **Bouwen.** Open op GitHub het tabblad *Actions*, kies *Programma bouwen* en druk op *Run workflow*. Na een paar minuten staat onder
-   *Artifacts* een bestand voor Mac (`AutoCAN.dmg`) en voor Windows (`AutoCAN-windows.zip`, en `AutoCAN-Setup.exe` als de installatie-maker
-   beschikbaar was). De bouw test zichzelf: het programma start zonder venster, vraagt de startpagina op en stopt weer.
+1. **Downloaden.** Kies je bestand bij **[GitHub Releases](https://github.com/lewisQ17/autocan/releases/latest)**: de `.dmg` voor je Mac
+   (Apple Silicon of Intel) of de zip of installatie voor Windows. De bouw test zichzelf (het programma start en stopt weer), maar niemand
+   heeft het nog met een echte auto gebruikt. Meld het als er iets misgaat.
 2. **Mac.** Open `AutoCAN.dmg` en sleep AutoCAN naar Programma's. De eerste keer: rechtermuisknop op AutoCAN, kies *Open* en dan nog eens
-   *Open* (het programma is niet ondertekend).
+   *Open* (het programma is niet ondertekend). Biedt je Mac dat niet aan: *Systeeminstellingen > Privacy en beveiliging > Toch openen*.
 3. **Windows.** Pak de zip uit en dubbelklik op `AutoCAN.exe` (of voer `AutoCAN-Setup.exe` uit). Meldt Windows *Windows heeft uw pc
    beschermd*: klik *Meer info* en dan *Toch uitvoeren*.
 4. **Gebruiken.** Het venster opent vanzelf. Sluit je het venster, dan stopt AutoCAN en wordt je OBD-stekker netjes losgelaten. Start je

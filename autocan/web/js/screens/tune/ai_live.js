@@ -9,10 +9,11 @@ import { usePoll } from '../export.js';
 import { T, list, LoadError, toast, errText } from './common.js';
 import { emptyLive, mergeLive, eventText, LIVE_HZ, DEFAULT_CHART_KEYS, signalName, signalUnit } from './pure.js';
 import { t, tn } from '../../i18n.js';
+import { decSep } from '../../i18n-data.js';
 
 const cssVar = (n, fb) => { try { return getComputedStyle(document.documentElement).getPropertyValue(n).trim() || fb; } catch { return fb; } };
 const secLabel = (v) => `${Math.round(v * 10) / 10} s`;
-const fmtVal = (v) => (v == null ? '—' : Math.abs(v) >= 100 ? String(Math.round(v)) : String(Math.round(v * 100) / 100).replace('.', ','));
+const fmtVal = (v) => (v == null ? '—' : Math.abs(v) >= 100 ? String(Math.round(v)) : String(Math.round(v * 100) / 100).replace('.', decSep()));
 
 /** One uPlot panel that is made once and then only fed new data (the live view updates several times a second). */
 function LivePanel({ t, rows, height }) {

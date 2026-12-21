@@ -5,8 +5,9 @@ import { t, tn } from '../../i18n.js';
 import { useStore } from '../../store.js';
 import { v6Live } from '../../api.js';
 import { LiveChart } from '../../charts.js';
-import { api, useGet, Sec, PageHead, Err, useAction } from './common.js';
+import { api, useGet, Sec, PageHead, Err, useAction, rowProps } from './common.js';
 import { MAX_CHANNELS, MAX_REQ_PER_S, requestRate, seriesFromSamples, playbackIndex, fmtValue } from './model.js';
+import { localeTag } from '../../i18n-data.js';
 
 const COLOURS = ['var(--acc)', 'var(--ok)', 'var(--warn)', 'var(--err)', 'var(--dim)', 'var(--lock)'];
 const newId = () => `c${Math.random().toString(36).slice(2, 8)}`;
@@ -89,7 +90,8 @@ export function DisplaysScreen() {
     <${PageHead} title=${t('Eigen displays')} sub=${t('Stel je eigen scherm samen met de waarden die jij wilt volgen, live of uit een opname.')}>
       <button class="b-btn" onClick=${() => { setD(blank()); setEdit(true); setPlay(null); }}>${t('Nieuw display')}</button><//>
     <${Err} e=${act.err || list.err} />
-    <table class="b-t"><tbody>${((list.data && list.data.items) || []).map((x) => html`<tr key=${x.id} class=${d && x.id === d.id ? 'on' : ''} onClick=${() => { setD(x); setPlay(null); setEdit(false); setSamples([]); }}>
+    ${!d && list.data && !(list.data.items || []).length && html`<p class="b-empty">${t('Je hebt nog geen eigen display. Maak er een en kies de waarden die je samen wilt zien.')}</p>`}
+    <table class="b-t"><tbody>${((list.data && list.data.items) || []).map((x) => html`<tr key=${x.id} class=${d && x.id === d.id ? 'on' : ''} ...${rowProps(() => { setD(x); setPlay(null); setEdit(false); setSamples([]); })}>
       <td>${x.name}</td><td class="d">${tn('{n} kanaal', '{n} kanalen', x.channels.length)}</td><td class="d">${t('{n} per s', { n: x.rate_hz })}</td></tr>`)}</tbody></table>
     ${d && html`<div>
       <${Sec} title=${d.name || t('Nieuw display')} right=${html`<span>
@@ -105,6 +107,7 @@ export function DisplaysScreen() {
         <${Live} d=${d} samples=${play.samples.slice(0, Math.max(pi + 1, 0))} /></div>`}
     </div>`}
     <${Sec} title=${t('Opnames')} />
-    <table class="b-t"><tbody>${((recs.data && recs.data.items) || []).map((r) => html`<tr key=${r.id} onClick=${() => open(r.id)}><td>${r.name}</td><td class="d">${new Date(r.started * 1000).toLocaleString('nl-BE')}</td></tr>`)}</tbody></table>
+    ${recs.data && !(recs.data.items || []).length && html`<p class="b-empty">${t('Nog geen opnames. Start een display en druk op Opnemen.')}</p>`}
+    <table class="b-t"><tbody>${((recs.data && recs.data.items) || []).map((r) => html`<tr key=${r.id} ...${rowProps(() => open(r.id))}><td>${r.name}</td><td class="d">${new Date(r.started * 1000).toLocaleString(localeTag())}</td></tr>`)}</tbody></table>
   </div>`;
 }

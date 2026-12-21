@@ -8,7 +8,7 @@ import { clock, num } from '../format.js';
 import { SgwCard } from '../sgw.js';
 import { useExpert } from '../widgets.js';
 import { INTERVALS, intervalLabel, NAMES } from '../names.js';
-import { t, setLang, LANGS, LANG_LABEL } from '../i18n.js';
+import { t, switchLang, LANGS, LANG_LABEL } from '../i18n.js';
 import { useLang } from '../i18n-hook.js';
 import { car3dPref, setCar3d, useGl } from '../carauto.js';
 
@@ -79,11 +79,9 @@ function SettingsForm() {
         <span class="small muted">${t('Eenvoudig of Expert kies je met de schakelaar bovenaan (op je telefoon: Meer')}). ${expert ? t('Expert toont ook CAN, UDS, modules en ruwe waarden.') : t('Eenvoudig toont alleen wat je als bestuurder nodig hebt. Expert toont ook de technische kant.')}</span>
       </div>
       <div class="form-grid">
-        <${Field} label=${t('Eenheden')}><select class="inp" value=${st.units} onChange=${(e) => save({ units: e.currentTarget.value })}>
-          <option value="metric">${t('Metrisch (km/u, °C, bar)')}</option><option value="imperial">${t('Imperiaal (mph, °F, psi)')}</option></select><//>
         <${Field} label=${t('Thema')}><select class="inp" value=${st.theme} onChange=${(e) => save({ theme: e.currentTarget.value })}>
           <option value="auto">${t('Volgens systeem')}</option><option value="dark">${t('Donker')}</option><option value="light">${t('Licht')}</option></select><//>
-        <${Field} label=${t('Taal')} help=${t('Geldt alleen in deze browser.')}><select class="inp" value=${lang} onChange=${(e) => setLang(e.currentTarget.value)}>
+        <${Field} label=${t('Taal')} help=${t('Geldt alleen in deze browser.')}><select class="inp" value=${lang} onChange=${(e) => switchLang(e.currentTarget.value)}>
           ${LANGS.map((l) => html`<option value=${l}>${LANG_LABEL[l]}</option>`)}</select><//>
       </div>
       <${Car3dToggle} />

@@ -11,6 +11,7 @@ import {
 } from './model.js';
 import { api, useGet, Sec, Badge, StatusMark, ErrorLine, enc, go } from './common.js';
 import { CriticalDialog } from '../v7/common.js';
+import { decSep } from '../../i18n-data.js';
 
 const NOOP_STORE = createStore(null, 'v6-noop');
 const CHECK_MARK = { ok: 'ok', fout: 'err', onbekend: 'unknown' };
@@ -26,7 +27,7 @@ function preconditionsList(p) {
   const out = [];
   if (p.speed_zero) out.push(t('Auto staat stil'));
   if (p.engine && ENGINE_NL[p.engine]) out.push(t(ENGINE_NL[p.engine]));
-  if (Number.isFinite(p.battery_min_v)) out.push(t('Accu minstens {v} V', { v: String(p.battery_min_v).replace('.', ',') }));
+  if (Number.isFinite(p.battery_min_v)) out.push(t('Accu minstens {v} V', { v: String(p.battery_min_v).replace('.', decSep()) }));
   if (p.wired) out.push(t('Adapter met kabel (niet draadloos)'));
   if (p.estop_off) out.push(t('Noodstop uit'));
   return out.concat(p.extra_nl || []);

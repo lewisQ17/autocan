@@ -77,12 +77,13 @@ async def test_request_longer_than_seven_bytes_is_refused_on_a_plain_elm327_in_d
 
 async def test_stn_chip_is_allowed_long_requests_and_says_what_it_is():
     car = can_car()
-    chip = ElmScript({**car, "STI": "STN1110 v4.2.0", "STDI": "OBDLink SX r1.0"}, banner="ELM327 v1.4b")
+    chip = ElmScript({**car, "STI": "STN1110 v4.2.0", "STDI": "OBDLink SX r1.0", "STCSEGT1": "OK"}, banner="ELM327 v1.4b")
     chip.replies["2EF19000112233445566778899"] = "7E8 03 6E F1 90".replace(" ", "")
     a, wire = await adapter(chip)
     assert "STN" in a.info.name
     res = await a.request(DiagRequest(bytes.fromhex("2EF19000112233445566778899"), tx_id=0x7E0))
     assert res[0].payload == bytes.fromhex("6EF190")
+    assert chip.log.index("STCSEGT1") < chip.log.index("2EF19000112233445566778899")
     await a.close()
 
 

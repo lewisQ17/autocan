@@ -347,7 +347,8 @@ class CodingManager:
             return out
         for folder in sorted(p for p in self._dir.iterdir() if p.is_dir()):
             for it in self._list_folder(folder):
-                out.append({k: it.get(k) for k in ("id", "vin", "did", "reason", "created", "ecu", "sha256")} | {"length": len(it.get("hex", "")) // 2})
+                out.append({k: it.get(k) for k in ("id", "vin", "did", "reason", "created", "ecu", "sha256")} | {"length": len(it.get("hex", "")) // 2,
+                                 "critical": self._guard.is_critical_coding_module(it.get("ecu") or {})})
         return sorted(out, key=lambda i: i["created"] or 0, reverse=True)
 
     def backup_export(self, backup_id: Any) -> dict:
@@ -978,7 +979,7 @@ class CodingManager:
                         "nrc": None, "explain": f"De verbinding viel weg tijdens het schrijven ({e}). {tail}", "_block": now}
             try:
                 back = await uds.read_did(did, timeout=READ_TIMEOUT)
-            except (UdsNegative, NoData, AdapterTimeout) as e:
+            except AdapterError as e:              # also a cable that falls out right here: the write itself was accepted
                 log.warning("teruglezen na schrijven mislukte: %s", e)
                 return {"ok": False, "stage": "controle", "verified": False, "written": True, "nrc": None, "_block": None,
                         "explain": "Geschreven, maar teruglezen lukte niet. Lees het blok opnieuw en zet zo nodig de back-up terug."}

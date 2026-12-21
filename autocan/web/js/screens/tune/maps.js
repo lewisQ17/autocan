@@ -12,7 +12,7 @@ import {
   categoryName, roleName, roleInfo, decimalsFor, fmt, deltaPct, pctText, nearlyEqual, heatT, heatMix, minMax,
   cellKey, rectOf, inRect, cellsOf, shownValue, setSelection, parseNumber, editsBody, issueCells, hasBlock, shortId,
 } from './pure.js';
-import { t, tn } from '../../i18n.js';
+import { t, tn, tc } from '../../i18n.js';
 
 // ---------------------------------------------------------------- the grid
 function axisLabels(values, n) {
@@ -239,7 +239,7 @@ function DiffCard({ sel }) {
     <div class="stack">
       <div class="row wrap" style="gap:8px">
         <${Field} label=${t('Vergelijk met')} cls="grow"><select class="inp" value=${from} onChange=${(e) => { setA(e.currentTarget.value); setRes(null); }} aria-label=${t('Vergelijk met')}>
-          ${others.map((i) => html`<option key=${i.id} value=${i.id}>${i.label || 'Beeld'}${i.stock ? ' (stock)' : ''} · ${shortId(i.id)}</option>`)}</select><//>
+          ${others.map((i) => html`<option key=${i.id} value=${i.id}>${i.label || tc('ecu', 'Beeld')}${i.stock ? ' (stock)' : ''} · ${shortId(i.id)}</option>`)}</select><//>
         <${AsyncBtn} sm onClick=${run} busy=${busy}>${t('Toon verschil')}<//>
       </div>
       ${err && html`<${LoadError} error=${err} />`}

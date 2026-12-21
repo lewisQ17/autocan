@@ -69,7 +69,7 @@ const VAL_LABEL = () => ({
   seconds: ['duur', 's'], max_coolant: [t('hoogste koelvloeistof'), '°C'], max_rpm: [t('hoogste toerental'), 'tpm'], boost: ['turbodruk', 'kPa'],
 });
 const valText = ([k, v]) => {
-  const [label, unit] = VAL_LABEL()[k] || [k.replace(/_/g, ' '), ''];
+  const [label, unit] = (VAL_LABEL()[k] || [k.replace(/_/g, ' '), '']).map((x) => (x ? t(x) : x));
   return `${label}: ${typeof v === 'number' ? num(v, Number.isInteger(v) ? 0 : 1) : v}${unit ? ` ${unit}` : ''}`;
 };
 
@@ -116,8 +116,8 @@ function TripChart({ trip, duration }) {
   const rpm = sampleSeries(trip, 'n');
   if (speed.length < 2 && rpm.length < 2) return html`<p class="small muted" style="margin:0">${t('Geen meetpunten bewaard.')}</p>`;
   const series = [
-    speed.length > 1 && { key: 'speed', label: t('Snelheid'), unit: 'km/u', colour: '#52d0c3', pts: speed },
-    rpm.length > 1 && { key: 'rpm', label: t('Toerental'), unit: 'tpm', colour: '#72b3ff', pts: rpm },
+    speed.length > 1 && { key: 'speed', label: t('Snelheid'), unit: t('km/u'), colour: '#52d0c3', pts: speed },
+    rpm.length > 1 && { key: 'rpm', label: t('Toerental'), unit: t('tpm'), colour: '#72b3ff', pts: rpm },
   ].filter(Boolean);
   const ts = series.flatMap((s) => [s.pts[0][0], s.pts[s.pts.length - 1][0]]);
   return html`<div>

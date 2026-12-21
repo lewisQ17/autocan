@@ -14,13 +14,13 @@ const STUBS = {
   'props.js': `export const propsStore = { get: () => null, set() {}, subscribe: () => () => {} }; export const setProps = () => {}; export const clearProps = () => {}; export const useProps = () => {};`,
   'marks.js': `export function StatusMark() { return null; }`,
   'charts.js': `export function LiveChart() { return null; }`,
-  'format.js': `export const CHART_COLORS = ['a', 'b'];`,
+  'format.js': `export const CHART_COLORS = ['a', 'b']; export const dateTime = String;`,
   'widgets.js': `export const useExpert = () => false;`,
   'ui.js': `export function Sheet() { return null; }`,
 };
 export async function resolve(spec, ctx, next) {
   const r = (spec.startsWith('.') && ctx.parentURL) ? { url: new URL(spec, ctx.parentURL).href, shortCircuit: true } : await next(spec, ctx);
-  if (r.url.startsWith('file:') && r.url.includes('/autocan/web/js/') && !r.url.includes('/screens/v6/') && !r.url.includes('/screens/v7/') && !r.url.includes('/screens/v6tools/common.js') && !r.url.endsWith('/autocan/web/js/i18n.js')) {   // i18n.js is pure: used for real
+  if (r.url.startsWith('file:') && r.url.includes('/autocan/web/js/') && !r.url.includes('/screens/v6/') && !r.url.includes('/screens/v7/') && !r.url.includes('/screens/v6tools/common.js') && !/\/autocan\/web\/js\/i18n(-data)?\.js$/.test(r.url)) {   // i18n.js and i18n-data.js are pure: used for real
     const base = r.url.split('/').pop();
     if (!(base in STUBS)) throw new Error(`geen stub voor ${r.url}`);
     return { url: `stub:${base}`, shortCircuit: true };

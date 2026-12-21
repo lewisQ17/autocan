@@ -9,7 +9,7 @@ import { useExpert } from '../widgets.js';
 import { openHelp } from '../help.js';
 import { DtcItem } from './dtc.js';
 import { hexId, hexBytes, cleanHex, isHex, parseIdHex, clock, needsWrite, isDiagId, isFunctionalId, UDS_QUICK, DASH, sgwMake } from '../format.js';
-import { t } from '../i18n.js';
+import { t, tc } from '../i18n.js';
 
 export const udsTarget = { tx: '', rx: '', x: false, bus: 0 }; // shared between list and console (per page load)
 
@@ -201,7 +201,7 @@ function UdsConsole({ s, consoleRef }) {
       <div class="chips">${UDS_QUICK.map((q) => html`<button key=${q.data} class="chip" title=${q.help} disabled=${busy} onClick=${() => { setData(q.data); send(q.data); }}>${q.label} <code>${hexBytes(q.data)}</code></button>`)}</div>
       <form class="row" onSubmit=${(e) => { e.preventDefault(); send(); }}>
         <input class="inp mono grow" value=${data} onInput=${(e) => setData(e.currentTarget.value)} placeholder="22 F1 90" aria-label=${t('Verzoek in hex')} spellcheck="false" autocomplete="off" />
-        <${Btn} type="submit" kind="primary" icon=${locked ? 'lock' : 'send'} busy=${busy} disabled=${locked}>${t('Stuur')}<//>
+        <${Btn} type="submit" kind="primary" icon=${locked ? 'lock' : 'send'} busy=${busy} disabled=${locked}>${tc('knop', 'Stuur')}<//>
       </form>
       ${locked && html`<${Note} level="warn" icon="lock" title=${t('Schrijfdienst geblokkeerd')}>${t('Dienst 0x')}${sid.toString(16).toUpperCase().padStart(2, '0')} ${t('kan instellingen wijzigen of een module resetten. Dit staat uit; zet')} <b>${t('Wijzigen in de auto toestaan')}</b> ${t('aan bij')} <a href="#settings">${t('Instellingen')}</a>.<//>`}
       ${err && html`<${Note} level="crit">${err}<//>`}

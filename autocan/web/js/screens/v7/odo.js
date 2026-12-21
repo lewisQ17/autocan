@@ -5,8 +5,9 @@ import { useProps } from '../../shell/props.js';
 import { t } from '../../i18n.js';
 import { useExpert } from '../../widgets.js';
 import { api, useGet, Sec, PageHead, Err, useAction, when, notTested, Verdict, go } from './common.js';
+import { localeTag } from '../../i18n-data.js';
 
-const km = (v) => (v == null ? '\u2013' : `${Math.round(v).toLocaleString('nl-BE')} km`);
+const km = (v) => (v == null ? '\u2013' : `${Math.round(v).toLocaleString(localeTag())} km`);
 const ST_NL = {   // Dutch source, shown via t(ST_NL[..])
   gelezen: 'Gelezen', leren_nodig: 'Leren nodig', niet_ondersteund: 'Geen antwoord op dit nummer', geen_antwoord: 'Geen antwoord', ongeldig: 'Ongeldig antwoord', niet_gevonden: 'Module niet gevonden' };
 

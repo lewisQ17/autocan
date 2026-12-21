@@ -101,7 +101,7 @@ export function Tree({ routes, groups, hash, expert, go, onAction, count }) {
         ${n.mark ? html`<${StatusMark} kind=${n.mark} size=${12} />` : html`<${Icon} name=${n.icon} />`}
         <span class="lb">${t(n.label)}</span>
         ${count && n.rid && count({ id: n.rid })}
-        ${expert && n.critical && html`<span class="crit" title=${t('Rijkritische module: alleen lezen, behalve goedgekeurde servicefuncties')}>${t('rk')}</span>`}
+        ${expert && n.critical && html`<span class="crit" title=${t('Rijkritische module: schrijven vraagt een extra bevestiging')}>${t('rk')}</span>`}
         ${n.addr && html`<span class="b-ad">${n.addr}</span>`}
       </div>
       ${has && open && kids}

@@ -10,7 +10,7 @@ import { useTheme, THEME_LABEL } from './theme.js';
 import { docsStore, closeAllDocs } from './workspace.js';
 import { maskVin } from './status-model.js';
 import { MODULE_TABS } from './tree-model.js';
-import { t, setLang, LANGS, LANG_LABEL } from '../i18n.js';
+import { t, switchLang, LANGS, LANG_LABEL } from '../i18n.js';
 import { useLang } from '../i18n-hook.js';
 
 function Menu({ label, items, cls = '' }) {
@@ -78,7 +78,7 @@ export function MenuBar({ ctx }) {
     <${Menu} label=${t('Beeld')} cls="keep" items=${[
       ...['dark', 'light', 'auto'].map((th) => ({ label: t('Thema: {naam}', { naam: t(THEME_LABEL[th]) }), checked: theme === th, run: () => setTheme(th) })),
       '-',
-      ...LANGS.map((l) => ({ label: LANG_LABEL[l], checked: lang === l, run: () => setLang(l) })),   // language names stay in their own language
+      ...LANGS.map((l) => ({ label: LANG_LABEL[l], checked: lang === l, run: () => switchLang(l) })),   // language names stay in their own language
       '-',
       { label: t('Uitleg tonen'), checked: propsOpen, run: () => setPropsOpen(!propsOpen) },
       expert && { label: t('UDS-log tonen'), checked: logOpen, run: () => setLogOpen(!logOpen) },

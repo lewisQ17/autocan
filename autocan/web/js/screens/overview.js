@@ -42,7 +42,7 @@ function VinCard({ v }) {
       <div class="mono" style="font-size:19px;letter-spacing:1.5px;overflow-wrap:anywhere">${v.vin}</div>
       <${Kv} items=${[
         [t('Merk'), i.manufacturer],
-        [t('Land'), i.country],
+        [t('Land'), i.country && t(i.country)],
         [t('Bouwjaar'), i.model_year],
         [t('Fabriek'), i.plant],
         [t('Serienummer'), i.serial],

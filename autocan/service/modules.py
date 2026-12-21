@@ -11,7 +11,7 @@ import time
 from collections import deque
 from typing import Any
 
-from ..core.model import AdapterError, Blocked, DiagRequest, NoData
+from ..core.model import AdapterError, Blocked, Busy, DiagRequest, NoData
 from ..kb import dtc as kb_dtc
 from ..kb import pids as kb_pids
 from ..protocols.uds import UdsNegative
@@ -60,6 +60,9 @@ async def exchange(session: Any, ecu: dict, payload: bytes, *, source: str, time
                    expect_answer: bool = True) -> bytes:
     """One physical UDS request to this module. Returns the positive answer; raises UdsNegative / NoData. Logs tx/rx/nrc."""
     ad = session._diag()
+    busy = getattr(session, "flash_busy", None)
+    if callable(busy) and busy():
+        raise Busy(_t("AutoCAN schrijft of leest nu de motorcomputer. Wacht tot dat klaar is."))
     tx, ext, bus = ecu["tx_id"], bool(ecu.get("extended")), int(ecu.get("bus") or 0)
     udslog = log_of(session)
     base = {"tx_id": tx, "ext": ext, "bus": bus, "source": source, "ecu_key": ecu.get("key")}
@@ -310,25 +313,30 @@ class ModuleService:
         if isinstance(tx, bool) or not isinstance(tx, int) or tx == 0x7DF or 0x18DB0000 <= tx <= 0x18DBFFFF:
             raise Blocked(_t("Wissen per module gaat alleen naar het eigen adres van één module."))
         guard = self.s.guard
-        if guard.estop:
-            raise Blocked(_t("De noodstop staat aan. Foutcodes wissen kan pas nadat je hem zelf hebt vrijgegeven."))
-        refresh = getattr(self.s, "_refresh_safety_signals", None)
-        if refresh is not None:
-            await refresh()
-        speed = guard.known_speed()
-        if speed is None:
-            raise Blocked(_t("Foutcodes wissen wordt geweigerd: de snelheid is niet gekend. Zet het contact aan en probeer opnieuw."))
-        if speed != 0:
-            raise Blocked(_t("Foutcodes wissen kan alleen bij stilstand; de auto rijdt nu {speed} km/u.", speed=format(speed, ".0f")))
-        eff, _ = pc.sgw_state(self.s)
-        if eff in pc.SGW_BLOCKS:
-            raise Blocked(_t("Deze auto heeft waarschijnlijk een Security Gateway: die laat wissen per module niet toe. Je hebt een bypass-kabel of een eigen aftakking nodig; leg dat vast bij Instellingen > Security Gateway."))
         lock = getattr(getattr(self.s, "coding", None), "write_lock", None) or asyncio.Lock()
+        if lock.locked():
+            raise Blocked(_t("AutoCAN schrijft al iets naar de auto (codering of een andere functie). Wacht tot dat klaar is."))
         async with lock:
+            # every check inside the lock: what was true before waiting may not be true any more
+            if guard.estop:
+                raise Blocked(_t("De noodstop staat aan. Foutcodes wissen kan pas nadat je hem zelf hebt vrijgegeven."))
+            refresh = getattr(self.s, "_refresh_safety_signals", None)
+            if refresh is not None:
+                await refresh()
+            speed = guard.known_speed()
+            if speed is None:
+                raise Blocked(_t("Foutcodes wissen wordt geweigerd: de snelheid is niet gekend. Zet het contact aan en probeer opnieuw."))
+            if speed != 0:
+                raise Blocked(_t("Foutcodes wissen kan alleen bij stilstand; de auto rijdt nu {speed} km/u.", speed=format(speed, ".0f")))
+            eff, _ = pc.sgw_state(self.s)
+            if eff in pc.SGW_BLOCKS:
+                raise Blocked(_t("Deze auto heeft waarschijnlijk een Security Gateway: die laat wissen per module niet toe. Je hebt een bypass-kabel of een eigen aftakking nodig; leg dat vast bij Instellingen > Security Gateway."))
             try:
                 before = await self._count(e)
             except AdapterError:
                 before = 0
+            if guard.estop:
+                raise Blocked(_t("De noodstop staat aan. Foutcodes wissen kan pas nadat je hem zelf hebt vrijgegeven."))
             try:
                 await exchange(self.s, e, b"\x14\xff\xff\xff", source="module", timeout=5.0)
             except UdsNegative as ex:

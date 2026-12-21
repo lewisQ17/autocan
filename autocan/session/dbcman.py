@@ -6,6 +6,7 @@ from __future__ import annotations
 
 from ..i18n import t as _t
 import asyncio
+import copy
 import json
 import logging
 import math
@@ -25,6 +26,13 @@ MAX_UPLOAD = 20 * 1024 * 1024
 PARSE_TIMEOUT = 30.0
 DEFAULT_LOADED = ["obd2_responses"]
 _NAME_RE = re.compile(r"[^A-Za-z0-9_.\-]+")
+
+
+def _no_mux(sig: object) -> object:
+    """A copy of this signal that is no longer a multiplexer selector."""
+    c = copy.copy(sig)
+    c.is_multiplexer = False
+    return c
 
 
 @dataclass
@@ -203,6 +211,19 @@ class DbcManager:
         self._index = idx
         self.version += 1
 
+    @staticmethod
+    def _plain_signals(m: object, data: bytes) -> dict:
+        """A multiplexer value the DBC does not describe: the signals that are always present are still valid."""
+        if not m.is_multiplexed():
+            return {}
+        try:
+            flat = [s for s in m.signals if not s.multiplexer_ids]
+            plain = type(m)(frame_id=m.frame_id, name=m.name, length=m.length, signals=[_no_mux(s) for s in flat],
+                            is_extended_frame=m.is_extended_frame, strict=False)
+            return plain.decode(data, decode_choices=True, scaling=True, allow_truncated=True)
+        except Exception:  # noqa: BLE001
+            return {}
+
     # ---- decoding ---------------------------------------------------------------------------
     def message_name(self, arb_id: int, extended: bool) -> str | None:
         m = self._index.get((arb_id, extended))
@@ -216,7 +237,9 @@ class DbcManager:
             vals = m.decode(bytes(data), decode_choices=True, scaling=True, allow_truncated=True)
         except Exception as e:  # noqa: BLE001 - a frame that does not fit the DBC is normal; show no signals
             log.debug("DBC-decodering %s faalde: %s", m.name, e)
-            return m.name, []
+            vals = self._plain_signals(m, bytes(data))
+            if not vals:
+                return m.name, []
         sigs = []
         units = {s.name: (s.unit or "") for s in m.signals}
         for name, v in vals.items():

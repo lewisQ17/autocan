@@ -30,13 +30,12 @@ NEAR_LIMIT = 0.10
 GROUPS: list[tuple[range, str, str]] = [
     (range(0x01, 0x09), "Zuurstofsensoren", "De sensoren in de uitlaat die meten of het mengsel te arm of te rijk is. De motorcomputer test hoe snel en hoe sterk ze reageren."),
     (range(0x21, 0x25), "Katalysator", "De katalysator reinigt de uitlaatgassen. De test meet hoe goed hij werkt; een waarde dicht bij de grens betekent dat hij slijt."),
-    (range(0x31, 0x32), "EGR (uitlaatgasrecirculatie)", "Een klep die een deel van de uitlaatgassen terug naar de motor leidt om de uitstoot te verlagen."),
-    (range(0x32, 0x35), "Variabele kleptiming (VVT)", "Het systeem dat de nokkenas verdraait. De test kijkt of de nokkenas de gevraagde stand volgt."),
-    (range(0x35, 0x37), "Secundaire lucht", "Een pomp die in de koude start extra lucht in de uitlaat blaast."),
+    (range(0x31, 0x35), "EGR (uitlaatgasrecirculatie)", "Een klep die een deel van de uitlaatgassen terug naar de motor leidt om de uitstoot te verlagen."),
+    (range(0x35, 0x39), "Variabele kleptiming (VVT)", "Het systeem dat de nokkenas verdraait. De test kijkt of de nokkenas de gevraagde stand volgt."),
     (range(0x39, 0x3E), "Brandstofdampsysteem (EVAP)", "Het systeem dat benzinedamp opvangt. De lektest kijkt of de tank en de leidingen dicht zijn (denk aan een losse tankdop)."),
     (range(0x41, 0x49), "Verwarming van de zuurstofsensoren", "Elke zuurstofsensor heeft een verwarming zodat hij snel werkt."),
     (range(0x61, 0x63), "Verwarmde katalysator", "Een katalysator die snel op temperatuur gebracht wordt."),
-    (range(0x71, 0x72), "Secundaire lucht", "Een pomp die in de koude start extra lucht in de uitlaat blaast."),
+    (range(0x71, 0x75), "Secundaire lucht", "Een pomp die in de koude start extra lucht in de uitlaat blaast."),
     (range(0x81, 0x83), "Brandstofsysteem", "De regeling van de hoeveelheid brandstof (mengselcorrectie)."),
     (range(0xA1, 0xAE), "Misfire (verbrandingsmissers)", "De motorcomputer telt hoe vaak een cilinder niet goed verbrandt. Misfire kan de katalysator beschadigen."),
 ]

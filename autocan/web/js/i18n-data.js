@@ -36,4 +36,6 @@ export function tx(table, extraSkip = null) {
 }
 
 /** Locale for dates, times and numbers shown to the viewer ('nl-BE' by default). */
+/** Decimal sign for numbers that are formatted by hand. */
+export const decSep = () => (getLang() === 'en' ? '.' : ',');
 export const localeTag = () => (getLang() === 'en' ? 'en-GB' : 'nl-BE');

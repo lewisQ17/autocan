@@ -1,285 +1,189 @@
-English: [README.en.md](README.en.md)
-
 # AutoCAN
 
-> **Hulp gezocht: nog nooit op een echte auto getest.** Alles is gebouwd en getest op een nagebootste auto. Heb je een auto en een
-> OBD-stekker, probeer het (eerst alleen lezen) en vertel in een issue wat wel en niet werkte. Zie [CONTRIBUTING.md](CONTRIBUTING.md).
+**Diagnosis, service functions, coding and tuning for your own car, in plain language. Free, offline, on your own computer.**
 
-**Downloaden.** Kant-en-klare programma's (Mac Apple Silicon en Intel, Windows) staan onder
-**[GitHub Releases](https://github.com/lewisQ17/autocan/releases/latest)**. Ze zijn niet ondertekend, dus je computer waarschuwt:
+[Download](https://github.com/lewisQ17/autocan/releases/latest) · [First start](docs/en/START.md) · [Nederlands](README.nl.md)
 
-- **macOS**: open de `.dmg` en sleep AutoCAN naar Programma's. De eerste keer: klik met rechts (of ctrl-klik) op AutoCAN en kies
-  *Open* > *Open*. Als dat niet kan: *Systeeminstellingen > Privacy en beveiliging > Toch openen*.
-- **Windows**: kies in het SmartScreen-scherm *Meer info > Toch uitvoeren*.
-- Liever zelf starten? Gebruik `start.command` / `start.bat` / `start.sh` (hieronder).
+![Fault codes with an answer to the question: can I drive?](docs/screenshots/fault-codes.png)
 
-**Veiligheid in het kort.** Standaard leest AutoCAN alleen. Schrijven naar de auto (UDS-schrijfdiensten, vrije CAN-berichten, tunen)
-staat uit tot jij het aanzet, vraagt bevestiging en hoort nooit tijdens het rijden. Meer onder *Veiligheid* verderop.
+> **Help wanted: never tested on a real car yet.** Everything was built and tested against a simulated car. If you have a car and an
+> OBD adapter, please try it (read-only first) and tell us in an issue what worked and what did not. See [CONTRIBUTING.md](CONTRIBUTING.md).
 
-**Op eigen risico.** AutoCAN is vrije software (GPL-3.0-or-later, zie [LICENSE](LICENSE)) en wordt geleverd zonder enige garantie.
-Wat je met je auto doet, doe je op eigen risico; de makers zijn niet aansprakelijk voor schade aan auto, adapter of computer.
-Meedoen: [CONTRIBUTING.md](CONTRIBUTING.md) · [Gedragscode](CODE_OF_CONDUCT.md) · [Beveiliging](SECURITY.md) · [Licenties van onderdelen](THIRD_PARTY.md)
+**Download.** Ready-made programs (Mac Apple Silicon and Intel, Windows) are on
+**[GitHub Releases](https://github.com/lewisQ17/autocan/releases/latest)**. They are unsigned, so your computer will warn you:
 
-AutoCAN leest wat je auto via de OBD-poort vertelt en legt het uit in gewone Nederlandse taal: foutcodes, accuspanning,
-motorlampje, live-waarden. Het is bedoeld voor **auto's met een OBD-poort, van elk merk** (**nog op geen enkele echte auto getest**, zie hieronder), ook als je niets van auto's kent.
-Het draait volledig op je eigen computer (ook zonder internet, dus ook in de auto) en je bedient het in de browser.
-Er is geen account, geen abonnement en geen chatbot. AutoCAN stuurt niets naar het internet, tenzij je zelf een koppeling aanzet.
+- **macOS**: open the `.dmg` and drag AutoCAN to Applications. The first time, right-click (or ctrl-click) AutoCAN and choose
+  *Open* > *Open*. If that is not offered: *System Settings > Privacy & Security > Open Anyway*.
+- **Windows**: in the SmartScreen dialog choose *More info > Run anyway*.
+- Prefer to run from source? Use `start.command` / `start.bat` / `start.sh` (below).
 
-**Zo begin je.** Je hoeft geen terminal te kennen. Dubbelklik op het startbestand voor jouw computer (`start.command` op een Mac,
-`start.bat` op Windows, `start.sh` op Linux). De eerste keer zet het zichzelf klaar en opent het de browser; op het eerste scherm
-staat in stappen en tekeningen welke stekker je nodig hebt en hoe je hem aansluit. Alles staat in **[docs/START.md](docs/START.md)**.
+**Safety in short.** AutoCAN is read-only by default. Writing to the car (UDS write services, free CAN frames, tuning) is off until you
+switch it on, asks for confirmation and must never be used while driving. More under *Safety* below.
 
-**Welke auto's?** Het basis-uitlezen (foutcodes, zelftests, accu, standaardwaarden, het chassisnummer met uitleg) volgt de norm die
-auto's in Europa sinds 2001 (benzine) of 2004 (diesel) moeten volgen. In de praktijk geven auto's soms minder door dan de norm
-vraagt, en we hebben het nog op geen enkele echte auto kunnen proberen. Daarbovenop komt per merk extra, uit open gegevens en altijd
-met een zekerheid erbij:
+**Use at your own risk.** AutoCAN is free software (GPL-3.0-or-later, see [LICENSE](LICENSE)) and comes with no warranty of any kind.
+Whatever you do with your car is at your own risk; the authors are not liable for damage to your car, adapter or computer.
+Contribute: [CONTRIBUTING.md](CONTRIBUTING.md) · [Code of Conduct](CODE_OF_CONDUCT.md) · [Security](SECURITY.md) · [Third-party licences](THIRD_PARTY.md)
 
-- **Per merk en model**: de meegeleverde signaallijsten van [OBDb](https://github.com/OBDb) (zo'n 60 merken) tonen welke extra
-  waarden een auto doorgeeft, en AutoCAN probeert alleen-lezen of jouw auto ze echt geeft.
-- **Berichten ontcijferen**: 58 meegeleverde DBC-bestanden van [opendbc](https://github.com/commaai/opendbc) (onder andere
-  Volkswagen-groep, Toyota, Ford, Hyundai, Tesla, Mazda, Volvo, BMW, Mercedes, GM, Chrysler/FCA). Dat zijn bestanden van **verwante**
-  auto's, niet altijd van de jouwe; wat AutoCAN niet zeker weet, blijft onbekend.
-- **Functies**: 193 recepten (onder andere Alfa Romeo, Skoda, BMW, VW Golf 7, Kia, Renault/Dacia, Mercedes, Ford, Toyota, Tesla) die
-  uitleggen wat je auto kan en hoe je het met een extern programma verandert.
-- **Je eigen bestanden**: je PID-lijst uit Torque of Car Scanner, een eigen DBC, een autopakket, eigen scripts.
-
-Alfa Romeo is hier **één voorbeeld** van hoe merkspecifieke ondersteuning eruitziet (zie *Voorbeeld: Alfa Romeo / FCA* verderop), niet
-het doel van het programma. Voor jouw merk kan de ondersteuning dunner zijn; AutoCAN zegt dan wat het wel en niet weet in plaats van te
-gokken.
-
-**Wat het niet is.** Geen garage, geen vervanging van een diagnosetoestel van het merk, en geen ingebouwde chatbot. Het is **nog nooit
-op een echte auto getest**: alles hieronder is gebouwd en getest op een nagebootste auto en nagebootste verbindingen, die alleen
-ontwikkelaars gebruiken om de software te testen (zie `docs/DEVELOPERS.md`). Reken er niet op, zeker niet voor iets dat schrijft.
-
-**Wat kan het?**
-
-- **Volledige scan**: chassisnummer (VIN) met uitleg, accuspanning, motorlampje, zelftests (readiness),
-  foutcodes (opgeslagen, in afwachting en permanent) met uitleg, oorzaken en ernst, plus de momentopname bij
-  de fout (freeze frame). Je krijgt een korte samenvatting: *in orde*, *let op* of *ernstig*.
-- **Diepe scan**: zoekt alle modules (ECU's) via UDS, ook die niet op OBD antwoorden (ABS, airbag,
-  carrosserie, instrumentenpaneel…), leest hun identificatie en hun eigen foutcodes.
-- **Live-waarden**: toerental, snelheid, temperaturen, brandstofcorrecties… met grafieken.
-- **CAN-monitor**: al het verkeer op de bus, per bericht met frequentie, gewijzigde bits en ontcijferde
-  signalen via DBC-bestanden (meegeleverd of je eigen bestand).
-- **Opnemen en afspelen**: een rit opnemen (JSONL, Vector ASC of CSV) en later afspelen alsof het de auto is.
-- **UDS-console** voor gevorderden.
-- **Rijden**: dashboard met versnelling (alleen waar de auto zelf de versnelling doorgeeft; de schatting uit toeren en snelheid werkt alleen voor een auto waarvan de verhoudingen bekend zijn, en is niet geverifieerd), toeren, turbodruk, klop-indicatie
-  (indirect, uit de ontsteking), temperaturen, verbruik (schatting), 0-100 en meer.
-- **Ritten**: starten vanzelf zodra de auto rijdt. Tijdlijn van gebeurtenissen (hard remmen, koude motor belast…),
-  score op 100 met uitleg per onderdeel, en tips. Allemaal schattingen uit de OBD-waarden.
-- **Keuring en geschiedenis**: "klaar / niet klaar / onbekend" voor de keuring, per auto een geschiedenis van scans met
-  nieuwe en verdwenen foutcodes, en een afdrukbaar rapport voor de garage.
-- **Scripts**: kleine regels in het Nederlands ("als achteruit en snelheid < 15, doe spiegels_omlaag"), met een
-  bibliotheek van kant-en-klare scripts die je in één klik toevoegt, en scripts delen via `.script` of `.zip`.
-- **Wat kent deze auto?** (Ontdekken): AutoCAN herkent je auto, probeert alleen-lezen welke extra waarden hij echt
-  geeft (open data van OBDb) en toont die bij Live, op je dashboard en in scripts. Je eigen PID-lijst (Torque, Car Scanner)
-  of een autopakket kan je inladen.
-- **Automatisch ontcijferen**: terwijl de monitor loopt zoekt AutoCAN zelf uit wat er op de CAN-bus gezegd wordt:
-  "dit is de snelheid, dit de toeren". Wat het niet weet, blijft onbekend. Vervangt het oude *Leren*.
-- **Functies**: per automerk wat er bestaat, of het aan of uit staat, en hoe je het aanzet. Coderen alleen op
-  comfortmodules, met verplichte back-up en controle achteraf; wat AutoCAN niet zelf kan, legt het stap voor stap uit
-  (AlfaOBD, Multiecuscan…), met bron en waarschuwing.
-- **Agents**: een veilige deur voor externe programma's (MCP, HTTP). Jij kiest in de app hoever ze mogen. Zie *Agents*.
-- **Garage, onderhoud, exporteren**: meerdere auto's, herinneringen op kilometers of datum, alles exporteren als zip
-  (foutcodes, ritten als CSV/GPX/KML, opnames, instellingen), logbestanden omzetten, Home Assistant/MQTT.
-- **Adapter-dokter**: test je adapter stap voor stap, zegt of het een kloon is en wat dat voor jou betekent.
-- **Voor liefhebbers**: dyno-schatting, rondetijden, eigen alarmen, Mode 06, "kan ik doorrijden?" per foutcode.
-- **Nieuw in v3.2** (alles alleen op nagebootste auto's geprobeerd, niets op een echte auto):
-  - *Functies*: 193 recepten (was 53) voor Alfa Romeo, Skoda, BMW, VW Golf 7, Kia, Renault/Dacia, Mercedes, Ford, Toyota en Tesla,
-    elk met bron en betrouwbaarheid en een regel "hoe zie je of het aan staat". AutoCAN schrijft er geen enkele zelf; het legt uit
-    wat je in een extern programma verandert. Remmen, ESC, snelheidsbegrenzer, immobilizer, kilometerstand en uitstoot ontbreken bewust.
-    Bronnen: `docs/research/functions-sources.md`.
-  - *Chassisnummer*: het model (Giulia, Stelvio, Tonale, 4C...) volgt uit de VIN, alleen waar een bron het ondersteunt (NHTSA).
-    Een model dat je zelf kiest gaat altijd voor.
-  - *Eigen waarden*: antwoordadres en start-instelling per waarde, WiCAN-profielen importeren, exporteren als Torque-CSV of
-    AutoCAN-bestand, en meer dan een waarde uit hetzelfde antwoord halen.
-  - *Rit en circuit*: de route van een rit of ronde-sessie (vorm, geen kaart; kleur = snelheid), en een MoTeC-CSV. Dat bestand is
-    **niet** geprobeerd in MoTeC i2. Een ronde-sessie bewaart zijn route op je computer; verwijderen wist hem ook.
-  - *Live*: bij elke waarde staat hoe vaak ze echt ververst (gemeten, niet gevraagd).
-  - *Adapter-dokter*: herkent drie soorten namaakstekkers en spaart echte; de dyno herkent ook auto's die bij vol gas geen 100 % pedaal melden.
-- **Telefoon**: met `--lan` open je AutoCAN op je telefoon via je eigen wifi. Zie *Op je telefoon*.
-- **Veilig standaard**: AutoCAN leest alleen. Schrijfdiensten en vrije CAN-berichten staan uit tot je ze zelf
-  aanzet. Foutcodes wissen vraagt altijd een bevestiging. Zie *Veiligheid* voor de harde regels.
-
-> **Eerlijk**: dit is getest op nagebootste auto's en gesimuleerde verbindingen. Niets van de functies
-> (rijden, ritten, scripts, ontcijferen, coderen, agents) is ooit op een echte auto uitgeprobeerd. Reken daar niet op.
-
-## Installeren en starten
-
-De korte weg, voor iedereen: pak de map uit en dubbelklik. De eerste keer maakt het startbestand zelf een eigen omgeving en
-installeert het wat nodig is (1 tot 3 minuten, internet nodig), en opent daarna de browser. Het zegt in gewone taal wat er mis is
-als er geen Python is, als die te oud is of als er geen internet is.
-
-| Systeem | Starten |
+| | |
 |---|---|
-| macOS | Dubbelklik `start.command` (de eerste keer: rechtsklik, *Open*, omdat het een gedownload bestand is). |
-| Windows | Dubbelklik `start.bat`. |
-| Linux / Raspberry Pi | Dubbelklik `start.sh`, of typ `./start.sh` in een terminal. |
+| ![Overview of all modules](docs/screenshots/modules.png) Every module in the car, with its own fault codes | ![Service functions](docs/screenshots/service.png) Service functions, each marked with how certain it is |
+| ![Live values](docs/screenshots/live.png) Live values with graphs | ![Tuning](docs/screenshots/tuning.png) Reading and comparing maps |
 
-Je hebt **Python 3.11 of nieuwer** nodig. Heb je dat niet, dan zegt het startbestand waar je het haalt. Alles over problemen, zonder
-internet installeren en de telefoon staat in **[docs/START.md](docs/START.md)**. Stoppen: sluit het venster of druk op **Ctrl+C**; de
-adapter wordt dan netjes afgesloten.
+<sub>Screenshots of the simulated car.</sub>
 
-Zelf installeren kan ook, bijvoorbeeld om AutoCAN als programma in een eigen omgeving te zetten:
+AutoCAN reads what your car tells you through the OBD port and explains it in plain English or Dutch (it follows your browser, and you can switch in Settings): fault codes, battery voltage, check-engine light, live values. It is meant for **cars with an OBD port, of any make** (**not yet tested on a single real car**, see below), also if you know nothing about cars.
+It runs entirely on your own computer (also without internet, so also in the car) and you operate it in your browser.
+There is no account, no subscription and no chatbot. AutoCAN sends nothing to the internet unless you switch on a connection yourself.
+
+**How to start.** You do not need to know anything about terminals. Double-click the start file for your computer (`start.command` on a Mac, `start.bat` on Windows, `start.sh` on Linux). The first time, it sets itself up and opens the browser; the first screen shows, in steps and drawings, which plug you need and how to connect it. Everything is in **[docs/en/START.md](docs/en/START.md)**.
+
+**Which cars?** The basic readout (fault codes, self-tests, battery, standard values, the chassis number with an explanation) follows the standard that cars in Europe have had to follow since 2001 (petrol) or 2004 (diesel). In practice, cars sometimes report less than the standard requires, and we have not yet been able to try it on a single real car. On top of that comes extra data per make, from open sources and always with a confidence level attached:
+
+- **Per make and model**: the bundled signal lists from [OBDb](https://github.com/OBDb) (about 60 makes) show which extra values a car transmits, and AutoCAN tries, read-only, whether your car really provides them.
+- **Decoding messages**: 58 bundled DBC files from [opendbc](https://github.com/commaai/opendbc) (including the Volkswagen Group, Toyota, Ford, Hyundai, Tesla, Mazda, Volvo, BMW, Mercedes, GM, Chrysler/FCA). These are files for **related** cars, not always yours; whatever AutoCAN is not sure of stays unknown.
+- **Functions**: 193 recipes (including Alfa Romeo, Skoda, BMW, VW Golf 7, Kia, Renault/Dacia, Mercedes, Ford, Toyota, Tesla) that explain what your car can do and how to change it with an external program.
+- **Your own files**: your PID list from Torque or Car Scanner, your own DBC, a car pack, your own scripts.
+
+Alfa Romeo is **one example** of what make-specific support looks like (see *Example: Alfa Romeo / FCA* further on), not the goal of the program. For your make the support may be thinner; AutoCAN then says what it does and does not know instead of guessing.
+
+**What it is not.** Not a garage, not a replacement for a manufacturer's diagnostic tool, and not a built-in chatbot. It has **never been tested on a real car**: everything below was built and tested on a simulated car and simulated connections, which only developers use to test the software (see `docs/DEVELOPERS.md`). Do not rely on it, certainly not for anything that writes.
+
+**What can it do?**
+
+- **Full scan**: chassis number (VIN) with explanation, battery voltage, check-engine light, self-tests (readiness), fault codes (stored, pending and permanent) with explanations, causes and severity, plus the snapshot taken at the moment of the fault (freeze frame). You get a short summary: *OK*, *attention* or *serious*.
+- **Deep scan**: searches for all modules (ECUs) via UDS, including those that do not answer on OBD (ABS, airbag, body, instrument cluster…), and reads their identification and their own fault codes.
+- **Live values**: engine speed, speed, temperatures, fuel trims… with graphs.
+- **CAN monitor**: all traffic on the bus, per message with frequency, changed bits and decoded signals via DBC files (bundled or your own file).
+- **Record and play back**: record a trip (JSONL, Vector ASC or CSV) and play it back later as if it were the car.
+- **UDS console** for advanced users.
+- **Driving**: dashboard with gear (only where the car itself reports the gear; the estimate from engine speed and speed works only for a car whose gear ratios are known, and is not verified), engine speed, boost pressure, knock indicator (indirect, from the ignition), temperatures, fuel consumption (estimate), 0-100 and more.
+- **Trips**: start automatically as soon as the car moves. Timeline of events (hard braking, cold engine under load…), a score out of 100 with an explanation per part, and tips. All of these are estimates from the OBD values.
+- **Inspection and history**: "ready / not ready / unknown" for the inspection, per car a history of scans with new and disappeared fault codes, and a printable report for the garage.
+- **Scripts**: short rules in Dutch (for example `"als achteruit en snelheid < 15, doe spiegels_omlaag"`, which means: if reverse and speed < 15, do mirrors_down), with a library of ready-made scripts that you add with one click, and sharing scripts via `.script` or `.zip`.
+- **What does this car know?** (Discover): AutoCAN recognises your car, tries, read-only, which extra values it really provides (open data from OBDb), and shows them under Live, on your dashboard and in scripts. You can load your own PID list (Torque, Car Scanner) or a car pack.
+- **Automatic decoding**: while the monitor runs, AutoCAN works out by itself what is being said on the CAN bus: "this is the speed, this is the engine speed". Whatever it does not know stays unknown. Replaces the old *Learn*.
+- **Functions**: per car make, what exists, whether it is on or off, and how to switch it on. Coding only on comfort modules, with a mandatory backup and a check afterwards; what AutoCAN cannot do itself, it explains step by step (AlfaOBD, Multiecuscan…), with source and warning.
+- **Agents**: a controlled gateway for external programs (MCP, HTTP). You choose in the app how far they may go. See *Agents*.
+- **Garage, maintenance, export**: multiple cars, reminders by mileage or date, export everything as a zip (fault codes, trips as CSV/GPX/KML, recordings, settings), convert log files, Home Assistant/MQTT.
+- **Adapter doctor**: tests your adapter step by step, says whether it is a clone and what that means for you.
+- **For enthusiasts**: dyno estimate, lap times, own alerts, Mode 06, "can I keep driving?" per fault code.
+- **Also in there** (everything tried only on simulated cars, nothing on a real car):
+  - *Functions*: 193 recipes for Alfa Romeo, Skoda, BMW, VW Golf 7, Kia, Renault/Dacia, Mercedes, Ford, Toyota and Tesla, each with a source, a reliability rating and a line "how to see whether it is on". This catalogue explains what you change in an external program; what AutoCAN can write itself is under *Service functions* and *Coding* in the app, see *Safety*. Braking, ESC, speed limiter, immobiliser, mileage and emissions are deliberately left out. Sources: `docs/research/functions-sources.md`.
+  - *Chassis number*: the model (Giulia, Stelvio, Tonale, 4C...) follows from the VIN, only where a source supports it (NHTSA). A model that you choose yourself always takes precedence.
+  - *Own values*: response address and start setting per value, importing WiCAN profiles, exporting as Torque CSV or as an AutoCAN file, and taking more than one value from the same response.
+  - *Trip and circuit*: the route of a trip or lap session (shape, not a map; colour = speed), and a MoTeC CSV. That file has **not** been tried in MoTeC i2. A lap session keeps its route on your computer; deleting the session also deletes the route.
+  - *Live*: each value shows how often it is actually refreshed (measured, not requested).
+  - *Adapter doctor*: recognises three kinds of fake plugs and spares genuine ones; the dyno also recognises cars that do not report a 100 % pedal at full throttle.
+- **Phone**: with `--lan` you open AutoCAN on your phone over your own Wi-Fi. See *On your phone*.
+- **Safe by default**: AutoCAN only reads. Write services and free CAN messages are off until you switch them on yourself. Clearing fault codes always asks for confirmation. See *Safety* for the hard rules.
+
+> **Honest**: this has been tested on simulated cars and simulated connections. None of the features (driving, trips, scripts, decoding, coding, agents) has ever been tried on a real car. Do not rely on them.
+
+## Installing and starting
+
+The short way, for everyone: unpack the folder and double-click. The first time, the start file creates its own environment and installs what is needed (1 to 3 minutes, internet required), and then opens the browser. It tells you in plain language what is wrong if there is no Python, if the Python is too old, or if there is no internet.
+
+| System | Start |
+|---|---|
+| macOS | Double-click `start.command` (the first time: right-click, *Open*, because it is a downloaded file). |
+| Windows | Double-click `start.bat`. |
+| Linux / Raspberry Pi | Double-click `start.sh`, or type `./start.sh` in a terminal. |
+
+You need **Python 3.11 or newer**. If you do not have it, the start file tells you where to get it. Everything about problems, installing without internet and the phone is in **[docs/en/START.md](docs/en/START.md)**. To stop: close the window or press **Ctrl+C**; the adapter is then shut down cleanly.
+
+You can also install it yourself, for example to set AutoCAN up as a program in its own environment:
 
 ```bash
-python -m venv .venv && .venv/bin/pip install ./native .   # ./native = klein Rust-onderdeel, vraagt Rust (rustup.rs)
-.venv/bin/autocan                                      # of: .venv/bin/python -m autocan
+python -m venv .venv && .venv/bin/pip install ./native .   # ./native = small Rust component, needs Rust (rustup.rs)
+.venv/bin/autocan                                      # or: .venv/bin/python -m autocan
 ```
 
-Opties: `--port 8742`, `--host 127.0.0.1`, `--lan` (ook bereikbaar op je eigen netwerk, zie hieronder), `--no-browser`, `--debug`
-(meer logboek). Alles wat je instelt staat in `~/.autocan/` (instellingen, opnames, eigen DBC's); een andere map kies je met de
-omgevingsvariabele `AUTOCAN_HOME`. Je opent AutoCAN op `http://127.0.0.1:8742`.
+Options: `--port 8742`, `--host 127.0.0.1`, `--lan` (also reachable on your own network, see below), `--no-browser`, `--debug` (more log detail). Everything you set is stored in `~/.autocan/` (settings, recordings, own DBCs); you can choose a different folder with the environment variable `AUTOCAN_HOME`. You open AutoCAN at `http://127.0.0.1:8742`.
 
-> AutoCAN luistert standaard alleen op deze computer (127.0.0.1).
+> By default AutoCAN only listens on this computer (127.0.0.1).
 
-### Op je telefoon
+### On your phone
 
-Dubbelklik `start-telefoon` (`.command`, `.bat` of `.sh`) in plaats van `start`, of start met `--lan` (of een `--host` die geen
-127.0.0.1 is; dat gaat altijd achter dezelfde koppeling). Open het adres dat AutoCAN op het hoofdscherm toont op je telefoon, en typ
-daar één keer de koppelcode van het hoofdscherm. Daarna krijgt je telefoon een cookie en is koppelen niet meer nodig. Op een
-Raspberry Pi zonder scherm staat de code in het logboek:
-`sudo journalctl -u autocan | grep koppelcode | tail -1`. Op de computer waar AutoCAN draait verandert niets.
+Double-click `start-telefoon` (`.command`, `.bat` or `.sh`) instead of `start`, or start with `--lan` (or with a `--host` that is not 127.0.0.1; that always goes behind the same pairing). Open the address that AutoCAN shows on the home screen on your phone, and type the pairing code from the home screen there once. After that your phone gets a cookie and pairing is no longer needed. On a Raspberry Pi without a screen, the code is in the log (the log line uses the Dutch word *koppelcode*, which means pairing code): `sudo journalctl -u autocan | grep koppelcode | tail -1`. On the computer where AutoCAN runs, nothing changes.
 
-- De code werkt één keer. Te veel foute pogingen en koppelen staat even uit.
-- Een toestel dat niet gekoppeld is, krijgt niets te zien: geen schermen, geen gegevens, geen agent-toegang.
-- Alleen namen en IP-adressen van dit toestel worden aanvaard, zodat een kwaadaardige website niet via een omweg bij
-  AutoCAN kan.
-- **Het verkeer op je wifi is niet versleuteld.** Gebruik `--lan` alleen op een netwerk dat je vertrouwt, nooit op openbare wifi.
-- Telefoon kwijt? Stop AutoCAN en verwijder `lan_devices.json` in `~/.autocan/` (of `DELETE /api/lan/devices` vanuit de app):
-  dan moet elk toestel opnieuw koppelen.
+- The code works once. Too many wrong attempts and pairing is switched off for a while.
+- A device that is not paired sees nothing: no screens, no data, no agent access.
+- Only the names and IP addresses of this device are accepted, so a malicious website cannot reach AutoCAN by a detour.
+- **Traffic on your Wi-Fi is not encrypted.** Use `--lan` only on a network you trust, never on public Wi-Fi.
+- Lost your phone? Stop AutoCAN and delete `lan_devices.json` in `~/.autocan/` (or use `DELETE /api/lan/devices` from the app): then every device has to pair again.
 
-### Raspberry Pi als vaste plek in de auto
+### Raspberry Pi as a fixed unit in the car
 
 ```bash
-sudo ./deploy/raspberrypi.sh            # installeert een dienst die vanzelf start, met --lan
-sudo ./deploy/raspberrypi.sh --remove   # weer weg; je gegevens in /var/lib/autocan blijven staan
+sudo ./deploy/raspberrypi.sh            # installs a service that starts automatically, with --lan
+sudo ./deploy/raspberrypi.sh --remove   # removes it again; your data in /var/lib/autocan stays
 ```
 
-Dit script is niet op een echte Pi getest.
+This script has not been tested on a real Pi.
 
-## Ondersteunde adapters
+## Supported adapters
 
-| Soort | Voorbeelden | Verbinding | In AutoCAN |
+| Type | Examples | Connection | In AutoCAN |
 |---|---|---|---|
-| ELM327 en klonen | goedkope ELM327 v1.5/v2.1, Vgate iCar, Veepeak, Konnwei | USB-kabel, Bluetooth (klassiek), Bluetooth LE, WiFi | `ELM327 / STN` |
-| STN-chips | OBDLink SX/EX/MX+/CX, vLinker FS/MC/BM | USB, Bluetooth, BLE | `ELM327 / STN` (OBDLink MX/EX: ook MS-CAN op pin 3/11) |
-| GVRET (SavvyCAN-protocol) | **eigen Flipper CAN3 rev6-dongle**, ESP32RET, Macchina M2 | USB-serieel, WiFi (TCP) | `GVRET` — ruwe CAN, meerdere bussen |
-| python-can-interfaces | CANable/slcan, candleLight/gs_usb, PCAN, Kvaser, Vector, SocketCAN (Linux), IXXAT… | USB / driver | `python-can` |
-| J2534 PassThru (SAE J2534-1, 04.04) | Tactrix OpenPort 2.0, Mongoose, Bosch/Drew/Autel PassThru-kabels | USB / stuurprogramma van de fabrikant | `J2534 PassThru` — ruwe CAN 500 kbit/s, 11- en 29-bit |
-| Opname | eerder opgenomen rit | bestand | `Opname afspelen` |
+| ELM327 and clones | cheap ELM327 v1.5/v2.1, Vgate iCar, Veepeak, Konnwei | USB cable, Bluetooth (classic), Bluetooth LE, Wi-Fi | `ELM327 / STN` |
+| STN chips | OBDLink SX/EX/MX+/CX, vLinker FS/MC/BM | USB, Bluetooth, BLE | `ELM327 / STN` (OBDLink MX/EX: also MS-CAN on pins 3/11) |
+| GVRET (SavvyCAN protocol) | **own Flipper CAN3 rev6 dongle**, ESP32RET, Macchina M2 | USB serial, Wi-Fi (TCP) | `GVRET` — raw CAN, several buses |
+| python-can interfaces | CANable/slcan, candleLight/gs_usb, PCAN, Kvaser, Vector, SocketCAN (Linux), IXXAT… | USB / driver | `python-can` |
+| J2534 PassThru (SAE J2534-1, 04.04) | Tactrix OpenPort 2.0, Mongoose, Bosch/Drew/Autel PassThru cables | USB / manufacturer's driver | `J2534 PassThru` — raw CAN 500 kbit/s, 11- and 29-bit |
+| Recording | a trip recorded earlier | file | `Play recording` |
 
-**J2534 PassThru.** AutoCAN zoekt geïnstalleerde J2534-toestellen zelf: op Windows in het register
-(`PassThruSupport.04.04`, ook de 32-bit-tak), op Linux en macOS in `~/.passthru/*.json` en
-`/usr/share/passthru/*.json` (met `name`, `vendor` en `library`). Het stuurprogramma moet dezelfde bitbreedte
-hebben als Python (64-bit Python laadt geen 32-bit DLL). Een los stuurprogramma-bestand dat niet geïnstalleerd is,
-laadt AutoCAN alleen als je dat uitdrukkelijk bevestigt. J2534 heeft geen stille modus: AutoCAN zendt niets
-zolang de bus in luistermodus staat, maar het toestel bevestigt wel frames op de bus.
-**Niet getest met echte J2534-hardware**, alleen met een nagebootst stuurprogramma.
+**J2534 PassThru.** AutoCAN looks for installed J2534 devices by itself: on Windows in the registry (`PassThruSupport.04.04`, including the 32-bit branch), on Linux and macOS in `~/.passthru/*.json` and `/usr/share/passthru/*.json` (with `name`, `vendor` and `library`). The driver must have the same bit width as Python (64-bit Python does not load a 32-bit DLL). AutoCAN only loads a loose driver file that is not installed if you explicitly confirm it. J2534 has no silent mode: AutoCAN sends nothing while the bus is in listen mode, but the device does acknowledge frames on the bus.
+**Not tested with real J2534 hardware**, only with a simulated driver.
 
-Op het scherm **Verbinden** zoekt AutoCAN zelf naar USB-poorten, Bluetooth-apparaten en CAN-interfaces.
-Kies *Automatisch herkennen* als je niet weet wat voor adapter je hebt: AutoCAN probeert eerst ELM327 en daarna
-GVRET. Verbinding weg (kabel, Bluetooth)? AutoCAN verbindt vanzelf opnieuw (na 1, 2, 4, 8 en dan elke 15 s) en
-hervat live-waarden en de monitor.
+On the **Connect** screen, AutoCAN searches by itself for USB ports, Bluetooth devices and CAN interfaces. Choose *Detect automatically* if you do not know what kind of adapter you have: AutoCAN tries ELM327 first and then GVRET. Connection lost (cable, Bluetooth)? AutoCAN reconnects by itself (after 1, 2, 4, 8 and then every 15 s) and resumes the live values and the monitor.
 
-**Verschil tussen ELM327 en ruwe CAN-adapters.** Een ELM327 is gemaakt voor OBD-vragen. Hij kan ook
-meelezen, maar dan stopt hij even bij elke vraag en raakt hij bij druk verkeer frames kwijt. Vrije CAN-berichten
-zenden kan hij niet. Een GVRET- of python-can-adapter ziet elk frame, kan meerdere bussen tegelijk en is de
-betere keuze voor de CAN-monitor en opnames.
+**Difference between ELM327 and raw CAN adapters.** An ELM327 is made for OBD requests. It can also listen in, but then it pauses briefly at every request and loses frames in heavy traffic. It cannot send free CAN messages. A GVRET or python-can adapter sees every frame, can handle several buses at once, and is the better choice for the CAN monitor and recordings.
 
-### macOS en Bluetooth LE
+### macOS and Bluetooth LE
 
-macOS vraagt de eerste keer toestemming voor Bluetooth. Sta dat toe voor de app waarin AutoCAN draait
-(Terminal, iTerm of de app die `start.command` opent): *Systeeminstellingen → Privacy en beveiliging →
-Bluetooth*. Zonder die toestemming vindt AutoCAN geen BLE-adapters. macOS toont BLE-toestellen met een UUID in
-plaats van een MAC-adres; dat is normaal. Klassieke Bluetooth-adapters (SPP) koppel je eerst in de
-Bluetooth-instellingen; daarna verschijnen ze als poort `/dev/cu.…`.
+macOS asks for permission for Bluetooth the first time. Allow it for the app in which AutoCAN runs (Terminal, iTerm or the app that opens `start.command`): *System Settings → Privacy & Security → Bluetooth*. Without that permission, AutoCAN finds no BLE adapters. macOS shows BLE devices with a UUID instead of a MAC address; that is normal. Classic Bluetooth adapters (SPP) you pair first in the Bluetooth settings; after that they appear as port `/dev/cu.…`.
 
 ### Linux / Raspberry Pi
 
-USB-adapters verschijnen als `/dev/ttyUSB0` of `/dev/ttyACM0`. Zet jezelf in de groep `dialout`
-(`sudo usermod -aG dialout $USER`, daarna opnieuw inloggen). SocketCAN-interfaces (`can0`) zet je eerst aan met
-`sudo ip link set can0 up type can bitrate 500000`.
+USB adapters appear as `/dev/ttyUSB0` or `/dev/ttyACM0`. Add yourself to the group `dialout` (`sudo usermod -aG dialout $USER`, then log in again). Switch SocketCAN interfaces (`can0`) on first with `sudo ip link set can0 up type can bitrate 500000`.
 
-## Veiligheid
+## Safety
 
-Geleerde acties gaan alleen uit op een trage comfortbus (bekende snelheid tot 125 kbit/s). Motor, rem en stuur zitten op de snelle bussen. Niets hiervan is al getest op een echte auto.
+Learned actions are only sent on a slow comfort bus (known speed up to 125 kbit/s). Engine, brakes and steering are on the fast buses. None of this has been tested on a real car yet.
 
-- **Standaard alleen lezen.** Alleen leesdiensten gaan naar de auto: OBD-modes 01/02/03/05/06/07/09/0A en UDS
-  0x19, 0x22, 0x23, 0x3E en sessie 10 01/10 03.
-- **Al het andere is een schrijfdienst** (UDS 0x2E, 0x2F, 0x31, 0x14, 0x27, 0x11, 0x28, 0x85, 0x3D, 0x34–0x38,
-  programmeersessie, onbekende en merkspecifieke diensten) en wordt geweigerd tot je *Schrijfdiensten toestaan*
-  aanzet bij Instellingen. Naar het broadcast-adres (7DF) gaan alleen OBD-modes.
-- **Vrije CAN-berichten zenden** wordt geweigerd tot je *CAN-berichten zenden* aanzet. Nooit tijdens het rijden.
-  Ook de UDS-console zendt alleen naar standaard diagnose-adressen (7xx, 18DA/18DB) zolang dat uit staat.
-- **Foutcodes wissen** (OBD mode 04) vraagt altijd een bevestiging. Na wissen moeten de zelftests opnieuw lopen
-  (nodig voor de keuring).
-- Luister-only bussen blijven luister-only. GVRET en python-can verbinden eerst alleen luisterend (niets wordt
-  bevestigd of gezonden) en gaan pas actief wanneer jij een scan, verzoek of bericht doet.
-- De webinterface weigert verzoeken van andere websites (Host/Origin-controle), zodat een webpagina in je browser
-  de auto niet kan aansturen.
+- **Read-only by default.** Only read services are sent to the car: OBD modes 01/02/03/05/06/07/09/0A and UDS 0x19, 0x22, 0x23, 0x3E and session 10 01/10 03.
+- **Everything else is a write service** (UDS 0x2E, 0x2F, 0x31, 0x14, 0x27, 0x11, 0x28, 0x85, 0x3D, 0x34–0x38, programming session, unknown and make-specific services) and is refused until you switch on *Allow write services* in Settings. Only OBD modes go to the broadcast address (7DF).
+- **Sending free CAN messages** is refused until you switch on *Send CAN messages*. Never while driving. While that setting is off, the UDS console also only sends to standard diagnostic addresses (7xx, 18DA/18DB).
+- **Clearing fault codes** (OBD mode 04) always asks for confirmation. After clearing, the self-tests must run again (needed for the inspection).
+- Listen-only buses stay listen-only. GVRET and python-can first connect in listen-only mode (nothing is acknowledged or sent) and only become active when you start a scan, a request or a message.
+- The web interface refuses requests from other websites (Host/Origin check), so a web page in your browser cannot control the car.
 
-**Harde regels, niet in te stellen en niet te omzeilen via scripts of agents** (alles op één plek: `session/guard.py`):
+**Hard rules, cannot be configured and cannot be bypassed via scripts or agents** (all in one place: `session/guard.py`):
 
-1. Berichten naar rijkritische systemen (motor, rem, stuur, airbag, radar, camera) of naar diagnose-adressen worden
-   nooit als actie verstuurd.
-2. Coderen kan op carrosserie- en comfortmodules. **Sinds v7 ([docs/V7.md](docs/V7.md))** kan **jij zelf**, in de app, ook
-   motor, automaat, ABS/ESC, EPB, stuurbekrachtiging, airbag, radar en camera coderen, op eigen risico: met een tweede
-   bevestiging die de module bij naam *rijkritisch* noemt, eerst een back-up, lezen na schrijven, een weg terug, bij stilstand
-   (snelheid gekend en 0), motor uit, adapter met kabel, accu minstens 12,2 V of een lader, noodstop uit en een journaal.
-   Een **eigen recept** mag op die modules ook 0x2E en 0x27 sturen, met dezelfde tweede bevestiging en (voor 0x27) jouw eigen,
-   vastgepinde sleutelbestand. Een agent, script of MCP kan dit **nooit**: die maakt alleen een voorstel. Vrije berichten en vrije
-   UDS-schrijfverzoeken naar rijkritische modules blijven geweigerd (UDS-console, scripts, agents). Startonderbreker,
-   sleutels (RF-hub, keyless) en de gateway codeert AutoCAN nooit; het instrumentenpaneel krijgt geen schrijfstap van een eigen recept
-   (daar zit de kilometerstand).
-3. Scripts en agents kunnen alleen acties versturen die jij zelf hebt aangeleerd en één keer zelf getest hebt met
-   bevestiging. Vrije berichten vanuit een script of agent bestaan niet.
-4. Een aangeleerd bericht met een lopende teller of checksum wordt geweigerd: opnieuw afspelen zou fout of onveilig zijn.
-5. Snelheidsgrens: een actie vereist een verse, gekende snelheid onder haar limiet (nooit boven 30 km/u). Snelheid
-   onbekend betekent weigeren. Coderen kan alleen bij stilstand (snelheid 0 en gekend).
-6. Maximaal 2 keer per seconde per actie, maximaal 20 berichten per keer.
-7. Zonder *CAN-berichten zenden* geen acties, zonder *Schrijfdiensten toestaan* geen codering. De **noodstop** (zichtbaar zodra iets kan draaien: een script staat aan of *CAN-berichten zenden* staat aan)
-   zet alle scripts en acties meteen uit, blijft bewaard na een herstart en gaat alleen uit als jij hem loslaat.
-8. Een agent mag alleen wat jij in de app hebt toegestaan: niveau 0 uit, 1 lezen (standaard), 2 ook scans, opnames en
-   scripts bewaren, 3 ook scripts aanzetten en geleerde acties sturen, 4 ook coderen (alleen carrosserie en comfort, nooit rijkritisch). Het niveau kan alleen de mens in de
-   app zetten, nooit een agent, MCP of script. Elke aanroep gaat door dezelfde veiligheidscontrole als de knoppen in de
-   app, en wordt gelogd. Voor wat boven het niveau ligt maakt een agent een **voorstel** dat jij goedkeurt. Veiligheidsgerichte
-   instellingen (gordelalarm, rijhulpsystemen, ESC, wettelijke verlichting, video tijdens het rijden) zijn nooit voor agents.
-9. Coderen: eerst een automatische back-up, accu minstens 12,2 V (of lader bevestigd), lezen na schrijven ter controle, en
-   altijd een weg terug. Een recept dat schrijft (0x2E) maakt ook eerst een back-up en leest daarna terug.
-   SecurityAccess-algoritmes heeft AutoCAN niet: een recept dat toegang (0x27) vraagt werkt alleen met jouw eigen,
-   goedgekeurde sleutelbestand (sha256 vastgepind); anders zegt het dat je je sleutelbestand of een extern toestel nodig
-   hebt (AlfaOBD, Multiecuscan). Seed en sleutel komen nooit in een log of bestand. Flashen kan sinds v7 ook met **jouw eigen
-   methode-plug-in** voor een echte motorcomputer (alleen jij, vastgepind); AutoCAN levert er zelf geen en omzeilt geen
-   handtekening. **Blijft verboden, om wettelijke redenen:** kilometerstand wijzigen, uitstoot uitschakelen (EGR, DPF, kat,
-   emissietabellen), VIN schrijven, sleutels programmeren, startonderbreker, PIN lezen, RF-hub/keyless, gelekte seed-key-algoritmes,
-   de gateway in software omzeilen (AutoAuth), tool-bestanden ontsleutelen, handtekeningen omzeilen en fabrieksflashbestanden
-   ([docs/V7.md](docs/V7.md) §5).
-10. De Security Gateway detecteren gebeurt alleen door mee te kijken. Daarvoor wordt nooit iets verstuurd dat iets kan veranderen.
+1. Messages to safety-critical systems (engine, brakes, steering, airbag, radar, camera) or to diagnostic addresses are never sent as an action.
+2. Coding is possible on body and comfort modules. **Since v7 ([docs/en/V7.md](docs/en/V7.md))**, **you yourself**, in the app, can also code the engine, automatic gearbox, ABS/ESC, EPB, power steering, airbag, radar and camera, at your own risk: with a second confirmation that names the module as *safety-critical*, a backup first, reading back after writing, a way back, at standstill (speed known and 0), engine off, adapter with cable, battery at least 12.2 V or a charger, emergency stop off, and a journal. An **own recipe** may also send 0x2E and 0x27 to those modules, with the same second confirmation and (for 0x27) your own, pinned key file. An agent, script or MCP can **never** do this: it only makes a proposal. Free messages and free UDS write requests to safety-critical modules remain refused (UDS console, scripts, agents). AutoCAN never codes the immobiliser, keys (RF hub, keyless) or the gateway; the instrument panel gets no write step from an own recipe (that is where the mileage is stored).
+3. Scripts and agents can only send actions that you taught yourself and tested once yourself with confirmation. Free messages from a script or agent do not exist.
+4. A learned message with a running counter or checksum is refused: replaying it would be wrong or unsafe.
+5. Speed limit: an action requires a fresh, known speed under its limit (never above 30 km/h). Unknown speed means refusal. Coding is only possible at standstill (speed 0 and known).
+6. At most 2 times per second per action, and at most 20 messages per time.
+7. Without *Send CAN messages*, no actions; without *Allow write services*, no coding. The **emergency stop** (visible as soon as something can run: a script is on, or *Send CAN messages* is on) immediately switches off all scripts and actions, is kept after a restart, and is only lifted when you release it.
+8. An agent may only do what you have allowed in the app: level 0 off, 1 read (default), 2 also save scans, recordings and scripts, 3 also switch scripts on and send learned actions, 4 also coding (body and comfort only, never safety-critical). Only the human can set the level, in the app, never an agent, MCP or script. Every call goes through the same safety check as the buttons in the app, and is logged. For anything above the level, an agent makes a **proposal** that you approve. Safety-related settings (seat-belt alarm, driver assistance systems, ESC, legally required lighting, video while driving) are never for agents.
+9. Coding: first an automatic backup, battery at least 12.2 V (or a charger confirmed), reading back after writing for checking, and always a way back. A recipe that writes (0x2E) also makes a backup first and then reads back. AutoCAN does not have SecurityAccess algorithms: a recipe that asks for access (0x27) only works with your own approved key file (sha256 pinned); otherwise it says that you need your key file or an external device (AlfaOBD, Multiecuscan). Seed and key never end up in a log or file. Since v7, flashing is also possible with **your own method plug-in** for a real engine computer (only you, pinned); AutoCAN supplies none itself and does not bypass signatures. **Still forbidden, for legal reasons:** changing the mileage, switching off emissions (EGR, DPF, cat, emission tables), writing the VIN, programming keys, the immobiliser, reading the PIN, RF hub/keyless, leaked seed-key algorithms, bypassing the gateway in software (AutoAuth), decrypting tool files, bypassing signatures and factory flash files ([docs/en/V7.md](docs/en/V7.md) §5).
+10. Detecting the Security Gateway is done only by listening in. Nothing that could change anything is ever sent for it.
 
-## Voorbeeld: Alfa Romeo / FCA (Stellantis)
+## Example: Alfa Romeo / FCA (Stellantis)
 
-Zo ziet merkspecifieke kennis in AutoCAN eruit. Voor andere merken geldt hetzelfde principe met andere gegevens (zie *Welke auto's?* bovenaan).
+This is what make-specific knowledge looks like in AutoCAN. For other makes the same principle applies, with different data (see *Which cars?* at the top).
 
-- Auto's van FCA vanaf ongeveer **modeljaar 2018** (Alfa Romeo Giulia en Stelvio, Jeep, Fiat, Dodge, RAM)
-  hebben een **Security Gateway (SGW)** achter de OBD-poort. Die laat **lezen** door: OBD-waarden, foutcodes van
-  alle modules en de meeste UDS-leesvragen werken. **Foutcodes wissen, actuatortests, resets en alles wat
-  schrijft** worden geblokkeerd zonder geautoriseerde toegang of een SGW-bypass (12+8-kabel achter het
-  dashboard). AutoCAN doet geen bypass; een weigering zie je als een duidelijke melding (NRC 0x33).
-  AutoCAN schat zelf of er een gateway is (uit VIN/modeljaar, modulenamen, wat er op de OBD-poort te zien is en hoe
-  modules antwoorden; dat is alleen meekijken, zie regel 10) en toont die inschatting met de bewijzen op *Verbinden* en
-  *Instellingen*. Je kan het ook zelf vastleggen: automatisch, aanwezig, niet aanwezig of bypass-kabel. Met een gateway
-  werkt uitlezen gewoon; coderen en acties zullen meestal geweigerd worden, en dat zie je dan ook met uitleg.
-  Bronnen: [klavkarr — Security Gateway bij Alfa Romeo](https://www.klavkarr.com/blog/security-gateway-alfa-romeo),
-  [YOUCANIC — FCA Secure Gateway uitgelegd](https://www.youcanic.com/fca-security-gateway/).
-- Het **Giorgio-platform** (Giulia/Stelvio) gebruikt **29-bit CAN-adressen** voor diagnose
-  (bv. `18DA10F1` → motor). AutoCAN herkent 11- en 29-bit automatisch.
-- De meegeleverde DBC `fca_giorgio` (uit opendbc, MIT) ontcijfert toerental, snelheid, stuurhoek, remmen…
-  op de aandrijf-CAN.
+- Cars from FCA from about **model year 2018** (Alfa Romeo Giulia and Stelvio, Jeep, Fiat, Dodge, RAM) have a **Security Gateway (SGW)** behind the OBD port. It lets **reading** through: OBD values, fault codes from all modules and most UDS read requests work. **Clearing fault codes, actuator tests, resets and anything that writes** are blocked without authorised access or an SGW bypass (12+8 cable behind the dashboard). AutoCAN does not do a bypass; a refusal shows as a clear message (NRC 0x33). AutoCAN itself estimates whether there is a gateway (from the VIN/model year, module names, what can be seen on the OBD port and how modules respond; that is only listening in, see rule 10) and shows that estimate with the evidence on *Connect* and *Settings*. You can also set it yourself: automatic, present, not present or bypass cable. With a gateway, reading works normally; coding and actions will mostly be refused, and you will see that with an explanation.
+  Sources: [klavkarr — Security Gateway at Alfa Romeo](https://www.klavkarr.com/blog/security-gateway-alfa-romeo),
+  [YOUCANIC — FCA Secure Gateway explained](https://www.youcanic.com/fca-security-gateway/).
+- The **Giorgio platform** (Giulia/Stelvio) uses **29-bit CAN addresses** for diagnostics (for example `18DA10F1` → engine). AutoCAN recognises 11- and 29-bit automatically.
+- The bundled DBC `fca_giorgio` (from opendbc, MIT) decodes engine speed, speed, steering angle, brakes… on the powertrain CAN.
 
 ## Scripts
 
-Scripts zijn kleine regels in een eigen, gesloten taal (geen Python). Ze staan uit tot je ze zelf aanzet:
+Scripts are small rules in their own closed language (not Python). They are off until you switch them on yourself. The keywords (`script`, `als`, `anders`, `doe`, `melding`, and so on) and the action names are Dutch and are part of the language, so they stay as they are:
 
 ```
 script "Spiegels omlaag bij achteruit"
@@ -290,102 +194,73 @@ anders
   doe spiegels_terug
 ```
 
-Triggers: `als` (bij verandering), `zolang ... elke 2s`, `elke 5m`, `bij foutcode P0420` of `nieuw`, `bij start rit`,
-`bij einde rit`. Opdrachten: `doe`, `melding`, `log`, `markeer`, `lees`, `start opname`, `wacht`, `zet`. Een signaal dat
-onbekend of oud is, maakt de voorwaarde onbekend: er wordt niets geraden en het script zegt het. Met *Droogtest* zie je
-wat een script zou doen op een rit of opname, zonder iets te versturen.
+Triggers: `als` (when something changes), `zolang ... elke 2s` (while ... every 2s), `elke 5m` (every 5m), `bij foutcode P0420` (on fault code P0420) or `nieuw` (new), `bij start rit` (on trip start), `bij einde rit` (on trip end). Commands: `doe` (do), `melding` (message), `log`, `markeer` (mark), `lees` (read), `start opname` (start recording), `wacht` (wait), `zet` (set). A signal that is unknown or old makes the condition unknown: nothing is guessed, and the script says so. With *Dry run* you see what a script would do on a trip or recording, without sending anything.
 
-## Automatisch ontcijferen
+## Automatic decoding
 
-Zet de monitor aan en AutoCAN begint vanzelf te zoeken wat de berichten op de CAN-bus betekenen. Op het scherm *Ontdekken*
-zie je "X van Y berichten herkend; dit konden we al lezen: snelheid, toeren…". Bekende berichten komen uit een databestand
-(DBC); de rest vergelijkt AutoCAN met wat de auto via OBD zegt. Wat niet zeker is, staat als onzeker of onbekend. Dat zoeken
-gebeurt door mee te lezen; AutoCAN verstuurt daarvoor alleen gewone OBD-leesvragen.
+Switch on the monitor and AutoCAN starts looking by itself for what the messages on the CAN bus mean. On the *Discover* screen you see "X of Y messages recognised; we could already read these: speed, engine speed…". Known messages come from a data file (DBC); for the rest, AutoCAN compares them with what the car reports via OBD. What is not certain is shown as uncertain or unknown. This search works by listening in; for it, AutoCAN only sends ordinary OBD read requests.
 
-Een knop leren gaat zo: druk op de knop, kijk in *wat veranderde er net?*, en bewaar die verandering als actie. Daarna test je
-de actie één keer zelf (dan wordt ze echt verstuurd). Pas dan kan een script of agent ze gebruiken. Berichten met teller of
-checksum worden geweigerd. Lukt dit niet op jouw auto, dan laat de Security Gateway waarschijnlijk niets door op de OBD-poort.
+Learning a button works like this: press the button, look at *what just changed?*, and save that change as an action. Then you test the action once yourself (only then is it really sent). Only after that can a script or agent use it. Messages with a counter or checksum are refused. If this does not work on your car, the Security Gateway probably lets nothing through on the OBD port.
 
 ## Agents
 
-AutoCAN heeft geen ingebouwde chat, maar wel een deur voor externe programma's. Op het scherm *Agents* maak je een sleutel
-(je ziet die één keer), kies je het niveau, en zie je alles wat een agent deed. Standaard is het niveau 1: lezen.
+AutoCAN has no built-in chat, but it does have a door for external programs. On the *Agents* screen you create a key (you see it only once), choose the level, and see everything an agent did. The default level is 1: read.
 
 ```bash
-AUTOCAN_AGENT_TOKEN=<sleutel> .venv/bin/python -m autocan mcp --port 8742     # voor een MCP-client
-curl -H 'Authorization: Bearer <sleutel>' http://127.0.0.1:8742/api/agent/guide    # handleiding voor een agent
+AUTOCAN_AGENT_TOKEN=<key> .venv/bin/python -m autocan mcp --port 8742     # for an MCP client
+curl -H 'Authorization: Bearer <key>' http://127.0.0.1:8742/api/agent/guide    # guide for an agent
 ```
 
-Wat een agent nooit kan: het niveau wijzigen, sleutels beheren, voorstellen goedkeuren, de noodstop loslaten, instellingen of
-adapters wijzigen, vrije CAN-berichten zenden, veiligheidscodering. Details in de app en in `docs/API.md`.
+What an agent can never do: change the level, manage keys, approve proposals, release the emergency stop, change settings or adapters, send free CAN messages, or do safety coding. Details are in the app and in `docs/API.md`.
 
-**Eerlijke grens.** De sleutel van de app-pagina (de "UI-token") houdt websites, MCP en agents tegen die zich netjes gedragen:
-een aanroep met een agent-sleutel krijgt die token nooit mee. Een kwaadwillend programma dat al op deze computer draait
-(met een shell) kan de pagina zelf ophalen en doet zich dan voor als jij. Dat kan geen token uitsluiten. Geef een agent dus
-alleen een sleutel als je het programma vertrouwt, en houd het niveau zo laag als kan. De noodstop en de veiligheidscontrole
-(snelheid, comfortbus, backup voor schrijven) gelden ook dan.
+**Honest limit.** The key of the app page (the "UI token") keeps websites, MCP and agents out when they behave properly: a call with an agent key never gets that token. A malicious program that already runs on this computer (with a shell) can fetch the page itself and then pose as you. No token can rule that out. So only give an agent a key if you trust the program, and keep the level as low as you can. The emergency stop and the safety check (speed, comfort bus, backup for writing) apply even then.
 
-## Tunen
+## Tuning
 
-Het scherm *Tunen* toont de kaarten (tabellen) van je motorcomputer, legt uit wat ze doen, controleert wijzigingen en analyseert
-datalogs. Eerlijk vooraf:
+The *Tuning* screen shows the maps (tables) of your engine computer, explains what they do, checks changes and analyses data logs. Honest up front:
 
-- **Niets hiervan is getest op een echte auto of een echte motorcomputer.** Alleen met de ingebouwde simulator.
-- De Alfa Romeo Giulia/Stelvio 2.0 heeft een Magneti Marelli MM10JA. Daarvoor bestaat geen openbare, open manier om via de
-  OBD-poort te lezen of te schrijven. Je leest het beeld dus met een tool (bijvoorbeeld Autotuner of KESS3), **importeert** het in
-  AutoCAN, past aan, en **exporteert** het aangepaste beeld (met een manifest) om het met die tool terug te schrijven.
-- AutoCAN schrijft zelf alleen een computer waarvoor een methode-plug-in bestaat. Er zit er één in: die van de simulator.
-  Beveiligingssleutels en handtekeningen van echte motorcomputers zitten niet in AutoCAN. Checksums wel, maar alleen voor
-  families met een open bron en een vrije licentie (VW_Flash, motronic-checksum, medc17-checksum-tool; zie `docs/V5.md`); niet
-  voor de MM10JA.
-- Verboden en altijd geweigerd: emissie (EGR, roetfilter, katalysator, lambda-schakelaars...), kilometerstand, startblokkering en
-  VIN. Wijzigingen zijn begrensd ten opzichte van je eigen stock-beeld; koppel of turbodruk omhoog kan pas als jij de koppelgrens
-  van je versnellingsbak intypt. Agents kunnen lezen, loggen en een voorstel maken, nooit toepassen, exporteren of schrijven.
-- Meer vermogen: meld het aan je verzekeraar. Een aangepaste auto kan bij de keuring afgekeurd worden.
+- **None of this has been tested on a real car or a real engine computer.** Only with the built-in simulator.
+- The Alfa Romeo Giulia/Stelvio 2.0 has a Magneti Marelli MM10JA. There is no public, open way to read or write it through the OBD port. So you read the image with a tool (for example Autotuner or KESS3), **import** it into AutoCAN, adjust it, and **export** the adjusted image (with a manifest) to write it back with that tool.
+- AutoCAN itself only writes a computer for which a method plug-in exists. One is included: the simulator's. Security keys and signatures of real engine computers are not in AutoCAN. Checksums are, but only for families with an open source and a free licence (VW_Flash, motronic-checksum, medc17-checksum-tool; see `docs/V5.md`); not for the MM10JA.
+- Forbidden and always refused: emissions (EGR, particulate filter, catalytic converter, lambda sensors...), mileage, start blocking and VIN. Changes are limited relative to your own stock image; raising torque or boost is only possible once you type in the torque limit of your gearbox. Agents can read, log and make a proposal, but never apply, export or write.
+- More power: report it to your insurer. A modified car can fail the inspection.
 
-Voor pro's (v5, `docs/V5.md`): een *eerste test op je auto* (alleen lezen), een *kaartzoeker* voor beelden zonder definitie, een
-*pro-editor* (selecties, interpoleren, gladstrijken, 3D, vergelijken), *checksums* uit open bronnen, Intel HEX en S-record,
-breedband-lambda/EGT-sensoren, een *dyno*-schatting met meetbladen, *Signalen* (onbekende waarden ontcijferen) en een
-*Werkplaats* met klanten en voertuigen. Elke tab zegt eerlijk wat niet kan; de tabel staat in `docs/V5.md`.
+For pros (v5, `docs/V5.md`): a *first test on your car* (read only), a *map finder* for images without a definition, a *pro editor* (selections, interpolating, smoothing, 3D, comparing), *checksums* from open sources, Intel HEX and S-record, wideband lambda/EGT sensors, a *dyno* estimate with measurement sheets, *Signals* (decoding unknown values) and a *Workshop* with customers and vehicles. Each tab honestly says what it cannot do; the table is in `docs/V5.md`.
 
-Details: `docs/V4.md` (regels T1-T8), `docs/V5.md` (pro) en `docs/API.md` (Tunen).
+Details: `docs/V4.md` (rules T1-T8), `docs/V5.md` (pro) and `docs/API.md` (Tuning).
 
-## Gegevens en licenties
+## Data and licences
 
-AutoCAN bundelt open data, in `autocan/vehicles/data/` (zie `SOURCES.md` daar en `GET /api/attribution`):
+AutoCAN bundles open data in `autocan/vehicles/data/` (see `SOURCES.md` there and `GET /api/attribution`):
 
-| Wat | Bron | Licentie |
+| What | Source | Licence |
 |---|---|---|
-| OBDb-signalen per merk en model | [OBDb](https://github.com/OBDb) | CC-BY-SA-4.0 (data apart gebundeld, naamsvermelding verplicht) |
-| DBC-bestanden | [opendbc](https://github.com/commaai/opendbc) | MIT |
-| Algemene foutcodes | [OBDex](https://github.com/foerbsnavi/OBDex) | CC0-1.0 |
-| Chrysler/Dodge/Jeep-foutcodes | [Wal33D dtc-database](https://github.com/Wal33D/dtc-database) | MIT |
-| 3D-auto (programmatuur, in `autocan/web/vendor/three/`) | [three.js](https://threejs.org) 0.160.0 | MIT (`vendor/three/LICENSE`) |
-| Checksums Simos/DSG/Haldex (overgezet, `autocan/tune/pro/checksum_vwflash*.py`) | [VW_Flash](https://github.com/bri3d/VW_Flash) | BSD-2-Clause |
+| OBDb signals per make and model | [OBDb](https://github.com/OBDb) | CC-BY-SA-4.0 (data bundled separately, attribution required) |
+| DBC files | [opendbc](https://github.com/commaai/opendbc) | MIT |
+| General fault codes | [OBDex](https://github.com/foerbsnavi/OBDex) | CC0-1.0 |
+| Chrysler/Dodge/Jeep fault codes | [Wal33D dtc-database](https://github.com/Wal33D/dtc-database) | MIT |
+| 3D car (software, in `autocan/web/vendor/three/`) | [three.js](https://threejs.org) 0.160.0 | MIT (`vendor/three/LICENSE`) |
+| Checksums Simos/DSG/Haldex (ported, `autocan/tune/pro/checksum_vwflash*.py`) | [VW_Flash](https://github.com/bri3d/VW_Flash) | BSD-2-Clause |
 | Checksums Bosch Motronic BMW DME (`checksum_motronic.py`) | [motronic-checksum](https://github.com/matiss/motronic-checksum) | MIT |
-| Checksumcontrole MED17/EDC17, alleen controleren (`checksum_medc17.py`) | [medc17-checksum-tool](https://github.com/ConnorHowell/medc17-checksum-tool) | MIT |
+| Checksum verification MED17/EDC17, verification only (`checksum_medc17.py`) | [medc17-checksum-tool](https://github.com/ConnorHowell/medc17-checksum-tool) | MIT |
 
-Niet meegeleverd: danardi78-PIDs, forumlijsten, BACCAble, WiCAN-profielen en inhoud van Multiecuscan/AlfaOBD. Eigen bestanden
-importeren kan wel. Veel van deze data is door andere mensen op hun auto's verzameld en niet op de jouwe nagekeken: AutoCAN
-toont daarom overal een zekerheid, en een waarde kan fout zijn als ze uit de set van een ander motortype komt.
+Not included: danardi78 PIDs, forum lists, BACCAble, WiCAN profiles and the contents of Multiecuscan/AlfaOBD. Importing your own files is possible. Much of this data was collected by other people on their cars and has not been checked on yours: AutoCAN therefore shows a confidence level everywhere, and a value can be wrong if it comes from the set of a different engine type.
 
-## Problemen oplossen
+## Troubleshooting
 
-| Melding / probleem | Wat doen |
+| Message / problem | What to do |
 |---|---|
-| *Geen antwoord van de auto (NO DATA)* / *UNABLE TO CONNECT* | Contact aan (motor mag uit). Zit de stekker goed? Sommige auto's antwoorden pas na 5–10 s. |
-| *CAN-fout* / *BUS ERROR* | Verkeerde bitrate of slecht contact. Probeer *Automatisch*; bij GVRET/python-can de bitrate (meestal 500 kbit/s). |
-| Poort bezet / geen toegang | Sluit andere OBD-programma's. Linux: groep `dialout`. Windows: juiste COM-poort, driver (CH340/FTDI). |
-| BLE-adapter niet gevonden | Bluetooth aan, toestemming gegeven (macOS), adapter niet al gekoppeld met een telefoon-app. |
-| Kloon-ELM327 doet vreemd | Goedkope klonen (v1.5, "v2.1") missen commando's. AutoCAN herkent dat en past zich aan; voor de CAN-monitor is een GVRET- of python-can-adapter beter. |
-| Wissen of schrijven wordt geweigerd (NRC 0x33) | Security Gateway of beveiligde toegang: zie *Voorbeeld: Alfa Romeo / FCA*. |
-| Verbinding valt steeds weg | Zwakke Bluetooth of USB-hub. Gebruik een kortere kabel; AutoCAN verbindt zelf opnieuw. |
-| Browser toont niets | Draait AutoCAN nog? Open `http://127.0.0.1:8742`. Poort bezet: start met `--port 8743`. |
+| *No response from the car (NO DATA)* / *UNABLE TO CONNECT* | Switch the ignition on (the engine may stay off). Is the plug in properly? Some cars only answer after 5–10 s. |
+| *CAN error* / *BUS ERROR* | Wrong bitrate or poor contact. Try *Automatic*; for GVRET/python-can, check the bitrate (usually 500 kbit/s). |
+| Port busy / no access | Close other OBD programs. Linux: group `dialout`. Windows: the right COM port, and the driver (CH340/FTDI). |
+| BLE adapter not found | Bluetooth on, permission given (macOS), adapter not already paired with a phone app. |
+| Clone ELM327 behaves oddly | Cheap clones (v1.5, "v2.1") lack commands. AutoCAN recognises that and adapts; for the CAN monitor, a GVRET or python-can adapter is better. |
+| Clearing or writing is refused (NRC 0x33) | Security Gateway or secured access: see *Example: Alfa Romeo / FCA*. |
+| Connection keeps dropping | Weak Bluetooth or USB hub. Use a shorter cable; AutoCAN reconnects by itself. |
+| Browser shows nothing | Is AutoCAN still running? Open `http://127.0.0.1:8742`. Port busy: start with `--port 8743`. |
 
-Het **logboek** (Instellingen → Logboek, en het terminalvenster) toont precies wat er gebeurt; start met `--debug` voor meer detail.
+The **log** (Settings → Log, and the terminal window) shows exactly what is happening; start with `--debug` for more detail.
 
-## Voor ontwikkelaars
+## For developers
 
-Architectuur, contracten, de nagebootste auto's die we gebruiken om te testen, het testen van de startbestanden en het controleren van
-het pakket staan in **[docs/DEVELOPERS.md](docs/DEVELOPERS.md)**. De nagebootste auto's zijn een testinstrument en worden aan gewone
-gebruikers niet aangeboden.
+Architecture, contracts, the simulated cars we use for testing, testing the start files and checking the package are in **[docs/DEVELOPERS.md](docs/DEVELOPERS.md)**. The simulated cars are a test tool and are not offered to ordinary users.

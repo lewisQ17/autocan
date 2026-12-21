@@ -10,8 +10,9 @@ import { NAMES } from '../../names.js';
 import { T, list, LoadError, IssueList, when, toast, errText, refreshTune, setSel, sessionMarkdown, pendingFlash, exportImage } from './common.js';
 import { groupEdits, changeText, proposalBlocked, stepKindName, verdictName, VERDICT_LVL, categoryName } from './pure.js';
 import { t, tn } from '../../i18n.js';
+import { decSep } from '../../i18n-data.js';
 
-const num = (v) => (v == null ? '?' : String(Math.round(v * 1000) / 1000).replace('.', ','));
+const num = (v) => (v == null ? '?' : String(Math.round(v * 1000) / 1000).replace('.', decSep()));
 const authorText = (a) => (!a || a === 'mens' ? 'jij' : String(a).startsWith('agent:') ? `je AI (${String(a).slice(6)})` : String(a));
 
 // ---------------------------------------------------------------- proposals

@@ -12,6 +12,7 @@ import { useHashParam, setHashParam } from '../nav.js';
 import { zoneOfCode, zoneById } from '../zones.js';
 import { lazyScreen } from './tabs.js';
 import { openHelp } from '../help.js';
+import { trText } from '../i18n-server.js';
 import { t } from '../i18n.js';
 
 const SEV_ICON = { info: 'info', 'let op': 'alert', ernstig: 'octagon' };
@@ -65,7 +66,7 @@ export function DtcItem({ d, freeze, open: open0 = false }) {
       <span class="dtc-code">${d.code}</span>
       <span class="grow col" style="gap:1px;min-width:0">
         <span class="clamp2" style="font-weight:550">${d.title_nl || d.title_en || t('Geen omschrijving bekend')}</span>
-        <span class="small muted ellipsis">${(expert ? [d.system, d.generic === false ? 'merkspecifiek' : d.generic ? t('algemeen (SAE)') : null, d.ftb_text] : [d.system]).filter(Boolean).join(' · ')}</span>
+        <span class="small muted ellipsis">${(expert ? [t(d.system || ''), d.generic === false ? t('merkspecifiek') : d.generic ? t('algemeen (SAE)') : null, d.ftb_text] : [t(d.system || '')]).filter(Boolean).join(' · ')}</span>
       </span>
       <span class=${`small nowrap st sev-txt ${unknownMeaning ? 'off' : c}`} style="font-weight:500">${unknownMeaning ? t('Onbekend') : (SEVERITY_TEXT[d.severity] || '')}</span>
       <span class=${`chev ${open ? 'open' : ''}`}><${Icon} name="chevRight" size=${16} /></span>
@@ -109,7 +110,7 @@ function Grouped({ dtcs, freeze }) {
     byEcu.get(k).push(d);
   }
   return html`${[...byEcu.entries()].map(([ecu, list]) => html`<section class="card flush dtc-group" key=${ecu}>
-    <div class="ch"><span class="ic-wrap"><${Icon} name="chip" /></span><div class="col" style="gap:0"><h2>${ecu}</h2><span class="sub">${list.length} ${t('code')}${list.length === 1 ? '' : 's'}</span></div></div>
+    <div class="ch"><span class="ic-wrap"><${Icon} name="chip" /></span><div class="col" style="gap:0"><h2>${trText(ecu)}</h2><span class="sub">${list.length} ${t('code')}${list.length === 1 ? '' : 's'}</span></div></div>
     <div class="list" style="margin-top:6px">
       ${KIND_ORDER.filter((k) => list.some((d) => d.kind === k)).map((k) => html`
         <div class="group-h" key=${k}><span>${!expert && k === 'uds' ? t('Uit een module') : DTC_KIND[k].label}</span><span class="faint" style="font-weight:400">${DTC_KIND[k].help}</span></div>

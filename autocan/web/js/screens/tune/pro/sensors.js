@@ -8,11 +8,12 @@ import { useExpert } from '../../../widgets.js';
 
 import { PRO_SENSORS } from '../../../names.js';
 import { t } from '../../../i18n.js';
+import { decSep } from '../../../i18n-data.js';
 const { N } = PRO_SENSORS;
 const P = '/api/tune/pro/sensors';
 const TEMPLATE_AEM = { id: 'wideband', type: 'aem_xseries', arb_id: 0x180, index: 1, stoich: 14.7, label: 'AEM X-Series' };
 const val = (e) => e.currentTarget.value;
-const fmt = (v) => (typeof v === 'number' ? String(Math.round(v * 1000) / 1000).replace('.', ',') : '–');
+const fmt = (v) => (typeof v === 'number' ? String(Math.round(v * 1000) / 1000).replace('.', decSep()) : '–');
 
 // One form per built-in sensor type (sensors.py parse_channel). Numbers are typed as text and converted on save; the backend checks.
 const TYPES = [['aem_xseries', 'AEM X-Series (CAN)'], ['spartan3_can', '14Point7 Spartan 3 (CAN)'], ['innovate_isp2', 'Innovate ISP2 (LC-1, LM-1, serieel)'], ['can_fields', 'Eigen CAN-bericht'], ['dbc_analog', '0-5 V via CAN-module (DBC)'], ['serial_frame', 'Eigen serieel frame']];
