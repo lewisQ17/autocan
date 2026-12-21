@@ -77,10 +77,11 @@ jobs:
         run: |
           sudo apt-get update -q && sudo apt-get install -y -q mosquitto mosquitto-clients
           sudo systemctl start mosquitto || mosquitto -d
-          python -m venv .v && .v/bin/pip -q install .
+          python -m venv .v && .v/bin/pip -q install . ./native          # native/ is the required Rust part
           export AUTOCAN_HOME="$RUNNER_TEMP/h"
           .v/bin/python -m autocan --sim --no-browser --port 8799 > app.log 2>&1 &
           for i in $(seq 1 40); do sleep 1; curl -fs -m 2 http://127.0.0.1:8799/api/state -o /dev/null && break; done
+          curl -fs -m 2 http://127.0.0.1:8799/api/state -o /dev/null || { echo 'AutoCAN did not start:'; cat app.log; exit 1; }
           timeout 60 mosquitto_sub -h 127.0.0.1 -t 'homeassistant/#' -t 'autocan/#' -C 8 -v > mqtt.txt &
           S=$!
           sleep 1
