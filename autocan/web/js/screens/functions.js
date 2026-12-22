@@ -33,6 +33,7 @@ const APPLY = () => ({
 // Only recipes that say a module must be aligned afterwards get this line, with the tool the recipe names (make-neutral otherwise).
 function alignLine(fn) {
   if (!fn || fn.requires_alignment !== true) return null;
+  if (fn.can_apply === 'ja') return t('Daarna moeten de andere modules nog afgestemd worden. Dat doe je op dit scherm, bij Andere modules afstemmen.');
   return t('Daarna moet de module nog uitgelijnd worden {v}. Dat doet AutoCAN niet.', { v: fn.tool ? t('met {tool}', { tool: fn.tool }) : t('met een diagnoseprogramma van je merk') });
 }
 // Jargon from the recipes, in plain words for Eenvoudig.
@@ -125,7 +126,7 @@ function ToggleFlow({ fn, want, onClose, onChanged }) {
     ${result && html`<div class="col" style="gap:8px">
       ${undoneOk !== true && html`<${Status} level=${done ? 'ok' : 'crit'}>${done ? (want === 'aan' ? t('Staat aan, teruggelezen en gecontroleerd') : t('Staat uit, teruggelezen en gecontroleerd')) : result.explain || t('Niet gelukt')}<//>`}
       ${result.explain && done && html`<p class="small muted" style="margin:0">${result.explain}</p>`}
-      ${(result.after_steps || []).length > 0 && html`<${Note} level="info" title=${t('Dit moet nog, en dat doet AutoCAN niet')} icon="wrench"><ul>${result.after_steps.map((w, i) => html`<li key=${i}>${w}</li>`)}</ul><//>`}
+      ${(result.after_steps || []).length > 0 && html`<${Note} level="info" title=${t('Dit moet nog')} icon="wrench"><ul>${result.after_steps.map((w, i) => html`<li key=${i}>${w}</li>`)}</ul><//>`}
       <${AfterRecipes} ids=${result.after_recipes} />
       ${undoneOk === true && html`<${Status} level="ok">${t('Teruggezet naar hoe het stond')}<//>`}
       ${result.backup && undoneOk !== true && html`<div class="row wrap"><${Btn} kind="ghost" icon="backup" busy=${busy} onClick=${undo}>${t('Terugzetten')}<//>
@@ -216,7 +217,8 @@ function FunctionRow({ fn, onChanged, hideStatus = false }) {
   const veh = useStore(vehicle);
   const ecus = (veh && veh.ecus) || [];
   const [where, setWhere] = useState({ ecu: '', did: '' });
-  const canPlan = fn.can_apply !== 'ja' || (where.ecu && /^[0-9a-f]{1,4}$/i.test(where.did));
+  const blockKnown = !!(fn.apply && fn.apply.block_known);
+  const canPlan = fn.can_apply !== 'ja' || blockKnown || (where.ecu && /^[0-9a-f]{1,4}$/i.test(where.did));
   const [open, setOpen] = useState(false);
   const [plan, setPlan] = useState(null);
   const [safetyOpen, setSafetyOpen] = useState(false);
@@ -233,7 +235,7 @@ function FunctionRow({ fn, onChanged, hideStatus = false }) {
   const howKnown = capFirst(plainWords(fn.how_known, expert)) || t('Dat kunnen we op deze auto nog niet nagaan.');
   const hasTool = fn.hardware_needed || fn.tool;
   const makePlan = async () => {
-    const body = { ...(fn.safety_relevant ? { safety_confirm: true } : {}), ...(fn.can_apply === 'ja' ? { ecu: where.ecu, did: parseInt(where.did, 16) } : {}) };
+    const body = { ...(fn.safety_relevant ? { safety_confirm: true } : {}), ...(fn.can_apply === 'ja' && !blockKnown ? { ecu: where.ecu, did: parseInt(where.did, 16) } : {}) };
     const r = await attempt(() => post(`/api/functions/${encodeURIComponent(fn.id)}/plan`, body, { timeout: 30000 }));
     if (r) setPlan(r);
   };
@@ -274,7 +276,7 @@ function FunctionRow({ fn, onChanged, hideStatus = false }) {
           ? html`<div><h4>${t('Stappen')}</h4><ol style="margin:0;padding-left:18px;font-size:14px">${fn.steps_nl.map((x, i) => html`<li key=${i} style="margin:3px 0">${x}</li>`)}</ol></div>`
           : html`<${Disclosure} summary=${t('Zelf doen met een ander programma')}><ol style="margin:0;padding-left:18px;font-size:14px">${fn.steps_nl.map((x, i) => html`<li key=${i} style="margin:3px 0">${x}</li>`)}</ol><//>`)}
         ${plan && html`<${PlanResult} plan=${plan} fn=${fn} onClose=${() => setPlan(null)} onDone=${onChanged} />`}
-        ${fn.can_apply === 'ja' && applyInfo.stage === 'catalogus' && !plan && html`<div class="form-grid">
+        ${fn.can_apply === 'ja' && applyInfo.stage === 'catalogus' && !blockKnown && !plan && html`<div class="form-grid">
           <${Field} label=${t('Module')} help=${!ecus.length ? t('Doe eerst een Diepe scan.') : t('Waar deze instelling in staat.')}>
             <select class="inp" value=${where.ecu} disabled=${!ecus.length} onChange=${(e) => setWhere({ ...where, ecu: e.currentTarget.value })}>
               <option value="">${t('Kies…')}</option>${ecus.map((e) => html`<option value=${e.key} key=${e.key}>${e.name}</option>`)}</select><//>
@@ -362,6 +364,64 @@ function FindCard({ block, onChanged }) {
       ${ask && ask.needs_base_choice && html`<${Field} label=${t('Bytes tellen vanaf')} help=${t('Kies dit alleen als je het zeker weet, bijvoorbeeld uit je eigen uitlezing in Multiecuscan.')}>
         <select class="inp" style="max-width:220px" value=${base} onChange=${(e) => setBase(e.currentTarget.value)}><option value="">${t('Kies…')}</option><option value="0">0</option><option value="1">1</option></select><//>`}
       <label class="check" style="margin-top:12px"><input type="checkbox" checked=${ack} onChange=${(e) => setAck(e.currentTarget.checked)} /><span>${t('Ik heb gelezen waarom AutoCAN dit denkt en het klopt')}</span></label>
+    <//>
+  <//>`;
+}
+
+const ALIGN_STATE = () => ({
+  gelijk: ['ok', 'checkCircle', t('Gelijk')], verschilt: ['warn', 'alert', t('Moet afgestemd worden')], ander_blok: ['off', 'minusCircle', t('Heeft dit blok niet')],
+  niet_leesbaar: ['off', 'info', t('Niet te lezen')], nooit: ['off', 'minusCircle', t('Blijft altijd ongemoeid')],
+  naamloos: ['off', 'minusCircle', t('Naam onbekend, blijft ongemoeid')],
+});
+
+// After a change every module that keeps a copy of the settings must get the same block (proxi alignment). Look first (read only), then write.
+export function AlignCard({ onChanged }) {
+  const job = useLatestJob(['align_survey', 'align_apply']);
+  const running = job && job.state === 'running';
+  const [st, setSt] = useState(null);
+  const [err, setErr] = useState(null);
+  const [ask, setAsk] = useState(false);
+  const [word, setWord] = useState('');
+  const [charger, setCharger] = useState(false);
+  const [busy, setBusy] = useState(false);
+  const load = async () => { try { setSt(await get('/api/functions/align', { timeout: 15000 })); } catch (e) { setErr(e); } };
+  useEffect(() => { if (!running) load(); }, [job && job.id, job && job.state]);
+  useEffect(() => { if (job && job.kind === 'align_apply' && job.state !== 'running') onChanged(); }, [job && job.id, job && job.state]);
+  const survey = async () => { setErr(null); try { await post('/api/functions/align/survey', {}); } catch (e) { setErr(e); } };
+  if (!st) return err ? html`<${ErrorNote} title=${t('Modules nakijken lukte niet')} error=${err} onRetry=${load} />` : null;
+  const mods = st.modules || [];
+  const targets = mods.filter((m) => m.state === 'verschilt');
+  const rest = mods.filter((m) => m.state !== 'verschilt');
+  const last = st.last_run;
+  const apply = async () => {
+    setBusy(true); setErr(null);
+    try { await post('/api/functions/align/apply', { confirm: true, confirm_text: word, modules: targets.map((m) => m.key), charger_connected: charger }, { timeout: 30000 }); }
+    catch (e) { setErr(e); } finally { setBusy(false); setAsk(false); setWord(''); }
+  };
+  const row = (m) => { const [lvl, icon, text] = ALIGN_STATE()[m.state] || ALIGN_STATE().niet_leesbaar;
+    return html`<div key=${m.key} class="row wrap" style="padding:8px 0;border-top:1px solid var(--line-2)"><span class="grow">${m.name}${m.why && html`<span class="small muted" style="display:block">${m.why}</span>`}</span><${Status} level=${lvl} icon=${icon}>${text}<//></div>`; };
+  return html`<${Card} title=${t('Andere modules afstemmen')} icon="layers" id="afstemmen" sub=${t('Stuur, remmen, camera en andere modules bewaren dezelfde instellingen. Na een wijziging moeten ze weer gelijk zijn.')}>
+    <div class="col" style="gap:10px">
+      <p class="small muted" style="margin:0">${st.summary_nl}</p>
+      ${st.problem_nl && html`<${Note} level="crit" title=${t('Zo niet afstemmen')}>${st.problem_nl}<//>`}
+      ${running ? html`<${JobCard} job=${job} title=${job.kind === 'align_apply' ? t('Afstemmen') : t('Nakijken')} />` : html`<div class="row wrap">
+        <${AsyncBtn} kind=${targets.length ? 'ghost' : 'primary'} icon="search" onClick=${survey}>${t('Modules nakijken')}<//>
+        ${targets.length > 0 && !st.problem_nl && html`<${Btn} kind="danger solid" icon="alert" onClick=${() => { setWord(''); setAsk(true); }}>${t('Afstemmen…')}<//>`}</div>`}
+      ${err && html`<${ErrorNote} title=${t('Dat lukte niet')} error=${err} />`}
+      ${job && job.state === 'error' && html`<${Note} level="warn" title=${t('Dat lukte niet')}>${job.error}<//>`}
+      ${last && !running && html`<${Note} level=${last.ok ? 'ok' : 'crit'} title=${last.ok ? ((last.not_aligned || []).length ? t('Afgestemd, op enkele modules na') : t('Alles is gelijk')) : t('Afstemmen is niet afgerond')}>${last.explain}<//>`}
+      ${targets.length > 0 && html`<div>${targets.map(row)}</div>`}
+      ${rest.length > 0 && html`<${Disclosure} summary=${t('Alle andere modules ({n})', { n: rest.length })}>${rest.map(row)}<//>`}
+    </div>
+    <${Dialog} open=${ask} title=${t('{n} modules afstemmen?', { n: targets.length })} danger confirmText=${t('Ja, afstemmen')} busy=${busy} confirmDisabled=${word.trim().toLowerCase() !== st.confirm_word}
+      onCancel=${() => setAsk(false)} onConfirm=${apply}>
+      <ul>
+        <li>${t('Dit schrijft ook naar stuur, remmen en airbag. Nog nooit op een echte auto getest.')}</li>
+        <li>${t('Elke module krijgt eerst een back-up. Weigert er één, dan zet AutoCAN alles terug.')}</li>
+        <li>${t('Motor uit, contact aan, auto stil, acculader erop. Laat de kabel zitten tot het klaar is.')}</li>
+      </ul>
+      <label class="check" style="margin-top:12px"><input type="checkbox" checked=${charger} onChange=${(e) => setCharger(e.currentTarget.checked)} /><span>${t('Er hangt een acculader aan de auto')}</span></label>
+      <${Field} label=${t('Typ {word} om te bevestigen', { word: st.confirm_word })}><input class="inp" autocomplete="off" autocapitalize="off" value=${word} onInput=${(e) => setWord(e.currentTarget.value)} /><//>
     <//>
   <//>`;
 }
@@ -581,6 +641,7 @@ export function FunctionsScreen() {
         </section>`;
       })}
       ${all.length > 0 && readsInCar && data.block && html`<${FindCard} block=${data.block} onChanged=${load} />`}
+      ${readsInCar && data.block && data.block.state === 'bevestigd' && html`<${AlignCard} onChanged=${load} />`}
       ${(readsInCar || data.explains_dump) && html`<${ProxiCard} onImported=${load} />`}
       <${LearnCard} car=${car && typeof car === 'object' ? car : null} />`}
   </div>`;

@@ -2,7 +2,7 @@
 // labelled: State.demo is true and trip/script names say "demo". Installed by the demo backend; nothing here runs in the real app.
 export function installV2({ S, now, r1, car, emit, pushState, runJob, wait, HttpErr, need, Q }) {
   // coding plan/apply: the v6 service recipes that follow (session/coding.py after_recipes), in order
-  const AFTER_RECIPES = ['giorgio_bcm_proxi_uitlijning', 'giorgio_camera_kalibratie_statisch', 'giorgio_radar_uitlijnen'];
+  const AFTER_RECIPES = ['giorgio_camera_kalibratie_statisch', 'giorgio_radar_uitlijnen'];
   const startedAt = now();
   S.demo = true;
   Object.assign(S.settings, { sgw: 'auto', auto_trip: true, ai_provider: Q.get('ai') === '0' ? 'uit' : 'claude', ai_model: 'demo-model', ai_base_url: '', ai_share_vin: false });

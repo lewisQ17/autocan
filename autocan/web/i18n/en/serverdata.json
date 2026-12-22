@@ -3519,5 +3519,8 @@
  "Sleutelcode (sim)": "Key code (sim)",
  "% van max": "% of max",
  "° voor TDC": "° before TDC",
- "Sim-stock, gelezen met AutoCAN": "Sim stock, read with AutoCAN"
+ "Sim-stock, gelezen met AutoCAN": "Sim stock, read with AutoCAN",
+ "Eén eigenaar van een Giulia uit 2024 meldt dat alles werkt met byte 166 op AF, na afstemmen van alle modules. Met B7 (rijstrookhulp op stand 3) weigerde zijn stuurbekrachtiging.": "One owner of a 2024 Giulia reports that everything works with byte 166 set to AF, after aligning all modules. With B7 (lane assistance on setting 3) the power steering refused.",
+ "AF = 0x8C plus rijstrookhulp op stand 2 en aandachtsbewaking. Zelf getest door AutoCAN is dit niet.": "AF = 0x8C plus lane assistance on setting 2 and driver attention. AutoCAN has not tested this itself.",
+ "Giulia modeljaar 2024 (Tributo Italiano)": "Giulia model year 2024 (Tributo Italiano)"
 }

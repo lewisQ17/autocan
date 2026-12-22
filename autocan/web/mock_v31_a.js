@@ -6,7 +6,7 @@ export function install(ctx) {
   const sgwState = () => (Q && Q.get('sgw')) || 'omzeild';
   const allowWrite = () => S.settings && S.settings.allow_write === true;
   const model = { block: null, candidate: null, confirmed: null, scanned: false, backups: new Map(), states: { alfa_comfort_windows: 'uit', alfa_after_wipe: 'aan', alfa_mirror_autofold: 'uit' } };
-  const AFTER_RECIPES = ['giorgio_bcm_proxi_uitlijning', 'giorgio_camera_kalibratie_statisch', 'giorgio_radar_uitlijnen'];   // session/coding.py after_recipes
+  const AFTER_RECIPES = ['giorgio_camera_kalibratie_statisch', 'giorgio_radar_uitlijnen'];   // session/coding.py after_recipes
   const AFTER = ['Na elke wijziging zijn een proxi-uitlijning en de kalibraties nodig. Doe die met Multiecuscan: AutoCAN doet dat niet.', 'Lees daarna alle foutcodes uit en wis ze pas als je begrijpt waar ze vandaan komen.'];
   const base = (id, name_nl, what_nl, extra) => ({
     id, name_nl, what_nl, category: 'comfort', state: 'onbekend', how_known: 'Demo: nog niet uitgelezen.', state_detail_nl: null, reading_nl: null, current: [], state_by_base: null,
@@ -91,6 +91,14 @@ export function install(ctx) {
     if (method === 'DELETE' && r1 === 'proxi') return { loaded: false };
     if (method === 'POST' && r1 === 'proxi') return undefined;
     if (method === 'GET' && r1 === 'block') return block();
+    if (r1 === 'align') {
+      if (method === 'POST' && seg[2] === 'survey') return runJob('align_survey', ['Demo: elke module bekijken (alleen lezen)'], () => { model.aligned = true; });
+      if (method === 'POST') throw new HttpErr(403, 'blocked', 'Demo: hier wordt niets geschreven.');
+      const mods = model.aligned ? [['eps', 'Stuurbekrachtiging', 'gelijk'], ['cam', 'Voorruitcamera', 'gelijk'], ['radar', 'Radar', 'gelijk'], ['abs', 'Remsysteem', 'gelijk'], ['rfh', 'RF-hub (sleutels)', 'nooit']] : [];
+      return { verdict: mods.length ? 'gelijk' : 'onbekend', ready: mods.length > 0, missing_roles: [], last_run: null, confirm_word: 'afstemmen',
+        modules: mods.map(([key, name, state]) => ({ key, name, state, diff: [], why: '' })),
+        summary_nl: mods.length ? 'Demo: alle 4 leesbare modules hebben hetzelfde blok als de bodycomputer.' : 'Demo: nog niet nagekeken. Er wordt niets gewijzigd.' };
+    }
     if (method === 'DELETE' && r1 === 'block') { model.block = null; model.confirmed = null; return block(); }
     if (method === 'POST' && r1 === 'scan') {
       const job = runJob('functions_scan', ['De carrosseriecomputer doorzoeken (alleen lezen)', 'Plaats 5A1E gevonden: de vaste tekst OUTPUT-SIT staat erin', 'Mogelijke blokken nog eens lezen'], () => {

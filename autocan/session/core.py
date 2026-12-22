@@ -348,6 +348,8 @@ class Session:
 
     async def shutdown(self) -> None:
         log.info("AutoCAN stopt…")
+        if not await self.coding.settle():
+            log.error("Een schrijfactie was niet klaar toen AutoCAN stopte: kijk de modules na.")
         try:
             await self.conn.disconnect(self._stop_activity)
         except Exception:  # noqa: BLE001 - shutdown must finish

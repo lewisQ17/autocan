@@ -55,15 +55,15 @@ async def test_probe_refuses_identification_did(env):
 
 
 async def test_after_coding_points_to_alignment_recipes_that_exist(env):
-    """After a proxi change AutoCAN names its own v6 recipes for proxi alignment, camera calibration and radar alignment."""
+    """After a proxi change AutoCAN names its own alignment and the v6 recipes for camera calibration and radar alignment."""
     import json
     from pathlib import Path
     from test_learn_coding import CHANGE
     p = await env.mgr.plan("740", DID, CHANGE)
-    assert p["after_recipes"] == ["giorgio_bcm_proxi_uitlijning", "giorgio_camera_kalibratie_statisch", "giorgio_radar_uitlijnen"]
+    assert p["after_recipes"] == ["giorgio_camera_kalibratie_statisch", "giorgio_radar_uitlijnen"]
     r = await env.mgr.apply(p["plan_id"], True)
     assert r["after_recipes"] == p["after_recipes"]
-    assert any("Radar uitlijnen" in s and "Voorruitcamera" in s for s in r["after_steps"])
+    assert any("Andere modules afstemmen" in s for s in r["after_steps"])
     src = Path(__file__).resolve().parents[2] / "autocan" / "service" / "recipes" / "fca_giorgio_service.json"
     ids = {it["id"] for it in json.loads(src.read_text(encoding="utf-8"))["items"]}
     assert set(p["after_recipes"]) <= ids

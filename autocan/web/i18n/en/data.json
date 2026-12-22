@@ -12045,5 +12045,8 @@
 "Koelvloeistofmengingsklep aansturing": "Coolant Mixing Valve Control Circuit",
 "Koelvloeistofmengingsklep": "Coolant Mixing Valve",
 "Koelvloeistofmengingsklep-positiesensor circuit": "Coolant Mixing Valve Position Sensor Circuit",
-"Stapeldifferentieeldruk-sensor circuit": "Stack Differential Pressure Sensor Circuit"
+"Stapeldifferentieeldruk-sensor circuit": "Stack Differential Pressure Sensor Circuit",
+"Na elke wijziging moeten de andere modules dezelfde instellingen krijgen (proxi-uitlijning). Dat doet AutoCAN bij Functies › Andere modules afstemmen. Kan AutoCAN een module niet lezen, dan heb je daarvoor een ander programma nodig, zoals Multiecuscan.": "After every change the other modules must get the same settings (proxi alignment). AutoCAN does that under Functions › Align other modules. If AutoCAN cannot read a module, you need another program for it, such as Multiecuscan.",
+"Zet na het afstemmen het contact uit, doe de auto op slot en wacht vijf minuten. Knipperende kilometers verdwenen zo bij andere eigenaars.": "After aligning, switch the ignition off, lock the car and wait five minutes. For other owners a blinking odometer went away like that.",
+"Na een wijziging aan de rijhulp volgen in het remsysteem nog drie kalibraties: stuurhoek, versnellingssensoren en druksensor. Camera en radar alleen als de auto daar een melding over geeft. AutoCAN kent die opdrachten nog niet ('leren nodig'); Multiecuscan heeft ze wel.": "After a change to driver assistance the brake system needs three more calibrations: steering angle, acceleration sensors and pressure sensor. Camera and radar only if the car reports a fault about them. AutoCAN does not know those commands yet ('learning needed'); Multiecuscan has them."
 }

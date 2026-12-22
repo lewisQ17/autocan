@@ -13,7 +13,7 @@ function loadPlaywright() {
 const pw = loadPlaywright();
 if (!pw) { console.log('SKIP playwright-core not found'); process.exit(77); }
 const CHROME = process.env.CHROME_PATH || '/Applications/Google Chrome.app/Contents/MacOS/Google Chrome';
-const [, , base, out, didHex, mode = 'parked'] = process.argv;   // mode: parked (the whole flow) | driving (the engine-running refusal)
+const [, , base, out, didHex, mode = 'parked'] = process.argv;   // mode: parked (the whole flow) | driving (the engine-running refusal) | afstemmen (filepiloot + the other modules)
 mkdirSync(out, { recursive: true });
 const browser = await pw.chromium.launch({ headless: true, ...(existsSync(CHROME) ? { executablePath: CHROME } : {}) });
 const page = await (await browser.newContext({ viewport: { width: 390, height: 844 } })).newPage();
@@ -62,6 +62,40 @@ try {
   await page.getByText('Ik heb gelezen waarom AutoCAN dit denkt').click();
   await page.getByRole('button', { name: 'Ja, dit is het' }).click();
   await page.getByText('Door jou bevestigd').waitFor({ timeout: 15000 });
+
+  if (mode === 'afstemmen') {
+    // filepiloot, the whole way: look at the other modules, switch on, align them, everything equal
+    const card = page.locator('#afstemmen');
+    await card.getByRole('button', { name: 'Modules nakijken' }).click();
+    await card.getByText(/leesbare modules hebben hetzelfde blok/).waitFor();
+    if (await card.getByRole('button', { name: 'Afstemmen…' }).count()) throw new Error('er valt niets af te stemmen, toch staat de knop er');
+    await shot('a1-vooraf');
+    const pilot = page.locator('.dtc', { hasText: 'Filepiloot, snelwegpiloot en intelligente snelheid' }).first();
+    await pilot.locator('.dtc-row').click();
+    await pilot.getByRole('button', { name: 'Maak een plan' }).click();   // the block is confirmed: no module or number to type
+    await page.getByText('Ik begrijp dat dit mijn eigen verantwoordelijkheid is').click();
+    await page.getByRole('button', { name: 'Ik begrijp het, ga verder' }).click();
+    await pilot.getByRole('button', { name: 'Schrijven…' }).click();
+    await page.getByText('Ik heb dit gelezen en neem het risico zelf').click();
+    await page.getByRole('button', { name: 'Ja, schrijf nu' }).click();
+    await pilot.getByText('Geschreven en teruggelezen: klopt').waitFor();
+    await card.getByRole('button', { name: 'Modules nakijken' }).click();
+    await card.getByText(/moeten afgestemd worden/).waitFor();
+    await shot('a2-verschilt');
+    await card.getByRole('button', { name: 'Afstemmen…' }).click();
+    const yes = page.getByRole('button', { name: 'Ja, afstemmen' });
+    if (await yes.isEnabled()) throw new Error('afstemmen kan zonder het woord te typen');
+    await page.screenshot({ path: join(out, 'a3-bevestigen.png') });
+    await page.getByLabel(/Typ afstemmen/).fill('afstemmen');
+    await yes.click();
+    await card.getByText(/modules zijn afgestemd en teruggelezen/).waitFor();
+    await shot('a4-klaar');
+    const end = (await api('GET', '/api/functions/align')).json;
+    if (!end.last_run || end.last_run.ok !== true || end.last_run.done.length !== 7) throw new Error(`niet alles afgestemd: ${JSON.stringify(end.last_run).slice(0, 400)}`);
+    const wide = await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth);
+    if (wide > 0) throw new Error(`horizontale scroll ${wide}px`);
+    throw Object.assign(new Error('klaar'), { done: true });
+  }
 
   const rows = page.locator('.dtc');
   let row = null;

@@ -8,6 +8,7 @@ from __future__ import annotations
 
 from ..i18n import t as _t
 import asyncio
+import contextlib
 import hashlib
 import hmac
 import json
@@ -17,10 +18,10 @@ import re
 import time
 import uuid
 from pathlib import Path
-from typing import Any, Callable
+from typing import Any, AsyncIterator, Callable
 
 from ..core.adapter import Adapter
-from ..core.model import AdapterError, AdapterTimeout, Blocked, DiagRequest, NoData
+from ..core.model import AdapterError, AdapterTimeout, Blocked, Busy, DiagRequest, NoData
 from ..kb import coding_giulia as cat
 from ..protocols.uds import Uds, UdsNegative
 from .errors import BadRequest, NotFound
@@ -90,6 +91,8 @@ class CodingManager:
         self._clock = clock
         self._plans: dict[str, dict] = {}
         self._lock = asyncio.Lock()
+        self._run_task: asyncio.Task | None = None        # the alignment run that owns the car now (align_run)
+        self._run_stop: Callable[[], None] | None = None
         self._last_block: dict | None = None
         # Recipe bytes AutoCAN may write besides the catalog (filled once by FunctionsManager, never by a request)
         self._bit_fields: dict[int, dict] = {}
@@ -101,6 +104,43 @@ class CodingManager:
     def write_lock(self) -> asyncio.Lock:
         """The one lock for every request that changes a module (coding, restore, the console): never two at once."""
         return self._lock
+
+    @contextlib.asynccontextmanager
+    async def _exclusive(self) -> AsyncIterator[None]:
+        """The write lock; inside an alignment run its own steps pass, and anything else is refused instead of queued behind it."""
+        if self._run_task is not None:
+            if asyncio.current_task() is not self._run_task:
+                raise Busy(_t("AutoCAN stemt nu de modules af. Wacht tot dat klaar is: tussendoor iets anders schrijven laat de auto half ingesteld achter."))
+            yield
+            return
+        async with self._lock:
+            yield
+
+    @contextlib.asynccontextmanager
+    async def align_run(self, stop: Callable[[], None]) -> AsyncIterator[None]:
+        """Holds the write lock for a whole alignment, the way back included: no other write, no disconnect in between. `stop` asks the
+        run to end after the module it is writing."""
+        async with self._lock:
+            self._run_task, self._run_stop = asyncio.current_task(), stop
+            try:
+                yield
+            finally:
+                self._run_task = self._run_stop = None
+
+    async def settle(self, timeout: float = 90.0) -> bool:
+        """Before AutoCAN closes: let the write that is going on finish. False when it did not within `timeout`."""
+        if self._run_stop is not None:
+            self._run_stop()
+        try:
+            await asyncio.wait_for(self._lock.acquire(), timeout)
+        except asyncio.TimeoutError:
+            return False
+        self._lock.release()
+        return True
+
+    def align_file(self) -> Path:
+        """Where an alignment of this car that is not finished is remembered across a restart."""
+        return self._dir.with_name(f"{self._dir.name}.afstemmen.{self._vin_dir()}.json")
 
     # ---- recipe bytes -------------------------------------------------------------------------
     def register_bit_fields(self, fields: dict[int, dict]) -> None:
@@ -205,7 +245,7 @@ class CodingManager:
     async def read(self, ecu_key: Any, did: Any) -> dict:
         ecu = self._ecu(ecu_key)
         d = self._did(did)
-        async with self._lock:
+        async with self._exclusive():
             block = await self._read_block(ecu, d)
             backup = self._backup(ecu, d, block, reason="lezen", dedupe=True)
         info = cat.score_block(block)
@@ -463,7 +503,7 @@ class CodingManager:
             raise BadRequest(_t("Geef minstens één wijziging."))
         if index_base not in (None, 0, 1) or isinstance(index_base, bool):
             raise BadRequest(_t("index_base moet 0 of 1 zijn."))
-        async with self._lock:
+        async with self._exclusive():
             before = await self._read_block(ecu, d)
         info = cat.score_block(before)
         if index_base is not None:
@@ -483,6 +523,8 @@ class CodingManager:
             warnings += [f"{fn.name_nl}: {n}" for n in (*fn.prerequisites_nl, *fn.notes_nl)]
             if fn.byte == 166:
                 stand = (before[r["index"]] >> 4) & 0x03
+                if stand == 3:
+                    raise Blocked(_t("De rijstrookhulp in byte 166 staat op stand 3. De stuurbekrachtiging van een Giulia uit 2024 weigerde die stand bij het afstemmen (B7), op stand 2 lukte het (AF). AutoCAN zet filepiloot zo niet aan."))
                 if stand != 2:
                     warnings.append(f"Let op: bits 4-5 van byte 166 staan nu op stand {stand}, de notities verwachten stand 2. Controleer dit eerst.")
             if r["before"] != r["after"]:
@@ -548,7 +590,7 @@ class CodingManager:
             raise BadRequest(_t("Geef minstens één wijziging: [{index, value}] of [{index, mask, value}]."))
         if len(changes) > MAX_CRITICAL_CHANGES:
             raise BadRequest(_t("Hoogstens {MAX_CRITICAL_CHANGES} bytes per keer.", MAX_CRITICAL_CHANGES=MAX_CRITICAL_CHANGES))
-        async with self._lock:
+        async with self._exclusive():
             before = await self._read_block(ecu, d)
         working = bytearray(before)
         seen: set[int] = set()
@@ -674,7 +716,7 @@ class CodingManager:
         if field is None or field["mask"] != mask or target not in field["targets"] or (target & ~mask):
             raise Blocked(_t("Byte {byte} met deze waarde staat niet in de recepten. AutoCAN wijzigt alleen wat in de recepten staat.", byte=byte))
         index = byte - base
-        async with self._lock:
+        async with self._exclusive():
             before = await self._read_block(ecu, d)
         if not 0 <= index < len(before):
             raise BadRequest(_t("Byte {byte} ligt buiten dit blok ({v} bytes).", byte=byte, v=len(before)))
@@ -722,7 +764,7 @@ class CodingManager:
             self._guard.check_coding(ecu, self._battery(), charger)
         if plan.get("gate") is not None:
             await plan["gate"](ecu)                        # recipe writes: the preflight is checked again right before the write
-        async with self._lock:
+        async with self._exclusive():
             self._check_plan_valid(plan_id, plan)
             current = await self._read_block(ecu, plan["did"])
             if current != plan["before"]:
@@ -741,6 +783,76 @@ class CodingManager:
         self._after_write(plan["ecu_key"], plan["did"], result)
         return result
 
+    # ---- alignment (functions/align.py): the body computer's own block, copied to a module seen to hold it ---------------------
+    async def read_only(self, ecu_key: Any, did: Any) -> bytes:
+        """One block, read. No backup, nothing cached: for looking at many modules."""
+        ecu, d = self._ecu(ecu_key), self._did(did)
+        async with self._exclusive():
+            return await self._read_block(ecu, d)
+
+    def check_align(self, ecu_key: Any, *, charger: bool, wired: Any) -> None:
+        self._guard.check_coding(self._ecu(ecu_key), self._battery(), charger, align_human=True, wired=wired)
+
+    def find_backup(self, ecu_key: str, did: int, *, reason: str | None = None, block: bytes | None = None, since: float = 0.0) -> dict | None:
+        """The newest backup of this block on this car, optionally only one made for `reason`, holding exactly `block`, or not older than `since`."""
+        vin, sha = self._vin(), None if block is None else hashlib.sha256(block).hexdigest()
+        for b in self.backups():
+            if (b["did"] == did and (b["ecu"] or {}).get("key") == ecu_key and b["vin"] == vin and reason in (None, b["reason"])
+                    and sha in (None, b["sha256"]) and (b["created"] or 0) >= since):
+                return b
+        return None
+
+    async def align_write(self, ecu_key: Any, did: Any, target: bytes, same_kind: Callable[[bytes, bytes], bool], *, charger: bool,
+                          wired: Any, human: bool = False) -> dict:
+        """Copy `target` (the body computer's block, read just now) to one module. The module must hold the same kind of block at
+        this moment; every other coding rule, the backup and the read-back apply unchanged."""
+        if human is not True:
+            raise Blocked(CRITICAL_AGENT_NL)
+        ecu, d = self._ecu(ecu_key), self._did(did)
+        self._critical_did(d)
+        self.check_align(ecu_key, charger=charger, wired=wired)
+        async with self._exclusive():
+            current = await self._read_block(ecu, d)
+            if not same_kind(current, target):
+                raise Blocked(_t("Deze module toont het blok niet meer zoals daarnet. AutoCAN schrijft er niets naartoe."))
+            if current == target:
+                return {"ok": True, "verified": True, "written": False, "nrc": None, "explain": _t("Deze module had het blok al."), "backup": None}
+            self._check_vin_untouched(current, target)
+            backup = self._backup(ecu, d, current, reason="voor afstemmen")
+            result = await self._write_verified(ecu, d, target, current, charger, align_wired=wired)
+            self._journal_close()
+        result["known"] = result.get("_block") is not None
+        self._critical_audit(ecu, d, "afstemmen", result, backup["id"])
+        result["backup"] = backup["id"]
+        self._after_write(str(ecu_key), d, result)
+        if result["ok"]:
+            result["explain"] = _t("Geschreven en teruggelezen: het blok klopt.")
+        return result
+
+    async def align_restore(self, backup_id: Any, *, charger: bool, wired: Any, human: bool = False) -> dict:
+        """The way back of align_write: a backup AutoCAN itself made for an alignment, on the same car and module."""
+        if human is not True:
+            raise Blocked(CRITICAL_AGENT_NL)
+        item = self._load_backup(backup_id)
+        saved = item["ecu"]
+        ecu = self._ecu(saved.get("key"))
+        if item.get("reason") != "voor afstemmen" or item.get("vin") != self._vin() or ecu.get("tx_id") != saved.get("tx_id"):
+            raise Blocked(_t("Deze back-up hoort niet bij deze afstemming."))
+        d, target = self._did(item.get("did")), bytes.fromhex(item["hex"])
+        self._critical_did(d)
+        self.check_align(saved.get("key"), charger=charger, wired=wired)
+        async with self._exclusive():
+            current = await self._read_block(ecu, d)
+            if len(current) != len(target):
+                raise Blocked(_t("Het blok in de module is anders lang dan de back-up: terugzetten wordt geweigerd."))
+            if current == target:
+                return {"ok": True, "written": False, "explain": _t("De module bevat deze back-up al.")}
+            result = await self._write_verified(ecu, d, target, current, charger, align_wired=wired)
+            self._journal_close()
+        self._critical_audit(ecu, d, "terugzetten", result, backup_id)
+        self._after_write(str(saved.get("key")), d, result)
+        return result
+
     async def probe_write(self, ecu_key: Any, did: Any, confirm: Any, charger_connected: Any = False) -> dict:
         """Schrijfrecht-proef: write the block's own current bytes back (nothing changes) and report whether the module lets
         AutoCAN write without SecurityAccess. Same gates, backup and read-back as a real write; never sends 0x27."""
@@ -753,7 +865,7 @@ class CodingManager:
             raise Blocked(_t("Dit is een standaard identificatie-DID, geen configuratieblok."))
         charger = charger_connected is True
         self._guard.check_coding(ecu, self._battery(), charger)
-        async with self._lock:
+        async with self._exclusive():
             current = await self._read_block(ecu, d)
             backup = self._backup(ecu, d, current, reason="voor schrijfrecht-proef")
             result = await self._write_verified(ecu, d, current, current, charger)
@@ -827,7 +939,7 @@ class CodingManager:
         did = self._did(item.get("did"))
         if 0xF180 <= did <= 0xF19F:
             raise Blocked(_t("Dit is een standaard identificatie-DID, geen configuratieblok: terugzetten wordt geweigerd."))
-        async with self._lock:
+        async with self._exclusive():
             current = await self._read_block(ecu, did)
             if len(current) != len(target):
                 raise Blocked(_t("Het blok in de module is anders lang dan de back-up: terugzetten wordt geweigerd."))
@@ -907,7 +1019,7 @@ class CodingManager:
                                                  if i + bs in cat.BY_BYTE])
 
     async def _write_verified(self, ecu: dict, did: int, target: bytes, previous: bytes, charger: bool,
-                              recheck: Callable[[], None] | None = None, critical_wired: Any = None) -> dict:
+                              recheck: Callable[[], None] | None = None, critical_wired: Any = None, align_wired: Any = None) -> dict:
         """Write, read back, compare. The result carries `_block` (private; _after_write pops it): the block as last read from
         the module, or None when that is unknown. `written` is True/False/None = yes/no/unknown, from what was read back."""
         self._check_not_odometer(did)          # the one chokepoint of every coding write
@@ -932,7 +1044,9 @@ class CodingManager:
                         "explain": f"De module {why}, dus AutoCAN heeft niets geschreven. Zet het contact aan, motor uit, en "
                                    f"probeer opnieuw. {_NOT_DONE}"}
             try:
-                if critical_wired is not None:
+                if align_wired is not None:
+                    self._guard.check_coding(ecu, self._battery(), charger, align_human=True, wired=align_wired)
+                elif critical_wired is not None:
                     self._guard.check_coding(ecu, self._battery(), charger, critical_human=True, wired=critical_wired)
                 else:
                     self._guard.check_coding(ecu, self._battery(), charger)

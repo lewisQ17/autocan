@@ -23,10 +23,10 @@
       "category": "rijhulp", "safety_relevant": true, "apply_mode": "autocan_catalog", "requires_alignment": true,
       "hardware_needed": "Camera/radar van het rijhulpsysteem moet aanwezig zijn. Dit is geen gewone instelling: er hangt hardware aan vast.",
       "confidence": "een_bron",
-      "confidence_nl": "Eigen projectnotities van de eigenaar. Dat byte 166 over rijhulpsystemen gaat staat ook in een forumlijst, maar die geeft geen waarden.",
-      "sources": ["https://www.giuliaforums.com/threads/desirable-proxi-configurations.59285/page-14", "https://forum.clubalfa.it/threads/installazione-traffic-jam-highway-assist-stelvio-my-2020-business.147089/page-14"],
-      "source_note_nl": "De waarde 0x8C komt uit de projectnotities van de eigenaar, niet uit een openbare bron.",
-      "reported_for": "Giulia (projectnotities eigenaar; modeljaar niet vastgelegd)"
+      "confidence_nl": "Eén eigenaar van een Giulia uit 2024 meldt dat alles werkt met byte 166 op AF, na afstemmen van alle modules. Met B7 (rijstrookhulp op stand 3) weigerde zijn stuurbekrachtiging.",
+      "sources": ["https://www.giuliaforums.com/threads/67657/", "https://www.giuliaforums.com/threads/desirable-proxi-configurations.59285/page-14", "https://forum.clubalfa.it/threads/installazione-traffic-jam-highway-assist-stelvio-my-2020-business.147089/page-14"],
+      "source_note_nl": "AF = 0x8C plus rijstrookhulp op stand 2 en aandachtsbewaking. Zelf getest door AutoCAN is dit niet.",
+      "reported_for": "Giulia modeljaar 2024 (Tributo Italiano)"
     },
     "verkeersborden": {
       "category": "rijhulp", "safety_relevant": true, "apply_mode": "autocan_catalog", "requires_alignment": true,

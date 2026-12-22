@@ -1,7 +1,7 @@
 """Turning a function on in the REAL app, by clicking, at phone width: read the car, choose the model, search, confirm, on, verified, back.
 Simulator only (`--sim --sim-sgw bypass --sim-parked`); nothing here touched a real car.
 mode "parked": the whole flow incl. the diff before writing, the backup in Coderen (Download = valid JSON) and the refusal with a Security Gateway
-that is 'aanwezig'. mode "driving" (the simulated car drives, engine running): AutoCAN refuses in plain words and offers no plan. Skipped without node/playwright-core/Chrome."""
+that is 'aanwezig'. mode "afstemmen": filepiloot on, then the other modules aligned. mode "driving" (the simulated car drives, engine running): AutoCAN refuses in plain words and offers no plan. Skipped without node/playwright-core/Chrome."""
 from __future__ import annotations
 
 import os
@@ -19,14 +19,14 @@ from autocan.sim.car import VirtualCar
 pytestmark = pytest.mark.skipif(NODE is None, reason="node niet gevonden")
 
 
-@pytest.mark.parametrize("mode", ["parked", "driving"])
+@pytest.mark.parametrize("mode", ["parked", "driving", "afstemmen"])
 def test_turn_a_function_on_and_back_by_clicking(tmp_path, mode):
     home = tmp_path / "home"
     home.mkdir()
     port = _free_port()
     env = {**os.environ, "AUTOCAN_HOME": str(home), "PYTHONPATH": str(ROOT)}
     with open(home / "server.log", "w") as log:
-        proc = subprocess.Popen([sys.executable, "-m", "autocan", "--sim", "--sim-sgw", "bypass", *(["--sim-parked"] if mode == "parked" else []), "--no-browser", "--port", str(port)],
+        proc = subprocess.Popen([sys.executable, "-m", "autocan", "--sim", "--sim-sgw", "bypass", *(["--sim-parked"] if mode != "driving" else []), "--no-browser", "--port", str(port)],
                                 cwd=str(ROOT), env=env, stdout=log, stderr=subprocess.STDOUT)
     base = f"http://127.0.0.1:{port}"
     try:

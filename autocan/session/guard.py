@@ -62,6 +62,7 @@ _ALLOW_NAME = re.compile(
     r"\bDOOR\b|\bDEUR|PORTIER|\bSEAT\b|STOEL|SEDILE|"
     r"CLIMATE|\bHVAC\b|AIRCO|\bCLIMA\b|KLIMA")
 # Deny wins over allow, also when only the display name matches.
+RF_HUB_SA_29 = 0xC7         # the RF hub (keys) of the Giulia/Stelvio: OBDb Alfa-Romeo header DAC7
 _DENY_NAME = re.compile(
     r"\bECM\b|\bPCM\b|ENGINE|\bMOTOR|\bTCM\b|TRANSM|GEARBOX|VERSNELLING|AUTOMAATBAK|"
     r"\bABS\b|\bESC\b|\bESP\b|BRAKE|\bREM\b|REMSYSTEEM|"
@@ -346,15 +347,20 @@ class Guard:
 
     # ---- rules 2, 5, 7, 9: coding ------------------------------------------------------------
     def check_coding(self, ecu: dict, battery_v: float | None, charger: bool, *, critical_human: bool = False,
-                     wired: bool | None = None) -> None:
+                     wired: bool | None = None, align_human: bool = False) -> None:
         """`critical_human=True` only from CodingManager's human path (v7, docs/V7.md §2): a drive-critical module may then
         be coded too, and on top of every other condition the adapter must be known to be wired."""
         if self._estop:
             raise Blocked(_t("De noodstop staat aan: coderen kan pas nadat je hem zelf hebt vrijgegeven."))
         if _setting(self._settings, "allow_write") is not True:
             raise Blocked(_t("Schrijven staat uit. Zet 'Schrijven naar modules' aan bij Instellingen als je wil coderen."))
-        self.check_module_allowed(ecu, critical_human=critical_human)
-        if critical_human is True and self.is_critical_coding_module(ecu) and wired is not True:
+        if align_human is True:              # only CodingManager.align_write/align_restore: the content of the module is the proof there
+            cls, why = self.align_class(ecu)
+            if cls != "ok":
+                raise Blocked(why)
+        else:
+            self.check_module_allowed(ecu, critical_human=critical_human)
+        if (align_human is True or (critical_human is True and self.is_critical_coding_module(ecu))) and wired is not True:
             raise Blocked(_t("Een rijkritische module coderen gebeurt alleen via een adapter met kabel, niet draadloos (Bluetooth/wifi) of als AutoCAN niet weet hoe de adapter verbonden is."))
         speed = self._known_speed()
         if speed is None:
@@ -412,6 +418,17 @@ class Guard:
             return "onbekend", (f"Module {label} ('{f197}') staat niet op de lijst van carrosserie- en comfortmodules: coderen "
                                 "wordt geweigerd.")
         return "carrosserie", ""
+
+    def align_class(self, ecu: dict) -> tuple[str, str]:
+        """('ok', '') when a human may copy the body computer's own block to this module (functions/align.py), else the refusal.
+        A module without a known name never passes: the RF hub (keys) holds this very block too, so holding it proves nothing there.
+        Neither does the RF hub's own address, whatever name it reports; nor immobilizer, keys, gateway and shared addresses."""
+        cls, why = self._coding_class(ecu)
+        if cls in ("carrosserie", "rijkritisch"):
+            if ecu.get("extended") and (ecu["tx_id"] >> 8) & 0xFF == RF_HUB_SA_29:
+                return "nooit", f"Module {ecu.get('name')}: " + CRITICAL_CODING_NEVER_NL
+            return "ok", ""
+        return cls, why
 
     def is_critical_coding_module(self, ecu: dict) -> bool:
         """True for a module that rule 2 keeps read-only but a human may code since v7 (docs/V7.md §2)."""

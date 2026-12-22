@@ -138,6 +138,8 @@ class VirtualCar:
             raise ValueError("proxi_did moet tussen 0x0100 en 0xEFFF liggen")
         self.proxi = make_proxi(self.seed, self.proxi_len)
         self.proxi_original = bytes(self.proxi)
+        # the modules that keep their own copy; the instrument panel and the rest must follow the BCM ("proxi alignment")
+        self.proxi_copies = {k: bytearray(self.proxi) for k in ("ECM", "TCM", "ABS", "EPS", "IPC", "RADAR", "CAMERA")}
         self.proxi_writes: list[tuple[float, bytes]] = []      # (sim time, data) of every accepted 0x2E
         self.drive = DriveCycle(seed=self.seed, reverse=self.reverse_enabled, style=self.style,
                                 knock=self.knock_enabled, parked=parked, tune=self.profile.tune)

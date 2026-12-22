@@ -23,8 +23,8 @@ _PATTERNS: tuple[tuple[str, re.Pattern], ...] = tuple((role, re.compile(rx)) for
     ("sas", r"\bSAS\b|STEERING ANGLE|STUURHOEK"),
     ("eps", r"\bEPS\b|POWER STEERING|STUURBEKRACHTIGING|\bSTEER"),
     ("abs", r"\bABS\b|\bESC\b|\bESP\b|BRAKE|\bREM\b|REMSYSTEEM"),
-    ("radar", r"RADAR|\bACC\b|\bFLR\b"),
-    ("camera", r"CAMERA|\bFFC\b|\bLDW\b|\bLKA\b|\bADAS\b"),
+    ("radar", r"RADAR|\bACC\b|\bFLR\b|\bDASM\b"),       # DASM/HALF: names Multiecuscan uses on the Giulia (public logs)
+    ("camera", r"CAMERA|\bFFC\b|\bLDW\b|\bLKA\b|\bADAS\b|\bHALF\b"),
     ("tcm", r"\bTCM\b|TRANSM|GEARBOX|VERSNELLING|AUTOMAATBAK"),
     ("ecm", r"\bECM\b|\bPCM\b|ENGINE|\bMOTOR|\bMM10|\bEDC\d*|\bMED\d*"),
     ("bcm", r"\bBCM\b|\bBODY\b|BODYCOMPUTER|CARROSSERIE|\bNBC\b|\bCBC\b"),

@@ -43,7 +43,7 @@ _DENIED_NRC = {0x33, 0x34, 0x35, 0x36, 0x37}
 UI_HEADER = "X-AutoCAN-UI"
 CLIENT_HEADER = "X-AutoCAN-Client"       # sent by `autocan mcp`; the marker is refused everywhere except the agent call routes
 _UI_ONLY = re.compile(r"^/api/(agent/proposals/[^/]+/(approve|reject)|learned/[^/]+/test|coding/apply|coding/probe|"
-                      r"coding/critical/(plan|apply|restore)|"                     # v7: drive-critical coding, human only
+                      r"coding/critical/(plan|apply|restore)|functions/align/apply|"   # v7: drive-critical coding, human only
                       r"coding/backups/[^/]+/restore|scripts/estop/release|send|dtc/clear|ecus/[^/]+/didscan|"
                       r"tune/(apply|images/[^/]+/stock|flash/(backup|preflight|start|abort|dismiss)|"
                       r"requests/[^/]+/(approve|reject)))$")   # docs/V4.md T4/T6, v4.2

@@ -22,8 +22,10 @@ import time
 from typing import Any, Callable
 
 from ..core.model import Blocked
+from ..i18n import t as _t
 from ..kb import coding_giulia as giulia_cat
 from ..session.errors import BadRequest, NotFound
+from .align import AlignManager
 from . import finder as finder_mod
 from . import proxi as px
 from . import recipes as rc
@@ -104,6 +106,7 @@ class FunctionsManager:
         self._battery = battery
         self._scan: dict | None = None                  # last result of "Zoek mijn instellingen"
         self._found: dict | None = None                 # the confident candidate, read in full; a guess until confirmed
+        self._align: AlignManager | None = None          # made by aligner(), needs the adapter's cable state
         self._confirmed: dict | None = None             # what a human confirmed; only this may be written to
         loaded = rc.load_all(recipes_dir)
         self._groups: list[dict] = loaded["groups"]
@@ -358,7 +361,9 @@ class FunctionsManager:
                                               else "AutoCAN voert dit niet uit en kent er geen bevestigde werkwijze voor.")
             return {"button": False, "stage": "nee", "why_not_nl": why, "needs_nl": needs}
         if mode == "autocan_catalog":
-            return {"button": False, "stage": "catalogus", "why_not_nl": None, "needs_nl": needs}
+            conf = self._live_confirmed()          # then plan() already knows the module and the place: nothing left to type in
+            return {"button": False, "stage": "catalogus", "why_not_nl": None, "needs_nl": needs,
+                    "block_known": conf is not None and conf["base"] is not None}
         if mode != "autocan_bits":
             why = item.get("why_not_autocan_nl") or ("AutoCAN schrijft dit niet zelf: de bronnen geven geen exacte byte en bit om te zetten. "
                                                       f"Doe het met {item['tool']}.")
@@ -713,12 +718,14 @@ class FunctionsManager:
                 msg += (f" Je uitlezing wijst naar tellen vanaf {b['base']} ({b['method']}); dat steunt op een forumbewering. "
                         f"Vertrouw je dat, geef dan index_base={b['base']} mee.")
             raise Blocked(msg) from e
+        align_state, align_nl = self._align_check()
+        first = [align_nl] if self._align is not None and item["requires_alignment"] and align_state != "ok" else []
         return {**head, "mode": "autocan", "can_apply": "ja", "plan": plan, "plan_id": plan.get("plan_id"),
                 "changes_nl": lines, "changes": structured,
                 "explain_nl": "AutoCAN heeft een plan gemaakt met back-up vooraf, vergelijking en controle achteraf. Niets is geschreven.",
                 "apply": {"method": "POST", "path": "/api/coding/apply", "body": {"plan_id": plan.get("plan_id"), "confirm": True},
                           "ui_only": True},
-                "warnings_nl": [*plan.get("warnings", []), *item["warnings_nl"]],
+                "warnings_nl": [*first, *plan.get("warnings", []), *item["warnings_nl"]],
                 "steps_nl": ["Controleer de vergelijking (voor/na) en bevestig het schrijven zelf in de app.",
                              *plan.get("after_steps", list(giulia_cat.AFTER_STEPS))],
                 "after_steps": list(plan.get("after_steps", giulia_cat.AFTER_STEPS))}
@@ -772,6 +779,23 @@ class FunctionsManager:
         drop = getattr(self._coding, "drop_bits_plans", None)
         if callable(drop):
             drop()
+
+    def aligner(self, wired: Callable[[], bool | None]) -> AlignManager:
+        """Alignment of the other modules, on the block a human confirmed for this car (functions/align.py)."""
+        async def refresh() -> None:
+            if self._refresh is not None:
+                await self._refresh()
+        self._align = AlignManager(self._coding, self._guard, lambda: list((self._ecus() if self._ecus else None) or []), self._live_confirmed,
+                                  self._current_vin, wired, refresh)
+        return self._align
+
+    def _align_check(self) -> tuple[str, str]:
+        """For the checklist: could AutoCAN also bring the other modules along? Not a hard stop: another tool can do that part."""
+        st = self._align.status() if self._align is not None else None
+        if st is None or st["verdict"] == "onbekend":
+            return "onbekend", _t("Kijk eerst de andere modules na, hieronder bij 'Andere modules afstemmen'. Dat verandert niets. Wijzig pas als stuur, "
+                                  "camera, radar en remmen daar te lezen zijn.")
+        return ("ok" if st["ready"] else "nee"), st["summary_nl"]
 
     def body_ecu(self) -> dict | None:
         ecus = []
@@ -989,6 +1013,8 @@ class FunctionsManager:
             add("blok", "Blok gevonden en bevestigd", "nee", BASE_UNPROVEN_NL, hard=True)
         else:
             add("blok", "Blok gevonden en bevestigd", "ok", f"Bevestigd op module {conf['ecu_name'] or conf['ecu']}.")
+        state, detail = self._align_check()
+        add("afstemmen", _t("Andere modules kunnen meegaan"), state, detail)
         blockers = [c["detail_nl"] for c in checks if c["hard"] and c["state"] != "ok"]
         return {"function_id": item["id"], "want": want, "checks": checks, "ok": not blockers, "blockers_nl": blockers,
                 "stage": self._apply_info(item, applies)["stage"], "after_steps": list(giulia_cat.AFTER_STEPS)}

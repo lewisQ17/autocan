@@ -131,6 +131,6 @@ V7_NEVER: frozenset[str] = frozenset({
     "plan_critical_coding", "apply_critical_coding", "restore_critical_coding", "critical_coding_plan",
     "critical_coding_apply", "critical_coding_restore", "v7_critical_confirm", "v6_critical_confirm",
 })
-V7_HUMAN_ONLY_PATH = re.compile(r"^/api/(coding/critical(/.*)?|v7/owner(/.*)?|tune/checksums/(find|owner))$")
+V7_HUMAN_ONLY_PATH = re.compile(r"^/api/(coding/critical(/.*)?|functions/align/apply|v7/owner(/.*)?|tune/checksums/(find|owner))$")
 V7_NEVER_TEXT = ("Een rijkritische module coderen, een eigen recept dat daar schrijft of toegang vraagt, en flashen met je eigen "
                  "plug-in doet alleen een mens, in de app zelf, met een extra bevestiging. Een agent kan alleen een voorstel maken.")

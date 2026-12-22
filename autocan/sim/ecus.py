@@ -664,7 +664,7 @@ class SimEcu:
             await self._pending(sid, 0.35)
             self.clear_dtcs()
             return b"\x54"
-        if sid == 0x2E and self.key == "BCM" and self.car.proxi_enabled:
+        if sid == 0x2E and self.car.proxi_enabled and (self.key == "BCM" or self.key in self.car.proxi_copies):
             return await self._uds_write_proxi(p)
         if sid == 0x27 and self.key == "BCM" and self.car.bcm_lock:
             return self._uds_security(p)
@@ -674,7 +674,9 @@ class SimEcu:
         return neg(sid, NRC_SERVICE_NOT_SUPPORTED)
 
     async def _uds_write_proxi(self, p: bytes) -> bytes:
-        """0x2E on the BCM's Proxi block (only when the car was built with proxi=True and no gateway blocks it).
+        """0x2E on the Proxi block of the BCM, or on the copy another module keeps (only with proxi=True and no gateway in the way).
+        The EPS refuses lane assistance on 3 (byte 166, bits 4-5) and then explains itself under DID 102A, as the owner of a real
+        2024 Giulia saw (giuliaforums.com 67657). The NRC it used there is not public: 0x31 is this simulation's choice.
         Order of the checks follows ISO 14229-1: length, session, DID, security, conditions, data length."""
         car = self.car
         if len(p) < 4:
@@ -691,7 +693,13 @@ class SimEcu:
         data = bytes(p[3:])
         if len(data) != car.proxi_len:
             return neg(0x2E, NRC_INCORRECT_LENGTH)
+        if self.key == "EPS" and ((data[166] >> 4) & 3 == 3 or (getattr(self, "refuse_proxi", False) and data != self.car.proxi_original)):
+            self.proxi_reason = bytes([0xA6, data[166], 0x87])
+            return neg(0x2E, NRC_REQUEST_OUT_OF_RANGE)
         await self._pending(0x2E, 0.3)                          # flashing the block takes a moment
+        if self.key != "BCM":
+            car.proxi_copies[self.key][:] = data
+            return b"\x6e" + p[1:3]
         car.proxi[:] = data
         car.proxi_writes.append((self.st.t, data))
         log.info("simulatie: Proxi-blok van %s geschreven (%d bytes)", self.key, len(data))
@@ -1075,6 +1083,11 @@ def build_specs(car: "VirtualCar | None" = None) -> list[EcuSpec]:
               0xA602: lambda e: b"\x00"},     # calibrated
     )
     specs = [ecm, tcm, abs_, eps, bcm, ipc, radar, camera]
+    if proxi_did is not None:
+        for spec in specs:
+            if spec.key in car.proxi_copies:
+                spec.dids[proxi_did] = lambda e: bytes(e.car.proxi_copies[e.key])
+        eps.dids[0x102A] = lambda e: getattr(e, "proxi_reason", b"\0\0\0")
     if car is not None and car.obdb_enabled:
         specs += _obdb_specs(car, tcm, eps)
     if car is not None and getattr(car, "service_enabled", False):

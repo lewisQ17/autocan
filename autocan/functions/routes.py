@@ -31,6 +31,8 @@ from typing import Any
 from aiohttp import web
 
 from ..session import paths
+from ..core.model import Blocked
+from .align import HUMAN_ONLY_NL
 from .finder import BlockFinder
 from .learn import LearnStore
 from .manager import FunctionsManager
@@ -219,6 +221,38 @@ def add_routes(app: web.Application, session: Any, manager: FunctionsManager | N
     async def h_block_forget(r: web.Request) -> web.Response:
         return ok(mgr.forget_block(human=is_human(r)))
 
+    align = mgr.aligner(lambda: getattr(session, "_wired", lambda: None)()) if hasattr(mgr, "aligner") else None
+
+    async def h_align(_r: web.Request) -> web.Response:
+        return ok(align.status())
+
+    def align_job(kind: str, run: Any) -> web.Response:
+        if not callable(getattr(session, "_diag", None)) or getattr(session, "jobs", None) is None:
+            raise BadRequest("Er is geen verbinding met de auto.")
+        session._diag()                        # raises a Dutch NotConnected before a job is started
+        return ok(session.jobs.start(kind, run).to_json())
+
+    async def h_align_survey(_r: web.Request) -> web.Response:
+        return align_job("align_survey", align.survey)
+
+    async def h_align_apply(r: web.Request) -> web.Response:
+        if not is_human(r):
+            raise Blocked(HUMAN_ONLY_NL)
+        body = await body_json(r)
+        session._require_wired()
+
+        async def run(job: Any) -> None:
+            # A module that is being written is never cut off: Stop (and an agent that cancels jobs) ends the run after this module.
+            work = asyncio.ensure_future(align.apply(body, human=True, job=job))
+            while not work.done():
+                try:
+                    await asyncio.shield(work)
+                except asyncio.CancelledError:
+                    align.ask_stop()
+            job.result = work.result()
+
+        return align_job("align_apply", run)
+
     def learn_store() -> LearnStore:
         if mgr.learn is None:
             raise BadRequest("Leren is hier niet beschikbaar.")
@@ -274,6 +308,9 @@ def add_routes(app: web.Application, session: Any, manager: FunctionsManager | N
     app.router.add_get("/api/functions/block", h_block)
     app.router.add_post("/api/functions/block/confirm", h_block_confirm)
     app.router.add_delete("/api/functions/block", h_block_forget)
+    app.router.add_get("/api/functions/align", h_align)
+    app.router.add_post("/api/functions/align/survey", h_align_survey)
+    app.router.add_post("/api/functions/align/apply", h_align_apply)
     app.router.add_get("/api/functions", h_list)
     app.router.add_get("/api/functions/{id}", h_get)
     app.router.add_get("/api/functions/{id}/preflight", h_preflight)

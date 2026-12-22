@@ -15,15 +15,16 @@ OTHER_SEEN_BYTE_88 = {0xB4: "gezien op een Stelvio 6d-temp"}
 FORBIDDEN_BYTES = {66: "Byte 66 (Race op infotainment) blijft met rust: de uitlijning faalt dan en de kilometerteller knippert."}
 
 AFTER_STEPS = [
-    "Na elke wijziging is een proxi-uitlijning nodig, en na een wijziging aan de rijhulp ook het kalibreren van de camera en het "
-    "uitlijnen van de radar. In AutoCAN: Servicefuncties › Proxi-uitlijning, daarna Voorruitcamera kalibreren en Radar uitlijnen. "
-    "Staat zo'n recept nog op 'leren nodig', dan kent AutoCAN de juiste opdracht voor jouw auto nog niet; dan lukt het (nog) alleen "
-    "met een ander programma zoals Multiecuscan.",
+    "Na elke wijziging moeten de andere modules dezelfde instellingen krijgen (proxi-uitlijning). Dat doet AutoCAN bij "
+    "Functies › Andere modules afstemmen. Kan AutoCAN een module niet lezen, dan heb je daarvoor een ander programma nodig, zoals Multiecuscan.",
+    "Zet na het afstemmen het contact uit, doe de auto op slot en wacht vijf minuten. Knipperende kilometers verdwenen zo bij andere eigenaars.",
+    "Na een wijziging aan de rijhulp volgen in het remsysteem nog drie kalibraties: stuurhoek, versnellingssensoren en druksensor. Camera en "
+    "radar alleen als de auto daar een melding over geeft. AutoCAN kent die opdrachten nog niet ('leren nodig'); Multiecuscan heeft ze wel.",
     "Lees daarna alle foutcodes uit en wis ze pas als je begrijpt waar ze vandaan komen.",
 ]
 
-# v6 service recipes (autocan/service/recipes/fca_giorgio_service.json) that follow a proxi change, in this order.
-AFTER_RECIPES = ["giorgio_bcm_proxi_uitlijning", "giorgio_camera_kalibratie_statisch", "giorgio_radar_uitlijnen"]
+# v6 service recipes (autocan/service/recipes/fca_giorgio_service.json) that follow a proxi change, in this order. The alignment itself is functions/align.py.
+AFTER_RECIPES = ["giorgio_camera_kalibratie_statisch", "giorgio_radar_uitlijnen"]
 
 
 @dataclass(frozen=True)
