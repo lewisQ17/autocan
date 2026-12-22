@@ -5,7 +5,8 @@ const STUBS = {
     export const useState = (v) => [typeof v === 'function' ? v() : v, () => {}]; export const useEffect = () => {}; export const useLayoutEffect = () => {};
     export const useRef = (v) => ({ current: v }); export const useMemo = (f) => f(); export const useCallback = (f) => f;`,
   'store.js': `export const createStore = (v) => ({ get: () => v, set() {}, subscribe: () => () => {} }); export const useStore = (s, sel = (x) => x) => sel(s.get());`,
-  'api.js': `const st = (v) => ({ get: () => v, set() {}, subscribe: () => () => {} });
+  'api.js': `export const api = async () => ({});
+const st = (v) => ({ get: () => v, set() {}, subscribe: () => () => {} });
     export const appState = st(null), vehicle = st(null), jobs = st({}), serviceRun = st(null), udsLog = st([]), v6Live = st(null);
     const never = () => new Promise(() => {}); export const get = never, post = never, put = never, del = never;
     export const errText = (e) => String(e && e.message); export const toast = () => {}; export const attempt = async (f) => f();`,
@@ -15,7 +16,7 @@ const STUBS = {
   'marks.js': `export function StatusMark() { return null; }`,
   'charts.js': `export function LiveChart() { return null; }`,
   'format.js': `export const CHART_COLORS = ['a', 'b']; export const dateTime = String;`,
-  'widgets.js': `export const useExpert = () => false;`,
+  'widgets.js': `export const useExpert = () => false; export const saveBlob = () => {};`,
   'ui.js': `export function Sheet() { return null; }`,
 };
 export async function resolve(spec, ctx, next) {

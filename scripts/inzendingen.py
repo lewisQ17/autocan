@@ -349,7 +349,7 @@ def cmd_kennis(args) -> None:
     if len(data) > knowledge.MAX_CARS_BYTES or len(cars) > knowledge.MAX_CARS:
         raise Stop("De kennis is te groot voor AutoCAN.")
     target = args.community / "kennis" / "index.json"
-    changed = not target.exists() or target.read_bytes() != data
+    changed = not target.exists() or json.loads(target.read_bytes()) != json.loads(data)
     if changed:
         write(target, data, 0o644)
     print(f"{len(cars)} auto's in {target}: " + ("bijgewerkt. Kijk de wijziging na en commit ze zelf." if changed else "niets veranderd."))
