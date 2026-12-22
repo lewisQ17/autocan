@@ -3,7 +3,7 @@
 
     python scripts/contribution.py --event event.json --report report.md
 
-The issue text comes from the event itself, so it is the text at the moment of the label: an edit afterwards changes nothing here.
+The issue text comes from the event itself, and a post that was edited after posting is refused, so what the maintainer read is what goes in.
 Everything in it is UNTRUSTED: nothing is run, imported or installed, no path is built from it, and the report never repeats it as markup.
 It is all or nothing: one item that is refused leaves community/ as it was. Taking the label off takes the counts out again.
 Format: docs/CONTRIBUTIONS.md.
@@ -29,7 +29,8 @@ from autocan.service import catalog, community, contribute, knowledge, recipe_sh
 
 LABEL = "approved"
 COUNTED = ("result", "car", "lock")
-_FENCE = re.compile(r"^```json\n(.*?)\n```\s*$", re.S | re.M)
+# The first thing in the issue, as the form writes it: what stands there is always visible. Anything after it is never read.
+_FENCE = re.compile(r"### [^\n]*\n\n```json\n(.*?)\n```(?:\n|$)", re.S)
 
 
 class Stop(Exception):
@@ -62,14 +63,16 @@ def write(path: Path, data: bytes, mode: int = 0o600) -> None:
 
 # ---- reading the issue --------------------------------------------------------------------------------------
 def read_items(body) -> list[dict]:
-    m = _FENCE.search(body.replace("\r\n", "\n")) if isinstance(body, str) else None
+    m = _FENCE.match(body.replace("\r\n", "\n")) if isinstance(body, str) else None
     try:
         d = json.loads(m.group(1))
+        if json.dumps(d, indent=1) != m.group(1):          # exactly as AutoCAN writes it: nothing pushed out of sight, no key twice
+            raise ValueError
         if d["autocan_contribution"] != contribute.SCHEMA or not isinstance(d["items"], list) or not d["items"]:
             raise ValueError
         return [read_item(i) for i in d["items"]]
     except (ValueError, KeyError, TypeError, AttributeError, RecursionError):
-        raise Stop("Dit is geen leesbare tekst uit AutoCAN.") from None
+        raise Stop("Dit is geen ongewijzigde tekst uit AutoCAN in het eerste vak.") from None
 
 
 def read_item(i: dict) -> dict:
@@ -296,9 +299,11 @@ def approve(issue: dict, folder: Path) -> list[str]:
     return done
 
 
-def handle(event: dict, folder: Path) -> list[str]:
+def handle(event: dict, folder: Path, edited: str = "") -> list[str]:
     if obj(event.get("label")).get("name") != LABEL or event.get("action") not in ("labeled", "unlabeled"):
         return []
+    if edited and event["action"] == "labeled":
+        raise Stop("Dit bericht is na het plaatsen aangepast. Vraag om het opnieuw te plaatsen, dan is zeker wat je goedkeurt.")
     issue = obj(event.get("issue"))
     mine = Path("bijdragen") / f"{int(issue['number'])}.json"
     with tempfile.TemporaryDirectory() as tmp:
@@ -325,10 +330,11 @@ def main(argv: list[str] | None = None) -> int:
     ap = argparse.ArgumentParser(description=__doc__.split("\n")[0])
     ap.add_argument("--event", type=Path, required=True, help="the event file of GitHub ($GITHUB_EVENT_PATH)")
     ap.add_argument("--report", type=Path, required=True, help="where the answer for under the issue goes")
+    ap.add_argument("--edited", default="", help="when the issue text was edited after posting; empty = never")
     ap.add_argument("--community", type=Path, default=ROOT / "community", help=argparse.SUPPRESS)
     args = ap.parse_args(argv)
     try:
-        lines, code = handle(json.loads(args.event.read_text("utf-8")), args.community), 0
+        lines, code = handle(json.loads(args.event.read_text("utf-8")), args.community, args.edited), 0
     except Exception as e:  # noqa: BLE001 - hostile input: anything that goes wrong means "not approved"
         lines, code = ["Niet toegevoegd: " + (str(e) if isinstance(e, Stop) and str(e) else type(e).__name__)], 1
     report = "```text\n" + "\n".join(map(plain, lines)) + "\n```\n" if lines else ""

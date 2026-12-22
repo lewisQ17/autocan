@@ -6,19 +6,20 @@ on:
     types: [labeled, unlabeled]
 permissions:
   contents: read
-concurrency:
-  group: contribution            # one at a time: they all change the same lists
-  cancel-in-progress: false
 jobs:
   add:
     if: github.event.label.name == 'approved'
     runs-on: ubuntu-latest
     timeout-minutes: 15
+    concurrency:                  # per post: another label or another post never pushes an approval out of the queue
+      group: contribution-${{ github.event.issue.number }}
+      cancel-in-progress: false
     permissions:
       contents: write
       issues: write
     env:
       GH_REPO: ${{ github.repository }}
+      GH_TOKEN: ${{ github.token }}
       NUMBER: ${{ github.event.issue.number }}
     steps:
       - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
@@ -29,20 +30,25 @@ jobs:
           python-version: "3.12"
       - name: Install
         run: pip install -c constraints.txt ./native .
-      - name: Check and add
-        run: python scripts/contribution.py --event "$GITHUB_EVENT_PATH" --report "$RUNNER_TEMP/report.md"
-      - name: Publish
+      - name: Check, add and publish
         run: |
-          git add community
-          if git diff --cached --quiet; then exit 0; fi
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git commit -m "Contribution #$NUMBER"
-          git pull --rebase origin main
-          git push origin HEAD:main
+          edited=$(gh api graphql -F owner="${GH_REPO%/*}" -F name="${GH_REPO#*/}" -F number="$NUMBER" --jq '.data.repository.issue.lastEditedAt // ""' \
+            -f query='query($owner: String!, $name: String!, $number: Int!) { repository(owner: $owner, name: $name) { issue(number: $number) { lastEditedAt } } }')
+          for try in 1 2 3 4 5; do          # two posts at once change the same lists: start again from the newest main
+            git fetch -q origin main
+            git reset -q --hard origin/main
+            python scripts/contribution.py --event "$GITHUB_EVENT_PATH" --report "$RUNNER_TEMP/report.md" --edited "$edited"
+            git add community
+            if git diff --cached --quiet; then exit 0; fi
+            git commit -q -m "Contribution #$NUMBER"
+            if git push -q origin HEAD:main; then exit 0; fi
+            sleep $((try * 5))
+          done
+          echo "main kept changing, nothing was added" > "$RUNNER_TEMP/report.md"
+          exit 1
       - name: Answer
         if: always()
-        env:
-          GH_TOKEN: ${{ github.token }}
         run: |
           if [ -s "$RUNNER_TEMP/report.md" ]; then gh issue comment "$NUMBER" --body-file "$RUNNER_TEMP/report.md"; fi

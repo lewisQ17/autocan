@@ -52,14 +52,14 @@ def run(tmp_path, capsys):
         (comm / name).mkdir(parents=True)
         (comm / name / "index.json").write_text(json.dumps({"schema": 1, field: []}))
 
-    def go(items, number=1, user=7, action="labeled", label="approved", body=None):
+    def go(items, number=1, user=7, action="labeled", label="approved", body=None, before="", after="", edited=""):
         """What GitHub hands to the workflow, with the issue text as the form writes it."""
         app = {"version": "0.7.4", "os": "Darwin"}
         text = body if body is not None else contribute.post_text([{**i, "app": app} for i in items])
-        body = f"### What AutoCAN learned / Wat AutoCAN leerde\r\n\r\n```json\r\n{text}\r\n```\r\n\r\n### Notes\r\n\r\n_No response_"
+        body = before + f"### What AutoCAN learned / Wat AutoCAN leerde\r\n\r\n```json\r\n{text}\r\n```\r\n\r\n### Notes\r\n\r\n_No response_" + after
         ev = tmp_path / "event.json"
         ev.write_text(json.dumps({"action": action, "label": {"name": label}, "issue": {"number": number, "user": {"id": user, "login": "somebody"}, "body": body}}))
-        code = con.main(["--event", str(ev), "--community", str(comm), "--report", str(tmp_path / "report.md")])
+        code = con.main(["--event", str(ev), "--community", str(comm), "--report", str(tmp_path / "report.md"), "--edited", edited])
         capsys.readouterr()
         return code, (tmp_path / "report.md").read_text("utf-8")
 
@@ -101,6 +101,37 @@ def test_junk_is_refused_with_a_reason(run, body):
     before = everything(run)
     code, report = run([], body=body)
     assert code == 1 and report.strip() and everything(run) == before
+
+
+def fenced(items):
+    return "```json\n" + contribute.post_text([{**i, "app": {"version": "x", "os": "x"}} for i in items]) + "\n```\n"
+
+
+@pytest.mark.parametrize("where", ["<!--\n{}\n-->\n", "<details>\n\n{}\n</details>\n", "{}\n", " "])
+def test_nothing_may_stand_before_the_first_box(run, where):
+    """A maintainer approves what GitHub shows: a hidden block must never be the one that counts."""
+    before = everything(run)
+    assert run([result("ok")], before=where.format(fenced([result("failed", what="coding.dead")])))[0] == 1 and everything(run) == before
+
+
+def test_a_hidden_block_after_it_is_never_read(run):
+    run([result("ok")], after="\r\n<!--\r\n" + fenced([result("failed", what="coding.dead")]) + "-->")
+    assert "coding.dead" not in everything(run) and "giorgio_bcm_lampen" in everything(run)
+
+
+def test_only_the_text_exactly_as_autocan_writes_it(run):
+    text = contribute.post_text([{**result("ok"), "app": {"version": "x", "os": "x"}}])
+    for bad in (text.replace('"ok"', '"ok"' + " " * 3000), text.replace('"outcome": "ok"', '"outcome": "failed",\n    "outcome": "ok"'), json.dumps(json.loads(text))):
+        assert bad != text and run([], body=bad)[0] == 1
+    assert run([], body=text)[0] == 0
+
+
+def test_a_post_that_was_edited_is_refused_but_can_be_taken_out(run):
+    before = everything(run)
+    code, report = run([result("ok")], edited="2026-12-22T10:00:00Z")
+    assert code == 1 and "aangepast" in report and everything(run) == before
+    run([result("ok")])
+    assert run([], body="", action="unlabeled", edited="2026-12-22T10:00:00Z")[0] == 0 and cars(run) == []
 
 
 # ---- knowledge per car --------------------------------------------------------------------------------------------
@@ -232,3 +263,10 @@ def test_the_workflow_never_puts_issue_text_in_a_command():
     text = (Path(__file__).resolve().parents[2] / ".github" / "workflows" / "contribution.yml").read_text("utf-8")
     assert "github.event.issue.body" not in text and "github.event.issue.title" not in text and "github.event.issue.user" not in text
     assert "github.event.label.name == 'approved'" in text
+
+
+def test_runs_of_different_posts_never_cancel_each_other():
+    text = (Path(__file__).resolve().parents[2] / ".github" / "workflows" / "contribution.yml").read_text("utf-8")
+    top, job = text.split("\njobs:\n")
+    assert "concurrency:" not in top                                  # any other label would then join the queue and push an approval out
+    assert "      group: contribution-${{ github.event.issue.number }}\n      cancel-in-progress: false\n" in job

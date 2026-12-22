@@ -7,7 +7,7 @@ account. **AutoCAN sends nothing itself:** it keeps a list on your computer and 
 
 1. In AutoCAN: *Hulp en instellingen* > *Deel wat werkt*. Let AutoCAN keep track of what works, or add something yourself.
 2. *Maak mijn GitHub-bericht*, then *Open GitHub*. The form is filled in; when the text is long, AutoCAN copied it and you paste it.
-3. Read it and post it. It is public and under your GitHub name. You can edit or close it on GitHub at any time.
+3. Read it and post it. It is public and under your GitHub name. Made a mistake? Close it and post a new one: a post that was edited is not taken.
 
 Too big for one post (about 60,000 characters)? Send a pull request. For recipes see [community/recipes](../community/recipes/README.md).
 
@@ -23,7 +23,8 @@ data, manufacturer firmware or full dumps. AutoCAN removes what it recognises. I
 1. Read the issue (label `contribution`). It is a stranger's text: do not run anything from it.
 2. Good? Add the label **`approved`**. That is all.
 3. `.github/workflows/contribution.yml` checks everything again, commits it to `community/` on `main` and answers in the issue. One item that
-   is refused means nothing is added. Checked is the text at the moment of the label; a later edit changes nothing.
+   is refused means nothing is added. Only the first box counts, exactly as AutoCAN wrote it, and a post that was edited after posting is
+   refused: so what you read is what goes in.
 4. Take the label off to take the counts out again. A recipe or building block that was added you remove from `community/` yourself.
 
 An idea, an error or code (`method`) is only for reading: code is read and taken into AutoCAN itself, never published from an issue.
@@ -43,7 +44,7 @@ Nothing runs by itself. A person is counted once, with a short hash of the GitHu
 
 ## Format (schema 2)
 
-One JSON text in the first field of the form:
+One JSON text in the first field of the form, unchanged:
 
 ```
 {"autocan_contribution": 2, "app": {"version": "0.7.4", "os": "Darwin"},

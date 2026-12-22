@@ -169,9 +169,9 @@
   "No more fits in one post. {n} item stays in your list for a next post.",
   "No more fits in one post. {n} items stay in your list for a next post."
  ],
- "Tot nu toe {n} ding gedeeld. Je bericht aanpassen of sluiten doe je op GitHub zelf.": [
-  "{n} item shared so far. You edit or close your post on GitHub itself.",
-  "{n} items shared so far. You edit or close your post on GitHub itself."
+ "Tot nu toe {n} ding gedeeld. Foutje? Sluit je bericht op GitHub en plaats een nieuw.": [
+  "{n} item shared so far. Made a mistake? Close your post on GitHub and post a new one.",
+  "{n} items shared so far. Made a mistake? Close your post on GitHub and post a new one."
  ],
  "Er is nog geen kennis per auto. Ze groeit met wat eigenaars delen.": "There is no knowledge per car yet. It grows with what owners share.",
  "Over jouw auto is nog niets gedeeld, of AutoCAN weet nog niet welke auto het is.": "Nothing was shared about your car yet, or AutoCAN does not know which car it is.",

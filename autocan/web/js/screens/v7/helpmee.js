@@ -124,6 +124,6 @@ export function HelpMee({ recipes }) {
       ${post.left ? html`<p class="d">${tn('Er past niet meer in één bericht. {n} ding blijft in je lijst voor een volgend bericht.', 'Er past niet meer in één bericht. {n} dingen blijven in je lijst voor een volgend bericht.', post.left)}</p>` : null}
       <div class="row v7-row"><a class="b-btn pri" data-help-open href=${post.url} target="_blank" rel="noopener noreferrer">${t('Open GitHub')}</a>
         <button class="b-btn" data-help-posted disabled=${act.busy} onClick=${posted}>${t('Ik heb het geplaatst')}</button></div></div></div>` : null}
-    ${s.shared ? html`<p class="d">${tn('Tot nu toe {n} ding gedeeld. Je bericht aanpassen of sluiten doe je op GitHub zelf.', 'Tot nu toe {n} dingen gedeeld. Je bericht aanpassen of sluiten doe je op GitHub zelf.', s.shared)}</p>` : null}
+    ${s.shared ? html`<p class="d">${tn('Tot nu toe {n} ding gedeeld. Foutje? Sluit je bericht op GitHub en plaats een nieuw.', 'Tot nu toe {n} dingen gedeeld. Foutje? Sluit je bericht op GitHub en plaats een nieuw.', s.shared)}</p>` : null}
   </div>`;
 }
