@@ -114,6 +114,36 @@ def test_nothing_may_stand_before_the_first_box(run, where):
     assert run([result("ok")], before=where.format(fenced([result("failed", what="coding.dead")])))[0] == 1 and everything(run) == before
 
 
+@pytest.mark.parametrize("heading", ["### Anything else", "### What AutoCAN learned / Wat AutoCAN leerde <!--", "### What AutoCAN learned / Wat AutoCAN leerde\r<!--",
+                                     "### <details><summary>x</summary>", "### What AutoCAN learned / Wat AutoCAN leerde\u2028<!--"])
+def test_only_the_heading_of_the_form_itself(run, heading):
+    """HTML in the heading, or a lone CR that GitHub shows as a new line, could hide the box that counts."""
+    text = contribute.post_text([{**result("ok"), "app": {"version": "x", "os": "x"}}])
+    event = {"action": "labeled", "label": {"name": "approved"}, "issue": {"number": 1, "user": {"id": 7}, "body": f"{heading}\n\n```json\n{text}\n```\n"}}
+    with pytest.raises(con.Stop):
+        con.handle(event, run.community)
+    event["issue"]["body"] = f"{con.HEADING}\n\n```json\n{text}\n```\n"
+    assert con.handle(event, run.community)
+
+
+def test_the_heading_is_the_one_in_the_form():
+    form = (Path(__file__).resolve().parents[2] / ".github" / "ISSUE_TEMPLATE" / "contribution.yml").read_text("utf-8")
+    first = form.split("- type: textarea")[1]
+    assert f"      label: {con.HEADING.removeprefix('### ')}\n" in first and "render: json" in first
+
+
+@pytest.mark.parametrize("bad", ["x = 1" + " " * 300 + "evil()\n", " " * 200 + "evil()\n", "x = 1\na" + " " * 25 + "b\n"])
+def test_nothing_inside_a_line_is_pushed_out_of_sight(run, bad):
+    """GitHub shows a long line cut off on the right, so spaces could hide the end of it from the person who approves."""
+    before = everything(run)
+    code, report = run([part(text=bad)])
+    assert code == 1 and "spaties" in report and everything(run) == before
+
+
+def test_ordinary_indentation_is_fine(run):
+    assert run([part(text="if a:\n" + " " * 24 + "b()      # why\n")])[0] == 0
+
+
 def test_a_hidden_block_after_it_is_never_read(run):
     run([result("ok")], after="\r\n<!--\r\n" + fenced([result("failed", what="coding.dead")]) + "-->")
     assert "coding.dead" not in everything(run) and "giorgio_bcm_lampen" in everything(run)

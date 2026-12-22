@@ -178,6 +178,7 @@
  "Nagelezen voor het in de lijst kwam, niet getest op jouw auto. Toevoegen verandert niets aan je auto.": "Read before it was listed, not tested on your car. Adding one changes nothing on your car.",
  "Dit kan AutoCAN niet delen.": "AutoCAN cannot share this.",
  "Dit bestand is te groot om te delen.": "This file is too big to share.",
+ "Er staan te veel spaties na elkaar in. Haal ze weg, zodat iedereen de hele regel kan nalezen.": "There are too many spaces in a row. Remove them, so everybody can read the whole line.",
  "Zet meehelpen aan of uit.": "Switch helping on or off.",
  "Bekijk eerst wat er gedeeld wordt en bevestig het dan.": "Look at what will be shared first, then confirm.",
  "Er staat al te veel klaar, of dit is te groot voor een GitHub-bericht. Plaats eerst wat klaarstaat, of stuur het in als pull request.": "Too much is waiting already, or this is too big for a GitHub post. Post what is waiting first, or submit it as a pull request.",

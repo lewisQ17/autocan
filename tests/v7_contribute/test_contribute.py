@@ -305,6 +305,14 @@ async def test_hidden_characters_are_visible_in_the_text(env):
     assert "\\u202e" in (await env.call("POST", "/post"))["text"]
 
 
+async def test_text_pushed_out_of_sight_is_refused_before_it_is_posted(env):
+    """The same rule as at approval, so nobody posts something that is refused afterwards."""
+    data = {"what": "script", "name": "x", "about": "", "text": "x = 1" + " " * 60 + "y = 2\n", "own_work": True}
+    r = await env.call("POST", "/add", {"kind": "part", "confirm": True, "data": data}, status=400)
+    assert "spaties" in r["error"] or "spaces" in r["error"]
+    assert env.c.waiting() == []
+
+
 def test_there_is_no_address_to_send_to():
     src = Path(ct.__file__).read_text("utf-8")
     assert not any(x in src for x in ("urllib.request", "urlopen", "opener", "http_get", "socket"))

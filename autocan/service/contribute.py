@@ -39,6 +39,8 @@ MAX_ERRORS_PER_DAY = 5
 # Identification numbers that say which part this is, never which copy of it (F18C = serial, F190 = VIN).
 IDENT_OK = frozenset({0xF187, 0xF188, 0xF189, 0xF18A, 0xF191, 0xF192, 0xF193, 0xF194, 0xF195, 0xF197})
 _KEY_RX = re.compile(r"security_key|-----BEGIN [A-Z ]*PRIVATE KEY-----")
+# In the issue a long line is cut off on the right. Spaces (more than ordinary indentation) could push the end of it out of sight.
+_PUSHED_RX = re.compile(r'[^\s"] {20,}|" {41,}')
 _NRC_RX = re.compile(r"\bNRC (?:0x)?([0-9A-Fa-f]{2})\b")
 _ID_RX = re.compile(r"^[0-9a-f]{32}$")
 _OUTCOME = {"gelukt": "ok", "niet_gelukt": "failed", "fout": "failed"}
@@ -66,7 +68,7 @@ def _modules(v: Any, rd: Redactor) -> list[dict]:
         raise BadRequest(_t("Het veld {key} klopt niet of is te lang.", key="modules"))
     out = []
     for m in v[:60]:
-        ident = [{"did": f"0x{_did_int(e['did']):04X}", "value": rd.text(str(e.get("value") or "")[:80])} for e in m.get("ident") or []
+        ident = [{"did": f"0x{_did_int(e['did']):04X}", "value": rd.text(" ".join(str(e.get("value") or "")[:80].split()))} for e in m.get("ident") or []
                  if isinstance(e, dict) and _did_int(e.get("did")) in IDENT_OK and e.get("value")]
         out.append({"name": rd.text(str(m.get("name") or "")[:60]), "address": str(m.get("address") or "")[:12], "ident": ident[:30]})
     return out
@@ -134,6 +136,12 @@ def post_text(items: list[dict]) -> str:
             data = {**data, "text": data["text"].split("\n")}
         out.append({"kind": i["kind"], "day": i["day"], "car": i["car"], "data": data})
     return json.dumps({"autocan_contribution": SCHEMA, "app": items[0]["app"], "items": out}, indent=1)
+
+
+def check_visible(text: str) -> None:
+    """Whoever reads and approves the issue must see all of it. The same check here and in scripts/contribution.py."""
+    if _PUSHED_RX.search(text):
+        raise BadRequest(_t("Er staan te veel spaties na elkaar in. Haal ze weg, zodat iedereen de hele regel kan nalezen."))
 
 
 # ---- collecting, waiting, posting --------------------------------------------------------------------------------------
@@ -227,6 +235,7 @@ class Contributor:
         import platform
         item = {"id": secrets.token_hex(16), "kind": kind, "day": time.strftime("%Y-%m-%d", time.gmtime(self._clock())),
                 "app": {"version": app_version()[:30], "os": platform.system()[:30]}, "car": self._car(rd), "data": body}
+        check_visible(post_text([item]))
         return item, dict(rd.counts)
 
     def _queue(self, item: dict, auto: bool) -> bool:

@@ -29,8 +29,9 @@ from autocan.service import catalog, community, contribute, knowledge, recipe_sh
 
 LABEL = "approved"
 COUNTED = ("result", "car", "lock")
-# The first thing in the issue, as the form writes it: what stands there is always visible. Anything after it is never read.
-_FENCE = re.compile(r"### [^\n]*\n\n```json\n(.*?)\n```(?:\n|$)", re.S)
+HEADING = "### What AutoCAN learned / Wat AutoCAN leerde"        # the label in .github/ISSUE_TEMPLATE/contribution.yml
+# The first thing in the issue, under exactly the heading of the form: what stands there is always visible. Anything after it is never read.
+_FENCE = re.compile(re.escape(HEADING) + r"\n\n```json\n(.*?)\n```(?:\n|$)", re.S)
 
 
 class Stop(Exception):
@@ -70,7 +71,10 @@ def read_items(body) -> list[dict]:
             raise ValueError
         if d["autocan_contribution"] != contribute.SCHEMA or not isinstance(d["items"], list) or not d["items"]:
             raise ValueError
+        contribute.check_visible(m.group(1))
         return [read_item(i) for i in d["items"]]
+    except AdapterError as e:
+        raise Stop(str(e)) from None
     except (ValueError, KeyError, TypeError, AttributeError, RecursionError):
         raise Stop("Dit is geen ongewijzigde tekst uit AutoCAN in het eerste vak.") from None
 
