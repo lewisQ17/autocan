@@ -16,6 +16,7 @@ import json
 import platform
 import re
 import socket
+import ssl
 import urllib.error
 import urllib.parse
 import urllib.request
@@ -378,6 +379,26 @@ class _NoRedirect(urllib.request.HTTPRedirectHandler):
         return None
 
 
+# Where the system keeps its list of certificate authorities (macOS, Debian, Fedora), for a Python that does not know it.
+CA_FILES = ("/etc/ssl/cert.pem", "/etc/ssl/certs/ca-certificates.crt", "/etc/pki/tls/certs/ca-bundle.crt")
+
+
+def tls_context() -> ssl.SSLContext:
+    """The normal strict check. python.org's Python on a Mac starts with an empty list, so every address looks unsafe: then read the
+    list of the system itself. Never less strict."""
+    ctx = ssl.create_default_context()
+    if not ctx.cert_store_stats()["x509_ca"]:
+        for f in CA_FILES:
+            if Path(f).is_file():
+                ctx.load_verify_locations(cafile=f)
+                break
+    return ctx
+
+
+def opener() -> urllib.request.OpenerDirector:
+    return urllib.request.build_opener(_NoRedirect, urllib.request.HTTPSHandler(context=tls_context()))
+
+
 def http_get(url: str, max_bytes: int, *, allow_test_http: bool = False, timeout: float = FETCH_TIMEOUT_S) -> bytes:
     """Blocking GET. HTTPS only and only from ALLOWED_HOSTS; no redirects; body size capped. (`allow_test_http` exists for the
     fake server of the tests only and is never passed by a route.)"""
@@ -388,9 +409,8 @@ def http_get(url: str, max_bytes: int, *, allow_test_http: bool = False, timeout
     elif u.scheme not in ("http", "https"):
         raise BadRequest(_t("Alleen https-adressen van GitHub zijn toegestaan."))
     req = urllib.request.Request(url, headers={"User-Agent": "AutoCAN-community-recipes", "Accept": "application/json"})
-    opener = urllib.request.build_opener(_NoRedirect)
     try:
-        with opener.open(req, timeout=timeout) as resp:
+        with opener().open(req, timeout=timeout) as resp:
             if resp.status != 200:
                 raise BadRequest(_t("GitHub antwoordde met een fout ({code}).", code=resp.status))
             n = resp.headers.get("Content-Length")

@@ -28,12 +28,12 @@ from typing import Any, Callable
 from ..core.model import Blocked
 from ..i18n import t as _t
 from ..session.errors import BadRequest, NotFound
-from .community import Redactor, _NoRedirect, app_version, default_names
+from .community import Redactor, app_version, default_names, opener
 
 log = logging.getLogger("autocan.contribute")
 
 # The address of the receiver (deploy/contributions). Empty = this build cannot send anything and the app says so.
-RECEIVER_URL = ""
+RECEIVER_URL = "https://autocan.nomaddigital.company"
 SCHEMA = 1
 KINDS = ("result", "recipe", "car", "part", "lock", "idea", "error")
 PARTS = ("setting", "script", "carpack", "dbc", "checksum", "method")
@@ -68,7 +68,7 @@ def request(method: str, url: str, body: bytes | None, headers: dict | None = No
         h["Content-Type"] = "application/json"
     req = urllib.request.Request(url, data=body, method=method, headers=h)
     try:
-        with urllib.request.build_opener(_NoRedirect).open(req, timeout=TIMEOUT_S) as resp:
+        with opener().open(req, timeout=TIMEOUT_S) as resp:
             data = json.loads(resp.read(256 * 1024).decode("utf-8"))
     except urllib.error.HTTPError as e:
         if e.code == 410:

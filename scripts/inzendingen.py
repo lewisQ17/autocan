@@ -132,7 +132,7 @@ def cmd_ophalen(args) -> None:
     if not (url.scheme == "https" or (url.scheme == "http" and url.hostname in LOCAL_HOSTS)) or not url.hostname:
         raise Stop("Geef het adres van de ontvanger (https://...) met --adres of AUTOCAN_CONTRIB_URL.")
     auth = {"Authorization": f"Bearer {token()}", "User-Agent": "autocan-inzendingen"}
-    opener = urllib.request.build_opener(NoRedirect)
+    opener = urllib.request.build_opener(NoRedirect, urllib.request.HTTPSHandler(context=community.tls_context()))
     old = load(args.map)
     items = {} if args.alles else dict(old)
     after, new, skipped = max(items, default=0), 0, 0

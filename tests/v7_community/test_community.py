@@ -431,3 +431,17 @@ def test_nrc_free_text_after_a_valid_code_is_redacted():
 def test_count_says_what_was_really_removed():
     text = "sha 89465f42465f935a63ac97c0cc8b318a6b6cd0c17a1d862780dbe0b210fd738b versie 1.2.3.400 abcdefghijklmnopq"
     assert cm.redact(text, []) == (text, {})
+
+
+def test_https_works_with_a_python_that_brings_no_certificates(monkeypatch):
+    """python.org's Python on a Mac (and an app packed with it) knows no certificate authority until someone runs an extra installer."""
+    import ssl
+    from autocan.service import community as c
+    empty = lambda *a, **k: ssl.SSLContext(ssl.PROTOCOL_TLS_CLIENT)   # noqa: E731
+    monkeypatch.setattr(c.ssl, "create_default_context", empty)
+    ctx = c.tls_context()
+    assert ctx.verify_mode == ssl.CERT_REQUIRED and ctx.check_hostname
+    if any(Path(p).is_file() for p in c.CA_FILES):
+        assert ctx.cert_store_stats()["x509_ca"] > 50
+    else:
+        assert ctx.cert_store_stats()["x509_ca"] == 0
