@@ -36,6 +36,8 @@ export function car3dTestApi(el) {
     zoneAt: (x, y) => s.zoneAt(x, y),
     autoRotate: () => !!(s.autoRotate && s.controls.autoRotate),
     stopAutoRotate: () => s.stopAutoRotate(),
+    resumeTurn: () => { s.autoRotate = s.controls.autoRotate = true; },
+    endTurn: () => { s.arUntil = 0; s.invalidate(1); }, azimuth: () => Math.round(s.sph().az * 180 / Math.PI),
     view: (az, el, d, t) => s.debugView(az, el, d, t),
     col: (k) => s.col[k].getHexString(),
     dark: () => s.dark,

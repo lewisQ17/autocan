@@ -4,7 +4,7 @@
 
 [Download](https://github.com/lewisQ17/autocan/releases/latest) · [First start](docs/en/START.md) · [Nederlands](README.nl.md)
 
-![Fault codes with an answer to the question: can I drive?](docs/screenshots/fault-codes.png)
+![Home screen: the car in 3D with everything that needs attention](docs/screenshots/home.png)
 
 > **Help wanted: never tested on a real car yet.** Everything was built and tested against a simulated car. If you have a car and an
 > OBD adapter, please try it (read-only first) and tell us in an issue what worked and what did not. See [CONTRIBUTING.md](CONTRIBUTING.md).
@@ -26,6 +26,7 @@ Contribute: [CONTRIBUTING.md](CONTRIBUTING.md) · [Code of Conduct](CODE_OF_COND
 
 | | |
 |---|---|
+| ![Fault codes](docs/screenshots/fault-codes.png) Fault codes, with an answer to the question: can I drive? | ![X-ray view of the 3D car](docs/screenshots/x-ray.png) X-ray view: tap a part to see what is wrong with it |
 | ![Overview of all modules](docs/screenshots/modules.png) Every module in the car, with its own fault codes | ![Service functions](docs/screenshots/service.png) Service functions, each marked with how certain it is |
 | ![Live values](docs/screenshots/live.png) Live values with graphs | ![Tuning](docs/screenshots/tuning.png) Reading and comparing maps |
 

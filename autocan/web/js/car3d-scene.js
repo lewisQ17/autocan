@@ -14,10 +14,10 @@ const D2R = Math.PI / 180;
 const AUTO_MS = 24000, RESUME_MS = 8000, FLY_MS = 700;
 
 // camera presets per zone: az (degrees from +x, towards +z = right side), el, d (x base distance), target
-const VIEW_HOME = { az: -38, el: 15, d: 1.0, t: [0, 0.6, 0], home: true };
+const VIEW_HOME = { az: -38, el: 13, d: 1.0, t: [0, 0.5, 0], home: true };
 const VIEW_COMPACT = { az: -40, el: 14, d: 1.0, t: [0, 0.6, 0], home: true };
 const VIEWS = {  // d: x the base fit distance
-  motor: { az: -35, el: 36, d: 0.76, t: [1.5, 0.62, 0] }, versnellingsbak: { az: -52, el: 30, d: 0.50, t: [1.2, 0.4, -0.3] },
+  motor: { az: -35, el: 34, d: 0.58, t: [1.35, 0.55, 0] }, versnellingsbak: { az: -52, el: 30, d: 0.50, t: [1.2, 0.4, -0.3] },
   uitlaat: { az: 128, el: 16, d: 0.90, t: [-0.5, 0.3, 0.2] }, brandstof: { az: 218, el: 30, d: 0.76, t: [-1.0, 0.42, 0] },
   accu: { az: -48, el: 34, d: 0.36, t: [1.8, 0.75, -0.5] }, wielen: { az: 42, el: 14, d: 0.46, t: [1.38, 0.4, 0.7] },
   remmen: { az: 44, el: 12, d: 0.40, t: [1.38, 0.38, 0.7] }, stuur: { az: 150, el: 32, d: 0.36, t: [0.44, 0.96, -0.38] },
@@ -35,8 +35,9 @@ const wrapPi = (a) => { while (a > Math.PI) a -= 2 * Math.PI; while (a < -Math.P
 
 /** Read a CSS token as a THREE.Color. The browser does the conversion (one canvas pixel), so every CSS notation works: the theme uses oklch(). */
 let pixel = null;
-function tokenColor(cs, name, fallback) {
-  const v = (cs.getPropertyValue(name) || '').trim(), c = new THREE.Color(fallback);
+const tokenColor = (cs, name, fallback) => cssColor((cs.getPropertyValue(name) || '').trim(), fallback);
+function cssColor(v, fallback) {
+  const c = new THREE.Color(fallback);
   if (!v) return c;
   if (!pixel) { const k = document.createElement('canvas'); k.width = k.height = 1; pixel = k.getContext('2d', { willReadFrequently: true }); }
   pixel.fillStyle = fallback; pixel.fillStyle = v;                 // an unknown notation leaves the fallback in place
@@ -119,7 +120,10 @@ export class Car3DScene {
     const cs = getComputedStyle(this.stage);
     const bg = tokenColor(cs, '--bg', '#070c17'), lum = bg.r * 0.3 + bg.g * 0.59 + bg.b * 0.11;
     this.dark = lum < 0.5;
-    const sig = ['--ok', '--warn', '--crit', '--info', '--text-3', '--accent', '--bg'].map((n) => (cs.getPropertyValue(n) || '').trim()).join('|');
+    // the floor has to disappear into whatever is behind the canvas: the first element up the tree that paints a background
+    let back = bg;
+    for (let el = this.stage; el; el = el.parentElement) { const c = getComputedStyle(el).backgroundColor; if (c && !/^(transparent|rgba\(0, 0, 0, 0\))$/.test(c)) { back = cssColor(c, '#070c17'); break; } }
+    const sig = ['--ok', '--warn', '--crit', '--info', '--text-3', '--accent', '--bg'].map((n) => (cs.getPropertyValue(n) || '').trim()).join('|') + back.getHexString();
     if (sig === this.themeSig) return;                 // an attribute changed, but not a colour: nothing to rebuild
     this.themeSig = sig;
     this.col = { ok: tokenColor(cs, '--ok', '#55d095'), warn: tokenColor(cs, '--warn', '#f3b544'), crit: tokenColor(cs, '--crit', '#ff7070'),
@@ -127,7 +131,7 @@ export class Car3DScene {
     this.U.uAccent.value.copy(this.col.accent);
     this.U.uGhost.value.copy(this.col.none);
     this.floor.material.uniforms.uCol.value.copy(this.col.line);
-    this.floor.material.uniforms.uBg.value.copy(this.col.bg);
+    this.floor.material.uniforms.uBg.value.copy(back);
     this.floor.material.uniforms.uAlpha.value = this.dark ? 1.0 : 0.25;
     this.shadow.material.opacity = this.dark ? 0.9 : 0.75;
     if (this.envRT) this.envRT.dispose();
@@ -158,6 +162,8 @@ export class Car3DScene {
     const x = this.xrayTarget;
     this.U.uX.target = x ? 1 : 0;
     this.car.tub.visible = !x;
+    // markers and wires are for the x-ray view: behind the glass of the closed car they only look like loose balls
+    for (const id of ['airbags', 'netwerk']) for (const m of this.car.zones[id].meshes) m.visible = x;
     for (const id of ZONE_IDS) {
       const z = this.car.zones[id], st = this.stateOf(id), col = this.col[st], sel = this.selected === id, hov = this.hover === id;
       for (const m of z.mats) {
@@ -229,7 +235,7 @@ export class Car3DScene {
     const vf = this.camera.fov * D2R, hf = 2 * Math.atan(Math.tan(vf / 2) * this.camera.aspect);
     const dist = (R) => R / Math.sin(Math.min(vf, hf) / 2);
     this.refDist = dist(2.3);                       // close-ups are multiples of this
-    this.baseDist = dist(this.compact ? 1.8 : (this.camera.aspect > 1.4 ? 1.64 : 1.78));   // a wide stage has room to spare sideways, so the car can be bigger   // the home view fills the stage
+    this.baseDist = dist(this.compact ? 1.8 : (this.camera.aspect > 1.7 ? 1.47 : this.camera.aspect > 1.4 ? 1.64 : 1.78));   // a wide stage has room to spare sideways, so the car can be bigger   // the home view fills the stage
   }
   sph() {
     const off = this.camera.position.clone().sub(this.controls.target), d = off.length();
@@ -307,14 +313,18 @@ export class Car3DScene {
     }
     // camera fly-to
     if (this.fly) {
-      const f = this.fly, t = Math.min(1, (now - f.t0) / FLY_MS), e = ease(t);
+      const f = this.fly, t = Math.min(1, Math.max(0, now - f.t0) / (f.ms || FLY_MS)), e = ease(t);
       const s = { az: f.from.az + wrapPi(f.to.az - f.from.az) * e, el: lerp(f.from.el, f.to.el, e), d: lerp(f.from.d, f.to.d, e), t: f.from.t.clone().lerp(f.to.t, e) };
       this.setSph(s);
       if (t >= 1) this.fly = null;
       busy = true;
     }
     // auto-rotate runs for a limited time, then the loop can stop
-    if (this.autoRotate && (this.reduced || performance.now() > this.arUntil)) { this.autoRotate = false; this.controls.autoRotate = false; }
+    if (this.autoRotate && (this.reduced || performance.now() > this.arUntil)) {
+      this.autoRotate = false; this.controls.autoRotate = false;
+      // the turn is over: glide back to the three-quarter view instead of stopping side-on (no new turn is planned, so the picture then rests)
+      if (!this.reduced && !this.selected) { this.fly = { t0: performance.now(), ms: 2600, from: this.sph(), to: this.viewToSph(this.compact ? VIEW_COMPACT : VIEW_HOME) }; busy = true; }
+    }
     const moved = this.controls.update(dt);
     if (moved || this.autoRotate) busy = true;
 
@@ -330,13 +340,15 @@ export class Car3DScene {
       this.need = Math.max(0, this.need - 1);
       this.sample(t0);
     }
-    if (busy || this.need > 0) this.raf = requestAnimationFrame((t) => this.tick(t));
+    // moving the camera fires 'change', which may already have asked for the next frame: never start a second chain next to it
+    if (busy || this.need > 0) { if (!this.raf) this.raf = requestAnimationFrame((t) => this.tick(t)); }
     else this.last = 0;
   }
 
   /** One frame: first the car upside down (its reflection), then the floor and the car itself. Slow GPUs and the x-ray view skip the reflection. */
   draw() {
     const r = this.renderer, root = this.car.root;
+    r.getDrawingBufferSize(this.floor.material.uniforms.uRes.value);
     r.autoClear = false; r.clear();
     if (this.mirror && this.U.uX.value < 0.5 && this.camera.position.y > 0.05) {
       const rest = [this.floor, this.shadow, this.beamHead], was = rest.map((o) => o.visible);

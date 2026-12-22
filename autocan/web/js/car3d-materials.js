@@ -75,7 +75,7 @@ const COLOR_BLOCK = `
   // metallic flop: rich and bright where the paint faces you, deep towards the edges; a little occlusion near the ground
   diffuseColor.rgb *= mix(0.42, 1.18, pow(c3ndv, 0.8)) * mix(0.62, 1.0, smoothstep(0.2, 0.52, vBP.y));
   float c3lum = dot(diffuseColor.rgb, vec3(0.3, 0.59, 0.11));
-  diffuseColor.rgb = mix(diffuseColor.rgb, vec3(c3lum) * 1.15 + 0.03, uOff * 0.75);
+  diffuseColor.rgb = mix(diffuseColor.rgb, vec3(c3lum) * 1.15 + 0.03, uOff * 0.22);
   diffuseColor.rgb = mix(diffuseColor.rgb, vec3(0.011, 0.012, 0.014), c3tr);
   diffuseColor.rgb = mix(diffuseColor.rgb, vec3(0.07, 0.076, 0.088), c3grm * c3tr);
   diffuseColor.rgb = mix(diffuseColor.rgb, vec3(0.012, 0.014, 0.018), c3gl);
@@ -84,11 +84,11 @@ const COLOR_BLOCK = `
   diffuseColor.rgb = mix(diffuseColor.rgb, vec3(0.8, 0.84, 0.9), c3drl * c3lf * 0.55);
   diffuseColor.rgb *= 1.0 - 0.92 * c3sm;
   diffuseColor.a = mix(diffuseColor.a, mix(0.9, 0.62, c3ndv), c3gl);   // you can look in, less so at a flat angle
-  totalEmissiveRadiance += vec3(0.93, 0.97, 1.0) * c3lf * c3drl * (0.32 * (1.0 - uOff) + uHead * 2.4) + vec3(1.0, 0.95, 0.86) * c3lf * (c3lens * 2.6 + 0.05) * uHead
+  totalEmissiveRadiance += vec3(0.93, 0.97, 1.0) * c3lf * c3drl * (0.32 - 0.2 * uOff + uHead * 2.4) + vec3(1.0, 0.95, 0.86) * c3lf * (c3lens * 2.6 + 0.05) * uHead
     + vec3(1.0, 0.04, 0.03) * c3lr * c3rib * (0.10 * (1.0 - uOff) + uTail * 2.2) + vec3(1.0, 0.97, 0.92) * c3rev * c3lr * uRev * 2.4;
 `;
 const ROUGH_BLOCK = `
-  roughnessFactor = mix(roughnessFactor, mix(0.5, 0.12, c3band), c3tr);
+  roughnessFactor = mix(roughnessFactor, mix(0.5, 0.3, c3band), c3tr);
   roughnessFactor = mix(roughnessFactor, 0.3, c3grm * c3tr);
   roughnessFactor = mix(roughnessFactor, 0.09, max(c3lf, c3lr));
   roughnessFactor = mix(roughnessFactor, 0.07, c3gl);   // glass: dark, with crisp reflections of the studio strips
@@ -141,26 +141,28 @@ export function paintMaterial(U, decals, { holes = false, useDecals = true, trim
 export function floorMaterial() {
   return new THREE.ShaderMaterial({
     transparent: true, depthWrite: false,
-    uniforms: { uCol: { value: new THREE.Color('#aab6ca') }, uBg: { value: new THREE.Color('#111418') }, uAlpha: { value: 0.5 } },
+    uniforms: { uCol: { value: new THREE.Color('#aab6ca') }, uBg: { value: new THREE.Color('#111418') }, uAlpha: { value: 0.5 }, uRes: { value: new THREE.Vector2(1, 1) } },
     vertexShader: 'varying vec3 vP; void main() { vP = position; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }',
-    fragmentShader: `uniform vec3 uCol; uniform vec3 uBg; uniform float uAlpha; varying vec3 vP;
+    fragmentShader: `uniform vec3 uCol; uniform vec3 uBg; uniform float uAlpha; uniform vec2 uRes; varying vec3 vP;
       void main() {
+        // light, ring and reflection die out before the edge of the picture, so the stage has no visible frame
+        vec2 e = gl_FragCoord.xy / uRes; float edge = smoothstep(0.0, 0.2, e.x) * smoothstep(1.0, 0.8, e.x) * smoothstep(0.0, 0.16, e.y);
         vec2 p = vP.xz; float d = length(p * vec2(0.62, 1.0));
         float pool = pow(smoothstep(4.2, 0.4, d), 1.6) * uAlpha;
         // one thin turntable ring, so the floor has a scale and an edge
         float r = length(p), w = fwidth(r), ring = (1.0 - smoothstep(0.004, 0.004 + w * 1.5, abs(r - 2.75))) * 0.22 * smoothstep(0.0, 1.0, 1.0 - w * 12.0);
         float cover = mix(0.60, 1.0, smoothstep(0.9, 2.7, d));
-        gl_FragColor = vec4(mix(uBg, uCol, pool * 0.16 + ring), cover * smoothstep(5.6, 4.0, length(p)));
+        gl_FragColor = vec4(mix(uBg, uCol, (pool * 0.16 + ring) * edge), mix(1.0, cover, edge) * smoothstep(5.6, 4.0, length(p)));
         #include <colorspace_fragment>
       }`,
   });
 }
 
 /** World size (m) of the shadow plane and where the car sits on it: the texture below is painted in the same frame. */
-export const SHADOW = { w: 6.0, d: 3.0, cx: -0.05 };
+export const SHADOW = { w: 7.2, d: 4.5, cx: -0.05 };   // roomy enough for the blur to reach zero: a cut-off shadow shows as a straight edge on a light page
 /** Baked contact shadow: a wide soft falloff, a darker core under the floor of the car, and tight dark patches where the tyres touch. */
 export function shadowTexture() {
-  const W = 768, H = 384, c = document.createElement('canvas'); c.width = W; c.height = H;
+  const W = 864, H = 540, c = document.createElement('canvas'); c.width = W; c.height = H;
   const g = c.getContext('2d'), px = W / SHADOW.w;
   const X = (x) => (x - SHADOW.cx + SHADOW.w / 2) * px, Z = (z) => (z + SHADOW.d / 2) * px;
   // draw a shape far outside the canvas and let its blurred shadow fall into it (shadowBlur works in every browser, ctx.filter does not)

@@ -308,8 +308,8 @@ export function buildCar(U, decals) {
     }
     eg.computeVertexNormals();
     const mh = add('spiegels', eg, hm, ...L(wx, wy, wz), [0, s * 0.1, 0], hinge); mh.renderOrder = 10; mh.userData.shell = true;
-    add('spiegels', RB(0.004, 0.084, 0.172, 0.002), 'glass', ...L(wx - 0.033, wy, wz), [0, s * 0.1, 0], hinge);
-    add('spiegels', RB(0.075, 0.016, 0.12, 0.007), 'dark', ...L(wx + 0.012, wy - 0.053, wz - s * 0.085), [s * 0.28, 0, 0], hinge);
+    add('spiegels', RB(0.004, 0.07, 0.15, 0.002), 'glass', ...L(wx - 0.0345, wy, wz), [0, s * 0.1, 0], hinge);
+    add('spiegels', RB(0.055, 0.014, 0.1, 0.006), 'dark', ...L(wx + 0.012, wy - 0.05, wz - s * 0.09), [s * 0.28, 0, 0], hinge);
   });
 
   // ================================================================== small outside parts that belong to no zone: a click goes through to the body
@@ -328,7 +328,7 @@ export function buildCar(U, decals) {
   trim(blade(B.noseX, 1, 0.8, 0.004, 0.2, 0.012), trimMat, -0.055, 0.222, 0);                            // front splitter
   for (const z of [-0.3, -0.15, 0, 0.15, 0.3]) trim(RB(0.2, 0.055, 0.01, 0.004), trimMat, B.tailX(Math.abs(z)) + 0.115, 0.335, z, [0, 0, 0.12]);   // diffuser fins
   { const fin = new THREE.Shape(); fin.moveTo(-0.075, 0); fin.quadraticCurveTo(-0.07, 0.04, -0.056, 0.05); fin.quadraticCurveTo(0.0, 0.03, 0.085, 0); fin.closePath();   // aerial
-    trim(new THREE.ExtrudeGeometry(fin, { depth: 0.008, bevelEnabled: true, bevelThickness: 0.009, bevelSize: 0.004, bevelSegments: 4, curveSegments: 14 }).translate(0, 0, -0.004), finMat, -0.98, B.yTop(-0.98) - 0.014, 0, [0, 0, 0.24]); }
+    trim(new THREE.ExtrudeGeometry(fin, { depth: 0.01, bevelEnabled: true, bevelThickness: 0.014, bevelSize: 0.006, bevelSegments: 5, curveSegments: 14 }).translate(0, 0, -0.005).scale(1.2, 1.1, 1), finMat, -0.98, B.yTop(-0.98) - 0.014, 0, [0, 0, 0.24]); }
   // flush door handles: a slim bright bar in a shadow gap, on the hinge of their door
   for (const [key, x, sd] of [['lv', 0.12, -1], ['rv', 0.12, 1], ['la', -0.78, -1], ['ra', -0.78, 1]]) {
     const hp = doorHinge[key].position, y = 0.872, z = B.surfaceZ(x, y);

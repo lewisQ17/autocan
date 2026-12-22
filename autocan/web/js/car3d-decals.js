@@ -148,6 +148,8 @@ function paintFront() {
     // upright air curtains at the corners
     poly(G, m, Z([[0.72, 0.5], [0.785, 0.515], [0.8, 0.43], [0.785, 0.33], [0.7, 0.318], [0.71, 0.41]]), { width: 0.01 });
   }
+  // one thin line of light across the band ties the lamps together, like the bar at the back
+  { const l = [[-0.5, 0.659], [-0.2, 0.642], [0, 0.638], [0.2, 0.642], [0.5, 0.659]]; line(R, m, l, 0.0075); line(A, m, l, 0.0075); }
   line(B, m, [[-0.8, 0.775], [-0.5, 0.744], [0, 0.732], [0.5, 0.744], [0.8, 0.775]], 0.006);   // the bonnet's leading edge
   return pack(w, h, [R, G, B, A]);
 }

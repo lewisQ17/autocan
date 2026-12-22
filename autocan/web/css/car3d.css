@@ -6,9 +6,12 @@
 .c3-stage {
   position: relative; width: 100%; aspect-ratio: 4 / 3; max-height: min(74vh, 640px); overflow: hidden; border-radius: var(--radius); contain: layout paint;
 }
-/* the floor grid fades out towards the edges of the stage (mask: only alpha matters here, no colour) */
-.c3-canvas { -webkit-mask-image: radial-gradient(ellipse 68% 70% at 50% 52%, black 38%, transparent 100%); mask-image: radial-gradient(ellipse 68% 70% at 50% 52%, black 38%, transparent 100%); }
-@media (min-width: 720px) { .c3--full .c3-stage { aspect-ratio: 16 / 11; } }
+/* the contact shadow fades out before the edges of the stage (mask: only alpha matters here, no colour) */
+.c3-canvas {
+  -webkit-mask-image: linear-gradient(black 90%, transparent), linear-gradient(90deg, transparent, black 6%, black 94%, transparent); -webkit-mask-composite: source-in;
+  mask-image: linear-gradient(black 90%, transparent), linear-gradient(90deg, transparent, black 6%, black 94%, transparent); mask-composite: intersect;
+}
+@media (min-width: 720px) { .c3--full .c3-stage { aspect-ratio: 16 / 9; } }
 .c3--compact .c3-stage { aspect-ratio: 4 / 3; max-height: none; border-radius: var(--radius); }
 .c3-canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block; touch-action: none; outline: none; user-select: none; -webkit-user-select: none; }
 .c3-overlay { position: absolute; inset: 0; pointer-events: none; z-index: 2; }

@@ -152,6 +152,11 @@ async function litShare(page) {
 {
   const { ctx, page } = await open(1366, { only: 'mixed' });
   ok('motion on: slow auto-rotate runs when idle', (await api(page, '(a) => a.autoRotate()')) === true);
+  await api(page, '(a) => a.view(80, 14, 1)');                      // stops the turn at a side view
+  const n0 = await api(page, '(a) => a.frames()');
+  await api(page, '(a) => { a.resumeTurn(); a.endTurn(); }');
+  ok('after the turn the car glides back to its best side', (await until(page, '(a) => !a.flying() && !a.autoRotate() && a.azimuth()', (v) => v === -38)) === -38);
+  ok('a camera flight draws at most one picture per screen refresh', (await api(page, '(a) => a.frames()')) - n0 < 240);
   await api(page, '(a) => a.stopAutoRotate()');
   await sleep(2500);
   const f0 = await api(page, '(a) => a.frames()');

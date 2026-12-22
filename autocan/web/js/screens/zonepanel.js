@@ -7,7 +7,8 @@ import { Icon } from '../icons.js';
 import { Status } from '../ui.js';
 import { num, DASH } from '../format.js';
 import { zoneById, isSafetyZone, linksFor } from '../zones.js';
-import { t } from '../i18n.js';
+import { t, tn } from '../i18n.js';
+import { trText } from '../i18n-server.js';
 
 /** The side panel needs room: below this width the panel is a bottom sheet. Thuis uses the same switch for its two-column layout. */
 export const WIDE_QUERY = '(min-width: 1040px)';
@@ -133,7 +134,7 @@ export function ZonePanel({ zoneId, details, onClose, state = null, count = null
   };
 
   if (!z) return null;
-  const notes = d.notes.filter((n) => n !== SAFE_NOTE);
+  const notes = d.notes.filter((n) => n !== SAFE_NOTE && n !== t(SAFE_NOTE));
   const nothing = !d.codes.length && !d.values.length && !notes.length;
 
   const body = html`
@@ -143,7 +144,7 @@ export function ZonePanel({ zoneId, details, onClose, state = null, count = null
       <header class="zp-head">
         <div class="zp-title">
           <h2 ref=${headRef} tabindex="-1">${z.name}</h2>
-          <${Status} level=${st}>${STATE_WORD()[st]}${codeCount > 0 ? ` · ${codeCount} ${codeCount === 1 ? 'foutcode' : 'foutcodes'}` : ''}<//>
+          <${Status} level=${st}>${STATE_WORD()[st]}${codeCount > 0 ? ` · ${tn('{n} foutcode', '{n} foutcodes', codeCount)}` : ''}<//>
         </div>
         <button type="button" class="zp-x" onClick=${onClose} aria-label=${t('{name} sluiten', { name: z.name })} title=${t('Sluiten')}><${Icon} name="x" size=${18} /></button>
       </header>
@@ -156,7 +157,7 @@ export function ZonePanel({ zoneId, details, onClose, state = null, count = null
           ${d.codes.length > 0 && html`<ul class="zp-codes" aria-label=${t('Foutcodes van dit onderdeel')}>
             ${d.codes.map((c) => html`<li key=${c.code} class=${`s-${c.level || 'warn'}`}>
               <${Status} level=${c.level || 'warn'}><b class="mono">${c.code}</b><//>
-              <span class="zp-ctext">${c.text}${c.module ? html` <span class="faint">(${c.module})</span>` : ''}</span>
+              <span class="zp-ctext">${c.text}${c.module ? html` <span class="faint">(${trText(c.module)})</span>` : ''}</span>
             </li>`)}
           </ul>`}
           ${d.values.length > 0 && html`<dl class="zp-vals">

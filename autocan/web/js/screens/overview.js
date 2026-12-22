@@ -12,7 +12,7 @@ import { CheckupCards, AccutestBlock } from './checkup.js';
 import { useExpert } from '../widgets.js';
 import { useBattery } from '../battery.js';
 import { GarageReportButton } from '../report.js';
-import { t } from '../i18n.js';
+import { t, tn } from '../i18n.js';
 
 export { startScan } from '../scanbuttons.js';   // kept for the screens that import it from here
 
@@ -91,7 +91,7 @@ function EcuList({ ecus, go }) {
           <span class="lead"><${Icon} name="chip" size=${17} /></span>
           <div class="grow col" style="gap:0"><span class="t ellipsis">${e.name}</span>
             ${expert && html`<span class="s mono">${hexId(e.tx_id, e.extended)} → ${hexId(e.rx_id, e.extended)} · ${t('bus')} ${e.bus} · ${(e.source || '').toUpperCase()}</span>`}</div>
-          ${n ? html`<${Status} level="warn">${n} ${t('foutcode')}${n === 1 ? '' : 's'}<//>` : html`<${Status} level="ok">${t('Geen fouten')}<//>`}
+          ${n ? html`<${Status} level="warn">${tn('{n} foutcode', '{n} foutcodes', n)}<//>` : html`<${Status} level="ok">${t('Geen fouten')}<//>`}
         </div>`;
       })}</div>`}
   <//>`;
