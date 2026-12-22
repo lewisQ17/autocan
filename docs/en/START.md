@@ -51,7 +51,7 @@ Besides the start files, you can also get AutoCAN as an ordinary program: its ow
 
 1. **Download.** Pick your file on **[GitHub Releases](https://github.com/lewisQ17/autocan/releases/latest)**: the `.dmg` for your Mac (Apple Silicon or Intel), or the zip or installer for Windows. The build tests itself (the program starts and stops again), but nobody has used it with a real car yet. Please report it if something goes wrong.
 2. **Mac.** Open `AutoCAN.dmg` and drag AutoCAN to Applications. The first time: right-click AutoCAN, choose *Open* and then *Open* again (the program is not signed). If your Mac does not offer that: *System Settings > Privacy & Security > Open Anyway*.
-3. **Windows.** Unzip the zip file and double-click `AutoCAN.exe` (or run `AutoCAN-Setup.exe`). If Windows shows *Windows heeft uw pc beschermd* (Windows protected your PC), click *Meer info* (More info) and then *Toch uitvoeren* (Run anyway).
+3. **Windows.** Unzip the zip file and double-click `AutoCAN.exe` (or run `AutoCAN-Setup.exe`). If Windows shows *Windows protected your PC*, click *More info* and then *Run anyway*.
 4. **Using it.** The window opens by itself. If you close the window, AutoCAN stops and your OBD plug is released properly. If you start AutoCAN a second time while it is already running, it says that it is already running (only one AutoCAN at a time can use the plug).
 
 If you have Python, you can also start the window without building: `pip install -e '.[desktop]'` and then `autocan-desktop`. Like the start files, your data is kept in `.autocan` in your personal folder.
@@ -71,14 +71,14 @@ The start file tells you in plain language what is wrong. The most common messag
 | *Python mist een onderdeel* (Python is missing a part) (Linux) | Type `sudo apt install python3-venv` in a terminal and double-click again. |
 | *Beveiligde verbinding geweigerd* (secure connection refused) | A work or school network does not let the download through. Try the hotspot of your phone. |
 | *Een onderdeel past niet bij deze Python* (a part does not fit this Python) | Install Python 3.12 (python.org, *Looking for a specific release*) and double-click again. |
-| **Mac**: *kan niet worden geopend omdat het niet van een geïdentificeerde ontwikkelaar is* (cannot be opened because it is not from an identified developer) | Right-click `start.command`, choose *Open* and then *Open* again. You only need to do this once. |
-| **Mac**: *je hebt geen toestemming om dit bestand te openen* (you do not have permission to open this file) | The zip program did not carry over the execute permission. Type `chmod +x ` in Terminal (with a space after it), drag `start.command` into the window and press Enter. |
-| **Windows**: *Windows heeft uw pc beschermd* (Windows protected your PC) | Click *Meer info* (More info) and then *Toch uitvoeren* (Run anyway). |
+| **Mac**: *cannot be opened because it is not from an identified developer* | Right-click `start.command`, choose *Open* and then *Open* again. You only need to do this once. |
+| **Mac**: *you do not have permission to open this file* | The zip program did not carry over the execute permission. Type `chmod +x ` in Terminal (with a space after it), drag `start.command` into the window and press Enter. |
+| **Windows**: *Windows protected your PC* | Click *More info* and then *Run anyway*. |
 | **Windows**: a window about the firewall | Choose *Allow* for private networks. This is only needed for the phone. |
 | *Poort is niet beschikbaar* (port is not available) | Is AutoCAN already running somewhere? Close the other window, or start with `start.sh --port 8743` (or the same addition in `start.bat`). |
 | The window closes immediately | Start the file from a terminal, then the message stays visible. |
 
-Still not working? The message contains the log (`install.log` in the `.autocan` folder in your personal folder). Send it on.
+Still not working? The message contains the log (`install.log` in the `.autocan` folder in your personal folder). Open an issue on GitHub and add it; take out anything personal first.
 
 ## Installing without internet
 

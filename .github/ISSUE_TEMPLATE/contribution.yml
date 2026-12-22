@@ -6,7 +6,7 @@ body:
   - type: markdown
     attributes:
       value: |
-        In AutoCAN: **Hulp en instellingen > Deel wat werkt > Maak mijn GitHub-bericht**. This page then opens filled in, or you paste the copied text below.
+        In AutoCAN: **Help and settings > Share what works > Make my GitHub post**. This page then opens filled in, or you paste the copied text below. / In AutoCAN: **Hulp en instellingen > Deel wat werkt > Maak mijn GitHub-bericht**.
         **This is public, under your GitHub name. Read it before you post. / Dit is openbaar, onder je GitHub-naam. Lees het na voor je het plaatst.**
         Never add a VIN, serial number, number plate, key, PIN or password. / Zet er nooit een chassisnummer, serienummer, nummerplaat, sleutel, pincode of wachtwoord bij.
   - type: textarea

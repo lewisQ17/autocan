@@ -6,7 +6,7 @@ body:
   - type: markdown
     attributes:
       value: |
-        Use **Deel wat werkt** in AutoCAN (Hulp en instellingen) to build this report: it removes VIN, serial numbers, MAC/IP addresses and personal paths for you. Check the text before you post it.
+        Use **Share what works** in AutoCAN (Help and settings) to build this report: it removes VIN, serial numbers, MAC/IP addresses and personal paths for you. Check the text before you post it.
         Gebruik **Deel wat werkt** in AutoCAN: dat haalt chassisnummer, serienummers, MAC/IP-adressen en persoonlijke paden weg. Lees de tekst na voor je ze plaatst.
         **Never paste a VIN, serial number, key file, recording, tune or plug-in. / Plak nooit een chassisnummer, serienummer, sleutelbestand, opname, tune of plug-in.**
   - type: input

@@ -84,3 +84,22 @@ def test_the_check_itself_catches_the_advice():
         assert bad(text), text
     for text in ("Bron: https://alfaobd.com/", "AutoCAN kan dit nog niet.", "Plak een uitlezing van een ander programma"):
         assert not bad(text), text
+
+
+def test_the_readme_does_not_send_anybody_to_another_program():
+    root = PKG.parent
+    for name in ("README.md", "README.nl.md"):
+        # the one line about what is not bundled may name where that data would come from
+        lines = [x for x in (root / name).read_text("utf-8").split("\n") if not x.startswith(("Not included", "Niet meegeleverd"))]
+        found = [x.strip()[:140] for x in lines if re.search(r"extern(al)? program(ma)? (that|die|verander|change)|with an external program|alfaobd|multiecuscan", x, re.I)]
+        assert not found, f"{name}: {found}"
+
+
+def test_english_pages_name_the_english_buttons():
+    root = PKG.parent
+    for name in ("docs/CONTRIBUTIONS.md", "docs/en/START.md", "README.md"):
+        text = (root / name).read_text("utf-8")
+        for dutch in ("Deel wat werkt", "Hulp en instellingen", "Maak mijn GitHub-bericht", "Meer info", "Toch uitvoeren"):
+            assert dutch not in text, f"{name}: {dutch}"
+    for name in ("contribution.yml", "test-report.yml"):
+        assert "Share what works" in (root / ".github/ISSUE_TEMPLATE" / name).read_text("utf-8"), name

@@ -39,8 +39,8 @@ met een zekerheid erbij:
 - **Berichten ontcijferen**: 58 meegeleverde DBC-bestanden van [opendbc](https://github.com/commaai/opendbc) (onder andere
   Volkswagen-groep, Toyota, Ford, Hyundai, Tesla, Mazda, Volvo, BMW, Mercedes, GM, Chrysler/FCA). Dat zijn bestanden van **verwante**
   auto's, niet altijd van de jouwe; wat AutoCAN niet zeker weet, blijft onbekend.
-- **Functies**: 193 recepten (onder andere Alfa Romeo, Skoda, BMW, VW Golf 7, Kia, Renault/Dacia, Mercedes, Ford, Toyota, Tesla) die
-  uitleggen wat je auto kan en hoe je het met een extern programma verandert.
+- **Functies**: 210 recepten (onder andere Alfa Romeo, Skoda, BMW, VW Golf 7, Kia, Renault/Dacia, Mercedes, Ford, Toyota, Tesla) die
+  uitleggen wat je auto kan, wat AutoCAN zelf kan veranderen en hoe het de rest leert.
 - **Je eigen bestanden**: je PID-lijst uit Torque of Car Scanner, een eigen DBC, een autopakket, eigen scripts.
 
 Alfa Romeo is hier **één voorbeeld** van hoe merkspecifieke ondersteuning eruitziet (zie *Voorbeeld: Alfa Romeo / FCA* verderop), niet
@@ -77,17 +77,17 @@ ontwikkelaars gebruiken om de software te testen (zie `docs/DEVELOPERS.md`). Rek
 - **Automatisch ontcijferen**: terwijl de monitor loopt zoekt AutoCAN zelf uit wat er op de CAN-bus gezegd wordt:
   "dit is de snelheid, dit de toeren". Wat het niet weet, blijft onbekend. Vervangt het oude *Leren*.
 - **Functies**: per automerk wat er bestaat, of het aan of uit staat, en hoe je het aanzet. Coderen alleen op
-  comfortmodules, met verplichte back-up en controle achteraf; wat AutoCAN niet zelf kan, legt het stap voor stap uit
-  (AlfaOBD, Multiecuscan…), met bron en waarschuwing.
+  comfortmodules, met verplichte back-up en controle achteraf; wat AutoCAN nog niet kan, zegt
+  het eerlijk, met wat er bekend is, de bron en hoe het dat kan leren.
 - **Agents**: een veilige deur voor externe programma's (MCP, HTTP). Jij kiest in de app hoever ze mogen. Zie *Agents*.
 - **Garage, onderhoud, exporteren**: meerdere auto's, herinneringen op kilometers of datum, alles exporteren als zip
   (foutcodes, ritten als CSV/GPX/KML, opnames, instellingen), logbestanden omzetten, Home Assistant/MQTT.
 - **Adapter-dokter**: test je adapter stap voor stap, zegt of het een kloon is en wat dat voor jou betekent.
 - **Voor liefhebbers**: dyno-schatting, rondetijden, eigen alarmen, Mode 06, "kan ik doorrijden?" per foutcode.
 - **Zit er ook in** (alles alleen op nagebootste auto's geprobeerd, niets op een echte auto):
-  - *Functies*: 193 recepten voor Alfa Romeo, Skoda, BMW, VW Golf 7, Kia, Renault/Dacia, Mercedes, Ford, Toyota en Tesla,
-    elk met bron en betrouwbaarheid en een regel "hoe zie je of het aan staat". Deze catalogus legt uit wat je in een extern programma
-    verandert; wat AutoCAN zelf kan schrijven staat in de app bij *Servicefuncties* en *Coderen* (zie *Veiligheid*). Remmen, ESC, snelheidsbegrenzer, immobilizer, kilometerstand en uitstoot ontbreken bewust.
+  - *Functies*: 210 recepten voor Alfa Romeo, Skoda, BMW, VW Golf 7, Kia, Renault/Dacia, Mercedes, Ford, Toyota en Tesla,
+    elk met bron en betrouwbaarheid en een regel "hoe zie je of het aan staat". Bij elk staat of AutoCAN het zelf kan
+    of nog moet leren; wat het kan schrijven staat in de app bij *Servicefuncties* en *Coderen* (zie *Veiligheid*). Remmen, ESC, snelheidsbegrenzer, immobilizer, kilometerstand en uitstoot ontbreken bewust.
     Bronnen: `docs/research/functions-sources.md`.
   - *Chassisnummer*: het model (Giulia, Stelvio, Tonale, 4C...) volgt uit de VIN, alleen waar een bron het ondersteunt (NHTSA).
     Een model dat je zelf kiest gaat altijd voor.
@@ -248,8 +248,7 @@ Geleerde acties gaan alleen uit op een trage comfortbus (bekende snelheid tot 12
 9. Coderen: eerst een automatische back-up, accu minstens 12,2 V (of lader bevestigd), lezen na schrijven ter controle, en
    altijd een weg terug. Een recept dat schrijft (0x2E) maakt ook eerst een back-up en leest daarna terug.
    SecurityAccess-algoritmes heeft AutoCAN niet: een recept dat toegang (0x27) vraagt werkt alleen met jouw eigen,
-   goedgekeurde sleutelbestand (sha256 vastgepind); anders zegt het dat je je sleutelbestand of een extern toestel nodig
-   hebt (AlfaOBD, Multiecuscan). Seed en sleutel komen nooit in een log of bestand. Flashen kan sinds v7 ook met **jouw eigen
+   goedgekeurde sleutelbestand (sha256 vastgepind); anders zegt het dat je je sleutelbestand nodig hebt. Seed en sleutel komen nooit in een log of bestand. Flashen kan sinds v7 ook met **jouw eigen
    methode-plug-in** voor een echte motorcomputer (alleen jij, vastgepind); AutoCAN levert er zelf geen en omzeilt geen
    handtekening. **Blijft verboden, om wettelijke redenen:** kilometerstand wijzigen, uitstoot uitschakelen (EGR, DPF, kat,
    emissietabellen), VIN schrijven, sleutels programmeren, startonderbreker, PIN lezen, RF-hub/keyless, gelekte seed-key-algoritmes,

@@ -1,12 +1,12 @@
-# Sharing what AutoCAN learned ("Help mee")
+# Sharing what AutoCAN learned
 
 Everything is shared in this repository, in the open, as a GitHub issue. There is no other server and no account besides your own GitHub
 account. **AutoCAN sends nothing itself:** it keeps a list on your computer and makes the text; you read it and post it.
 
 ## For somebody who wants to share
 
-1. In AutoCAN: *Hulp en instellingen* > *Deel wat werkt*. Let AutoCAN keep track of what works, or add something yourself.
-2. *Maak mijn GitHub-bericht*, then *Open GitHub*. The form is filled in; when the text is long, AutoCAN copied it and you paste it.
+1. In AutoCAN: *Help and settings* > *Share what works*. Let AutoCAN keep track of what works, or add something yourself.
+2. *Make my GitHub post*, then *Open GitHub*. The form is filled in; when the text is long, AutoCAN copied it and you paste it.
 3. Read it and post it. It is public and under your GitHub name. Made a mistake? Close it and post a new one: a post that was edited is not taken.
 
 Too big for one post (about 60,000 characters)? Send a pull request. For recipes see [community/recipes](../community/recipes/README.md).
@@ -32,7 +32,7 @@ An idea, an error or code (`method`) is only for reading: code is read and taken
 
 ## What everybody gets
 
-Whoever switched on *Deel wat werkt* > *Wat anderen leerden* fetches this from `main`, over https, checked again on arrival:
+Whoever switched on *Share what works* > *What others learned* fetches this from `main`, over https, checked again on arrival:
 
 | Folder | What |
 |---|---|
