@@ -1,25 +1,4 @@
 {
  "schema": 1,
- "cars": [
-  {
-   "make": "Testauto",
-   "model": "Proefbericht",
-   "years": [
-    "2026"
-   ],
-   "people": 1,
-   "settings_did": "",
-   "modules": [],
-   "functions": [
-    {
-     "what": "giorgio_bcm_lampen",
-     "ok": 1,
-     "refused": 0,
-     "failed": 0,
-     "undone": 0
-    }
-   ],
-   "locks": []
-  }
- ]
+ "cars": []
 }
