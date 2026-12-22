@@ -7,6 +7,7 @@ import { saveBlob } from '../../widgets.js';
 import { t, tn } from '../../i18n.js';
 import { api, useGet, Sec, PageHead, Err, useAction, notTested } from './common.js';
 import { HelpMee } from './helpmee.js';
+import { Learned } from './knowledge.js';
 
 const ADAPTERS = ['ELM327 Bluetooth', 'ELM327 WiFi', 'ELM327 USB', 'J2534', 'CAN-adapter', 'Simulator'];
 
@@ -38,6 +39,7 @@ async function copyText(text) {
 export function ContributeScreen() {
   const info = useGet('/api/v7/community/info');
   const own = useGet('/api/v6/learn/recipes');
+  const know = useGet('/api/v7/community/knowledge');
   const act = useAction();
   const [f, setF] = useState({ make: '', model: '', year: '', engine: '', adapter_type: ADAPTERS[0], adapter: '', recipe: '', result: 'works', nrc: '', modules: '', notes: '' });
   const [inc, setInc] = useState({ car: true, adapter: true, modules: true, result: true, app: true });
@@ -77,7 +79,7 @@ export function ContributeScreen() {
     setSubRes(r);
   });
   const toggle = (v) => act.run(async () => { await api.put('/api/v7/community/settings', { community_updates: v }); info.reload(); setPlan(null); });
-  const check = () => act.run(async () => { setNote(null); setPlan(await api.post('/api/v7/community/recipes/check', {})); });
+  const check = () => act.run(async () => { setNote(null); const [r] = await Promise.all([api.post('/api/v7/community/recipes/check', {}), api.post('/api/v7/community/knowledge/fetch', {})]); setPlan(r); know.reload(); });
   const apply = () => act.run(async () => { const expect = {}; ((plan && plan.packs) || []).forEach((p) => p.recipes.forEach((x) => { expect[x.id] = x.sha256; })); const r = await api.post('/api/v7/community/recipes/apply', { expect }); setPlan({ packs: r.packs }); setNote(r.note_nl); });
   const changed = ((plan && plan.packs) || []).reduce((a, p) => a + p.recipes.filter((x) => x.change !== 'unchanged').length, 0);
   const CH = { new: t('nieuw'), changed: t('gewijzigd'), unchanged: t('ongewijzigd') };
@@ -134,12 +136,13 @@ export function ContributeScreen() {
         <li>${t('Open een pull request en vul de checklist in. De beheerder bekijkt het recept en voegt het samen.')}</li></ol>
       <p class="d">${t('Een pull request is openbaar. Controleer dat er geen chassisnummer of serienummer in staat.')} ${subRes.readme_url}</p></div>` : null}
 
-    <${Sec} title=${t('Recepten van de gemeenschap')} />
-    <p class="d">${t('Staat standaard uit. Als je het aanzet, haalt AutoCAN op jouw vraag een lijst en receptenpakketten op van github.com/lewisQ17/autocan (alleen https). Ze komen binnen als "onbevestigd" en draaien nooit vanzelf.')}</p>
-    <label class="b-field v6-check"><input type="checkbox" data-optin checked=${enabled} disabled=${act.busy} onChange=${(e) => toggle(e.currentTarget.checked)} /><span>${t('Recepten van de gemeenschap ophalen toestaan')}</span></label>
+    <${Sec} title=${t('Wat anderen leerden')} />
+    <p class="d">${t('Staat standaard uit. Zet je het aan, dan haalt AutoCAN op jouw vraag nieuwe recepten, bouwstenen en de kennis per auto op van github.com/lewisQ17/autocan (alleen https). Recepten komen binnen als "onbevestigd" en niets draait vanzelf.')}</p>
+    <label class="b-field v6-check"><input type="checkbox" data-optin checked=${enabled} disabled=${act.busy} onChange=${(e) => toggle(e.currentTarget.checked)} /><span>${t('Ophalen wat anderen leerden toestaan')}</span></label>
     ${enabled ? html`<div class="row v7-row"><button class="b-btn" disabled=${act.busy} onClick=${check}>${t('Kijk wat er nieuw is')}</button>
       <button class="b-btn pri" disabled=${act.busy || !plan || changed === 0} onClick=${apply}>${t('Ophalen')}</button></div>` : null}
     ${plan ? html`<div class="v7-tablewrap"><table class="b-t"><tbody>${plan.packs.length === 0 ? html`<tr><td class="d">${t('De gemeenschap heeft nog geen recepten.')}</td></tr>` : plan.packs.map((p) => html`<tr key=${p.path}><td class="v7-wrap"><b>${p.path}</b>
       ${p.error ? html`<div class="d">${t('Geweigerd: {reden}', { reden: p.error })}</div>` : p.recipes.map((r) => html`<div key=${r.id}>${r.name_nl || r.id} <span class="d">(${CH[r.change] || r.change})</span></div>`)}</td></tr>`)}</tbody></table></div>` : null}
+    ${enabled ? html`<${Learned} know=${know} busy=${act.busy} />` : null}
   </div>`;
 }

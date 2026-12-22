@@ -32,4 +32,4 @@ NL:
 {"schema": 1, "packs": [{"path": "alfa-romeo/giulia-lampen.autocan-recipes.json", "sha256": "<optional hex sha256 of the file>"}]}
 ```
 
-Limits: index 64 kB, 40 packs, a pack 256 kB, 2 MB in total. HTTPS only, from `raw.githubusercontent.com/lewisQ17/autocan/main/community/recipes/`.
+Limits: index 256 kB, 1000 packs, a pack 256 kB, 16 MB in total. HTTPS only, from `raw.githubusercontent.com/lewisQ17/autocan/main/community/recipes/`.

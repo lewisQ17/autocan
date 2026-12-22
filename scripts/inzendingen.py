@@ -1,11 +1,13 @@
 #!/usr/bin/env python3
 """The maintainer's inbox for contributions ("Help mee"), run on their own computer. There is deliberately no admin page online.
 
-    python scripts/inzendingen.py ophalen --adres https://<receiver>   # pull what is new (AUTOCAN_CONTRIB_URL also works)
+    python scripts/inzendingen.py bijwerken                            # the usual one: ophalen --alles + kennis + overzicht
+    python scripts/inzendingen.py ophalen                              # pull what is new (--adres or AUTOCAN_CONTRIB_URL: elsewhere)
     python scripts/inzendingen.py ophalen --alles                      # start over, so deleted items disappear here too
     python scripts/inzendingen.py overzicht                            # one local HTML page
     python scripts/inzendingen.py bewaar <item-id>                     # one part as a plain text file, to read
-    python scripts/inzendingen.py goedkeuren <item-id>                 # a recipe into community/recipes (never commits)
+    python scripts/inzendingen.py goedkeuren <item-id>                 # a recipe or part into community/ (never commits)
+    python scripts/inzendingen.py kennis                               # what works per car into community/kennis (never commits)
 
 The export token comes from AUTOCAN_EXPORT_TOKEN, or is printed by the command in AUTOCAN_EXPORT_TOKEN_CMD (a keychain).
 Everything received is UNTRUSTED: nothing is run, imported or installed, no path is built from it, output is escaped.
@@ -32,7 +34,7 @@ from urllib.parse import urlsplit
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
 
-from autocan.service import catalog, community, recipe_share as rs  # noqa: E402
+from autocan.service import catalog, community, contribute, knowledge, recipe_share as rs  # noqa: E402
 
 MAX_PAGE = 32 * 1024 * 1024
 KEEP_MONTHS = 24
@@ -97,13 +99,13 @@ def save(folder: Path, items: dict[int, dict]) -> None:
     write(folder / "inzendingen.jsonl", "".join(lines).encode("ascii"))
 
 
-def find(folder: Path, item_id: str, kind: str) -> dict:
+def find(folder: Path, item_id: str, *kinds: str) -> dict:
     if not _ID.match(item_id):
         raise Stop("Een item-id is 32 tekens 0-9 en a-f.")
     for item in load(folder).values():
-        if item["id"] == item_id and item["kind"] == kind:
+        if item["id"] == item_id and item["kind"] in kinds:
             return item
-    raise Stop(f"Geen inzending van soort '{kind}' met dit id. Eerst 'ophalen'?")
+    raise Stop(f"Geen inzending van soort {' of '.join(kinds)} met dit id. Eerst 'ophalen'?")
 
 
 # ---- ophalen ------------------------------------------------------------------------------------------------
@@ -127,7 +129,7 @@ def token() -> str:
 
 
 def cmd_ophalen(args) -> None:
-    base = (args.adres or os.environ.get("AUTOCAN_CONTRIB_URL", "")).rstrip("/")
+    base = (args.adres or os.environ.get("AUTOCAN_CONTRIB_URL") or contribute.RECEIVER_URL).rstrip("/")
     url = urlsplit(base)
     if not (url.scheme == "https" or (url.scheme == "http" and url.hostname in LOCAL_HOSTS)) or not url.hostname:
         raise Stop("Geef het adres van de ontvanger (https://...) met --adres of AUTOCAN_CONTRIB_URL.")
@@ -205,8 +207,10 @@ def slug(text: str) -> str:
 
 
 def cmd_goedkeuren(args) -> None:
-    item = find(args.map, args.id, "recipe")
-    folder: Path = args.community
+    item = find(args.map, args.id, "recipe", "part")
+    folder: Path = args.community / "recipes"
+    if item["kind"] == "part":
+        return approve_part(item, args.community)
     try:
         raw_index = (folder / "index.json").read_bytes()
         listed = community.parse_index(raw_index)
@@ -239,6 +243,123 @@ def cmd_goedkeuren(args) -> None:
     write(target, data, 0o644)
     write(folder / "index.json", new_index, 0o644)
     print(f"Geschreven: {target}\nen toegevoegd aan index.json. Kijk de wijziging na en commit ze zelf.")
+
+
+def approve_part(item: dict, community_dir: Path) -> None:
+    """The text goes in unchanged, after a person read it; AutoCAN checks it again when somebody imports it."""
+    d, folder = item["data"], community_dir / "onderdelen"
+    what, text = d.get("what"), d.get("text")
+    if what not in knowledge.PART_EXT:
+        raise Stop("Code (een flashmethode) komt niet in de lijst: lees ze en neem ze zelf over in AutoCAN.")
+    if not isinstance(text, str) or hidden([text, d.get("name"), d.get("about")]) or contribute._KEY_RX.search(text):
+        raise Stop("Niet goedgekeurd: verborgen tekens of sleutelmateriaal in de tekst.")
+    if community.redact(text)[1]:
+        raise Stop("Niet goedgekeurd: er staat nog iets in dat op een persoonlijk gegeven lijkt.")
+    if knowledge.PART_EXT[what] == "json":
+        try:
+            json.loads(text)
+        except (ValueError, RecursionError):
+            raise Stop("Niet goedgekeurd: dit is geen geldig JSON-bestand.") from None
+    data = text.encode("utf-8")
+    sha = hashlib.sha256(data).hexdigest()
+    make, model = (clean(item["car"].get(k))[:80] for k in ("make", "model"))
+    rel = f"{what}/{slug(make) or 'algemeen'}-{sha[:16]}.{knowledge.PART_EXT[what]}"
+    try:
+        parts = knowledge.parse_parts((folder / "index.json").read_bytes())
+    except Exception as e:  # noqa: BLE001
+        raise Stop(f"community/onderdelen/index.json is niet leesbaar: {e}") from None
+    if any(p["path"] == rel for p in parts):
+        raise Stop("Dit onderdeel staat er al in.")
+    parts.append({"what": what, "name": clean(d.get("name"))[:80], "about": clean(d.get("about"))[:1000], "make": make, "model": model,
+                  "path": rel, "sha256": sha})
+    index = (json.dumps({"schema": 1, "parts": parts}, ensure_ascii=False, indent=1) + "\n").encode("utf-8")
+    knowledge.parse_parts(index)
+    if len(data) > knowledge.MAX_PART or len(index) > knowledge.MAX_PARTS_BYTES:
+        raise Stop("Niet goedgekeurd: dit onderdeel of de lijst wordt te groot voor AutoCAN.")
+    write(folder / rel, data, 0o644)
+    write(folder / "index.json", index, 0o644)
+    print(f"Geschreven: {folder / rel}\nen toegevoegd aan de lijst. Heb je de tekst gelezen? Commit ze dan zelf.")
+
+
+# ---- kennis -------------------------------------------------------------------------------------------------
+def hexed(kind: str, value) -> str:
+    """0X7e0 -> 0x7E0; what is not a clean number becomes empty."""
+    s = clean(value).upper().replace("0X", "0x", 1)
+    return s if knowledge.hex_ok(kind, s) else ""
+
+
+def named(value) -> str:
+    s = clean(value)
+    return s if knowledge.name_ok(s) and not community.redact(s)[1] else ""
+
+
+def build_cars(items: list[dict], known: set[str]) -> list[dict]:
+    """Per make and model: numbers and counts of people. No contributor, no free text, no wish, no part number of one car."""
+    cars: dict[tuple, dict] = {}
+    for i in sorted(items, key=lambda i: i["seq"]):
+        make, model = named(i["car"].get("make")), named(i["car"].get("model"))
+        if not knowledge.key(make) or not knowledge.key(model):
+            continue
+        c = cars.setdefault((knowledge.key(make), knowledge.key(model)),
+                            {"make": make, "model": model, "years": set(), "who": set(), "did": {}, "mods": {}, "last": {}, "locks": {}})
+        who, d = i["contributor"], i["data"]
+        if i["kind"] in ("result", "car", "lock"):
+            c["who"].add(who)
+            c["years"].update(re.findall(r"^\d{4}$", clean(i["car"].get("year"))))
+        if i["kind"] == "result" and clean(d.get("outcome")) in knowledge.OUTCOMES and (clean(d.get("what")) in known or re.fullmatch(r"coding\.[0-9a-f]{4}", clean(d.get("what")))):
+            c["last"][clean(d["what"]), who] = d["outcome"]                  # one person counts once: the latest outcome
+        elif i["kind"] == "car":
+            if hexed("settings_did", d.get("settings_did")):
+                c["did"].setdefault(hexed("settings_did", d["settings_did"]), set()).add(who)
+            for m in map(obj, seq_of(d.get("modules"))):
+                if address := hexed("address", m.get("address")):
+                    c["mods"].setdefault(address, {}).setdefault(named(m.get("name")), set()).add(who)
+        elif i["kind"] == "lock":
+            row = (named(d.get("module")), *(hexed(k, d.get(f)) for k, f in (("lock_address", "address"), ("service", "service"), ("id", "id"),
+                                                                             ("level", "level"), ("nrc", "nrc"))))
+            if any(row):
+                c["locks"].setdefault(row, set()).add(who)
+    out = []
+    for _, c in sorted(cars.items()):
+        if not c["who"]:
+            continue
+        functions: dict[str, dict] = {}
+        for (what, _who), outcome in sorted(c["last"].items()):
+            functions.setdefault(what, dict.fromkeys(knowledge.OUTCOMES, 0))[outcome] += 1
+        out.append({
+            "make": c["make"], "model": c["model"], "years": sorted(c["years"]), "people": len(c["who"]),
+            "settings_did": max(sorted(c["did"]), key=lambda k: len(c["did"][k]), default=""),
+            "modules": [{"name": max(sorted(n), key=lambda k: (bool(k), len(n[k]))), "address": a, "people": len(set().union(*n.values()))}
+                        for a, n in sorted(c["mods"].items())][:knowledge.MAX_ROWS],
+            "functions": [{"what": w, **n} for w, n in functions.items()][:knowledge.MAX_ROWS],
+            "locks": [dict(zip(("module", "address", "service", "id", "level", "nrc"), row)) | {"people": len(w)}
+                      for row, w in sorted(c["locks"].items(), key=lambda kv: (-len(kv[1]), kv[0]))][:knowledge.MAX_ROWS]})
+    return out
+
+
+def function_ids(community_dir: Path) -> set[str]:
+    from autocan.functions.recipes import load_all
+    return builtin_ids() | published_ids(community_dir / "recipes") | set(load_all()["items"])
+
+
+def cmd_kennis(args) -> None:
+    cars = build_cars(list(load(args.map).values()), function_ids(args.community))
+    data = (json.dumps({"schema": 1, "cars": cars}, ensure_ascii=False, indent=1) + "\n").encode("utf-8")
+    knowledge.parse_cars(data)
+    if len(data) > knowledge.MAX_CARS_BYTES or len(cars) > knowledge.MAX_CARS:
+        raise Stop("De kennis is te groot voor AutoCAN.")
+    target = args.community / "kennis" / "index.json"
+    changed = not target.exists() or target.read_bytes() != data
+    if changed:
+        write(target, data, 0o644)
+    print(f"{len(cars)} auto's in {target}: " + ("bijgewerkt. Kijk de wijziging na en commit ze zelf." if changed else "niets veranderd."))
+
+
+def cmd_bijwerken(args) -> None:
+    args.alles = True
+    cmd_ophalen(args)
+    cmd_kennis(args)
+    cmd_overzicht(args)
 
 
 # ---- bewaar -------------------------------------------------------------------------------------------------
@@ -360,7 +481,7 @@ def s_parts(items: list[dict]) -> str:
         more = "\n[ingekort: gebruik bewaar voor het hele bestand]" if len(text) > SHOWN_TEXT else ""
         out += (f"<details><summary>{esc(clean(d.get('what')))}: {esc(clean(d.get('name')))} "
                 f"<span class=q>{esc(car_name(i))}</span></summary><p>{esc(clean(d.get('about')))}</p>"
-                f"<pre>{esc(text[:SHOWN_TEXT] + more)}</pre><p><code>bewaar {esc(i['id'])}</code></p></details>")
+                f"<pre>{esc(text[:SHOWN_TEXT] + more)}</pre><p><code>bewaar {esc(i['id'])}</code> · <code>goedkeuren {esc(i['id'])}</code></p></details>")
     return out
 
 
@@ -420,7 +541,7 @@ def cmd_overzicht(args) -> None:
         "Opdrachten: <code>python scripts/inzendingen.py …</code></p>"
         + section("Zit nog op slot", s_locks(kind.get("lock", [])))
         + section("Per auto en functie", s_results(kind.get("result", [])))
-        + section("Nieuwe recepten", s_recipes(kind.get("recipe", []), args.community))
+        + section("Nieuwe recepten", s_recipes(kind.get("recipe", []), args.community / "recipes"))
         + section("Auto's en modules", s_cars(kind.get("car", [])))
         + section("Ingestuurde onderdelen", s_parts(kind.get("part", [])))
         + section("Ideeën", s_ideas(kind.get("idea", [])))
@@ -438,15 +559,19 @@ def main(argv: list[str] | None = None) -> int:
     ap = argparse.ArgumentParser(description="Lokale inbox voor AutoCAN-inzendingen.")
     ap.add_argument("--map", type=Path, default=Path(os.environ.get("AUTOCAN_INZENDINGEN") or "~/.autocan-inzendingen"),
                     help="waar de inzendingen staan (standaard ~/.autocan-inzendingen of AUTOCAN_INZENDINGEN)")
-    ap.add_argument("--community", type=Path, default=ROOT / "community" / "recipes", help=argparse.SUPPRESS)
+    ap.add_argument("--community", type=Path, default=ROOT / "community", help=argparse.SUPPRESS)
     sub = ap.add_subparsers(dest="cmd", required=True)
     p = sub.add_parser("ophalen", help="alles wat nieuw is binnenhalen")
     p.add_argument("--adres", help="adres van de ontvanger (of AUTOCAN_CONTRIB_URL)")
     p.add_argument("--alles", action="store_true", help="opnieuw vanaf het begin; wat daar gewist is verdwijnt ook hier")
     p.set_defaults(run=cmd_ophalen)
+    p = sub.add_parser("bijwerken", help="alles ophalen, de kennis per auto en het overzicht vernieuwen")
+    p.add_argument("--adres", help="adres van de ontvanger (of AUTOCAN_CONTRIB_URL)")
+    p.set_defaults(run=cmd_bijwerken)
+    sub.add_parser("kennis", help="wat werkt per auto in community/kennis zetten").set_defaults(run=cmd_kennis)
     sub.add_parser("overzicht", help="een HTML-pagina maken").set_defaults(run=cmd_overzicht)
     for name, fn, text in (("bewaar", cmd_bewaar, "een onderdeel als tekstbestand bewaren"),
-                           ("goedkeuren", cmd_goedkeuren, "een recept in community/recipes zetten")):
+                           ("goedkeuren", cmd_goedkeuren, "een recept of onderdeel in community/ zetten")):
         p = sub.add_parser(name, help=text)
         p.add_argument("id")
         p.set_defaults(run=fn)

@@ -44,11 +44,24 @@ Key files, seed/key algorithms, PINs, passwords, immobiliser data, manufacturer 
 - Export: `after` defaults to 0 and `limit` to 100. A page may hold fewer items than `limit` even when more follow; go on until `next` is null. Wrong or missing token: 401, also when no token is configured.
 - A `part` whose name or text defines a `security_key` function or holds a PEM private key is refused. That catches the obvious mistake, no more: a person still reads everything.
 
+## The way back to everybody
+
+1. `python scripts/inzendingen.py bijwerken` pulls everything and writes the summary per car to `community/kennis/index.json`.
+2. `goedkeuren <id>` puts a recipe in `community/recipes/` or a building block (learned setting, script, car pack, DBC, checksum definition) in
+   `community/onderdelen/`. Code (`method`) is never published this way: it is read and taken into AutoCAN itself.
+3. The maintainer looks at the change, commits it and merges it to `main`.
+4. AutoCAN fetches it for whoever switched on *Share what works* > *What others learned* (`autocan/service/knowledge.py`): https from this
+   repository only, checked again on arrival. It is information. A recipe stays "unconfirmed" and nothing runs by itself.
+
 ## Privacy, in plain words
 
 Nothing is sent unless you say yes.
 
 **What is sent:** what you chose to share, with the make, model, year and engine of the car, the AutoCAN version, your operating system and the date. That can be: whether a function worked, a recipe of your own, which modules your car has with their software and part numbers, something you made (a setting, script, DBC file and so on), something that is still locked and what you wanted to do there, an idea, or an error in AutoCAN itself (the kind of error and the place in the code, not its message). With automatic help switched on, everything waits half an hour in a list where you can read and remove it. A random number made on your computer ties your contributions together; it says nothing about who you are.
+
+**What other users see:** a summary per make and model: how many people a function worked for, which modules answer at which address,
+where the settings block sits and what is still locked. Never who sent it, never your part numbers, and none of your own words. A recipe or
+building block you sent is published as it is, once the maintainer has read and approved it.
 
 **What is never accepted:** chassis numbers (VIN), serial numbers, number plates, locations, key files, seed/key algorithms, PINs, passwords, immobiliser data, manufacturer firmware and full memory dumps. Text you type yourself (an idea, a wish, a file you attach, the author name of a recipe) is sent as written, apart from what AutoCAN can recognise and remove: do not put personal details in it.
 

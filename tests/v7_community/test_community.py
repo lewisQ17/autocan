@@ -300,6 +300,7 @@ async def test_fetch_size_limits_and_no_redirect():
 async def test_fetch_total_limit(monkeypatch):
     import asyncio
     monkeypatch.setattr(cm, "MAX_TOTAL_BYTES", 100)
+    monkeypatch.setattr(cm, "FETCH_AT_ONCE", 1)
     f, srv, base = await fake_client()
     try:
         good = pack_bytes(base_recipe("eigen_gem_one"))

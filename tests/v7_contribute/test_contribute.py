@@ -423,7 +423,7 @@ async def test_wired_into_the_real_app(tmp_path, monkeypatch):
     app = make_app()
     sess = app[SESSION_KEY]
     learn = app[FUNCTIONS_KEY].learn
-    monkeypatch.setattr(learn, "export", lambda ids=None: {"recipes": [{"id": "r1", "name": "Camera on"}]})
+    monkeypatch.setattr(learn, "export", lambda ids=None: {"format": "f", "version": 1, "recipes": [{"id": "r1", "name": "Camera on"}]})
     async with TestClient(TestServer(app, host="127.0.0.1")) as c:
         h = {UI_HEADER: app[UI_TOKEN_KEY], "Origin": f"http://127.0.0.1:{c.port}"}
         r = await c.get(P, headers=h)
@@ -438,3 +438,21 @@ async def test_wired_into_the_real_app(tmp_path, monkeypatch):
         got = (await (await c.get(P, headers=h)).json())["waiting"]
         assert [(w["kind"], w["data"].get("what") or w["data"]["settings_did"]) for w in got] == [("result", "coding.2f10"), ("car", "0x2F10")]
     assert not any(type(x).__name__ == "_ErrorTap" for x in logging.getLogger("autocan").handlers)
+
+
+async def test_a_learned_setting_travels_from_one_owner_to_the_next(tmp_path):
+    """learn -> share -> what the preview shows -> another AutoCAN reads it in."""
+    import sys
+    sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "functions"))
+    from test_proxi_learn import mk, pair
+    mine, theirs = mk(tmp_path / "ik"), mk(tmp_path / "ander")
+    before, after = pair()
+    mine.store({"name": "Testinstelling aan", "before": before, "after": after, "make": "Alfa Romeo", "model": "Giulia"}, human=True)
+    ex = mine.export()
+    c = ct.Contributor(SimpleNamespace(home=tmp_path), url="", functions=lambda: SimpleNamespace(learn=mine))
+    (p,) = [x for x in c.parts() if x["what"] == "setting"]
+    item, _ = c.build("part", {**p, "about": "", "own_work": True})
+    got = theirs.import_json(item["data"]["text"], human=True)
+    assert len(theirs.export()["recipes"]) == 1, got
+    assert theirs.export()["recipes"][0]["id"] == ex["recipes"][0]["id"]
+    assert theirs.export()["recipes"][0]["origin"] != ex["recipes"][0]["origin"]          # "from somebody else, not verified"

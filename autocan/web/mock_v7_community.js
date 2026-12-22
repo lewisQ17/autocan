@@ -15,13 +15,21 @@ export function install(ctx) {
     return s;
   };
   const help = { enabled: false, asked: new URLSearchParams(location.search).get('help') !== '1', waiting: [], sent: 0 };   // ?help=1: the question on Thuis
+  const KNOW = { mine: 0, names: { giorgio_bcm_lampen: 'Lampen testen' }, found: ['0x18DA10F1'], cars: [
+    { make: 'Alfa Romeo', model: 'Giulia', years: ['2018', '2024'], people: 3, settings_did: '0x2F10',
+      modules: [{ name: 'Motor', address: '0x18DA10F1', people: 3 }, { name: 'Body computer', address: '0x18DA40F1', people: 2 }],
+      functions: [{ what: 'giorgio_bcm_lampen', ok: 2, refused: 1, failed: 0, undone: 0 }],
+      locks: [{ module: 'Radar', address: '0x18DA2AF1', service: '0x27', id: '', level: '0x01', nrc: '33', people: 2 }] },
+    { make: 'BMW', model: '3 Serie', years: [], people: 1, settings_did: '', modules: [{ name: 'DME', address: '0x7E0', people: 1 }], functions: [], locks: [] }],
+  parts: [{ what: 'script', name: 'Warme stoelen', about: 'Zet de stoelverwarming aan onder 5 graden.', make: 'Alfa Romeo', model: 'Giulia', path: 'script/alfa-romeo-0011223344556677.script', sha256: '0'.repeat(64) }] };
+  let know = { cars: [], parts: [], mine: null, found: [] };
   const learned = [{ id: 'eigen_olie1', name_nl: 'Olie-interval terugzetten (mijn versie)' }];
   return async (method, p, seg, body = {}) => {
     if (seg[0] !== 'v7' || seg[1] !== 'community') return undefined;
     const b = body || {};
     if (seg[2] === 'contribute') {
       const view = () => ({ available: true, closed: false, hold_s: 1800, refused: 0, last_sent: null, last_error: null, known: help.sent > 0, ...help });
-      const item = () => ({ id: Math.random().toString(16).slice(2).padEnd(32, '0'), kind: b.kind, day: '2026-01-01', app: { version: '0.7.2', os: 'Demo OS' }, car: { make: 'Alfa Romeo', model: 'Giulia', year: '2018', engine: '' }, data: b.data });
+      const item = () => ({ id: Math.random().toString(16).slice(2).padEnd(32, '0'), kind: b.kind, day: '2026-01-01', app: { version: '0.7.3', os: 'Demo OS' }, car: { make: 'Alfa Romeo', model: 'Giulia', year: '2018', engine: '' }, data: b.data });
       if (!seg[3] && method === 'GET') return view();
       if (!seg[3] && method === 'PUT') { help.enabled = b.enabled === true; help.asked = true; return view(); }
       if (seg[3] === 'parts') return { parts: [{ what: 'script', name: 'warme-stoelen', text: 'when temp < 5\n' }] };
@@ -31,13 +39,18 @@ export function install(ctx) {
       if (seg[3] === 'erase') { const n = help.sent; Object.assign(help, { enabled: false, asked: true, waiting: [], sent: 0 }); return { ...view(), deleted: n }; }
       if (method === 'DELETE') { help.waiting = help.waiting.filter((w) => w.id !== seg[3]); return view(); }
     }
-    if (seg[2] === 'info') return { community_updates: optin, app_version: '0.7.2', os: 'Demo OS', repo: 'lewisQ17/autocan', issue_base: 'https://github.com/lewisQ17/autocan/issues/new' };
+    if (seg[2] === 'knowledge') {
+      if (seg[3] === 'fetch') know = KNOW;
+      if (seg[3] === 'part') { const x = know.parts.find((q) => q.path === b.path); return { what: x.what, name: x.name, filename: x.path.split('/')[1], text: 'when temp < 5\n' }; }
+      return know;
+    }
+    if (seg[2] === 'info') return { community_updates: optin, app_version: '0.7.3', os: 'Demo OS', repo: 'lewisQ17/autocan', issue_base: 'https://github.com/lewisQ17/autocan/issues/new' };
     if (seg[2] === 'settings' && method === 'PUT') { optin = b.community_updates === true; return { community_updates: optin }; }
     if (seg[2] === 'report' && method === 'POST') {
       const counts = {};
       const car = [b.make, b.model, b.year, b.engine].map((x) => strip(String(x || ''), counts)).filter(Boolean).join(' ');
       const lines = ['## AutoCAN test report', '', `**Vehicle:** ${car || '-'}`, `**Adapter:** ${strip(`${b.adapter_type || ''} ${b.adapter || ''}`.trim(), counts) || '-'}`,
-        '**AutoCAN:** 0.7.2  |  **OS:** Demo OS', `**Recipe:** ${strip(String(b.recipe || ''), counts) || '-'}`, `**Result:** ${RES[b.result] || '-'}${b.nrc ? `  |  **NRC:** ${strip(String(b.nrc), counts)}` : ''}`];
+        '**AutoCAN:** 0.7.3  |  **OS:** Demo OS', `**Recipe:** ${strip(String(b.recipe || ''), counts) || '-'}`, `**Result:** ${RES[b.result] || '-'}${b.nrc ? `  |  **NRC:** ${strip(String(b.nrc), counts)}` : ''}`];
       const mods = Array.isArray(b.modules) ? b.modules : [];
       if (mods.length) {
         lines.push('', '### Modules');

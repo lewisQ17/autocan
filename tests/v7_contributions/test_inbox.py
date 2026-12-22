@@ -12,7 +12,7 @@ from urllib.parse import parse_qs, urlsplit
 
 import pytest
 
-from autocan.service import catalog, community, recipe_share as rs
+from autocan.service import catalog, community, knowledge, recipe_share as rs
 
 _SPEC = importlib.util.spec_from_file_location("inzendingen", Path(__file__).resolve().parents[2] / "scripts" / "inzendingen.py")
 inz = importlib.util.module_from_spec(_SPEC)
@@ -96,8 +96,9 @@ def run(tmp_path, monkeypatch, capsys):
     monkeypatch.delenv("AUTOCAN_EXPORT_TOKEN_CMD", raising=False)
     monkeypatch.delenv("AUTOCAN_CONTRIB_URL", raising=False)
     comm = tmp_path / "community"
-    comm.mkdir()
-    (comm / "index.json").write_text('{"schema": 1, "packs": []}')
+    for name, field in (("recipes", "packs"), ("onderdelen", "parts"), ("kennis", "cars")):
+        (comm / name).mkdir(parents=True)
+        (comm / name / "index.json").write_text(json.dumps({"schema": 1, field: []}))
 
     def go(*args):
         code = inz.main(["--map", str(tmp_path / "inbox"), "--community", str(comm), *args])
@@ -268,9 +269,9 @@ def approve(run, server, items, n=1):
 def test_approve_writes_the_pack_and_the_index(run, server):
     code, out = approve(run, server, [item(1, "recipe", {"pack": pack()}, car=("Alfa Romeo", "Giulia", ""))])
     assert code == 0, out
-    (entry,) = community.parse_index((run.community / "index.json").read_bytes())
+    (entry,) = community.parse_index((run.community / "recipes" / "index.json").read_bytes())
     assert entry["path"] == "alfa-romeo/eigen_lamp_test.autocan-recipes.json"
-    raw = (run.community / entry["path"]).read_bytes()
+    raw = (run.community / "recipes" / entry["path"]).read_bytes()
     assert hashlib.sha256(raw).hexdigest() == entry["sha256"]
     written = rs.parse_pack(raw)
     assert [i["id"] for i in rs.check_pack(written)] == ["eigen_lamp_test"]
@@ -280,8 +281,8 @@ def test_approve_writes_the_pack_and_the_index(run, server):
 def test_approve_never_takes_a_path_from_the_data(run, server, tmp_path):
     code, out = approve(run, server, [item(1, "recipe", {"pack": pack()}, car=("../../..\\evil", "x", ""))])
     assert code == 0, out
-    (entry,) = community.parse_index((run.community / "index.json").read_bytes())
-    assert entry["path"].startswith("evil/") and (run.community / entry["path"]).resolve().is_relative_to(run.community)
+    (entry,) = community.parse_index((run.community / "recipes" / "index.json").read_bytes())
+    assert entry["path"].startswith("evil/") and (run.community / "recipes" / entry["path"]).resolve().is_relative_to(run.community)
 
 
 def test_approve_refuses_a_failing_recipe(run, server):
@@ -289,7 +290,7 @@ def test_approve_refuses_a_failing_recipe(run, server):
     bad["recipes"][0]["recipe"]["max_seconds"] = 29   # checksum no longer fits
     code, out = approve(run, server, [item(1, "recipe", {"pack": bad})])
     assert code != 0 and "controlesom" in out
-    assert [p.name for p in run.community.rglob("*") if p.is_file()] == ["index.json"]
+    assert [p.name for p in (run.community / "recipes").rglob("*") if p.is_file()] == ["index.json"]
 
 
 def test_approve_refuses_the_same_recipe_id_and_built_in_ids(run, server):
@@ -297,11 +298,11 @@ def test_approve_refuses_the_same_recipe_id_and_built_in_ids(run, server):
              item(3, "recipe", {"pack": pack("giorgio_bcm_lampen")})]
     fetch(run, server, items)
     assert run("goedkeuren", iid(1))[0] == 0
-    before = (run.community / "index.json").read_bytes()
+    before = (run.community / "recipes" / "index.json").read_bytes()
     for n in (1, 2, 3):
         code, out = run("goedkeuren", iid(n))
         assert code != 0 and "bestaat al" in out, out
-    assert (run.community / "index.json").read_bytes() == before
+    assert (run.community / "recipes" / "index.json").read_bytes() == before
 
 
 def test_approve_refuses_hidden_characters_and_a_full_index(run, server):
@@ -310,6 +311,80 @@ def test_approve_refuses_hidden_characters_and_a_full_index(run, server):
     code, out = approve(run, server, [item(1, "recipe", {"pack": rs.export_pack([sneaky], "")})])
     assert code != 0 and "verborgen tekens" in out
     full = {"schema": 1, "packs": [{"path": f"a/p{i}.autocan-recipes.json"} for i in range(community.MAX_PACKS)]}
-    (run.community / "index.json").write_text(json.dumps(full))
+    (run.community / "recipes" / "index.json").write_text(json.dumps(full))
     code, out = approve(run, server, [item(2, "recipe", {"pack": pack()})], 2)
     assert code != 0 and "vol" in out
+
+
+# ---- what goes back to everybody ----------------------------------------------------------------------------
+def car(seq, who, modules, did="", **kw):
+    return item(seq, "car", {"modules": modules, "settings_did": did}, who, **kw)
+
+
+def lock(seq, who, **kw):
+    return item(seq, "lock", {"module": "Radar", "address": "0x18da2af1", "service": "0x27", "id": "", "level": "0x01", "nrc": "33", "want": "x", **kw}, who)
+
+
+def kennis(run, server, items):
+    fetch(run, server, items, "--alles")
+    code, out = run("kennis")
+    assert code == 0, out
+    return (run.community / "kennis" / "index.json").read_text("utf-8")
+
+
+def test_knowledge_counts_each_person_once_and_names_nobody(run, server):
+    bcm = {"name": "BCM", "address": "0x18DA40F1", "ident": [{"did": "0xF187", "value": "PARTNUMMER1"}]}
+    raw = kennis(run, server, [
+        result(1, "failed", "aaaaaaaaaaaa"), result(2, "ok", "aaaaaaaaaaaa"), result(3, "ok", "bbbbbbbbbbbb"),
+        result(4, "refused", "cccccccccccc", "33"), result(5, "ok", "cccccccccccc", what="coding.2f10"), result(6, "ok", "cccccccccccc", what="koop-hier"),
+        car(7, "aaaaaaaaaaaa", [bcm], "0x2F10"), car(8, "bbbbbbbbbbbb", [bcm, {"name": "", "address": "geen adres", "ident": []}], car=("ALFA-ROMEO", "giulia", "2018")),
+        lock(9, "aaaaaaaaaaaa"), lock(10, "bbbbbbbbbbbb"), item(11, "idea", {"text": "GEHEIM IDEE"})])
+    (c,) = knowledge.parse_cars(raw.encode())
+    assert (c["make"], c["model"], c["people"], c["years"], c["settings_did"]) == ("Alfa Romeo", "Giulia", 3, ["2018", "2024"], "0x2F10")
+    assert c["functions"] == [{"what": "coding.2f10", "ok": 1, "refused": 0, "failed": 0, "undone": 0},
+                              {"what": "giorgio_bcm_lampen", "ok": 2, "refused": 1, "failed": 0, "undone": 0}]
+    assert c["modules"] == [{"name": "BCM", "address": "0x18DA40F1", "people": 2}]
+    assert c["locks"] == [{"module": "Radar", "address": "0x18DA2AF1", "service": "0x27", "id": "", "level": "0x01", "nrc": "33", "people": 2}]
+    assert not any(x in raw for x in ("aaaaaaaaaaaa", "PARTNUMMER1", "GEHEIM", "koop-hier"))
+
+
+@pytest.mark.parametrize("bad", [EVIL, "www.koop.example", "https://x.example", "<b>BCM</b>", "jan@example.com"])
+def test_knowledge_never_publishes_a_stranger_s_text(run, server, bad):
+    raw = kennis(run, server, [car(1, "aaaaaaaaaaaa", [{"name": bad, "address": "0x7E0", "ident": []}]), car(2, "bbbbbbbbbbbb", [], car=(bad, "X", ""))])
+    (c,) = knowledge.parse_cars(raw.encode())
+    assert c["modules"] == [{"name": "", "address": "0x7E0", "people": 1}]
+
+
+def test_knowledge_forgets_what_was_erased(run, server):
+    assert "coding.2f10" in kennis(run, server, [result(1, "ok", "aaaaaaaaaaaa", what="coding.2f10")])
+    assert knowledge.parse_cars(kennis(run, server, []).encode()) == []
+
+
+def part(seq, what="script", text="when temp < 5\n", **kw):
+    return item(seq, "part", {"what": what, "name": "Warme stoelen", "about": "Onder 5 graden", "text": text, "own_work": True, **kw})
+
+
+def test_an_approved_part_can_be_fetched_with_its_checksum(run, server):
+    fetch(run, server, [part(1)])
+    code, out = run("goedkeuren", iid(1))
+    assert code == 0, out
+    (p,) = knowledge.parse_parts((run.community / "onderdelen" / "index.json").read_bytes())
+    raw = (run.community / "onderdelen" / p["path"]).read_bytes()
+    assert raw == b"when temp < 5\n" and hashlib.sha256(raw).hexdigest() == p["sha256"] and p["path"].startswith("script/alfa-romeo-")
+    assert run("goedkeuren", iid(1))[0] == 1                     # not twice
+
+
+@pytest.mark.parametrize("bad", [part(1, "method", "def flash(): pass\n"), part(1, "setting", "{geen json"), part(1, text="a\u202eb"),
+                                 part(1, text="-----BEGIN PRIVATE KEY-----"), part(1, text="mail jan@example.com")])
+def test_a_part_that_must_not_go_out_is_refused(run, server, bad):
+    fetch(run, server, [bad])
+    code, out = run("goedkeuren", iid(1))
+    assert code == 1 and out.strip()
+    assert [p.name for p in (run.community / "onderdelen").rglob("*") if p.is_file()] == ["index.json"]
+
+
+def test_one_command_does_the_round(run, server):
+    server["items"] = [result(1, "ok", "aaaaaaaaaaaa")]
+    code, out = run("bijwerken", "--adres", server["url"])
+    assert code == 0, out
+    assert "giorgio_bcm_lampen" in (run.community / "kennis" / "index.json").read_text() and (run.inbox / "overzicht.html").exists()

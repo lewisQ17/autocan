@@ -34,10 +34,10 @@ curl https://<the address>/health             # {"ok":true}
 On your own computer, from the repository root:
 
 ```sh
-export AUTOCAN_CONTRIB_URL=https://<the address>
+export AUTOCAN_CONTRIB_URL=https://<the address>              # not needed for the address AutoCAN itself uses
 export AUTOCAN_EXPORT_TOKEN_CMD='<command that prints the token>'   # e.g. your keychain; or AUTOCAN_EXPORT_TOKEN
-python scripts/inzendingen.py ophalen         # --alles now and then, so deleted items disappear locally too
-python scripts/inzendingen.py overzicht
+python scripts/inzendingen.py bijwerken       # pull, knowledge per car, overview page
+python scripts/inzendingen.py goedkeuren <id> # a recipe or building block for everybody
 ```
 
 ## Stop for good

@@ -12,6 +12,7 @@ import {
 import { api, useGet, Sec, Badge, StatusMark, ErrorLine, enc, go } from './common.js';
 import { CriticalDialog } from '../v7/common.js';
 import { decSep } from '../../i18n-data.js';
+import { WorkedFor } from '../v7/knowledge.js';
 
 const NOOP_STORE = createStore(null, 'v6-noop');
 const CHECK_MARK = { ok: 'ok', fout: 'err', onbekend: 'unknown' };
@@ -156,6 +157,7 @@ function Uitleg({ recipe, onNext }) {
     ${recipe.explain_nl ? html`<p>${recipe.explain_nl}</p>` : null}
     ${recipe.status === 'leren_nodig' ? html`<div class="b-note warn"><p><b>${t('Leren nodig.')}</b> ${recipe.learn_hint_nl || t('De nummers van dit recept zijn nog niet gekend.')}</p>
       <p><a href="#leren">${t('Naar Leren')}</a> · <a href=${`#bijdragen?wil=${encodeURIComponent(recipe.name_nl)}`}>${t('Laat de maker weten dat je dit wil kunnen')}</a></p></div>` : null}
+    <${WorkedFor} what=${recipe.id} />
     ${recipe.confidence === 'onbevestigd' ? html`<div class="b-note warn"><b>${t('Onbevestigd.')}</b> ${onbevestigdSentence()}. ${t('Je moet dat straks apart bevestigen.')}</div>` : null}
     ${recipe.security && recipe.security.needs_key_file ? html`<div class="b-note info">${t('Hiervoor is jouw eigen sleutelbestand nodig, of een extern toestel.')}</div>` : null}
     ${(recipe.why_not_nl || []).length ? html`<div class="b-note err"><b>${t('Kan nu niet:')}</b><ul>${recipe.why_not_nl.map((w, i) => html`<li key=${i}>${w}</li>`)}</ul></div>` : null}

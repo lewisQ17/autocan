@@ -418,8 +418,10 @@ class Contributor:
         for p in packs.all() if packs is not None else []:
             add("carpack", p.get("name"), json.dumps(p, ensure_ascii=False, indent=1))
         learn = getattr(self._functions(), "learn", None)
-        for r in learn.export()["recipes"] if learn is not None else []:
-            add("setting", r.get("name") or r.get("id"), json.dumps(r, ensure_ascii=False, indent=1))
+        ex = learn.export() if learn is not None else {"recipes": []}
+        for r in ex["recipes"]:                          # each in the form that "inlezen" takes, so another owner can use it as it is
+            one = {k: ex[k] for k in ("format", "version")} | {"count": 1, "recipes": [r]}
+            add("setting", r.get("name") or r.get("id"), json.dumps(one, ensure_ascii=False, indent=1))
         from ..tune.owner import _folder
         for what, folder, pattern in (("dbc", home / "dbc", "*.dbc"), ("method", _folder(home, "methods"), "*.py"),
                                       ("checksum", _folder(home, "checksum_defs"), "*.json")):

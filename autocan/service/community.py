@@ -20,6 +20,7 @@ import ssl
 import urllib.error
 import urllib.parse
 import urllib.request
+from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 from typing import Any, Callable
 
@@ -30,9 +31,10 @@ REPO = "lewisQ17/autocan"
 ISSUE_BASE = f"https://github.com/{REPO}/issues/new"
 INDEX_URL = f"https://raw.githubusercontent.com/{REPO}/main/community/recipes/index.json"
 ALLOWED_HOSTS = frozenset({"raw.githubusercontent.com"})
-MAX_INDEX_BYTES = 64 * 1024
-MAX_PACKS = 40
-MAX_TOTAL_BYTES = 2 * 1024 * 1024
+MAX_INDEX_BYTES = 256 * 1024
+MAX_PACKS = 1000
+MAX_TOTAL_BYTES = 16 * 1024 * 1024
+FETCH_AT_ONCE = 8
 FETCH_TIMEOUT_S = 10
 MAX_URL_LEN = 6000            # GitHub/browsers cope with ~8k; stay well below
 _PACK_PATH = re.compile(r"^[a-z0-9][a-z0-9_.-]{0,60}(/[a-z0-9][a-z0-9_.-]{0,80}){0,2}\.autocan-recipes\.json$")
@@ -449,6 +451,14 @@ def parse_index(raw: bytes) -> list[dict]:
     return out
 
 
+def _several(fn: Callable, items: list) -> Any:
+    """(item, result function) in order, a few at the same time; the result function raises what fn raised."""
+    with ThreadPoolExecutor(FETCH_AT_ONCE) as pool:
+        for i in range(0, len(items), FETCH_AT_ONCE):
+            some = items[i:i + FETCH_AT_ONCE]
+            yield from zip(some, [f.result for f in [pool.submit(fn, x) for x in some]])
+
+
 def fetch_community(base: str | None = None, *, allow_test_http: bool = False, getter: Callable | None = None) -> list[dict]:
     """Fetch + validate every listed pack. Returns [{path, pack, items, error}]; a bad pack is reported, the others stay usable.
     Blocking (run it in a thread)."""
@@ -457,10 +467,10 @@ def fetch_community(base: str | None = None, *, allow_test_http: bool = False, g
     root = (base or INDEX_URL.rsplit("/", 1)[0]).rstrip("/")
     index = parse_index(get(f"{root}/index.json", MAX_INDEX_BYTES))
     total, out = 0, []
-    for ent in index:
+    for ent, load in _several(lambda e: get(f"{root}/{e['path']}", MAX_PACK_BYTES), index):
         row: dict[str, Any] = {"path": ent["path"], "pack": None, "error": None}
         try:
-            raw = get(f"{root}/{ent['path']}", MAX_PACK_BYTES)
+            raw = load()
             total += len(raw)
             if total > MAX_TOTAL_BYTES:
                 raise BadRequest(_t("De bestanden van de gemeenschap zijn samen te groot."))
@@ -514,7 +524,7 @@ def add_routes(app: Any, session: Any, *, fetch_base: str | None = None, allow_t
 
     def need_optin() -> None:
         if not settings.get()["community_updates"]:
-            raise Blocked(_t("Recepten van de gemeenschap ophalen staat uit. Zet het eerst aan bij Deel wat werkt."))
+            raise Blocked(_t("Ophalen wat anderen leerden staat uit. Zet het eerst aan bij Deel wat werkt."))
 
     async def h_info(r):
         return ok({**settings.get(), "app_version": app_version(), "os": os_info(), "repo": REPO,

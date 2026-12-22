@@ -20,7 +20,7 @@ export function HelpAsk() {
   const say = (v) => act.run(async () => { await api.put(P, { enabled: v }); setDone(true); });
   return html`<section class="card v7-ask" data-help-ask aria-label=${t('Help mee AutoCAN beter maken')}>
     <h2>${t('Help mee AutoCAN beter maken')}</h2>
-    <p>${t('Mag AutoCAN aan de maker doorgeven wat er op jouw auto werkt en wat niet? Zo werkt het straks voor meer auto\'s.')}</p>
+    <p>${t('Mag AutoCAN aan de maker doorgeven wat er op jouw auto werkt en wat niet? Zo werkt het straks voor meer auto\'s. Andere gebruikers zien enkel een samenvatting per auto, nooit van wie ze komt.')}</p>
     <p class="small muted">${NEVER()} ${t('Je ziet alles voor het vertrekt en kan altijd stoppen en wissen.')}</p>
     <${Err} e=${act.err} />
     <div class="row v7-row"><button class="b-btn" disabled=${act.busy} onClick=${() => say(true)}>${t('Ja, ik help mee')}</button>

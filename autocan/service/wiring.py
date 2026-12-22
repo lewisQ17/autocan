@@ -80,6 +80,11 @@ def add_v6_routes(app: web.Application, session: Any) -> SimpleNamespace:
     except Exception:  # noqa: BLE001
         log.exception("help mee (insturen) kon niet starten")
     try:
+        from .knowledge import add_routes as add_knowledge_routes
+        add_knowledge_routes(app, session)   # what others learned, per car: opt-in, information only
+    except Exception:  # noqa: BLE001
+        log.exception("gedeelde kennis kon niet starten")
+    try:
         from .odo_tpms_routes import add_routes as add_v7_routes
         add_v7_routes(app, session)          # v7: read-only kilometer-controle + TPMS
     except Exception:  # noqa: BLE001

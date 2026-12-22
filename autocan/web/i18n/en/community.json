@@ -49,8 +49,6 @@
  "Rapport maken en tonen": "Build and show report",
  "Recept of functie": "Recipe or function",
  "Recepten van de gemeenschap": "Community recipes",
- "Recepten van de gemeenschap ophalen staat uit. Zet het eerst aan bij Deel wat werkt.": "Fetching community recipes is off. Switch it on first under Share what works.",
- "Recepten van de gemeenschap ophalen toestaan": "Allow fetching community recipes",
  "Staat standaard uit. Als je het aanzet, haalt AutoCAN op jouw vraag een lijst en receptenpakketten op van github.com/lewisQ17/autocan (alleen https). Ze komen binnen als \"onbevestigd\" en draaien nooit vanzelf.": "Off by default. If you switch it on, AutoCAN fetches a list and recipe packs from github.com/lewisQ17/autocan when you ask (https only). They arrive as \"unconfirmed\" and never run by themselves.",
  "Uitslag van een recept": "Result of a recipe",
  "Versie en besturingssysteem": "Version and operating system",
@@ -150,5 +148,49 @@
  "Hier zit een sleutelbestand of geheime sleutel in. Die deelt AutoCAN nooit: ze blijven van jou, op jouw computer.": "This contains a key file or secret key. AutoCAN never shares those: they stay yours, on your computer.",
  "Dit wordt net verstuurd. Met 'Wis alles' haal je het ook bij de ontvanger weg.": "This is being sent right now. 'Erase everything' also removes it at the receiver.",
  "Laat de maker weten dat je dit wil kunnen": "Tell the maker you want to be able to do this",
- "Hier geef je door wat werkt, wat nog op slot zit en wat je zelf maakte, en haal je recepten van anderen op. Er vertrekt niets zonder jouw ja, en je kan alles laten wissen.": "Here you pass on what works, what is still locked and what you made yourself, and you fetch other people's recipes. Nothing leaves without your yes, and you can have everything erased."
+ "Hier geef je door wat werkt, wat nog op slot zit en wat je zelf maakte, en haal je recepten van anderen op. Er vertrekt niets zonder jouw ja, en je kan alles laten wissen.": "Here you pass on what works, what is still locked and what you made yourself, and you fetch other people's recipes. Nothing leaves without your yes, and you can have everything erased.",
+ "{n} mens": [
+  "{n} person",
+  "{n} people"
+ ],
+ "bij {n} mens gelukt": [
+  "worked for {n} person",
+  "worked for {n} people"
+ ],
+ "bij {n} mens geweigerd door de auto": [
+  "refused by the car for {n} person",
+  "refused by the car for {n} people"
+ ],
+ "bij {n} mens niet gelukt": [
+  "failed for {n} person",
+  "failed for {n} people"
+ ],
+ "door {n} mens teruggezet": [
+  "undone by {n} person",
+  "undone by {n} people"
+ ],
+ "Zelfde auto, volgens andere eigenaars: {uitslag}. Dat is geen garantie voor jouw auto.": "Same car, according to other owners: {uitslag}. That is no guarantee for yours.",
+ "{naam} is toegevoegd.": "{naam} was added.",
+ "Er is nog geen kennis per auto. Ze groeit met wat eigenaars insturen.": "There is no knowledge per car yet. It grows with what owners send in.",
+ "Kies een auto": "Choose a car",
+ "jouw auto": "your car",
+ "Over jouw auto is nog niets ingestuurd, of AutoCAN weet nog niet welke auto het is.": "Nothing was sent in about your car yet, or AutoCAN does not know which car it is.",
+ "Van {mensen}.": "From {mensen}.",
+ "Bouwjaren: {jaren}.": "Model years: {jaren}.",
+ "Het instellingenblok zit hier op {did}.": "The settings block sits at {did} here.",
+ "Wat werkte": "What worked",
+ "Gezien door": "Seen by",
+ "niet gevonden bij jou": "not found on yours",
+ "Gemeld door": "Reported by",
+ "Bouwstenen van andere eigenaars": "Building blocks from other owners",
+ "Nagelezen door de maker, niet getest op jouw auto. Toevoegen verandert niets aan je auto.": "Read by the maker, not tested on your car. Adding one changes nothing on your car.",
+ "Toevoegen aan AutoCAN": "Add to AutoCAN",
+ "Wat anderen leerden": "What others learned",
+ "Staat standaard uit. Zet je het aan, dan haalt AutoCAN op jouw vraag nieuwe recepten, bouwstenen en de kennis per auto op van github.com/lewisQ17/autocan (alleen https). Recepten komen binnen als \"onbevestigd\" en niets draait vanzelf.": "Off by default. If you switch it on, AutoCAN fetches new recipes, building blocks and the knowledge per car from github.com/lewisQ17/autocan when you ask (https only). Recipes come in as \"unconfirmed\" and nothing runs by itself.",
+ "Ophalen wat anderen leerden toestaan": "Allow fetching what others learned",
+ "Mag AutoCAN aan de maker doorgeven wat er op jouw auto werkt en wat niet? Zo werkt het straks voor meer auto's. Andere gebruikers zien enkel een samenvatting per auto, nooit van wie ze komt.": "May AutoCAN tell the maker what works on your car and what does not? That way it will work for more cars. Other users only see a summary per car, never who it came from.",
+ "Ophalen wat anderen leerden staat uit. Zet het eerst aan bij Deel wat werkt.": "Fetching what others learned is off. Switch it on first at Share what works.",
+ "De gedeelde kennis heeft de verkeerde vorm.": "The shared knowledge has the wrong form.",
+ "Deze bouwsteen staat niet in de lijst.": "This building block is not in the list.",
+ "Instelling wijzigen op {did}": "Change a setting at {did}"
 }
