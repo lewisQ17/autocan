@@ -66,8 +66,9 @@ def write(path: Path, data: bytes, mode: int = 0o600) -> None:
 def read_items(body) -> list[dict]:
     m = _FENCE.match(body.replace("\r\n", "\n")) if isinstance(body, str) else None
     try:
-        d = json.loads(m.group(1))
-        if json.dumps(d, indent=1) != m.group(1):          # exactly as AutoCAN writes it: nothing pushed out of sight, no key twice
+        raw = json.loads(m.group(1))
+        d = contribute.unwrap(raw)
+        if json.dumps(raw, indent=1) != m.group(1) or contribute.wrap(d) != raw:      # exactly as AutoCAN writes it: no key twice, no line wider than the page
             raise ValueError
         if d["autocan_contribution"] != contribute.SCHEMA or not isinstance(d["items"], list) or not d["items"]:
             raise ValueError

@@ -20,8 +20,8 @@ data, manufacturer firmware or full dumps. AutoCAN removes what it recognises. I
 
 ## For a maintainer
 
-1. Read the issue (label `contribution`). It is a stranger's text: do not run anything from it. A long line continues on the right: scroll.
-   Text with a long row of spaces, which could hide the end of a line, is refused.
+1. Read the issue (label `contribution`). It is a stranger's text: do not run anything from it. Everything that counts is in view: long
+   text stands there in pieces, `{"+": ["first piece", "second piece"]}`, and a long row of spaces is refused.
 2. Good? Add the label **`approved`**. That is all.
 3. `.github/workflows/contribution.yml` checks everything again, commits it to `community/` on `main` and answers in the issue. One item that
    is refused means nothing is added. Only the first box counts, exactly as AutoCAN wrote it, and a post that was edited after posting is
@@ -62,4 +62,5 @@ One JSON text in the first field of the form, unchanged:
 | `idea` | `text` |
 | `error` | `where`, `text` |
 
+A text wider than 90 characters is written as `{"+": [pieces]}`, so no line runs off the page; not wrapped like that is refused.
 Unknown fields are refused. The rules are in `autocan/service/contribute.py` (`clean_data`), used by the app and by `scripts/contribution.py`.

@@ -39,8 +39,10 @@ MAX_ERRORS_PER_DAY = 5
 # Identification numbers that say which part this is, never which copy of it (F18C = serial, F190 = VIN).
 IDENT_OK = frozenset({0xF187, 0xF188, 0xF189, 0xF18A, 0xF191, 0xF192, 0xF193, 0xF194, 0xF195, 0xF197})
 _KEY_RX = re.compile(r"security_key|-----BEGIN [A-Z ]*PRIVATE KEY-----")
-# In the issue a long line is cut off on the right. Spaces (more than ordinary indentation) could push the end of it out of sight.
-_PUSHED_RX = re.compile(r'[^\s"] {20,}|" {41,}')
+LINE = 90                            # widest piece of text in the issue: GitHub cuts off a longer line on the right, and there something could hide
+# On a phone even that is cut off, so no long row of spaces either, apart from ordinary indentation at the start of a text.
+_OPENING_RX = re.compile(r'^ *(?:"(?:[^"\\]|\\.)*": )?"?')
+_PUSHED_RX = re.compile(r"^ {41,}|\S {20,}")
 _NRC_RX = re.compile(r"\bNRC (?:0x)?([0-9A-Fa-f]{2})\b")
 _ID_RX = re.compile(r"^[0-9a-f]{32}$")
 _OUTCOME = {"gelukt": "ok", "niet_gelukt": "failed", "fout": "failed"}
@@ -135,12 +137,42 @@ def post_text(items: list[dict]) -> str:
         if i["kind"] == "part":
             data = {**data, "text": data["text"].split("\n")}
         out.append({"kind": i["kind"], "day": i["day"], "car": i["car"], "data": data})
-    return json.dumps({"autocan_contribution": SCHEMA, "app": items[0]["app"], "items": out}, indent=1)
+    return json.dumps(wrap({"autocan_contribution": SCHEMA, "app": items[0]["app"], "items": out}), indent=1)
+
+
+def _width(c: str) -> int:
+    return 1 if " " <= c <= "~" and c not in '"\\' else len(json.dumps(c)) - 2
+
+
+def wrap(v: Any) -> Any:
+    """Every text that is too wide for the page becomes {"+": [pieces]}. unwrap() puts it together again."""
+    if isinstance(v, dict):
+        return {k: wrap(x) for k, x in v.items()}
+    if isinstance(v, list):
+        return [wrap(x) for x in v]
+    if not isinstance(v, str) or (len(v) <= LINE and sum(map(_width, v)) <= LINE):
+        return v
+    pieces, start, wide = [], 0, 0
+    for n, c in enumerate(v):
+        w = _width(c)
+        if wide + w > LINE:
+            pieces.append(v[start:n])
+            start, wide = n, 0
+        wide += w
+    return {"+": [*pieces, v[start:]]}
+
+
+def unwrap(v: Any) -> Any:
+    if isinstance(v, dict):
+        if set(v) == {"+"} and isinstance(v["+"], list) and all(isinstance(x, str) for x in v["+"]):
+            return "".join(v["+"])
+        return {k: unwrap(x) for k, x in v.items()}
+    return [unwrap(x) for x in v] if isinstance(v, list) else v
 
 
 def check_visible(text: str) -> None:
     """Whoever reads and approves the issue must see all of it. The same check here and in scripts/contribution.py."""
-    if _PUSHED_RX.search(text):
+    if any(_PUSHED_RX.search(line[_OPENING_RX.match(line).end():]) for line in text.split("\n")):
         raise BadRequest(_t("Er staan te veel spaties na elkaar in. Haal ze weg, zodat iedereen de hele regel kan nalezen."))
 
 

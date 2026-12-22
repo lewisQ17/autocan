@@ -132,12 +132,32 @@ def test_the_heading_is_the_one_in_the_form():
     assert f"      label: {con.HEADING.removeprefix('### ')}\n" in first and "render: json" in first
 
 
-@pytest.mark.parametrize("bad", ["x = 1" + " " * 300 + "evil()\n", " " * 200 + "evil()\n", "x = 1\na" + " " * 25 + "b\n"])
+@pytest.mark.parametrize("bad", ["x = 1" + " " * 300 + "evil()\n", " " * 200 + "evil()\n", "x = 1\na" + " " * 25 + "b\n", 'x = "' + " " * 30 + "evil()\n"])
 def test_nothing_inside_a_line_is_pushed_out_of_sight(run, bad):
     """GitHub shows a long line cut off on the right, so spaces could hide the end of it from the person who approves."""
     before = everything(run)
     code, report = run([part(text=bad)])
     assert code == 1 and "spaties" in report and everything(run) == before
+
+
+LONG = "# " + "-" * 300 + " \u00e9\U0001f600\\\"" * 40
+
+
+def test_a_long_line_is_wrapped_and_comes_out_unchanged(run):
+    """Filler can be anything, so nothing in the issue is wider than the page: long text stands there in pieces."""
+    text = contribute.post_text([{**part(text=LONG + "\nx\n"), "app": {"version": "x", "os": "x"}}])
+    assert max(map(len, text.split("\n"))) <= 110
+    code, report = run([], body=text)
+    assert code == 0, report
+    (p,) = knowledge.parse_parts((run.community / "onderdelen" / "index.json").read_bytes())
+    assert (run.community / "onderdelen" / p["path"]).read_text("utf-8") == LONG + "\nx\n"
+
+
+def test_a_long_line_that_autocan_did_not_wrap_is_refused(run):
+    before = everything(run)
+    text = contribute.post_text([{**part(text="x\n"), "app": {"version": "x", "os": "x"}}])
+    for bad in (json.dumps("#" * 200 + "evil()"), json.dumps({"+": ["x"]}, indent=1), json.dumps({"+": ["#" * 200, "evil()"]}, indent=1)):
+        assert run([], body=text.replace('"x"', bad, 1))[0] == 1 and everything(run) == before
 
 
 def test_ordinary_indentation_is_fine(run):
