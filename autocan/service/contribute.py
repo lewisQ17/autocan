@@ -40,7 +40,6 @@ MAX_ERRORS_PER_DAY = 5
 IDENT_OK = frozenset({0xF187, 0xF188, 0xF189, 0xF18A, 0xF191, 0xF192, 0xF193, 0xF194, 0xF195, 0xF197})
 _KEY_RX = re.compile(r"security_key|-----BEGIN [A-Z ]*PRIVATE KEY-----")
 LINE = 90                            # widest piece of text in the issue: GitHub cuts off a longer line on the right, and there something could hide
-MAX_LINE = 180                       # with indentation and the name of the field; only a very long name gets there, and that is refused
 # On a phone even that is cut off, so no long row of spaces either, apart from ordinary indentation at the start of a text.
 _OPENING_RX = re.compile(r'^ *(?:"[A-Za-z0-9_.+-]{1,40}": )?"?')
 _PUSHED_RX = re.compile(r"^ {41,}|\S {20,}")
@@ -174,9 +173,10 @@ def unwrap(v: Any) -> Any:
 def check_visible(text: str) -> None:
     """Whoever reads and approves the issue must see all of it. The same check here and in scripts/contribution.py."""
     lines = text.split("\n")
-    if any(len(line) > MAX_LINE for line in lines):
+    rest = [line[_OPENING_RX.match(line).end():] for line in lines]          # without indentation and an ordinary short field name
+    if any(len(r) > LINE + 2 for r in rest) or any(len(line) - len(line.lstrip(" ")) > 24 for line in lines):
         raise BadRequest(_t("Dit kan AutoCAN niet delen."))
-    if any(_PUSHED_RX.search(line[_OPENING_RX.match(line).end():]) for line in lines):
+    if any(map(_PUSHED_RX.search, rest)):
         raise BadRequest(_t("Er staan te veel spaties na elkaar in. Haal ze weg, zodat iedereen de hele regel kan nalezen."))
 
 

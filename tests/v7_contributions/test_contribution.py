@@ -160,7 +160,8 @@ def test_a_long_line_that_autocan_did_not_wrap_is_refused(run):
         assert run([], body=text.replace('"x"', bad, 1))[0] == 1 and everything(run) == before
 
 
-@pytest.mark.parametrize("text", [{"x = 1": 0, "evil()": 0}, {"#" * 300 + "evil()": 0}, {"x" + " " * 60 + "evil()": 0}, "evil()", ["x", 5], ["x\nevil()"]])
+@pytest.mark.parametrize("text", [{"x = 1": 0, "evil()": 0}, {"#" * 300 + "evil()": 0}, {"x" + " " * 60 + "evil()": 0}, "evil()", ["x", 5],
+                                  *(["x" + c + "evil()"] for c in "\n\r\x0b\x0c\x1c\x85\u2028\u2029")])
 def test_the_text_of_a_part_is_a_list_of_lines_and_nothing_else(run, text):
     """The names in an object are text too, and those are not wrapped."""
     before = everything(run)
@@ -170,10 +171,23 @@ def test_the_text_of_a_part_is_a_list_of_lines_and_nothing_else(run, text):
     assert code == 1 and report.strip() and everything(run) == before
 
 
-@pytest.mark.parametrize("name", ["#" * 300, "x" + " " * 30 + "y"])
+@pytest.mark.parametrize("name", ["#" * 300, "#" * 100, "x" + " " * 30 + "y"])
 def test_no_name_of_a_field_runs_off_the_page_either(name):
     with pytest.raises(con.AdapterError):
         contribute.check_visible(json.dumps({name: "z"}, indent=1))
+
+
+def test_deep_nesting_does_not_push_a_text_off_the_page():
+    deep = "evil()"
+    for _ in range(60):
+        deep = [deep]
+    with pytest.raises(con.AdapterError):
+        contribute.check_visible(json.dumps(deep, indent=1))
+
+
+def test_every_built_in_recipe_fits(run):
+    for r in catalog.load_bundled():
+        contribute.check_visible(contribute.post_text([{**item("recipe", {"pack": {"recipes": [{"recipe": r}]}}), "app": {"version": "x", "os": "x"}}]))
 
 
 def test_ordinary_indentation_is_fine(run):

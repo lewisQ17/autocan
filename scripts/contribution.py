@@ -84,7 +84,7 @@ def read_item(i: dict) -> dict:
     """The same rebuild from known fields as in the app. Anything that still looks personal refuses it."""
     data, rd = i["data"], community.Redactor([])
     if i["kind"] == "part":
-        if not isinstance(data["text"], list) or not all(isinstance(x, str) and "\n" not in x for x in data["text"]):
+        if not isinstance(data["text"], list):
             raise ValueError
         data = {**data, "text": "\n".join(data["text"])}
     try:
@@ -92,6 +92,8 @@ def read_item(i: dict) -> dict:
     except AdapterError as e:
         raise Stop(str(e)) from None
     car = {k: rd.text(str(obj(i.get("car")).get(k) or "")[:80]) for k in ("make", "model", "year")}
+    if i["kind"] == "part" and data["text"].split("\n") != i["data"]["text"]:      # what goes in is, line by line, what was read
+        raise Stop("De tekst van dit bestand staat er niet regel per regel in.")
     if rd.counts:
         raise Stop("Er staat iets in dat op een persoonlijk gegeven lijkt: " + ", ".join(sorted(rd.counts)) + ".")
     return {"kind": i["kind"], "car": car, "data": data}
