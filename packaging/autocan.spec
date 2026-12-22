@@ -3,6 +3,7 @@
 # One spec for both systems; it bundles every non-Python file of the autocan package (web UI, DBC/OBDb/DTC data) and the Rust
 # module autocan_native (install the wheel built by maturin from native/ first, otherwise this spec stops with a clear message).
 import sys
+from importlib.metadata import version
 from pathlib import Path
 
 from PyInstaller.utils.hooks import collect_data_files, collect_submodules
@@ -50,6 +51,7 @@ if sys.platform == "darwin":
         name="AutoCAN.app",
         icon=str(ICONS / "AutoCAN.icns"),
         bundle_identifier="local.autocan.desktop",
+        version=version("autocan"),
         info_plist={
             "CFBundleName": "AutoCAN",
             "CFBundleDisplayName": "AutoCAN",
