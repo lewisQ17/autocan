@@ -11,7 +11,7 @@ export const ROUTE_EXPLAIN = {
   kilometer: 'De kilometerstand-check leest de kilometerstand op meer dan een plek in de auto en zet ze naast elkaar; ze leest alleen en verandert niets.',
   banden: 'Hier lees je per wiel de bandenspanning, de temperatuur en de batterij van de sensor; AutoCAN leest alleen en verandert niets aan de sensoren.',
   delen: 'Hier bewaar je je eigen recepten als bestand of haal je een bestand van iemand anders op; een ontvangen recept doet niets tot jij het bevestigt.',
-  bijdragen: 'Hier help je AutoCAN beter maken: geef door wat werkt, wat nog op slot zit, en wat je zelf maakte. Er vertrekt niets zonder jouw ja, en je kan alles laten wissen. Hier haal je ook recepten van anderen op.',
+  bijdragen: 'Hier geef je door wat werkt, wat nog op slot zit en wat je zelf maakte, en haal je recepten van anderen op. Er vertrekt niets zonder jouw ja, en je kan alles laten wissen.',
   eigen: 'Hier beheer je jouw eigen methode-plug-in en sleutelbestand, vastgepind op hun vingerafdruk; alleen jij kan ze aanzetten.',
   home: 'Thuis vertelt in gewone taal hoe het met je auto gaat en wat je best als eerste doet.',
   dtc: 'Een foutcode is een melding die een module bewaart als ze iets vreemds zag; hier staat wat elke code betekent en of je kan rijden.',

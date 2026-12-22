@@ -66,7 +66,6 @@
  "Zonder jouw ja vertrekt er niets. Alles wat vertrekt zie je hier eerst.": "Nothing leaves without your yes. You see everything here before it goes.",
  "Een testrapport maken (via GitHub, openbaar)": "Make a test report (through GitHub, public)",
  "Een recept insturen (via GitHub, openbaar)": "Submit a recipe (through GitHub, public)",
- "Hier help je AutoCAN beter maken: geef door wat werkt, wat nog op slot zit, en wat je zelf maakte. Er vertrekt niets zonder jouw ja, en je kan alles laten wissen. Hier haal je ook recepten van anderen op.": "Here you help make AutoCAN better: pass on what works, what is still locked, and what you made yourself. Nothing leaves without your yes, and you can have everything erased. You also fetch other people's recipes here.",
  "Help mee, stuur iets in, haal recepten van anderen": "Help out, send something in, fetch other people's recipes",
  "Gewist: {n} inzending. Automatisch insturen staat uit.": [
   "Erased: {n} item. Automatic sending is off.",
@@ -150,5 +149,6 @@
  "Bevestig eerst dat alles wat je instuurde gewist mag worden.": "First confirm that everything you sent may be erased.",
  "Hier zit een sleutelbestand of geheime sleutel in. Die deelt AutoCAN nooit: ze blijven van jou, op jouw computer.": "This contains a key file or secret key. AutoCAN never shares those: they stay yours, on your computer.",
  "Dit wordt net verstuurd. Met 'Wis alles' haal je het ook bij de ontvanger weg.": "This is being sent right now. 'Erase everything' also removes it at the receiver.",
- "Laat de maker weten dat je dit wil kunnen": "Tell the maker you want to be able to do this"
+ "Laat de maker weten dat je dit wil kunnen": "Tell the maker you want to be able to do this",
+ "Hier geef je door wat werkt, wat nog op slot zit en wat je zelf maakte, en haal je recepten van anderen op. Er vertrekt niets zonder jouw ja, en je kan alles laten wissen.": "Here you pass on what works, what is still locked and what you made yourself, and you fetch other people's recipes. Nothing leaves without your yes, and you can have everything erased."
 }
