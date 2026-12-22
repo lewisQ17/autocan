@@ -1,0 +1,40 @@
+# Copy to wrangler.toml (ignored by git) and fill in the values marked <...>. See README.md.
+name = "autocan-contributions"
+main = "worker.mjs"
+compatibility_date = "2026-12-22"
+preview_urls = false
+
+[[d1_databases]]
+binding = "DB"
+database_name = "autocan-contributions"
+database_id = "<database id printed by `wrangler d1 create`>"
+
+# 20 requests per minute per contributor hash (approximate, per Cloudflare location)
+[[ratelimits]]
+name = "LIMITER"
+namespace_id = "<any positive number not used by another limiter in your account>"
+simple = { limit = 20, period = 60 }
+
+# the daily clean-up: everything older than 24 months goes
+[triggers]
+crons = ["17 3 * * *"]
+
+# Logs and traces stay OFF: invocation logs would keep request headers and where the sender is.
+[observability]
+enabled = false
+
+[observability.logs]
+enabled = false
+invocation_logs = false
+
+[observability.traces]
+enabled = false
+
+[vars]
+STOPPED = ""              # "1" = stop receiving for good (410). Deleting and export keep working.
+STOPPED_MESSAGE = ""      # optional text for the 410 answer
+DAILY_ITEMS = "1000"      # new items per UTC day, all senders together
+DAILY_BYTES = "10485760"  # 10 MiB of new items per day
+MAX_TOTAL_BYTES = "419430400" # 400 MiB stored; a free D1 database holds 500 MB
+
+# The secret EXPORT_TOKEN is set with `wrangler secret put`, never in this file. Without it the export is closed.

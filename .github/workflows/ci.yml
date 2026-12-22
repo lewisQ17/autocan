@@ -40,6 +40,8 @@ jobs:
           pip install ./native   # Rust-onderdeel (autocan-native)
       - name: Tests
         run: python -m pytest -q
+      - name: Tests (ontvanger van inzendingen)
+        run: node --test tests/v7_contributions/worker.test.mjs
   gitleaks:
     runs-on: ubuntu-latest
     timeout-minutes: 10
