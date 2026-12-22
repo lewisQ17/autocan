@@ -160,6 +160,22 @@ def test_a_long_line_that_autocan_did_not_wrap_is_refused(run):
         assert run([], body=text.replace('"x"', bad, 1))[0] == 1 and everything(run) == before
 
 
+@pytest.mark.parametrize("text", [{"x = 1": 0, "evil()": 0}, {"#" * 300 + "evil()": 0}, {"x" + " " * 60 + "evil()": 0}, "evil()", ["x", 5], ["x\nevil()"]])
+def test_the_text_of_a_part_is_a_list_of_lines_and_nothing_else(run, text):
+    """The names in an object are text too, and those are not wrapped."""
+    before = everything(run)
+    d = json.loads(contribute.post_text([{**part(), "app": {"version": "x", "os": "x"}}]))
+    d["items"][0]["data"]["text"] = text
+    code, report = run([], body=json.dumps(d, indent=1))
+    assert code == 1 and report.strip() and everything(run) == before
+
+
+@pytest.mark.parametrize("name", ["#" * 300, "x" + " " * 30 + "y"])
+def test_no_name_of_a_field_runs_off_the_page_either(name):
+    with pytest.raises(con.AdapterError):
+        contribute.check_visible(json.dumps({name: "z"}, indent=1))
+
+
 def test_ordinary_indentation_is_fine(run):
     assert run([part(text="if a:\n" + " " * 24 + "b()      # why\n")])[0] == 0
 

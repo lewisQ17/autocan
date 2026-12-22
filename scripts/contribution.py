@@ -84,6 +84,8 @@ def read_item(i: dict) -> dict:
     """The same rebuild from known fields as in the app. Anything that still looks personal refuses it."""
     data, rd = i["data"], community.Redactor([])
     if i["kind"] == "part":
+        if not isinstance(data["text"], list) or not all(isinstance(x, str) and "\n" not in x for x in data["text"]):
+            raise ValueError
         data = {**data, "text": "\n".join(data["text"])}
     try:
         data = contribute.clean_data(i["kind"], data, rd)
