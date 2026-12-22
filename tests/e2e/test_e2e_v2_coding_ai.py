@@ -129,7 +129,7 @@ async def test_coding_refused_under_security_gateway_with_dutch_explanation(clie
     r = await client.post("/api/coding/apply", json={"plan_id": plan["plan_id"], "confirm": True}, headers=ui_headers(client))
     res = await r.json()
     assert r.status == 200 and res["ok"] is False and res["written"] is False
-    assert "SGW-bypass" in res["explain"] and "AlfaOBD" in res["explain"]
+    assert "SGW-bypass" in res["explain"] and "AutoCAN kan dit nog niet" in res["explain"]
     assert car.proxi_writes == [] and res["backup"]    # the backup was still made first
 
 

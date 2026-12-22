@@ -85,12 +85,12 @@ export const ROUTES = [
   { id: 'service', label: 'Servicefuncties', icon: 'wrench', sub: 'Garagewerk stap voor stap, met jouw akkoord', C: ServiceScreen, keywords: 'onderhoud olie service reset handrem epb stuurhoek kalibratie gasklep accu registreren roetfilter dpf regeneratie injector ontluchten bandenspanning tpms adas camera radar actuator test' },
   { id: 'displays', label: 'Eigen displays', icon: 'activity', sub: 'Waarden van meerdere modules samen, met grafiek en opname', C: DisplaysScreen, keywords: 'did grafiek opnemen afspelen kanalen' },
   { id: 'rapport', label: 'Rapport', icon: 'doc', sub: 'Voor en na het werk, om af te drukken', C: ReportScreen, keywords: 'werkplaatsrapport afdrukken pdf voor na' },
-  { id: 'leren', label: 'Meekijken en leren', icon: 'record', sub: 'Een ander diagnoseprogramma laten werken en meekijken', C: LearnTapScreen, keywords: 'alfaobd multiecuscan mes meekijkkabel opnemen recept' },
+  { id: 'leren', label: 'Meekijken en leren', icon: 'record', sub: 'Meeluisteren terwijl een garage iets doet', C: LearnTapScreen, keywords: 'alfaobd multiecuscan mes meekijkkabel opnemen recept' },
   { id: 'vervangen', label: 'Module vervangen', icon: 'refresh', sub: 'Instellingen van de oude module overnemen', C: ReplaceScreen, keywords: 'tweedehands module coderen proxi variantcodering' },
   { id: 'kilometer', label: 'Kilometerstand-check', icon: 'gauge', sub: 'Klopt de kilometerstand overal in de auto?', C: OdoScreen, keywords: 'km teller teruggedraaid odometer car-pass carpass tweedehands vergelijken' },
   { id: 'banden', label: 'Bandenspanning', icon: 'activity', sub: 'Druk en temperatuur per band', C: TpmsScreen, keywords: 'tpms banden druk bar sensor wiel lekke band' },
   { id: 'delen', label: 'Recepten delen', icon: 'download', sub: 'Eigen recepten bewaren of een bestand ophalen', C: ShareScreen, keywords: 'exporteren importeren recept bestand vriend uitwisselen' },
-  { id: 'bijdragen', label: 'Deel wat werkt', icon: 'download', sub: 'Testrapport maken, recept insturen, recepten van anderen', C: ContributeScreen, keywords: 'delen rapport github issue bijdragen community gemeenschap testrapport recept insturen pull request' },
+  { id: 'bijdragen', label: 'Deel wat werkt', icon: 'download', sub: 'Help mee, stuur iets in, haal recepten van anderen', C: ContributeScreen, keywords: 'delen rapport github issue bijdragen community gemeenschap testrapport recept insturen pull request help mee slot sleutel bouwsteen module idee wissen' },
   { id: 'eigen', label: 'Eigen methode en sleutel', icon: 'shield', sub: 'Jouw eigen plug-in en sleutelbestand beheren', C: OwnerScreen, keywords: 'plug-in methode sleutelbestand sha256 flash 0x27 beveiligde toegang eigen checksum rijkritisch' },
 ];
 const routeById = (id) => ROUTES.find((r) => r.id === id);

@@ -3,8 +3,7 @@
  "group": "tesla_more",
  "label": "Tesla (instellingen op het scherm)",
  "research": "alleen zoekresultaten; geen pagina geopend",
- "tool_nl": "Eigen scherm van de auto",
- "hardware_nl": "Geen.",
+ "hardware_nl": "",
  "items": [
   {
    "id": "tesla_sentry_mode",

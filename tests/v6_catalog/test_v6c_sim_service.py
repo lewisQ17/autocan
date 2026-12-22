@@ -223,6 +223,18 @@ async def test_sas_fails_when_the_wheels_are_not_straight(rig):
     assert rig.car.service.value("EPS", 0xB501) == b"\x01"
 
 
+@pytest.mark.parametrize("rid, did, env", [(0x0F52, 0xB303, "slope_deg"), (0x0F53, 0xB304, "brake_pct")])
+async def test_brake_module_calibrations_refuse_a_wrong_situation(rig, rid, did, env):
+    """Acceleration sensors need a level car, the brake pressure sensor a released pedal."""
+    await rig.send("ABS", "1003")
+    for value, result, learned in ((10.0, 0x02, b"\x00"), (0.0, 0x00, b"\x01")):
+        rig.car.service.set_env(**{env: value})
+        assert (await rig.send("ABS", f"3101{rid:04X}"))[0] == 0x71
+        await asyncio.sleep(0.2)
+        assert await rig.send("ABS", f"3103{rid:04X}") == bytes([0x71, 0x03, rid >> 8, rid & 0xFF, result])
+        assert rig.car.service.value("ABS", did) == learned
+
+
 async def test_abs_bleed_takes_a_wheel_number(rig):
     await rig.send("ABS", "1003")
     assert await rig.nrc("ABS", "31010F51") == 0x13

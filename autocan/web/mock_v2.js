@@ -2,7 +2,7 @@
 // labelled: State.demo is true and trip/script names say "demo". Installed by the demo backend; nothing here runs in the real app.
 export function installV2({ S, now, r1, car, emit, pushState, runJob, wait, HttpErr, need, Q }) {
   // coding plan/apply: the v6 service recipes that follow (session/coding.py after_recipes), in order
-  const AFTER_RECIPES = ['giorgio_camera_kalibratie_statisch', 'giorgio_radar_uitlijnen'];
+  const AFTER_RECIPES = ['giorgio_eps_stuurhoek_kalibreren', 'giorgio_abs_versnellingssensoren_kalibreren', 'giorgio_abs_druksensor_kalibreren', 'giorgio_camera_kalibratie_statisch', 'giorgio_radar_uitlijnen'];
   const startedAt = now();
   S.demo = true;
   Object.assign(S.settings, { sgw: 'auto', auto_trip: true, ai_provider: Q.get('ai') === '0' ? 'uit' : 'claude', ai_model: 'demo-model', ai_base_url: '', ai_share_vin: false });
@@ -306,7 +306,7 @@ export function installV2({ S, now, r1, car, emit, pushState, runJob, wait, Http
       });
       const plan_id = `plan-${Math.floor(now())}`;
       PLANS.set(plan_id, body);
-      return { plan_id, diff, warnings: ['Demo: controleer de hardware van deze auto eerst.', 'Demo: bij een fout zet je de backup terug bij Functies.'], after_steps: ['Doe daarna de stappen hieronder bij Servicefuncties: proxi-uitlijning, camera en radar.'], after_recipes: AFTER_RECIPES };
+      return { plan_id, diff, warnings: ['Demo: controleer de hardware van deze auto eerst.', 'Demo: bij een fout zet je de backup terug bij Functies.'], after_steps: ['Stem daarna de andere modules af: Functies › Andere modules afstemmen.', 'Lees de foutcodes van de remmodule. Vraagt ze om kalibreren, gebruik dan de recepten hieronder.'], after_recipes: AFTER_RECIPES };
     }
     // Schrijfrecht-proef (session/coding.py probe_write): same bytes back, nothing changes. ?probe=beveiliging|geen_antwoord|sessie|geweigerd demos the other answers.
     if (method === 'POST' && p === '/coding/probe') {
@@ -331,7 +331,7 @@ export function installV2({ S, now, r1, car, emit, pushState, runJob, wait, Http
       if (!PLANS.has(body.plan_id)) throw new HttpErr(404, 'bad_request', 'Dit plan bestaat niet (meer).');
       await wait(500);
       BACKUPS.unshift({ id: `b-${Math.floor(now())}`, ecu: bcm, did: 0xf1a5, created: now(), hex: readBlock(), reason: 'voor schrijven', vin: null });
-      return { ok: true, stage: 'klaar', verified: true, written: true, nrc: null, explain: 'Demo: geschreven en teruggelezen.', backup: 'demo', after_steps: ['Doe daarna de stappen hieronder bij Servicefuncties: proxi-uitlijning, camera en radar.'], after_recipes: AFTER_RECIPES };
+      return { ok: true, stage: 'klaar', verified: true, written: true, nrc: null, explain: 'Demo: geschreven en teruggelezen.', backup: 'demo', after_steps: ['Stem daarna de andere modules af: Functies › Andere modules afstemmen.', 'Lees de foutcodes van de remmodule. Vraagt ze om kalibreren, gebruik dan de recepten hieronder.'], after_recipes: AFTER_RECIPES };
     }
 
     // ---- AI

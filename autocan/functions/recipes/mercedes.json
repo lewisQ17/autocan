@@ -3,8 +3,7 @@
  "group": "mercedes",
  "label": "Mercedes (E-Klasse W213)",
  "research": "mbito.app W213-gids zelf geopend op 2026-11-09; mbworld/mbclub alleen titel of zoekresultaat",
- "tool_nl": "MBito",
- "hardware_nl": "MBito-adapter en app.",
+ "hardware_nl": "",
  "items": [
   {
    "id": "mb_rear_lights_drl",
@@ -21,19 +20,19 @@
    ],
    "reported_for": "E-Klasse W213 voor de facelift, 2016 tot 2020 (volgens de pagina van de toolmaker)",
    "confidence": "een_bron",
-   "confidence_nl": "Eén pagina, en die komt van de maker van de tool (MBito): een verkoopgids, geen onafhankelijke test. Per functie noemt de pagina voorwaarden. Niet bevestigd door Mercedes of een tweede bron.",
+   "confidence_nl": "Eén pagina, en die komt van de maker van een ander programma: een verkoopgids, geen onafhankelijke test. Per functie noemt de pagina voorwaarden. Niet bevestigd door Mercedes of een tweede bron.",
    "sources": [
     "https://mbito.app/blogs/news/w213-e-class-pre-facelift-coding-the-complete-guide-to-mercedes-hidden-features-2016-2020"
    ],
    "hardware_needed": "Standaard dagrijlicht.",
-   "tool": "MBito (app en adapter)",
+   "tool": "AutoCAN kan dit nog niet",
    "risk": "middel",
    "safety_relevant": true,
    "apply_mode": "tool",
    "requires_alignment": null,
    "steps_nl": [
-    "Zoek in de MBito-app de functie 'Rear Lights on with DRL' voor jouw auto; de app toont of ze past.",
-    "Noteer de oorspronkelijke instelling, zodat je terug kunt als het niet bevalt."
+    "AutoCAN kan dit nog niet. Bekende naam van de functie: 'Rear Lights on with DRL'.",
+    "Bewaar eerst de oude waarde en verander één ding tegelijk. Zo kan het leren: laat een garage het één keer doen terwijl AutoCAN meeluistert (Meekijken en leren). Of vergelijk twee uitlezingen: een van vóór en een van na de wijziging."
    ],
    "check_nl": "Start de auto bij daglicht en kijk naar de achterlichten.",
    "safety_note_nl": "Dit raakt verlichting die de wet voorschrijft. Controleer wat in jouw land mag."
@@ -53,19 +52,19 @@
    ],
    "reported_for": "E-Klasse W213 voor de facelift, 2016 tot 2020 (volgens de pagina van de toolmaker)",
    "confidence": "een_bron",
-   "confidence_nl": "Eén pagina, en die komt van de maker van de tool (MBito): een verkoopgids, geen onafhankelijke test. Per functie noemt de pagina voorwaarden. Niet bevestigd door Mercedes of een tweede bron.",
+   "confidence_nl": "Eén pagina, en die komt van de maker van een ander programma: een verkoopgids, geen onafhankelijke test. Per functie noemt de pagina voorwaarden. Niet bevestigd door Mercedes of een tweede bron.",
    "sources": [
     "https://mbito.app/blogs/news/w213-e-class-pre-facelift-coding-the-complete-guide-to-mercedes-hidden-features-2016-2020"
    ],
    "hardware_needed": "Een elektronische stuurkolommodule.",
-   "tool": "MBito (app en adapter)",
+   "tool": "AutoCAN kan dit nog niet",
    "risk": "laag",
    "safety_relevant": true,
    "apply_mode": "tool",
    "requires_alignment": null,
    "steps_nl": [
-    "Zoek in de MBito-app de functie 'One-Touch Blinker' voor jouw auto; de app toont of ze past.",
-    "Noteer de oorspronkelijke instelling, zodat je terug kunt als het niet bevalt."
+    "AutoCAN kan dit nog niet. Bekende naam van de functie: 'One-Touch Blinker'.",
+    "Bewaar eerst de oude waarde en verander één ding tegelijk. Zo kan het leren: laat een garage het één keer doen terwijl AutoCAN meeluistert (Meekijken en leren). Of vergelijk twee uitlezingen: een van vóór en een van na de wijziging."
    ],
    "check_nl": "Tik de hendel kort aan en tel de knippers.",
    "safety_note_nl": "Dit raakt verlichting die de wet voorschrijft. Kies een aantal dat mag."
@@ -85,19 +84,19 @@
    ],
    "reported_for": "E-Klasse W213 voor de facelift, 2016 tot 2020 (volgens de pagina van de toolmaker)",
    "confidence": "een_bron",
-   "confidence_nl": "Eén pagina, en die komt van de maker van de tool (MBito): een verkoopgids, geen onafhankelijke test. Per functie noemt de pagina voorwaarden. Niet bevestigd door Mercedes of een tweede bron.",
+   "confidence_nl": "Eén pagina, en die komt van de maker van een ander programma: een verkoopgids, geen onafhankelijke test. Per functie noemt de pagina voorwaarden. Niet bevestigd door Mercedes of een tweede bron.",
    "sources": [
     "https://mbito.app/blogs/news/w213-e-class-pre-facelift-coding-the-complete-guide-to-mercedes-hidden-features-2016-2020"
    ],
    "hardware_needed": "Een auto met start-stop.",
-   "tool": "MBito (app en adapter)",
+   "tool": "AutoCAN kan dit nog niet",
    "risk": "laag",
    "safety_relevant": false,
    "apply_mode": "tool",
    "requires_alignment": null,
    "steps_nl": [
-    "Zoek in de MBito-app de functie 'Start/Stop Memory' voor jouw auto; de app toont of ze past.",
-    "Noteer de oorspronkelijke instelling, zodat je terug kunt als het niet bevalt."
+    "AutoCAN kan dit nog niet. Bekende naam van de functie: 'Start/Stop Memory'.",
+    "Bewaar eerst de oude waarde en verander één ding tegelijk. Zo kan het leren: laat een garage het één keer doen terwijl AutoCAN meeluistert (Meekijken en leren). Of vergelijk twee uitlezingen: een van vóór en een van na de wijziging."
    ],
    "check_nl": "Zet start-stop uit, zet de auto af en start opnieuw."
   },
@@ -116,19 +115,19 @@
    ],
    "reported_for": "E-Klasse W213 voor de facelift, 2016 tot 2020 (volgens de pagina van de toolmaker)",
    "confidence": "een_bron",
-   "confidence_nl": "Eén pagina, en die komt van de maker van de tool (MBito): een verkoopgids, geen onafhankelijke test. Per functie noemt de pagina voorwaarden. Niet bevestigd door Mercedes of een tweede bron.",
+   "confidence_nl": "Eén pagina, en die komt van de maker van een ander programma: een verkoopgids, geen onafhankelijke test. Per functie noemt de pagina voorwaarden. Niet bevestigd door Mercedes of een tweede bron.",
    "sources": [
     "https://mbito.app/blogs/news/w213-e-class-pre-facelift-coding-the-complete-guide-to-mercedes-hidden-features-2016-2020"
    ],
    "hardware_needed": "De hardware van het alarm, centrale vergrendeling en Keyless Go.",
-   "tool": "MBito (app en adapter)",
+   "tool": "AutoCAN kan dit nog niet",
    "risk": "middel",
    "safety_relevant": false,
    "apply_mode": "tool",
    "requires_alignment": null,
    "steps_nl": [
-    "Zoek in de MBito-app de functie 'Anti-Theft System Activation' voor jouw auto; de app toont of ze past.",
-    "Noteer de oorspronkelijke instelling, zodat je terug kunt als het niet bevalt."
+    "AutoCAN kan dit nog niet. Bekende naam van de functie: 'Anti-Theft System Activation'.",
+    "Bewaar eerst de oude waarde en verander één ding tegelijk. Zo kan het leren: laat een garage het één keer doen terwijl AutoCAN meeluistert (Meekijken en leren). Of vergelijk twee uitlezingen: een van vóór en een van na de wijziging."
    ],
    "check_nl": "Vergrendel de auto en kijk of het lampje op het dashboard knippert.",
    "warnings_nl": [
@@ -150,19 +149,19 @@
    ],
    "reported_for": "E-Klasse W213 voor de facelift, 2016 tot 2020 (volgens de pagina van de toolmaker)",
    "confidence": "een_bron",
-   "confidence_nl": "Eén pagina, en die komt van de maker van de tool (MBito): een verkoopgids, geen onafhankelijke test. Per functie noemt de pagina voorwaarden. Niet bevestigd door Mercedes of een tweede bron.",
+   "confidence_nl": "Eén pagina, en die komt van de maker van een ander programma: een verkoopgids, geen onafhankelijke test. Per functie noemt de pagina voorwaarden. Niet bevestigd door Mercedes of een tweede bron.",
    "sources": [
     "https://mbito.app/blogs/news/w213-e-class-pre-facelift-coding-the-complete-guide-to-mercedes-hidden-features-2016-2020"
    ],
    "hardware_needed": "Automatische klimaatregeling.",
-   "tool": "MBito (app en adapter)",
+   "tool": "AutoCAN kan dit nog niet",
    "risk": "laag",
    "safety_relevant": false,
    "apply_mode": "tool",
    "requires_alignment": null,
    "steps_nl": [
-    "Zoek in de MBito-app de functie 'Air Recirculation Timer Override' voor jouw auto; de app toont of ze past.",
-    "Noteer de oorspronkelijke instelling, zodat je terug kunt als het niet bevalt."
+    "AutoCAN kan dit nog niet. Bekende naam van de functie: 'Air Recirculation Timer Override'.",
+    "Bewaar eerst de oude waarde en verander één ding tegelijk. Zo kan het leren: laat een garage het één keer doen terwijl AutoCAN meeluistert (Meekijken en leren). Of vergelijk twee uitlezingen: een van vóór en een van na de wijziging."
    ],
    "check_nl": "Zet recirculatie aan en wacht: schakelt ze na enige tijd terug?"
   },
@@ -181,19 +180,19 @@
    ],
    "reported_for": "E-Klasse W213 voor de facelift, 2016 tot 2020 (volgens de pagina van de toolmaker)",
    "confidence": "een_bron",
-   "confidence_nl": "Eén pagina, en die komt van de maker van de tool (MBito): een verkoopgids, geen onafhankelijke test. Per functie noemt de pagina voorwaarden. Niet bevestigd door Mercedes of een tweede bron.",
+   "confidence_nl": "Eén pagina, en die komt van de maker van een ander programma: een verkoopgids, geen onafhankelijke test. Per functie noemt de pagina voorwaarden. Niet bevestigd door Mercedes of een tweede bron.",
    "sources": [
     "https://mbito.app/blogs/news/w213-e-class-pre-facelift-coding-the-complete-guide-to-mercedes-hidden-features-2016-2020"
    ],
    "hardware_needed": "Ingebouwde sfeerverlichting met passende bedrading en het COMAND-systeem. De hardware moet eerst aanwezig zijn.",
-   "tool": "MBito (app en adapter)",
+   "tool": "AutoCAN kan dit nog niet",
    "risk": "hoog",
    "safety_relevant": false,
    "apply_mode": "tool",
    "requires_alignment": null,
    "steps_nl": [
-    "Zoek in de MBito-app de functie 'Ambient Interior Lighting Retrofit Activation' voor jouw auto; de app toont of ze past.",
-    "Noteer de oorspronkelijke instelling, zodat je terug kunt als het niet bevalt."
+    "AutoCAN kan dit nog niet. Bekende naam van de functie: 'Ambient Interior Lighting Retrofit Activation'.",
+    "Bewaar eerst de oude waarde en verander één ding tegelijk. Zo kan het leren: laat een garage het één keer doen terwijl AutoCAN meeluistert (Meekijken en leren). Of vergelijk twee uitlezingen: een van vóór en een van na de wijziging."
    ],
    "check_nl": "Het menu voor sfeerverlichting verschijnt in het scherm."
   },
@@ -212,19 +211,19 @@
    ],
    "reported_for": "E-Klasse W213 voor de facelift, 2016 tot 2020 (volgens de pagina van de toolmaker)",
    "confidence": "een_bron",
-   "confidence_nl": "Eén pagina, en die komt van de maker van de tool (MBito): een verkoopgids, geen onafhankelijke test. Per functie noemt de pagina voorwaarden. Niet bevestigd door Mercedes of een tweede bron.",
+   "confidence_nl": "Eén pagina, en die komt van de maker van een ander programma: een verkoopgids, geen onafhankelijke test. Per functie noemt de pagina voorwaarden. Niet bevestigd door Mercedes of een tweede bron.",
    "sources": [
     "https://mbito.app/blogs/news/w213-e-class-pre-facelift-coding-the-complete-guide-to-mercedes-hidden-features-2016-2020"
    ],
    "hardware_needed": "Digitaal paneel en COMAND.",
-   "tool": "MBito (app en adapter)",
+   "tool": "AutoCAN kan dit nog niet",
    "risk": "laag",
    "safety_relevant": false,
    "apply_mode": "tool",
    "requires_alignment": null,
    "steps_nl": [
-    "Zoek in de MBito-app de functie 'Temperature / Fuel consumption / Tire pressure units' voor jouw auto; de app toont of ze past.",
-    "Noteer de oorspronkelijke instelling, zodat je terug kunt als het niet bevalt."
+    "AutoCAN kan dit nog niet. Bekende naam van de functie: 'Temperature / Fuel consumption / Tire pressure units'.",
+    "Bewaar eerst de oude waarde en verander één ding tegelijk. Zo kan het leren: laat een garage het één keer doen terwijl AutoCAN meeluistert (Meekijken en leren). Of vergelijk twee uitlezingen: een van vóór en een van na de wijziging."
    ],
    "check_nl": "De waarden in het paneel en op het scherm tonen de nieuwe eenheid."
   },
@@ -243,19 +242,19 @@
    ],
    "reported_for": "E-Klasse W213 voor de facelift, 2016 tot 2020 (volgens de pagina van de toolmaker)",
    "confidence": "een_bron",
-   "confidence_nl": "Eén pagina, en die komt van de maker van de tool (MBito): een verkoopgids, geen onafhankelijke test. Per functie noemt de pagina voorwaarden. Niet bevestigd door Mercedes of een tweede bron.",
+   "confidence_nl": "Eén pagina, en die komt van de maker van een ander programma: een verkoopgids, geen onafhankelijke test. Per functie noemt de pagina voorwaarden. Niet bevestigd door Mercedes of een tweede bron.",
    "sources": [
     "https://mbito.app/blogs/news/w213-e-class-pre-facelift-coding-the-complete-guide-to-mercedes-hidden-features-2016-2020"
    ],
    "hardware_needed": "Toegang tot de airbagmodule (SRS).",
-   "tool": "MBito (app en adapter)",
+   "tool": "AutoCAN kan dit nog niet",
    "risk": "hoog",
    "safety_relevant": true,
    "apply_mode": "tool",
    "requires_alignment": null,
    "steps_nl": [
-    "Zoek in de MBito-app de functie 'Seatbelt Warning System Control' voor jouw auto; de app toont of ze past.",
-    "Noteer de oorspronkelijke instelling, zodat je terug kunt als het niet bevalt."
+    "AutoCAN kan dit nog niet. Bekende naam van de functie: 'Seatbelt Warning System Control'.",
+    "Bewaar eerst de oude waarde en verander één ding tegelijk. Zo kan het leren: laat een garage het één keer doen terwijl AutoCAN meeluistert (Meekijken en leren). Of vergelijk twee uitlezingen: een van vóór en een van na de wijziging."
    ],
    "safety_note_nl": "Dit raakt de gordelwaarschuwing. De pagina zelf raadt af alle herinneringen uit te zetten. Dit komt nooit voor een programma van buitenaf in aanmerking."
   },
@@ -274,19 +273,19 @@
    ],
    "reported_for": "E-Klasse W213 voor de facelift, 2016 tot 2020 (volgens de pagina van de toolmaker)",
    "confidence": "een_bron",
-   "confidence_nl": "Eén pagina, en die komt van de maker van de tool (MBito): een verkoopgids, geen onafhankelijke test. Per functie noemt de pagina voorwaarden. Niet bevestigd door Mercedes of een tweede bron.",
+   "confidence_nl": "Eén pagina, en die komt van de maker van een ander programma: een verkoopgids, geen onafhankelijke test. Per functie noemt de pagina voorwaarden. Niet bevestigd door Mercedes of een tweede bron.",
    "sources": [
     "https://mbito.app/blogs/news/w213-e-class-pre-facelift-coding-the-complete-guide-to-mercedes-hidden-features-2016-2020"
    ],
    "hardware_needed": "Een geschikt COMAND-systeem met de nieuwste software en een USB-aansluiting.",
-   "tool": "MBito (app en adapter)",
+   "tool": "AutoCAN kan dit nog niet",
    "risk": "middel",
    "safety_relevant": false,
    "apply_mode": "tool",
    "requires_alignment": null,
    "steps_nl": [
-    "Zoek in de MBito-app de functie 'CarPlay/Android Auto Activation' voor jouw auto; de app toont of ze past.",
-    "Noteer de oorspronkelijke instelling, zodat je terug kunt als het niet bevalt."
+    "AutoCAN kan dit nog niet. Bekende naam van de functie: 'CarPlay/Android Auto Activation'.",
+    "Bewaar eerst de oude waarde en verander één ding tegelijk. Zo kan het leren: laat een garage het één keer doen terwijl AutoCAN meeluistert (Meekijken en leren). Of vergelijk twee uitlezingen: een van vóór en een van na de wijziging."
    ],
    "check_nl": "Sluit een telefoon aan: verschijnt het CarPlay- of Android Auto-pictogram?"
   },
@@ -305,19 +304,19 @@
    ],
    "reported_for": "E-Klasse W213 voor de facelift, 2016 tot 2020 (volgens de pagina van de toolmaker)",
    "confidence": "een_bron",
-   "confidence_nl": "Eén pagina, en die komt van de maker van de tool (MBito): een verkoopgids, geen onafhankelijke test. Per functie noemt de pagina voorwaarden. Niet bevestigd door Mercedes of een tweede bron.",
+   "confidence_nl": "Eén pagina, en die komt van de maker van een ander programma: een verkoopgids, geen onafhankelijke test. Per functie noemt de pagina voorwaarden. Niet bevestigd door Mercedes of een tweede bron.",
    "sources": [
     "https://mbito.app/blogs/news/w213-e-class-pre-facelift-coding-the-complete-guide-to-mercedes-hidden-features-2016-2020"
    ],
    "hardware_needed": "COMAND met recente software; een herstart van het systeem is nodig.",
-   "tool": "MBito (app en adapter)",
+   "tool": "AutoCAN kan dit nog niet",
    "risk": "laag",
    "safety_relevant": false,
    "apply_mode": "tool",
    "requires_alignment": null,
    "steps_nl": [
-    "Zoek in de MBito-app de functie 'COMAND Startup Logo / AMG Vehicle Graphics' voor jouw auto; de app toont of ze past.",
-    "Noteer de oorspronkelijke instelling, zodat je terug kunt als het niet bevalt."
+    "AutoCAN kan dit nog niet. Bekende naam van de functie: 'COMAND Startup Logo / AMG Vehicle Graphics'.",
+    "Bewaar eerst de oude waarde en verander één ding tegelijk. Zo kan het leren: laat een garage het één keer doen terwijl AutoCAN meeluistert (Meekijken en leren). Of vergelijk twee uitlezingen: een van vóór en een van na de wijziging."
    ],
    "check_nl": "Start de auto en kijk naar het scherm."
   },
@@ -336,19 +335,19 @@
    ],
    "reported_for": "E-Klasse W213 voor de facelift, 2016 tot 2020 (volgens de pagina van de toolmaker)",
    "confidence": "een_bron",
-   "confidence_nl": "Eén pagina, en die komt van de maker van de tool (MBito): een verkoopgids, geen onafhankelijke test. Per functie noemt de pagina voorwaarden. Niet bevestigd door Mercedes of een tweede bron.",
+   "confidence_nl": "Eén pagina, en die komt van de maker van een ander programma: een verkoopgids, geen onafhankelijke test. Per functie noemt de pagina voorwaarden. Niet bevestigd door Mercedes of een tweede bron.",
    "sources": [
     "https://mbito.app/blogs/news/w213-e-class-pre-facelift-coding-the-complete-guide-to-mercedes-hidden-features-2016-2020"
    ],
    "hardware_needed": "Automatisch licht, comfortabele toegang en lichtsensor.",
-   "tool": "MBito (app en adapter)",
+   "tool": "AutoCAN kan dit nog niet",
    "risk": "middel",
    "safety_relevant": true,
    "apply_mode": "tool",
    "requires_alignment": null,
    "steps_nl": [
-    "Zoek in de MBito-app de functie 'Welcome Light Beam Activation' voor jouw auto; de app toont of ze past.",
-    "Noteer de oorspronkelijke instelling, zodat je terug kunt als het niet bevalt."
+    "AutoCAN kan dit nog niet. Bekende naam van de functie: 'Welcome Light Beam Activation'.",
+    "Bewaar eerst de oude waarde en verander één ding tegelijk. Zo kan het leren: laat een garage het één keer doen terwijl AutoCAN meeluistert (Meekijken en leren). Of vergelijk twee uitlezingen: een van vóór en een van na de wijziging."
    ],
    "check_nl": "Ontgrendel de auto in het donker.",
    "safety_note_nl": "Dit raakt de koplampen. Controleer wat in jouw land mag."
@@ -368,19 +367,19 @@
    ],
    "reported_for": "E-Klasse W213 voor de facelift, 2016 tot 2020 (volgens de pagina van de toolmaker)",
    "confidence": "een_bron",
-   "confidence_nl": "Eén pagina, en die komt van de maker van de tool (MBito): een verkoopgids, geen onafhankelijke test. Per functie noemt de pagina voorwaarden. Niet bevestigd door Mercedes of een tweede bron.",
+   "confidence_nl": "Eén pagina, en die komt van de maker van een ander programma: een verkoopgids, geen onafhankelijke test. Per functie noemt de pagina voorwaarden. Niet bevestigd door Mercedes of een tweede bron.",
    "sources": [
     "https://mbito.app/blogs/news/w213-e-class-pre-facelift-coding-the-complete-guide-to-mercedes-hidden-features-2016-2020"
    ],
    "hardware_needed": "Een paneel dat het AMG-menu ondersteunt.",
-   "tool": "MBito (app en adapter)",
+   "tool": "AutoCAN kan dit nog niet",
    "risk": "middel",
    "safety_relevant": false,
    "apply_mode": "tool",
    "requires_alignment": null,
    "steps_nl": [
-    "Zoek in de MBito-app de functie 'AMG Instrument Cluster Menu' voor jouw auto; de app toont of ze past.",
-    "Noteer de oorspronkelijke instelling, zodat je terug kunt als het niet bevalt."
+    "AutoCAN kan dit nog niet. Bekende naam van de functie: 'AMG Instrument Cluster Menu'.",
+    "Bewaar eerst de oude waarde en verander één ding tegelijk. Zo kan het leren: laat een garage het één keer doen terwijl AutoCAN meeluistert (Meekijken en leren). Of vergelijk twee uitlezingen: een van vóór en een van na de wijziging."
    ],
    "check_nl": "Blader door het menu van het paneel.",
    "warnings_nl": [
@@ -401,19 +400,19 @@
    ],
    "reported_for": "W211 facelift (forumdraad) en een verkoper van een W205-spiegel (alleen de titel van de forumdraad gezien)",
    "confidence": "onbevestigd",
-   "confidence_nl": "Een forumdraad over de W211 beschrijft de route in Vediamo; voor de W205 is alleen de titel van een forumdraad over na te bouwen uitrusting gezien. Niet bevestigd voor jouw model.",
+   "confidence_nl": "Een forumdraad over de W211 beschrijft een weg met een dealerprogramma; voor de W205 is alleen de titel van een forumdraad over na te bouwen uitrusting gezien. Niet bevestigd voor jouw model.",
    "sources": [
     "https://forums.mbclub.co.uk/threads/w211-facelift-retrofit-power-folding-mirrors-coding.300948",
     "https://mbworld.org/forums/c-class-w205/819001-new-w205-what-can-retrofitted.html"
    ],
-   "hardware_needed": "Elektrisch inklapbare spiegels (nabouw) en Vediamo/STAR-niveau gereedschap.",
-   "tool": "Vediamo of een vergelijkbare tool",
+   "hardware_needed": "Om het te leren: een meekijkkabel of je eigen CAN-bordje.",
+   "tool": "AutoCAN kan dit nog niet",
    "risk": "hoog",
    "safety_relevant": false,
    "apply_mode": "none",
    "requires_alignment": null,
    "steps_nl": [
-    "Geen betrouwbare stappen voor jouw model. De draad over de W211 noemt in Vediamo het onderdeel voor uitrusting van de auto en de keuze 'FITTED' voor de spiegels. Gebruik dat niet blind voor een andere auto."
+    "Geen betrouwbare stappen voor jouw model. De forumdraad over de W211 noemt een keuze 'FITTED' bij de uitrusting van de auto. Gebruik dat niet blind voor een andere auto."
    ]
   }
  ]

@@ -46,7 +46,7 @@ MAX_IMAGE = 16 * 1024 * 1024      # docs/V4.md: image size cap
 # v7 (docs/V7.md §4): what the dry run and preflight say when a computer asks for something only the owner's plug-in can give.
 NEEDS_OWN_PLUGIN_NL = ("Deze computer vraagt een sleutel / een handtekening: dat kan AutoCAN niet zonder jouw eigen plug-in. "
                        "AutoCAN bevat geen sleutel-algoritmes en omzeilt geen handtekening. Je kunt ook het extern-toestel-pad "
-                       "gebruiken: exporteer het beeld voor je eigen tool.")
+                       "gebruiken: exporteer het beeld voor een extern toestel.")
 NEEDS_KEY_NL = ("Deze computer vraagt een sleutel (SecurityAccess) en jouw eigen plug-in levert er geen (security_key ontbreekt): "
                 "dat kan AutoCAN niet zonder jouw eigen plug-in.")
 NEEDS_SIGNATURE_NL = ("Deze computer vraagt een handtekening op het beeld en jouw eigen plug-in levert er geen (sign ontbreekt): "
@@ -610,7 +610,7 @@ class FlashJob:
         except AdapterError as e:
             raise FlashError(_t("Lezen van de back-up mislukte: {e}", e=e)) from e
         if not data:
-            raise FlashError(_t("Deze methode kan de computer niet lezen; maak een back-up met je eigen tool en importeer die."))
+            raise FlashError(_t("AutoCAN kan deze computer met deze methode nog niet lezen. Heb je al een back-up als bestand, importeer die dan."))
         size = getattr(self.plugin, "image_size", None)
         if size is not None and len(data) != size:
             raise FlashError(_t("De gelezen back-up is onvolledig."))

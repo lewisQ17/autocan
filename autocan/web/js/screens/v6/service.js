@@ -7,7 +7,7 @@ import { groupRecipes, moduleForRecipe, recipeBadge, CATEGORY_NL, KIND_NL, RISK_
 import { useGet, Sec, PageHead, Badge, ErrorLine, enc, go } from './common.js';
 import { Wizard } from './wizard.js';
 
-const explain = () => t('Dit zijn de klusjes die een werkplaatstablet kan: onderhoud terugzetten, remmen in servicemodus, kalibreren, onderdelen testen. Elk recept zegt hoe zeker het is: "Klaar" (getest op de simulator), "Onbevestigd" (de nummers zijn niet bewezen voor jouw auto), "Leren nodig" (neem het eerst één keer op met AlfaOBD, MultiECUScan of wiTECH) of "Eigen recept" (door jou geleerd).');
+const explain = () => t('Dit zijn de klusjes die een werkplaatstablet kan: onderhoud terugzetten, remmen in servicemodus, kalibreren, onderdelen testen. Elk recept zegt hoe zeker het is: "Klaar" (getest op de simulator), "Onbevestigd" (de nummers zijn niet bewezen voor jouw auto), "Leren nodig" (AutoCAN kan dit nog niet: laat een garage het één keer doen terwijl AutoCAN meeluistert) of "Eigen recept" (door jou geleerd).');
 const statusFilters = () => [['', t('Alle')], ['klaar', tc('recept', 'Klaar')], ['onbevestigd', t('Onbevestigd')], ['leren_nodig', t('Leren nodig')], ['eigen', t('Eigen')]];
 
 export function ServiceScreen() {

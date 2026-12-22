@@ -3,7 +3,6 @@
   "group": "bmw_screens",
   "label": "BMW: infotainment NBT en EVO",
   "research": "docs/research/tune-screens.md (2026-12-16)",
-  "tool_nl": "BimmerCode",
   "hardware_nl": "",
   "items": [
     {
@@ -14,7 +13,7 @@
       "check_nl": "",
       "id": "bmw_hu_carplay_fullscreen",
       "name_nl": "CarPlay over het hele scherm (alleen benoemd)",
-      "what_nl": "Een forumdraad noemt een optie 'carplay_fullscreen' in de coderingsparameters van BMW. Het programma BimmerCode gebruikt eigen optienamen. De juiste waarde en de voorwaarden staan niet in onze bron.",
+      "what_nl": "Een forumdraad noemt een optie 'carplay_fullscreen' in de coderingsparameters van BMW. De juiste waarde en de voorwaarden staan niet in onze bron.",
       "category": "info",
       "makes": [
         "bmw"
@@ -31,15 +30,15 @@
         "https://f15.bimmerpost.com/forums/showthread.php?p=30895940"
       ],
       "hardware_needed": "Onbekend.",
-      "tool": "E-Sys of BimmerCode",
+      "tool": "AutoCAN kan dit nog niet",
       "risk": "hoog",
       "safety_relevant": false,
       "apply_mode": "tool",
       "steps_nl": [
-        "Zoek in BimmerCode naar de optie voor schermvullend CarPlay. Bij het programma E-Sys noemt het forum een parameter met de naam carplay_fullscreen (niet gecontroleerd).",
+        "AutoCAN kan dit nog niet. Het gaat om de instelling voor schermvullend CarPlay (forum noemt de parameter carplay_fullscreen, niet gecontroleerd).",
         "Lees eerst de huidige coderingsdata uit en bewaar die. AutoCAN geeft geen waarden en schrijft niets."
       ],
-      "why_not_autocan_nl": "E-Sys en BimmerCode zijn eigen programma's voor BMW; AutoCAN schrijft de BMW-codering niet."
+      "why_not_autocan_nl": "AutoCAN kan dit nog niet: het schrijft de BMW-codering niet."
     },
     {
       "requires_alignment": null,
@@ -68,7 +67,7 @@
         "https://static.nhtsa.gov/odi/tsbs/2018/MC-10142941-9999.pdf"
       ],
       "hardware_needed": "Onbekend.",
-      "tool": "E-Sys of BimmerCode",
+      "tool": "AutoCAN kan dit nog niet",
       "risk": "hoog",
       "safety_relevant": false,
       "apply_mode": "none",
@@ -100,7 +99,7 @@
         "https://ohptools.com/blogs/news/how-to-code-the-video-in-motion-on-your-bmw-with-e-sys"
       ],
       "hardware_needed": "Onbekend.",
-      "tool": "E-Sys",
+      "tool": "AutoCAN kan dit nog niet",
       "risk": "hoog",
       "safety_relevant": true,
       "apply_mode": "tool",

@@ -1,6 +1,6 @@
 """Learn what a proxi/infotainment byte does from the owner's own car.
 
-The owner reads the proxi twice (Multiecuscan / AlfaOBD), changing ONE setting in between. This module compares the two
+The owner reads the proxi twice, changing ONE setting in between. This module compares the two
 dumps byte for byte and bit for bit, lets the owner name the change and keeps it as a local "learned recipe". Nothing here
 talks to the car and nothing here writes: a learned recipe only describes bytes. Writing stays the existing human-only coding
 flow. Nothing is invented: a byte number is only shown for a numbering that the dump itself supports (proxi.resolve_index_base),
@@ -90,7 +90,7 @@ def diff_dumps(before: Any, after: Any, index_base: Any = None) -> dict:
     b, warn_b = _as_bytes(after, "Uitlezing van na de wijziging")
     if len(a) != len(b):
         raise BadRequest(f"De uitlezingen zijn niet even lang ({len(a)} en {len(b)} bytes). Dan is het niet hetzelfde blok: "
-                         "lees beide opnieuw uit in dezelfde tool.")
+                         "lees beide opnieuw uit op dezelfde manier.")
     warnings = warn_a + warn_b
     base_a = px.resolve_index_base(a, index_base)
     base_b = px.resolve_index_base(b, index_base)

@@ -3,7 +3,6 @@
   "group": "vag_screens",
   "label": "VW-groep: infotainment MIB2 en MIB3",
   "research": "docs/research/tune-screens.md (2026-12-16)",
-  "tool_nl": "VCDS of OBDeleven",
   "hardware_nl": "",
   "items": [
     {
@@ -12,7 +11,7 @@
       "check_nl": "",
       "id": "vag_hu_mib3_video_in_motion",
       "name_nl": "Beeld tijdens het rijden op het MIB3-scherm (alleen benoemd)",
-      "what_nl": "Volgens een forum is voor beeld tijdens het rijden op een MIB3-scherm een parameterset nodig die met VCP of OBDeleven wordt aangepast. Welke waarden dat zijn staat niet in onze bron.",
+      "what_nl": "Volgens een forum is voor beeld tijdens het rijden op een MIB3-scherm een aangepaste parameterset nodig. Welke waarden dat zijn staat niet in onze bron.",
       "category": "veiligheid",
       "makes": [
         "volkswagen",
@@ -30,13 +29,13 @@
       "sources": [
         "https://mhhauto.com/Thread-MIB3-VIM-Parameterset?action=lastpost"
       ],
-      "hardware_needed": "OBDeleven of VCP (door de bron genoemd); onbekend welke uitvoering.",
-      "tool": "VCP of OBDeleven",
+      "hardware_needed": "Om het te leren: een meekijkkabel of je eigen CAN-bordje.",
+      "tool": "AutoCAN kan dit nog niet",
       "risk": "hoog",
       "safety_relevant": true,
       "apply_mode": "tool",
       "steps_nl": [
-        "Volgens de bron heb je hiervoor een aangepaste parameterset nodig in VCP of OBDeleven. AutoCAN geeft geen waarden en schrijft niets."
+        "AutoCAN kan dit nog niet. Volgens de bron is een aangepaste parameterset nodig. AutoCAN geeft geen waarden en schrijft niets."
       ],
       "safety_note_nl": "Beeld voor de bestuurder tijdens het rijden leidt af en is volgens forumleden in onder meer het Verenigd Koninkrijk grijs of verboden (geen juridische bron). Dit komt nooit voor een programma van buitenaf in aanmerking.",
       "why_not_autocan_nl": "Beeld tijdens het rijden is veiligheidsrelevant en alleen voor een mens, nooit voor AutoCAN of een agent."
@@ -66,7 +65,7 @@
         "https://www.seatcupra.net/forums/threads/mib2-video-no-mirorlink-no.476889/"
       ],
       "hardware_needed": "Onbekend.",
-      "tool": "VCDS of OBDeleven",
+      "tool": "AutoCAN kan dit nog niet",
       "risk": "hoog",
       "safety_relevant": true,
       "apply_mode": "tool",
@@ -83,8 +82,8 @@
       ],
       "check_nl": "",
       "id": "vag_hu_mib2_old_vcds_warning",
-      "name_nl": "MIB2: pas op voor een oude VCDS-versie bij het aanpassen van kanalen",
-      "what_nl": "Een oude VCDS-versie (12.12.3.0) met een HEX+CAN-interface overschreef volgens een bron aanpassingskanalen en brak daarmee een MIB2.",
+      "name_nl": "MIB2: pas op met kanalen aanpassen met oude software",
+      "what_nl": "Een oude versie van een ander programma overschreef volgens een bron aanpassingskanalen en brak daarmee een MIB2.",
       "category": "methode",
       "makes": [
         "volkswagen",
@@ -96,16 +95,16 @@
       "head_unit_family": [
         "mib2"
       ],
-      "reported_for": "MIB2 in VW-groepauto's; één gemelde schade met VCDS 12.12.3.0",
+      "reported_for": "MIB2 in VW-groepauto's; één gemelde schade",
       "confidence": "onbevestigd",
-      "confidence_nl": "De bron staat in een rij met drie pagina's over VAG-schermen, en welke van de drie precies het verhaal over de oude VCDS vertelt is niet apart vastgelegd. Eén melding, geen test.",
+      "confidence_nl": "De bron staat in een rij met drie pagina's over VAG-schermen, en welke van de drie precies het verhaal over de oude software vertelt is niet apart vastgelegd. Eén melding, geen test.",
       "sources": [
         "https://www.vag-coding.net/vw/passat-b8/passat-b8-enable-usb-port-for-iphone-carplay-retrofit/",
         "https://www.seatcupra.net/forums/threads/mib2-video-no-mirorlink-no.476889/",
         "https://mhhauto.com/Thread-MIB3-VIM-Parameterset?action=lastpost"
       ],
-      "hardware_needed": "VCDS (Ross-Tech) met een passende kabel.",
-      "tool": "VCDS (Ross-Tech)",
+      "hardware_needed": "Om het te leren: een meekijkkabel of je eigen CAN-bordje.",
+      "tool": "AutoCAN kan dit nog niet",
       "risk": "hoog",
       "safety_relevant": false,
       "apply_mode": "none",

@@ -1,14 +1,13 @@
 {
  "schema": 1,
  "group": "fca_alfaobd",
- "label": "Fiat, Jeep, Ram en Alfa (AlfaOBD, meer)",
+ "label": "Fiat, Jeep, Ram en Alfa (meer)",
  "research": "alfaobd.com zelf geopend op 2026-11-09; giuliaforums alleen als zoekfragment",
- "tool_nl": "AlfaOBD",
- "hardware_nl": "AlfaOBD en een geschikte interface.",
+ "hardware_nl": "",
  "items": [
   {
    "id": "fca_alfaobd_adapters",
-   "name_nl": "Welke kabel heb je nodig voor AlfaOBD?",
+   "name_nl": "Welke verloopkabel heb je nodig?",
    "what_nl": "Welke adapter past bij welke auto. Giulia, Stelvio, Tonale, Fiat 500X, Jeep Renegade en Compass hebben de 'grijze' verloopkabel nodig. Giulietta, MiTo, 4C, Fiat 500 (voor de elektrische), 500L en Panda (vanaf 2012) hebben de 'gele' nodig.",
    "category": "methode",
    "makes": [
@@ -30,20 +29,20 @@
     "mito",
     "panda"
    ],
-   "reported_for": "Fiat, Alfa Romeo, Lancia (1994 tot 2025) en Chrysler, Dodge, Ram, Jeep (2005 tot 2025) volgens de site van AlfaOBD",
+   "reported_for": "Fiat, Alfa Romeo, Lancia (1994 tot 2025) en Chrysler, Dodge, Ram, Jeep (2005 tot 2025) volgens de maker van een ander programma",
    "confidence": "een_bron",
    "confidence_nl": "De eigen website van de toolmaker (geopend). Geen onafhankelijke bevestiging; de site beschrijft de functies in het algemeen, niet per auto.",
    "sources": [
     "https://alfaobd.com/"
    ],
-   "hardware_needed": "AlfaOBD (Windows of Android) met een geschikte interface. Zie het item over de kabelkleuren.",
-   "tool": "AlfaOBD",
+   "hardware_needed": "De goede verloopkabel. Zie het item over de verloopkabels. Om het te leren: een meekijkkabel of je eigen CAN-bordje.",
+   "tool": "AutoCAN kan dit nog niet",
    "risk": "laag",
    "safety_relevant": false,
    "apply_mode": "tool",
    "requires_alignment": null,
    "steps_nl": [
-    "Kijk op alfaobd.com welke kleur kabel jouw model nodig heeft en koop die voor je begint.",
+    "Kies eerst de goede verloopkabel: voor Giulia en Stelvio meestal de grijze. Koop die voor je begint.",
     "Een Vgate vLinker MS en OBDLink MX+ of EX hebben volgens de site geen gekleurde kabels nodig."
    ],
    "warnings_nl": [
@@ -53,7 +52,7 @@
   {
    "id": "fca_service_reset",
    "name_nl": "Onderhoudsmelding en olielampje resetten",
-   "what_nl": "Na een beurt zet je de onderhoudsmelding terug. De site van AlfaOBD noemt het resetten van het servicelampje en de olieverversing als functies.",
+   "what_nl": "Na een beurt zet je de onderhoudsmelding terug. Dat heet het servicelampje en de olieverversing resetten.",
    "category": "info",
    "makes": [
     "alfa_romeo",
@@ -64,20 +63,20 @@
     "chrysler"
    ],
    "models": [],
-   "reported_for": "Fiat, Alfa Romeo, Lancia (1994 tot 2025) en Chrysler, Dodge, Ram, Jeep (2005 tot 2025) volgens de site van AlfaOBD",
+   "reported_for": "Fiat, Alfa Romeo, Lancia (1994 tot 2025) en Chrysler, Dodge, Ram, Jeep (2005 tot 2025) volgens de maker van een ander programma",
    "confidence": "een_bron",
    "confidence_nl": "De eigen website van de toolmaker (geopend). Geen onafhankelijke bevestiging; de site beschrijft de functies in het algemeen, niet per auto.",
    "sources": [
     "https://alfaobd.com/"
    ],
-   "hardware_needed": "AlfaOBD (Windows of Android) met een geschikte interface. Zie het item over de kabelkleuren.",
-   "tool": "AlfaOBD",
+   "hardware_needed": "De goede verloopkabel. Zie het item over de verloopkabels. Om het te leren: een meekijkkabel of je eigen CAN-bordje.",
+   "tool": "AutoCAN kan dit nog niet",
    "risk": "laag",
    "safety_relevant": false,
    "apply_mode": "tool",
    "requires_alignment": null,
    "steps_nl": [
-    "Open AlfaOBD, kies je model en motor en zoek het onderdeel voor het resetten van de onderhoudsmelding of olie."
+    "AutoCAN kan dit nog niet. Laat een garage dit één keer doen terwijl AutoCAN meeluistert (Meekijken en leren > Opname starten). AutoCAN maakt er dan een concept-recept van, dat jij nakijkt."
    ],
    "check_nl": "De melding in het paneel verdwijnt na de reset.",
    "warnings_nl": [

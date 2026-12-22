@@ -3,8 +3,7 @@
  "group": "volkswagen_golf",
  "label": "Volkswagen Golf (Mk7)",
  "research": "mk7hq.co.uk/coding en wolfeden.org zelf geopend op 2026-11-09",
- "tool_nl": "VCDS of OBDeleven",
- "hardware_nl": "VCDS (Ross-Tech) of OBDeleven. Geen Immo5, geen online-functies.",
+ "hardware_nl": "",
  "items": [
   {
    "id": "vag_golf_cluster_extras",
@@ -23,15 +22,15 @@
    "sources": [
     "https://mk7hq.co.uk/coding"
    ],
-   "hardware_needed": "VCDS (Ross-Tech-kabel) of OBDeleven (adapter en app). Geen extra onderdelen tenzij bij het item staat dat de auto de uitrusting moet hebben.",
-   "tool": "VCDS of OBDeleven",
+   "hardware_needed": "Geen extra onderdelen, tenzij bij het item staat dat de auto de uitrusting moet hebben. Om het te leren: een meekijkkabel of je eigen CAN-bordje.",
+   "tool": "AutoCAN kan dit nog niet",
    "risk": "laag",
    "safety_relevant": false,
    "apply_mode": "tool",
    "requires_alignment": null,
    "steps_nl": [
-    "Open in VCDS of OBDeleven module 17 (instrumentenpaneel) en zoek 'de opties voor de extra weergaven'. Maak eerst een back-up van de huidige coderingswaarde (VCDS bewaart die zelf in een log).",
-    "Verander één ding tegelijk en schrijf op wat het was. De Long Coding Helper van VCDS (of de OBDeleven-app) toont per optie wat bij welk vakje hoort."
+    "AutoCAN kan dit nog niet. Het gaat om module 17 (instrumentenpaneel): 'de opties voor de extra weergaven'.",
+    "Bewaar eerst de oude waarde en verander één ding tegelijk. Zo kan het leren: laat een garage het één keer doen terwijl AutoCAN meeluistert (Meekijken en leren). Of vergelijk twee uitlezingen: een van vóór en een van na de wijziging."
    ],
    "check_nl": "Open het boordcomputermenu in het paneel (stuurknoppen): de extra schermen staan er als ze aan staan."
   },
@@ -52,15 +51,15 @@
    "sources": [
     "https://mk7hq.co.uk/coding"
    ],
-   "hardware_needed": "VCDS (Ross-Tech-kabel) of OBDeleven (adapter en app). Geen extra onderdelen tenzij bij het item staat dat de auto de uitrusting moet hebben.",
-   "tool": "VCDS of OBDeleven",
+   "hardware_needed": "Geen extra onderdelen, tenzij bij het item staat dat de auto de uitrusting moet hebben. Om het te leren: een meekijkkabel of je eigen CAN-bordje.",
+   "tool": "AutoCAN kan dit nog niet",
    "risk": "laag",
    "safety_relevant": false,
    "apply_mode": "tool",
    "requires_alignment": null,
    "steps_nl": [
-    "Open in VCDS of OBDeleven module 19 (gateway) en zoek 'de weergave van de rijmodus'. Maak eerst een back-up van de huidige coderingswaarde (VCDS bewaart die zelf in een log).",
-    "Verander één ding tegelijk en schrijf op wat het was. De Long Coding Helper van VCDS (of de OBDeleven-app) toont per optie wat bij welk vakje hoort."
+    "AutoCAN kan dit nog niet. Het gaat om module 19 (gateway): 'de weergave van de rijmodus'.",
+    "Bewaar eerst de oude waarde en verander één ding tegelijk. Zo kan het leren: laat een garage het één keer doen terwijl AutoCAN meeluistert (Meekijken en leren). Of vergelijk twee uitlezingen: een van vóór en een van na de wijziging."
    ],
    "check_nl": "Kies een andere rijmodus: het paneel toont de naam als de functie aan staat."
   },
@@ -81,15 +80,15 @@
    "sources": [
     "https://mk7hq.co.uk/coding"
    ],
-   "hardware_needed": "VCDS (Ross-Tech-kabel) of OBDeleven (adapter en app). Geen extra onderdelen tenzij bij het item staat dat de auto de uitrusting moet hebben.",
-   "tool": "VCDS of OBDeleven",
+   "hardware_needed": "Geen extra onderdelen, tenzij bij het item staat dat de auto de uitrusting moet hebben. Om het te leren: een meekijkkabel of je eigen CAN-bordje.",
+   "tool": "AutoCAN kan dit nog niet",
    "risk": "laag",
    "safety_relevant": false,
    "apply_mode": "tool",
    "requires_alignment": null,
    "steps_nl": [
-    "Open in VCDS of OBDeleven module 17 (instrumentenpaneel) en zoek 'de opties voor kompas, ijswaarschuwing en deurmelding'. Maak eerst een back-up van de huidige coderingswaarde (VCDS bewaart die zelf in een log).",
-    "Verander één ding tegelijk en schrijf op wat het was. De Long Coding Helper van VCDS (of de OBDeleven-app) toont per optie wat bij welk vakje hoort."
+    "AutoCAN kan dit nog niet. Het gaat om module 17 (instrumentenpaneel): 'de opties voor kompas, ijswaarschuwing en deurmelding'.",
+    "Bewaar eerst de oude waarde en verander één ding tegelijk. Zo kan het leren: laat een garage het één keer doen terwijl AutoCAN meeluistert (Meekijken en leren). Of vergelijk twee uitlezingen: een van vóór en een van na de wijziging."
    ],
    "check_nl": "Kijk in het paneel: het kompas en de meldingen verschijnen alleen als ze aan staan.",
    "warnings_nl": [
@@ -114,14 +113,14 @@
     "https://mk7hq.co.uk/coding"
    ],
    "hardware_needed": "Auto met sfeerverlichting. Zonder die uitrusting verandert er niets.",
-   "tool": "VCDS of OBDeleven",
+   "tool": "AutoCAN kan dit nog niet",
    "risk": "laag",
    "safety_relevant": false,
    "apply_mode": "tool",
    "requires_alignment": null,
    "steps_nl": [
-    "Open in VCDS of OBDeleven module 09 (centrale elektronica; 5F op de voor-facelift) en zoek 'de sfeerverlichting-menu-opties'. Maak eerst een back-up van de huidige coderingswaarde (VCDS bewaart die zelf in een log).",
-    "Verander één ding tegelijk en schrijf op wat het was. De Long Coding Helper van VCDS (of de OBDeleven-app) toont per optie wat bij welk vakje hoort."
+    "AutoCAN kan dit nog niet. Het gaat om module 09 (centrale elektronica; 5F op de voor-facelift): 'de sfeerverlichting-menu-opties'.",
+    "Bewaar eerst de oude waarde en verander één ding tegelijk. Zo kan het leren: laat een garage het één keer doen terwijl AutoCAN meeluistert (Meekijken en leren). Of vergelijk twee uitlezingen: een van vóór en een van na de wijziging."
    ],
    "check_nl": "Open in het infotainmentscherm het menu voor auto-instellingen en kijk naar sfeerverlichting."
   },
@@ -143,14 +142,14 @@
     "https://mk7hq.co.uk/coding"
    ],
    "hardware_needed": "Een camera voor de grootlichtassistent (Light Assist) in de auto.",
-   "tool": "VCDS of OBDeleven",
+   "tool": "AutoCAN kan dit nog niet",
    "risk": "middel",
    "safety_relevant": true,
    "apply_mode": "tool",
    "requires_alignment": null,
    "steps_nl": [
-    "Open in VCDS of OBDeleven module 09 en A5 (camera) en zoek 'de opties voor Light Assist'. Maak eerst een back-up van de huidige coderingswaarde (VCDS bewaart die zelf in een log).",
-    "Verander één ding tegelijk en schrijf op wat het was. De Long Coding Helper van VCDS (of de OBDeleven-app) toont per optie wat bij welk vakje hoort."
+    "AutoCAN kan dit nog niet. Het gaat om module 09 en A5 (camera): 'de opties voor Light Assist'.",
+    "Bewaar eerst de oude waarde en verander één ding tegelijk. Zo kan het leren: laat een garage het één keer doen terwijl AutoCAN meeluistert (Meekijken en leren). Of vergelijk twee uitlezingen: een van vóór en een van na de wijziging."
    ],
    "check_nl": "Zet de assistent uit, zet de auto af en start opnieuw: staat de assistent nog uit, dan werkt het onthouden.",
    "safety_note_nl": "Dit raakt de verlichting en een rijhulp (automatisch grootlicht). Nederlandse en Belgische regels gelden onverminderd."
@@ -172,15 +171,15 @@
    "sources": [
     "https://mk7hq.co.uk/coding"
    ],
-   "hardware_needed": "VCDS (Ross-Tech-kabel) of OBDeleven (adapter en app). Geen extra onderdelen tenzij bij het item staat dat de auto de uitrusting moet hebben.",
-   "tool": "VCDS of OBDeleven",
+   "hardware_needed": "Geen extra onderdelen, tenzij bij het item staat dat de auto de uitrusting moet hebben. Om het te leren: een meekijkkabel of je eigen CAN-bordje.",
+   "tool": "AutoCAN kan dit nog niet",
    "risk": "laag",
    "safety_relevant": false,
    "apply_mode": "tool",
    "requires_alignment": null,
    "steps_nl": [
-    "Open in VCDS of OBDeleven module 09 (centrale elektronica) en zoek 'de bevestiging bij vergrendelen'. Maak eerst een back-up van de huidige coderingswaarde (VCDS bewaart die zelf in een log).",
-    "Verander één ding tegelijk en schrijf op wat het was. De Long Coding Helper van VCDS (of de OBDeleven-app) toont per optie wat bij welk vakje hoort."
+    "AutoCAN kan dit nog niet. Het gaat om module 09 (centrale elektronica): 'de bevestiging bij vergrendelen'.",
+    "Bewaar eerst de oude waarde en verander één ding tegelijk. Zo kan het leren: laat een garage het één keer doen terwijl AutoCAN meeluistert (Meekijken en leren). Of vergelijk twee uitlezingen: een van vóór en een van na de wijziging."
    ],
    "check_nl": "Doe de auto op slot en let op geluid en knipperlichten."
   },
@@ -201,15 +200,15 @@
    "sources": [
     "https://mk7hq.co.uk/coding"
    ],
-   "hardware_needed": "VCDS (Ross-Tech-kabel) of OBDeleven (adapter en app). Geen extra onderdelen tenzij bij het item staat dat de auto de uitrusting moet hebben.",
-   "tool": "VCDS of OBDeleven",
+   "hardware_needed": "Geen extra onderdelen, tenzij bij het item staat dat de auto de uitrusting moet hebben. Om het te leren: een meekijkkabel of je eigen CAN-bordje.",
+   "tool": "AutoCAN kan dit nog niet",
    "risk": "laag",
    "safety_relevant": false,
    "apply_mode": "tool",
    "requires_alignment": null,
    "steps_nl": [
-    "Open in VCDS of OBDeleven module 19 (gateway) en zoek 'het onthouden van start-stop'. Maak eerst een back-up van de huidige coderingswaarde (VCDS bewaart die zelf in een log).",
-    "Verander één ding tegelijk en schrijf op wat het was. De Long Coding Helper van VCDS (of de OBDeleven-app) toont per optie wat bij welk vakje hoort."
+    "AutoCAN kan dit nog niet. Het gaat om module 19 (gateway): 'het onthouden van start-stop'.",
+    "Bewaar eerst de oude waarde en verander één ding tegelijk. Zo kan het leren: laat een garage het één keer doen terwijl AutoCAN meeluistert (Meekijken en leren). Of vergelijk twee uitlezingen: een van vóór en een van na de wijziging."
    ],
    "check_nl": "Zet start-stop uit met de knop, zet de auto af en start weer: blijft de knop op uit, dan werkt het."
   },
@@ -231,15 +230,15 @@
     "https://mk7hq.co.uk/coding",
     "https://www.wolfeden.org/cars/golf-r/mods/vcds-tweaks.html"
    ],
-   "hardware_needed": "VCDS (Ross-Tech-kabel) of OBDeleven (adapter en app). Geen extra onderdelen tenzij bij het item staat dat de auto de uitrusting moet hebben.",
-   "tool": "VCDS of OBDeleven",
+   "hardware_needed": "Geen extra onderdelen, tenzij bij het item staat dat de auto de uitrusting moet hebben. Om het te leren: een meekijkkabel of je eigen CAN-bordje.",
+   "tool": "AutoCAN kan dit nog niet",
    "risk": "laag",
    "safety_relevant": false,
    "apply_mode": "tool",
    "requires_alignment": null,
    "steps_nl": [
-    "Open in VCDS of OBDeleven module 08 (airco/klimaat) en zoek 'de opties voor recirculatie en ventilatorweergave'. Maak eerst een back-up van de huidige coderingswaarde (VCDS bewaart die zelf in een log).",
-    "Verander één ding tegelijk en schrijf op wat het was. De Long Coding Helper van VCDS (of de OBDeleven-app) toont per optie wat bij welk vakje hoort."
+    "AutoCAN kan dit nog niet. Het gaat om module 08 (airco/klimaat): 'de opties voor recirculatie en ventilatorweergave'.",
+    "Bewaar eerst de oude waarde en verander één ding tegelijk. Zo kan het leren: laat een garage het één keer doen terwijl AutoCAN meeluistert (Meekijken en leren). Of vergelijk twee uitlezingen: een van vóór en een van na de wijziging."
    ],
    "check_nl": "Zet recirculatie aan, zet de auto af en start opnieuw: de stand moet gebleven zijn."
   },
@@ -260,14 +259,14 @@
    "sources": [
     "https://mk7hq.co.uk/coding"
    ],
-   "hardware_needed": "VCDS (Ross-Tech-kabel) of OBDeleven (adapter en app). Geen extra onderdelen tenzij bij het item staat dat de auto de uitrusting moet hebben.",
-   "tool": "VCDS of OBDeleven",
+   "hardware_needed": "Geen extra onderdelen, tenzij bij het item staat dat de auto de uitrusting moet hebben. Om het te leren: een meekijkkabel of je eigen CAN-bordje.",
+   "tool": "AutoCAN kan dit nog niet",
    "risk": "middel",
    "safety_relevant": false,
    "apply_mode": "tool",
    "requires_alignment": null,
    "steps_nl": [
-    "Het gaat om meerdere modules (09, 17, 08 en 36). Zoek in VCDS of OBDeleven de profielopties per module op en wijzig ze één voor één.",
+    "AutoCAN kan dit nog niet. Het gaat om de profielopties in de modules 09, 17, 08 en 36. Zo kan het leren: laat een garage het één keer doen terwijl AutoCAN meeluistert (Meekijken en leren). Of vergelijk twee uitlezingen: een van vóór en een van na de wijziging.",
     "Test na elke wijziging of de auto zich normaal gedraagt."
    ],
    "check_nl": "Het infotainmentscherm toont de beschikbare profielen als ze aan staan."
@@ -289,14 +288,14 @@
    "sources": [
     "https://mk7hq.co.uk/coding"
    ],
-   "hardware_needed": "VCDS (Ross-Tech-kabel) of OBDeleven (adapter en app). Geen extra onderdelen tenzij bij het item staat dat de auto de uitrusting moet hebben.",
-   "tool": "VCDS of OBDeleven",
+   "hardware_needed": "Geen extra onderdelen, tenzij bij het item staat dat de auto de uitrusting moet hebben. Om het te leren: een meekijkkabel of je eigen CAN-bordje.",
+   "tool": "AutoCAN kan dit nog niet",
    "risk": "middel",
    "safety_relevant": false,
    "apply_mode": "tool",
    "requires_alignment": null,
    "steps_nl": [
-    "Het gaat om modules 09, B7 en 36. Zoek de opties op in VCDS of OBDeleven; de Long Coding Helper toont wat elke optie doet.",
+    "AutoCAN kan dit nog niet. Het gaat om opties in de modules 09, B7 en 36. Zo kan het leren: laat een garage het één keer doen terwijl AutoCAN meeluistert (Meekijken en leren). Of vergelijk twee uitlezingen: een van vóór en een van na de wijziging.",
     "Wijzig het alarm alleen als je zeker weet dat je auto een fabrieksalarm heeft."
    ],
    "warnings_nl": [
@@ -320,15 +319,15 @@
    "sources": [
     "https://mk7hq.co.uk/coding"
    ],
-   "hardware_needed": "VCDS (Ross-Tech-kabel) of OBDeleven (adapter en app). Geen extra onderdelen tenzij bij het item staat dat de auto de uitrusting moet hebben.",
-   "tool": "VCDS of OBDeleven",
+   "hardware_needed": "Geen extra onderdelen, tenzij bij het item staat dat de auto de uitrusting moet hebben. Om het te leren: een meekijkkabel of je eigen CAN-bordje.",
+   "tool": "AutoCAN kan dit nog niet",
    "risk": "laag",
    "safety_relevant": false,
    "apply_mode": "tool",
    "requires_alignment": null,
    "steps_nl": [
-    "Open in VCDS of OBDeleven module 09 en 19 en zoek 'de opties voor achterruitverwarming en wissers'. Maak eerst een back-up van de huidige coderingswaarde (VCDS bewaart die zelf in een log).",
-    "Verander één ding tegelijk en schrijf op wat het was. De Long Coding Helper van VCDS (of de OBDeleven-app) toont per optie wat bij welk vakje hoort."
+    "AutoCAN kan dit nog niet. Het gaat om module 09 en 19: 'de opties voor achterruitverwarming en wissers'.",
+    "Bewaar eerst de oude waarde en verander één ding tegelijk. Zo kan het leren: laat een garage het één keer doen terwijl AutoCAN meeluistert (Meekijken en leren). Of vergelijk twee uitlezingen: een van vóór en een van na de wijziging."
    ],
    "check_nl": "Zet de achterruitverwarming aan en tel hoe lang hij blijft branden."
   },
@@ -350,14 +349,14 @@
     "https://mk7hq.co.uk/coding"
    ],
    "hardware_needed": "Een regensensor en elektrische ruiten.",
-   "tool": "VCDS of OBDeleven",
+   "tool": "AutoCAN kan dit nog niet",
    "risk": "middel",
    "safety_relevant": false,
    "apply_mode": "tool",
    "requires_alignment": null,
    "steps_nl": [
-    "Open in VCDS of OBDeleven module 09 (centrale elektronica) en zoek 'ruiten sluiten bij regen'. Maak eerst een back-up van de huidige coderingswaarde (VCDS bewaart die zelf in een log).",
-    "Verander één ding tegelijk en schrijf op wat het was. De Long Coding Helper van VCDS (of de OBDeleven-app) toont per optie wat bij welk vakje hoort."
+    "AutoCAN kan dit nog niet. Het gaat om module 09 (centrale elektronica): 'ruiten sluiten bij regen'.",
+    "Bewaar eerst de oude waarde en verander één ding tegelijk. Zo kan het leren: laat een garage het één keer doen terwijl AutoCAN meeluistert (Meekijken en leren). Of vergelijk twee uitlezingen: een van vóór en een van na de wijziging."
    ],
    "check_nl": "Alleen te zien bij echte regen; een test met een natte regensensor is niet door de bron beschreven."
   },
@@ -379,14 +378,14 @@
     "https://mk7hq.co.uk/coding"
    ],
    "hardware_needed": "Een elektrisch schuifdak.",
-   "tool": "VCDS of OBDeleven",
+   "tool": "AutoCAN kan dit nog niet",
    "risk": "middel",
    "safety_relevant": false,
    "apply_mode": "tool",
    "requires_alignment": null,
    "steps_nl": [
-    "Open in VCDS of OBDeleven module 09 en CA (dak) en zoek 'comfortbediening schuifdak'. Maak eerst een back-up van de huidige coderingswaarde (VCDS bewaart die zelf in een log).",
-    "Verander één ding tegelijk en schrijf op wat het was. De Long Coding Helper van VCDS (of de OBDeleven-app) toont per optie wat bij welk vakje hoort."
+    "AutoCAN kan dit nog niet. Het gaat om module 09 en CA (dak): 'comfortbediening schuifdak'.",
+    "Bewaar eerst de oude waarde en verander één ding tegelijk. Zo kan het leren: laat een garage het één keer doen terwijl AutoCAN meeluistert (Meekijken en leren). Of vergelijk twee uitlezingen: een van vóór en een van na de wijziging."
    ],
    "check_nl": "Houd de ontgrendelknop op de sleutel ingedrukt en kijk of het dak beweegt."
   },
@@ -408,14 +407,14 @@
     "https://mk7hq.co.uk/coding"
    ],
    "hardware_needed": "Extra lampjes met bedrading (nabouw). Zonder die hardware doet het coderen niets.",
-   "tool": "VCDS of OBDeleven",
+   "tool": "AutoCAN kan dit nog niet",
    "risk": "middel",
    "safety_relevant": false,
    "apply_mode": "tool",
    "requires_alignment": null,
    "steps_nl": [
-    "Open in VCDS of OBDeleven module 42 en 52 (deurmodules) en zoek 'de optie voor instaplicht'. Maak eerst een back-up van de huidige coderingswaarde (VCDS bewaart die zelf in een log).",
-    "Verander één ding tegelijk en schrijf op wat het was. De Long Coding Helper van VCDS (of de OBDeleven-app) toont per optie wat bij welk vakje hoort."
+    "AutoCAN kan dit nog niet. Het gaat om module 42 en 52 (deurmodules): 'de optie voor instaplicht'.",
+    "Bewaar eerst de oude waarde en verander één ding tegelijk. Zo kan het leren: laat een garage het één keer doen terwijl AutoCAN meeluistert (Meekijken en leren). Of vergelijk twee uitlezingen: een van vóór en een van na de wijziging."
    ],
    "check_nl": "Open de auto in het donker: brandt het lampje, dan werkt het."
   },
@@ -437,15 +436,15 @@
     "https://mk7hq.co.uk/coding",
     "https://www.wolfeden.org/cars/golf-r/mods/vcds-tweaks.html"
    ],
-   "hardware_needed": "VCDS (Ross-Tech-kabel) of OBDeleven (adapter en app). Geen extra onderdelen tenzij bij het item staat dat de auto de uitrusting moet hebben.",
-   "tool": "VCDS of OBDeleven",
+   "hardware_needed": "Geen extra onderdelen, tenzij bij het item staat dat de auto de uitrusting moet hebben. Om het te leren: een meekijkkabel of je eigen CAN-bordje.",
+   "tool": "AutoCAN kan dit nog niet",
    "risk": "laag",
    "safety_relevant": false,
    "apply_mode": "tool",
    "requires_alignment": null,
    "steps_nl": [
-    "Open in VCDS of OBDeleven module A9 (Soundaktor) en zoek 'het volume van de Soundaktor'. Maak eerst een back-up van de huidige coderingswaarde (VCDS bewaart die zelf in een log).",
-    "Verander één ding tegelijk en schrijf op wat het was. De Long Coding Helper van VCDS (of de OBDeleven-app) toont per optie wat bij welk vakje hoort."
+    "AutoCAN kan dit nog niet. Het gaat om module A9 (Soundaktor): 'het volume van de Soundaktor'.",
+    "Bewaar eerst de oude waarde en verander één ding tegelijk. Zo kan het leren: laat een garage het één keer doen terwijl AutoCAN meeluistert (Meekijken en leren). Of vergelijk twee uitlezingen: een van vóór en een van na de wijziging."
    ],
    "check_nl": "Rijd of toeren op stilstand: het kunstmatige geluid is hoorbaar of niet."
   },
@@ -466,14 +465,14 @@
    "sources": [
     "https://www.wolfeden.org/cars/golf-r/mods/vcds-tweaks.html"
    ],
-   "hardware_needed": "VCDS (Ross-Tech-kabel) of OBDeleven (adapter en app). Geen extra onderdelen tenzij bij het item staat dat de auto de uitrusting moet hebben.",
-   "tool": "VCDS of OBDeleven",
+   "hardware_needed": "Geen extra onderdelen, tenzij bij het item staat dat de auto de uitrusting moet hebben. Om het te leren: een meekijkkabel of je eigen CAN-bordje.",
+   "tool": "AutoCAN kan dit nog niet",
    "risk": "middel",
    "safety_relevant": true,
    "apply_mode": "tool",
    "requires_alignment": null,
    "steps_nl": [
-    "Zoek in VCDS of OBDeleven in de centrale elektronica de optie voor het aantal knippers (Comfort Blinking Count)."
+    "AutoCAN kan dit nog niet. Het gaat om het aantal knippers (Comfort Blinking Count) in de centrale elektronica. Zo kan het leren: laat een garage het één keer doen terwijl AutoCAN meeluistert (Meekijken en leren). Of vergelijk twee uitlezingen: een van vóór en een van na de wijziging."
    ],
    "check_nl": "Tik de hendel kort aan en tel de knippers.",
    "safety_note_nl": "Dit raakt verlichting die de wet voorschrijft (richtingaanwijzers). Kies een aantal dat in jouw land is toegestaan."
@@ -495,15 +494,15 @@
    "sources": [
     "https://www.wolfeden.org/cars/golf-r/mods/vcds-tweaks.html"
    ],
-   "hardware_needed": "VCDS (Ross-Tech-kabel) of OBDeleven (adapter en app). Geen extra onderdelen tenzij bij het item staat dat de auto de uitrusting moet hebben.",
-   "tool": "VCDS of OBDeleven",
+   "hardware_needed": "Geen extra onderdelen, tenzij bij het item staat dat de auto de uitrusting moet hebben. Om het te leren: een meekijkkabel of je eigen CAN-bordje.",
+   "tool": "AutoCAN kan dit nog niet",
    "risk": "laag",
    "safety_relevant": false,
    "apply_mode": "tool",
    "requires_alignment": null,
    "steps_nl": [
-    "Open in VCDS of OBDeleven module 08 (airco) en zoek 'de weergave van de ventilatorstand'. Maak eerst een back-up van de huidige coderingswaarde (VCDS bewaart die zelf in een log).",
-    "Verander één ding tegelijk en schrijf op wat het was. De Long Coding Helper van VCDS (of de OBDeleven-app) toont per optie wat bij welk vakje hoort."
+    "AutoCAN kan dit nog niet. Het gaat om module 08 (airco): 'de weergave van de ventilatorstand'.",
+    "Bewaar eerst de oude waarde en verander één ding tegelijk. Zo kan het leren: laat een garage het één keer doen terwijl AutoCAN meeluistert (Meekijken en leren). Of vergelijk twee uitlezingen: een van vóór en een van na de wijziging."
    ],
    "check_nl": "Draai de ventilatorknop en kijk naar de ledbalk."
   },
@@ -525,14 +524,14 @@
     "https://mk7hq.co.uk/coding"
    ],
    "hardware_needed": "Een camera voor verkeersbordherkenning in de auto.",
-   "tool": "VCDS of OBDeleven",
+   "tool": "AutoCAN kan dit nog niet",
    "risk": "middel",
    "safety_relevant": true,
    "apply_mode": "tool",
    "requires_alignment": null,
    "steps_nl": [
-    "Open in VCDS of OBDeleven module 5F, A5 en 17 en zoek 'de opties voor verkeersbordherkenning'. Maak eerst een back-up van de huidige coderingswaarde (VCDS bewaart die zelf in een log).",
-    "Verander één ding tegelijk en schrijf op wat het was. De Long Coding Helper van VCDS (of de OBDeleven-app) toont per optie wat bij welk vakje hoort."
+    "AutoCAN kan dit nog niet. Het gaat om module 5F, A5 en 17: 'de opties voor verkeersbordherkenning'.",
+    "Bewaar eerst de oude waarde en verander één ding tegelijk. Zo kan het leren: laat een garage het één keer doen terwijl AutoCAN meeluistert (Meekijken en leren). Of vergelijk twee uitlezingen: een van vóór en een van na de wijziging."
    ],
    "check_nl": "Rijd langs een snelheidsbord: het paneel toont het bord als de functie aan staat.",
    "safety_note_nl": "Dit is een rijhulp. Het bord in het paneel is een hulp, geen garantie. Kijk zelf naar de borden."
@@ -554,15 +553,15 @@
    "sources": [
     "https://mk7hq.co.uk/coding"
    ],
-   "hardware_needed": "VCDS (Ross-Tech-kabel) of OBDeleven (adapter en app). Geen extra onderdelen tenzij bij het item staat dat de auto de uitrusting moet hebben.",
-   "tool": "VCDS of OBDeleven",
+   "hardware_needed": "Geen extra onderdelen, tenzij bij het item staat dat de auto de uitrusting moet hebben. Om het te leren: een meekijkkabel of je eigen CAN-bordje.",
+   "tool": "AutoCAN kan dit nog niet",
    "risk": "middel",
    "safety_relevant": false,
    "apply_mode": "tool",
    "requires_alignment": null,
    "steps_nl": [
-    "Open module 5F (infotainment) in VCDS of OBDeleven en zoek de vrijgavecodes (Feature Enablement Codes) voor je telefoonkoppeling.",
-    "Lees de versie van de software van het infotainment eerst af. VCDS meldt dat voor MIB2 een recente versie nodig is."
+    "AutoCAN kan dit nog niet. Het gaat om de vrijgavecodes (Feature Enablement Codes) voor je telefoonkoppeling in module 5F (infotainment).",
+    "Lees de versie van de software van het infotainment eerst af. Volgens de bron is voor MIB2 een recente versie nodig."
    ],
    "check_nl": "Sluit een telefoon aan met een kabel: het scherm toont het CarPlay- of Android Auto-pictogram als het aan staat.",
    "warnings_nl": [
@@ -586,15 +585,15 @@
    "sources": [
     "https://mk7hq.co.uk/coding"
    ],
-   "hardware_needed": "VCDS (Ross-Tech-kabel) of OBDeleven (adapter en app). Geen extra onderdelen tenzij bij het item staat dat de auto de uitrusting moet hebben.",
-   "tool": "VCDS of OBDeleven",
+   "hardware_needed": "Geen extra onderdelen, tenzij bij het item staat dat de auto de uitrusting moet hebben. Om het te leren: een meekijkkabel of je eigen CAN-bordje.",
+   "tool": "AutoCAN kan dit nog niet",
    "risk": "middel",
    "safety_relevant": false,
    "apply_mode": "tool",
    "requires_alignment": null,
    "steps_nl": [
-    "Open in VCDS of OBDeleven module 5F (infotainment) en zoek 'de opties voor extra schermen'. Maak eerst een back-up van de huidige coderingswaarde (VCDS bewaart die zelf in een log).",
-    "Verander één ding tegelijk en schrijf op wat het was. De Long Coding Helper van VCDS (of de OBDeleven-app) toont per optie wat bij welk vakje hoort."
+    "AutoCAN kan dit nog niet. Het gaat om module 5F (infotainment): 'de opties voor extra schermen'.",
+    "Bewaar eerst de oude waarde en verander één ding tegelijk. Zo kan het leren: laat een garage het één keer doen terwijl AutoCAN meeluistert (Meekijken en leren). Of vergelijk twee uitlezingen: een van vóór en een van na de wijziging."
    ],
    "check_nl": "Blader door het menu van het infotainment: de extra schermen staan er als ze aan staan."
   },
@@ -615,15 +614,15 @@
    "sources": [
     "https://mk7hq.co.uk/coding"
    ],
-   "hardware_needed": "VCDS (Ross-Tech-kabel) of OBDeleven (adapter en app). Geen extra onderdelen tenzij bij het item staat dat de auto de uitrusting moet hebben.",
-   "tool": "VCDS of OBDeleven",
+   "hardware_needed": "Geen extra onderdelen, tenzij bij het item staat dat de auto de uitrusting moet hebben. Om het te leren: een meekijkkabel of je eigen CAN-bordje.",
+   "tool": "AutoCAN kan dit nog niet",
    "risk": "laag",
    "safety_relevant": false,
    "apply_mode": "tool",
    "requires_alignment": null,
    "steps_nl": [
-    "Open in VCDS of OBDeleven module 5F (infotainment) en zoek 'de weergave-opties'. Maak eerst een back-up van de huidige coderingswaarde (VCDS bewaart die zelf in een log).",
-    "Verander één ding tegelijk en schrijf op wat het was. De Long Coding Helper van VCDS (of de OBDeleven-app) toont per optie wat bij welk vakje hoort."
+    "AutoCAN kan dit nog niet. Het gaat om module 5F (infotainment): 'de weergave-opties'.",
+    "Bewaar eerst de oude waarde en verander één ding tegelijk. Zo kan het leren: laat een garage het één keer doen terwijl AutoCAN meeluistert (Meekijken en leren). Of vergelijk twee uitlezingen: een van vóór en een van na de wijziging."
    ],
    "check_nl": "Start de auto: het logo bij het opstarten toont de gekozen versie."
   }

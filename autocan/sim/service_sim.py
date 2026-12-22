@@ -29,6 +29,8 @@ Simulated DIDs (read with 0x22):          Simulated IO DIDs (0x2F, session 03):
     ECM  B211..B214 injectorcodes diesel      EPB  B401 motor (state 01)
          (7 bytes, R/W)
     ABS  B302 ontlucht (bitmasker 4 wielen)   Routines (0x31):
+    ABS  B303 versnelling geleerd (00/01)         ABS 0F52 versnellingssensoren (auto vlak) | 0F53 druksensor (pedaal los)
+    ABS  B304 remdruk geleerd (00/01)
     EPB  B402 servicemodus (00 dicht/01 open)     IPC 0F01 service resetten   | IPC 0FA1 testroutine met toegang (level 1)
     EPS  B501 stuurhoek geleerd (00/01)           EPB 0F11 open / 0F12 dicht  | EPS 0F21 stuurhoeksensor (motor draait)
     RFHUB B601 aantal banden geleerd (0..4)       ECM 0F31 gasklep (motor uit) | ECM 0F41 roetfilterregeneratie (diesel)
@@ -37,7 +39,7 @@ Simulated DIDs (read with 0x22):          Simulated IO DIDs (0x2F, session 03):
     TCM  B801 aantal adaptaties (u16)             BCM 0F91 proxi-uitlijning
 
 Inspection for tests: car.service.io_active(key), car.service.routine_state(key, rid), car.service.last_requests(key),
-car.service.value(key, did), car.service.set_env(speed_kmh=, engine=, steering_deg=), car.service.time_scale (routine
+car.service.value(key, did), car.service.set_env(speed_kmh=, engine=, steering_deg=, slope_deg=, brake_pct=), car.service.time_scale (routine
 durations multiply with it), car.service.clock.
 """
 from __future__ import annotations
@@ -122,6 +124,8 @@ ROUTINE_SPECS = (
     RoutineSpec(EPB_KEY, 0x0F11, "servicemodus open", 3.0, "off", done="epb_open"),
     RoutineSpec(EPB_KEY, 0x0F12, "servicemodus dicht", 3.0, "off", done="epb_close"),
     RoutineSpec("EPS", 0x0F21, "stuurhoeksensor", 4.0, "running", done="sas"),
+    RoutineSpec("ABS", 0x0F52, "versnellingssensoren", 4.0, "off", done="accel"),
+    RoutineSpec("ABS", 0x0F53, "druksensor rem", 3.0, "off", done="brake_pressure"),
     RoutineSpec("ECM", 0x0F31, "gasklep-adaptatie", 3.0, "off", done="throttle"),
     RoutineSpec("ECM", 0x0F41, "roetfilterregeneratie", 30.0, "running", diesel_only=True, done="dpf"),
     RoutineSpec("ABS", 0x0F51, "ontluchten", 2.0, "off", data_len=1, valid=lambda d: 1 <= d[0] <= 4, done="bleed"),
@@ -140,6 +144,8 @@ DID_SPECS = (
     *(DidSpec("ECM", 0xB210 + n, f"injectorcode {n}", bytes(7), writable=True, length=7, diesel_only=True)
       for n in (1, 2, 3, 4)),
     DidSpec("ABS", 0xB302, "ontlucht", b"\x00"),
+    DidSpec("ABS", 0xB303, "versnellingssensoren geleerd", b"\x00"),
+    DidSpec("ABS", 0xB304, "druksensor geleerd", b"\x00"),
     DidSpec(EPB_KEY, 0xB402, "servicemodus", b"\x00"),
     DidSpec("EPS", 0xB501, "stuurhoek geleerd", b"\x00"),
     DidSpec("RFHUB", 0xB601, "banden geleerd", b"\x00"),
@@ -172,7 +178,8 @@ class ServiceSim:
         self.car = car
         self.clock: Callable[[], float] = time.monotonic
         self.time_scale = 1.0
-        self._env: dict[str, float | bool | None] = {"speed_kmh": None, "engine": None, "steering_deg": None}
+        self._env: dict[str, float | bool | None] = {"speed_kmh": None, "engine": None, "steering_deg": None,
+                                                    "slope_deg": None, "brake_pct": None}
         self._state: dict[str, _EcuState] = {}
         self._values: dict[tuple[str, int], bytes] = {(s.key, s.did): bytes(s.initial) for s in DID_SPECS}
         self._key_fn: Callable[[bytes, int], bytes] | None = None
@@ -202,11 +209,13 @@ class ServiceSim:
         return self._st(key).unlocked
 
     def set_env(self, *, speed_kmh: float | None = None, engine: bool | None = None,
-                steering_deg: float | None = None, reset: bool = False) -> None:
+                steering_deg: float | None = None, reset: bool = False,
+                slope_deg: float | None = None, brake_pct: float | None = None) -> None:
         """Force speed / engine / steering angle (None keeps the drive cycle's own value; reset=True clears all)."""
         if reset:
-            self._env = {"speed_kmh": None, "engine": None, "steering_deg": None}
-        for k, v in (("speed_kmh", speed_kmh), ("engine", engine), ("steering_deg", steering_deg)):
+            self._env = dict.fromkeys(self._env)
+        for k, v in (("speed_kmh", speed_kmh), ("engine", engine), ("steering_deg", steering_deg),
+                     ("slope_deg", slope_deg), ("brake_pct", brake_pct)):
             if v is not None:
                 self._env[k] = v
 
@@ -229,6 +238,14 @@ class ServiceSim:
     def steering_deg(self) -> float:
         v = self._env["steering_deg"]
         return float(v) if v is not None else self.car.state.steering_deg
+
+    @property
+    def slope_deg(self) -> float:
+        return float(self._env["slope_deg"] or 0.0)         # the virtual car stands level unless a test says otherwise
+
+    @property
+    def brake_pct(self) -> float:
+        return float(self._env["brake_pct"] or 0.0)         # pedal released unless a test says otherwise
 
     # ---- spec extension (called from ecus.build_specs) --------------------------------------------
     def extend_specs(self, specs: list[EcuSpec]) -> None:
@@ -309,6 +326,14 @@ class ServiceSim:
             if abs(self.steering_deg) > 2.0:
                 return False                    # wheels not straight: the calibration refuses
             v[(k, 0xB501)] = b"\x01"
+        elif name == "accel":
+            if abs(self.slope_deg) > 1.0:
+                return False                    # car not level
+            v[(k, 0xB303)] = b"\x01"
+        elif name == "brake_pressure":
+            if self.brake_pct > 1.0:
+                return False                    # brake pedal pressed
+            v[(k, 0xB304)] = b"\x01"
         elif name == "throttle":
             v[(k, 0xB203)] = b"\x01"
         elif name == "dpf":

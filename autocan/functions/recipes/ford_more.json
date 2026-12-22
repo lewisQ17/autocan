@@ -3,8 +3,7 @@
  "group": "ford_more",
  "label": "Ford (meer opties, vooral pick-ups)",
  "research": "fordraptorforum p148 zelf geopend op 2026-11-09; andere draden alleen als zoekresultaat",
- "tool_nl": "FORScan",
- "hardware_nl": "FORScan met een compatibele adapter.",
+ "hardware_nl": "",
  "items": [
   {
    "id": "ford_global_windows",
@@ -24,15 +23,15 @@
    "sources": [
     "https://fordraptorforum.com/threads/forscan-changes-tweak-your-truck.52149/page-148"
    ],
-   "hardware_needed": "FORScan met een compatibele adapter en een uitgebreide licentie voor het wijzigen van As-Built-gegevens. Download en bewaar eerst de originele As-Built-gegevens van je auto.",
-   "tool": "FORScan",
+   "hardware_needed": "Bewaar eerst de originele instellingen van je auto (As-Built). Om het te leren: een meekijkkabel of je eigen CAN-bordje.",
+   "tool": "AutoCAN kan dit nog niet",
    "risk": "hoog",
    "safety_relevant": false,
    "apply_mode": "tool",
    "requires_alignment": null,
    "steps_nl": [
-    "Open in FORScan de module (BCM of een deurmodule) waarvan de forumdraad spreekt en zoek de instelling voor 'globale ruitbediening'. Welke exacte adressen kloppen hangt van je uitvoering af. Neem er geen over uit een andere auto.",
-    "Maak eerst een back-up van de As-Built-gegevens en wijzig één ding tegelijk."
+    "AutoCAN kan dit nog niet. Het gaat om 'globale ruitbediening' in de carrosseriemodule of een deurmodule. Welke adressen kloppen hangt van je uitvoering af. Neem er geen over uit een andere auto.",
+    "Bewaar eerst de oude waarde en verander één ding tegelijk. Zo kan het leren: laat een garage het één keer doen terwijl AutoCAN meeluistert (Meekijken en leren). Of vergelijk twee uitlezingen: een van vóór en een van na de wijziging."
    ],
    "check_nl": "Houd de ontgrendelknop op de sleutel ingedrukt en kijk of de ruiten gaan.",
    "warnings_nl": [
@@ -64,14 +63,14 @@
     "https://www.ranger5g.com/forum/threads/folding-mirror-forscan.15144/"
    ],
    "hardware_needed": "Inklapbare spiegels. Bij sommige trekkerspiegels ook een wijziging aan de spiegelkabel.",
-   "tool": "FORScan",
+   "tool": "AutoCAN kan dit nog niet",
    "risk": "hoog",
    "safety_relevant": false,
    "apply_mode": "tool",
    "requires_alignment": null,
    "steps_nl": [
-    "Open in FORScan de module (BCM of een deurmodule) waarvan de forumdraad spreekt en zoek de instelling voor 'automatisch inklappen van de spiegels'. Welke exacte adressen kloppen hangt van je uitvoering af. Neem er geen over uit een andere auto.",
-    "Maak eerst een back-up van de As-Built-gegevens en wijzig één ding tegelijk."
+    "AutoCAN kan dit nog niet. Het gaat om 'automatisch inklappen van de spiegels' in de carrosseriemodule of een deurmodule. Welke adressen kloppen hangt van je uitvoering af. Neem er geen over uit een andere auto.",
+    "Bewaar eerst de oude waarde en verander één ding tegelijk. Zo kan het leren: laat een garage het één keer doen terwijl AutoCAN meeluistert (Meekijken en leren). Of vergelijk twee uitlezingen: een van vóór en een van na de wijziging."
    ],
    "check_nl": "Doe de auto op slot en kijk naar de spiegels.",
    "warnings_nl": [
@@ -96,15 +95,15 @@
    "sources": [
     "https://www.fordraptorforum.com/threads/forscan-undo-auto-fold-mirrors.75821/"
    ],
-   "hardware_needed": "FORScan met een compatibele adapter en een uitgebreide licentie voor het wijzigen van As-Built-gegevens. Download en bewaar eerst de originele As-Built-gegevens van je auto.",
-   "tool": "FORScan",
+   "hardware_needed": "Bewaar eerst de originele instellingen van je auto (As-Built). Om het te leren: een meekijkkabel of je eigen CAN-bordje.",
+   "tool": "AutoCAN kan dit nog niet",
    "risk": "hoog",
    "safety_relevant": false,
    "apply_mode": "tool",
    "requires_alignment": null,
    "steps_nl": [
-    "Open in FORScan de module (BCM of een deurmodule) waarvan de forumdraad spreekt en zoek de instelling voor 'automatisch inklappen'. Welke exacte adressen kloppen hangt van je uitvoering af. Neem er geen over uit een andere auto.",
-    "Maak eerst een back-up van de As-Built-gegevens en wijzig één ding tegelijk.",
+    "AutoCAN kan dit nog niet. Het gaat om 'automatisch inklappen' in de carrosseriemodule of een deurmodule. Welke adressen kloppen hangt van je uitvoering af. Neem er geen over uit een andere auto.",
+    "Bewaar eerst de oude waarde en verander één ding tegelijk. Zo kan het leren: laat een garage het één keer doen terwijl AutoCAN meeluistert (Meekijken en leren). Of vergelijk twee uitlezingen: een van vóór en een van na de wijziging.",
     "Zet de waarden terug naar je back-up."
    ],
    "check_nl": "Doe de auto op slot en kijk of de spiegels blijven staan."
@@ -127,15 +126,15 @@
    "sources": [
     "https://fordraptorforum.com/threads/forscan-changes-tweak-your-truck.52149/page-148"
    ],
-   "hardware_needed": "FORScan met een compatibele adapter en een uitgebreide licentie voor het wijzigen van As-Built-gegevens. Download en bewaar eerst de originele As-Built-gegevens van je auto.",
-   "tool": "FORScan",
+   "hardware_needed": "Bewaar eerst de originele instellingen van je auto (As-Built). Om het te leren: een meekijkkabel of je eigen CAN-bordje.",
+   "tool": "AutoCAN kan dit nog niet",
    "risk": "middel",
    "safety_relevant": false,
    "apply_mode": "tool",
    "requires_alignment": null,
    "steps_nl": [
-    "Open in FORScan de module (BCM of een deurmodule) waarvan de forumdraad spreekt en zoek de instelling voor 'de claxon bij het vergrendelen'. Welke exacte adressen kloppen hangt van je uitvoering af. Neem er geen over uit een andere auto.",
-    "Maak eerst een back-up van de As-Built-gegevens en wijzig één ding tegelijk."
+    "AutoCAN kan dit nog niet. Het gaat om 'de claxon bij het vergrendelen' in de carrosseriemodule of een deurmodule. Welke adressen kloppen hangt van je uitvoering af. Neem er geen over uit een andere auto.",
+    "Bewaar eerst de oude waarde en verander één ding tegelijk. Zo kan het leren: laat een garage het één keer doen terwijl AutoCAN meeluistert (Meekijken en leren). Of vergelijk twee uitlezingen: een van vóór en een van na de wijziging."
    ],
    "check_nl": "Doe de auto op slot en luister."
   },
@@ -157,15 +156,15 @@
    "sources": [
     "https://fordraptorforum.com/threads/forscan-changes-tweak-your-truck.52149/page-148"
    ],
-   "hardware_needed": "FORScan met een compatibele adapter en een uitgebreide licentie voor het wijzigen van As-Built-gegevens. Download en bewaar eerst de originele As-Built-gegevens van je auto.",
-   "tool": "FORScan",
+   "hardware_needed": "Bewaar eerst de originele instellingen van je auto (As-Built). Om het te leren: een meekijkkabel of je eigen CAN-bordje.",
+   "tool": "AutoCAN kan dit nog niet",
    "risk": "middel",
    "safety_relevant": false,
    "apply_mode": "tool",
    "requires_alignment": null,
    "steps_nl": [
-    "Open in FORScan de module (BCM of een deurmodule) waarvan de forumdraad spreekt en zoek de instelling voor 'het paniekalarm'. Welke exacte adressen kloppen hangt van je uitvoering af. Neem er geen over uit een andere auto.",
-    "Maak eerst een back-up van de As-Built-gegevens en wijzig één ding tegelijk."
+    "AutoCAN kan dit nog niet. Het gaat om 'het paniekalarm' in de carrosseriemodule of een deurmodule. Welke adressen kloppen hangt van je uitvoering af. Neem er geen over uit een andere auto.",
+    "Bewaar eerst de oude waarde en verander één ding tegelijk. Zo kan het leren: laat een garage het één keer doen terwijl AutoCAN meeluistert (Meekijken en leren). Of vergelijk twee uitlezingen: een van vóór en een van na de wijziging."
    ],
    "check_nl": "Houd de paniekknop van de sleutel kort ingedrukt (in een veilige omgeving)."
   },
@@ -187,15 +186,15 @@
    "sources": [
     "https://fordraptorforum.com/threads/forscan-changes-tweak-your-truck.52149/page-148"
    ],
-   "hardware_needed": "FORScan met een compatibele adapter en een uitgebreide licentie voor het wijzigen van As-Built-gegevens. Download en bewaar eerst de originele As-Built-gegevens van je auto.",
-   "tool": "FORScan",
+   "hardware_needed": "Bewaar eerst de originele instellingen van je auto (As-Built). Om het te leren: een meekijkkabel of je eigen CAN-bordje.",
+   "tool": "AutoCAN kan dit nog niet",
    "risk": "hoog",
    "safety_relevant": false,
    "apply_mode": "tool",
    "requires_alignment": null,
    "steps_nl": [
-    "Open in FORScan de module (BCM of een deurmodule) waarvan de forumdraad spreekt en zoek de instelling voor 'Secure Idle'. Welke exacte adressen kloppen hangt van je uitvoering af. Neem er geen over uit een andere auto.",
-    "Maak eerst een back-up van de As-Built-gegevens en wijzig één ding tegelijk."
+    "AutoCAN kan dit nog niet. Het gaat om 'Secure Idle' in de carrosseriemodule of een deurmodule. Welke adressen kloppen hangt van je uitvoering af. Neem er geen over uit een andere auto.",
+    "Bewaar eerst de oude waarde en verander één ding tegelijk. Zo kan het leren: laat een garage het één keer doen terwijl AutoCAN meeluistert (Meekijken en leren). Of vergelijk twee uitlezingen: een van vóór en een van na de wijziging."
    ],
    "check_nl": "Laat de motor draaien, stap uit en vergrendel: blijft hij draaien?",
    "warnings_nl": [
@@ -220,15 +219,15 @@
    "sources": [
     "https://fordraptorforum.com/threads/forscan-changes-tweak-your-truck.52149/page-148"
    ],
-   "hardware_needed": "FORScan met een compatibele adapter en een uitgebreide licentie voor het wijzigen van As-Built-gegevens. Download en bewaar eerst de originele As-Built-gegevens van je auto.",
-   "tool": "FORScan",
+   "hardware_needed": "Bewaar eerst de originele instellingen van je auto (As-Built). Om het te leren: een meekijkkabel of je eigen CAN-bordje.",
+   "tool": "AutoCAN kan dit nog niet",
    "risk": "middel",
    "safety_relevant": false,
    "apply_mode": "tool",
    "requires_alignment": null,
    "steps_nl": [
-    "Open in FORScan de module (BCM of een deurmodule) waarvan de forumdraad spreekt en zoek de instelling voor 'meters in het paneel'. Welke exacte adressen kloppen hangt van je uitvoering af. Neem er geen over uit een andere auto.",
-    "Maak eerst een back-up van de As-Built-gegevens en wijzig één ding tegelijk."
+    "AutoCAN kan dit nog niet. Het gaat om 'meters in het paneel' in de carrosseriemodule of een deurmodule. Welke adressen kloppen hangt van je uitvoering af. Neem er geen over uit een andere auto.",
+    "Bewaar eerst de oude waarde en verander één ding tegelijk. Zo kan het leren: laat een garage het één keer doen terwijl AutoCAN meeluistert (Meekijken en leren). Of vergelijk twee uitlezingen: een van vóór en een van na de wijziging."
    ],
    "check_nl": "Het paneel toont de extra meters."
   },
@@ -250,15 +249,15 @@
    "sources": [
     "https://fordraptorforum.com/threads/forscan-changes-tweak-your-truck.52149/page-148"
    ],
-   "hardware_needed": "FORScan met een compatibele adapter en een uitgebreide licentie voor het wijzigen van As-Built-gegevens. Download en bewaar eerst de originele As-Built-gegevens van je auto.",
-   "tool": "FORScan",
+   "hardware_needed": "Bewaar eerst de originele instellingen van je auto (As-Built). Om het te leren: een meekijkkabel of je eigen CAN-bordje.",
+   "tool": "AutoCAN kan dit nog niet",
    "risk": "hoog",
    "safety_relevant": false,
    "apply_mode": "tool",
    "requires_alignment": null,
    "steps_nl": [
-    "Open in FORScan de module (BCM of een deurmodule) waarvan de forumdraad spreekt en zoek de instelling voor 'automatisch opnieuw vergrendelen'. Welke exacte adressen kloppen hangt van je uitvoering af. Neem er geen over uit een andere auto.",
-    "Maak eerst een back-up van de As-Built-gegevens en wijzig één ding tegelijk."
+    "AutoCAN kan dit nog niet. Het gaat om 'automatisch opnieuw vergrendelen' in de carrosseriemodule of een deurmodule. Welke adressen kloppen hangt van je uitvoering af. Neem er geen over uit een andere auto.",
+    "Bewaar eerst de oude waarde en verander één ding tegelijk. Zo kan het leren: laat een garage het één keer doen terwijl AutoCAN meeluistert (Meekijken en leren). Of vergelijk twee uitlezingen: een van vóór en een van na de wijziging."
    ],
    "check_nl": "Ontgrendel met de sleutel, open niets en wacht."
   }

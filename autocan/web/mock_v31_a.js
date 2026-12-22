@@ -6,13 +6,13 @@ export function install(ctx) {
   const sgwState = () => (Q && Q.get('sgw')) || 'omzeild';
   const allowWrite = () => S.settings && S.settings.allow_write === true;
   const model = { block: null, candidate: null, confirmed: null, scanned: false, backups: new Map(), states: { alfa_comfort_windows: 'uit', alfa_after_wipe: 'aan', alfa_mirror_autofold: 'uit' } };
-  const AFTER_RECIPES = ['giorgio_camera_kalibratie_statisch', 'giorgio_radar_uitlijnen'];   // session/coding.py after_recipes
-  const AFTER = ['Na elke wijziging zijn een proxi-uitlijning en de kalibraties nodig. Doe die met Multiecuscan: AutoCAN doet dat niet.', 'Lees daarna alle foutcodes uit en wis ze pas als je begrijpt waar ze vandaan komen.'];
+  const AFTER_RECIPES = ['giorgio_eps_stuurhoek_kalibreren', 'giorgio_abs_versnellingssensoren_kalibreren', 'giorgio_abs_druksensor_kalibreren', 'giorgio_camera_kalibratie_statisch', 'giorgio_radar_uitlijnen'];   // session/coding.py after_recipes
+  const AFTER = ['Na elke wijziging zijn afstemmen en de kalibraties nodig.', 'Lees daarna alle foutcodes uit en wis ze pas als je begrijpt waar ze vandaan komen.'];
   const base = (id, name_nl, what_nl, extra) => ({
     id, name_nl, what_nl, category: 'comfort', state: 'onbekend', how_known: 'Demo: nog niet uitgelezen.', state_detail_nl: null, reading_nl: null, current: [], state_by_base: null,
-    can_apply: 'ja', tool: 'Multiecuscan (MES)', hardware_needed: 'Geen extra hardware gemeld.', risk: 'hoog', safety_relevant: false, extra_confirmation_needed: false,
+    can_apply: 'ja', tool: 'AutoCAN kan dit nog niet', hardware_needed: 'Geen extra hardware gemeld.', risk: 'hoog', safety_relevant: false, extra_confirmation_needed: false,
     confidence: 'een_bron', confidence_label: 'Eén bron', confidence_nl: 'Demo: forumrecept met bron.', sources: [GF], source_note_nl: '', reported_for: 'Giulia/Stelvio', applies: 'dit_model', requires_alignment: true,
-    steps_nl: ['Demo: met Multiecuscan: Body > CAN Setup > Adjustments.'], steps_hidden_nl: null, warnings_nl: ['Let op: de bytenummers in de bronnen tellen mogelijk vanaf 0 of vanaf 1.'],
+    steps_nl: ['Demo: AutoCAN kan dit nog niet.'], steps_hidden_nl: null, warnings_nl: ['Let op: de bytenummers in de bronnen tellen mogelijk vanaf 0 of vanaf 1.'],
     recipe: { group: 'alfa_romeo', apply_mode: 'autocan_bits', fields: [], catalog_key: null, reading_only: false, index_base_known: null }, ...extra,
   });
   const ITEMS = [
@@ -60,7 +60,7 @@ export function install(ctx) {
     return { function_id: id, want, checks, ok: blockers_nl.length === 0, blockers_nl, stage: stage(ITEMS.find((i) => i.id === id)).stage, after_steps: AFTER };
   };
   const planFor = (it, want) => {
-    if (it._via) return { function_id: it.id, name_nl: it.name_nl, tool: it.tool, risk: it.risk, safety_relevant: it.safety_relevant, mode: 'tool', can_apply: 'via_tool', explain_nl: `AutoCAN schrijft dit niet zelf. Doe het met ${it.tool}.`, changes_nl: [], changes: [], steps_nl: it.steps_nl, warnings_nl: it.warnings_nl, after_steps: AFTER };
+    if (it._via) return { function_id: it.id, name_nl: it.name_nl, tool: it.tool, risk: it.risk, safety_relevant: it.safety_relevant, mode: 'tool', can_apply: 'via_tool', explain_nl: 'AutoCAN kan dit nog niet.', changes_nl: [], changes: [], steps_nl: it.steps_nl, warnings_nl: it.warnings_nl, after_steps: AFTER };
     const from = model.states[it.id] === 'aan' ? 'aan' : 'uit';
     const diff = from === want ? [] : [{ byte: 146, index: 146, before: want === 'aan' ? '00' : '20', after: want === 'aan' ? '20' : '00', name: it.name_nl }];
     const plan_id = `demo-${Math.floor(Math.random() * 1e6)}`;

@@ -160,7 +160,7 @@ def batching_hints(pids: list[int], *, fast: list[int] | None = None, interval_m
             "algemene ervaring; geen benchmark gevonden (docs/research/wishes.md 4.1)", "groot")
     if clone:
         add("kloon", "Deze adapter lijkt een kloon: houd het aantal waarden laag en verwacht minder vernieuwingen; sommige klonen "
-            "bevriezen bij lange antwoorden (alleen Bluetooth, volgens het FORScan-forum, niet door ons geverifieerd).",
+            "bevriezen bij lange antwoorden (alleen Bluetooth, volgens een forum, niet door ons geverifieerd).",
             False, "docs/research/wishes.md 2.3", "middel")
     if is_stn:
         add("stn_groepen", "Deze adapter heeft een STN-chip. OBDLink-hardware kan volgens een RaceChrono-forumbericht ongeveer "

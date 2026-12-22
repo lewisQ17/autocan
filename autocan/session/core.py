@@ -1766,7 +1766,7 @@ class Session:
         state = self.sgw.status()["effective"]
         if state in ("aanwezig", "waarschijnlijk"):
             return ("Security Gateway: AutoCAN denkt dat deze auto er een heeft. De module zal schrijven dan vermoedelijk "
-                    "weigeren. Daarvoor is een toegelaten weg nodig, zoals een diagnoseprogramma van het merk met een SGW-bypass. "
+                    "weigeren. Daarvoor is een toegelaten weg nodig (een SGW-bypass). "
                     "AutoCAN kan dat niet regelen.")
         return None
 

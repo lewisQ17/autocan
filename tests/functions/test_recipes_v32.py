@@ -177,9 +177,7 @@ def test_models_match_the_cars_they_were_reported_for():
 def test_other_makes_are_told_that_autocan_cannot_read_or_set_their_functions():
     vw = FunctionsManager(profile=lambda: {"make": "Volkswagen", "model": "Golf", "year": 2018}).list_functions(human=True)
     assert vw["items"] and vw["reads_in_car"] is False and vw["explains_dump"] is False
-    assert "proxi" not in vw["summary_nl"].lower() and "voor dit merk niet uitlezen" in vw["summary_nl"]
-    tools = [t["tool_nl"] for t in vw["tools"]]
-    assert len(tools) == len({t.lower() for t in tools})
-    assert sum("VCDS" in t for t in tools) == 1, "VCDS or OBDeleven is named once, not three times in three spellings"
+    assert "proxi" not in vw["summary_nl"].lower() and "voor dit merk nog niet" in vw["summary_nl"]
+    assert "tools" not in vw
     alfa = FunctionsManager(profile=lambda: {"make": "Alfa Romeo", "model": "Giulia", "year": 2018}).list_functions(human=True)
     assert alfa["reads_in_car"] is True and alfa["explains_dump"] is True and "proxi" in alfa["summary_nl"].lower()

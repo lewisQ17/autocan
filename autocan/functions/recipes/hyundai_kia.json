@@ -3,8 +3,7 @@
  "group": "hyundai_kia",
  "label": "Kia (menu van de auto)",
  "research": "manualslib-pagina's Kia Ceed en EV9 zelf geopend op 2026-11-09; vehq en tellurideforum alleen als zoekresultaat",
- "tool_nl": "Boordmenu",
- "hardware_nl": "Geen.",
+ "hardware_nl": "",
  "items": [
   {
    "id": "kia_headlamp_delay",

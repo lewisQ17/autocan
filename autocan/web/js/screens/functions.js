@@ -26,7 +26,7 @@ const CATEGORY = () => ({ comfort: t('Comfort'), verlichting: t('Verlichting'), 
 const catName = (c) => CATEGORY()[c] || c || t('Overig');
 const APPLY = () => ({
   ja: t('AutoCAN kan dit zelf, met een backup vooraf.'),
-  via_tool: t('AutoCAN kan dit niet zelf schrijven. Je krijgt precies te zien wat je met een ander programma moet doen.'),
+  via_tool: t('AutoCAN kan dit nog niet. Je krijgt te zien wat bekend is en hoe AutoCAN het kan leren.'),
   nee: t('Dit kan niet met AutoCAN en we kennen geen veilige manier.'),
 });
 
@@ -34,7 +34,7 @@ const APPLY = () => ({
 function alignLine(fn) {
   if (!fn || fn.requires_alignment !== true) return null;
   if (fn.can_apply === 'ja') return t('Daarna moeten de andere modules nog afgestemd worden. Dat doe je op dit scherm, bij Andere modules afstemmen.');
-  return t('Daarna moet de module nog uitgelijnd worden {v}. Dat doet AutoCAN niet.', { v: fn.tool ? t('met {tool}', { tool: fn.tool }) : t('met een diagnoseprogramma van je merk') });
+  return t('Daarna moeten de andere modules nog afgestemd worden (Andere modules afstemmen).');
 }
 // Jargon from the recipes, in plain words for Eenvoudig.
 const plainWords = (t, expert) => (expert ? String(t || '') : String(t || '')
@@ -173,7 +173,7 @@ function PlanResult({ plan: res, fn, onClose, onDone }) {
     finally { setBusy(false); }
   };
   return html`<div class="col" style="gap:10px;padding:12px 14px;border-radius:var(--radius-s);border:1px solid var(--line-2)">
-    <div class="row"><b class="grow">${canWrite ? t('Plan (nog niets geschreven)') : t('Zo doe je het{v}', { v: plan.tool || fn.tool ? t(' met {v}', { v: plan.tool || fn.tool }) : '' })}</b>
+    <div class="row"><b class="grow">${canWrite ? t('Plan (nog niets geschreven)') : t('Wat bekend is')}</b>
       <${Btn} sm kind="ghost" icon="x" label=${t('Sluiten')} title=${t('Sluiten')} onClick=${onClose} /></div>
     ${plan.explain_nl && html`<p class="small muted" style="margin:0">${plan.explain_nl}</p>`}
     ${plan.index_base_warning_nl && html`<${Note} level="warn" title=${t('Bytenummers')}>${plan.index_base_warning_nl}<//>`}
@@ -184,6 +184,7 @@ function PlanResult({ plan: res, fn, onClose, onDone }) {
     ${(plan.warnings || []).length > 0 && html`<${Note} level="warn" title=${t('Let op')}><ul>${plan.warnings.map((w, i) => html`<li key=${i}>${w}</li>`)}</ul><//>`}
     ${(plan.after_steps || []).length > 0 && html`<${Note} level="info" title=${t('Daarna doe jij zelf nog')} icon="wrench"><ul>${plan.after_steps.map((w, i) => html`<li key=${i}>${w}</li>`)}</ul><//>`}
     ${!result && html`<${AfterRecipes} ids=${plan.after_recipes} />`}
+    ${!canWrite && html`<p class="small" style="margin:0"><a data-want href=${`#bijdragen?wil=${encodeURIComponent(fn.name_nl || fn.id)}`}>${t('Laat de maker weten dat je dit wil kunnen')}</a></p>`}
     ${canWrite && !result && html`<div class="row wrap">
       <${Btn} kind="danger solid" icon="alert" onClick=${() => setOpen(true)}>${t('Schrijven…')}<//>
       ${!allowWrite && html`<span class="small muted">${t('Zet eerst')} <a href="#settings">${NAMES.schrijven}</a> ${t('aan.')}</span>`}
@@ -274,7 +275,7 @@ function FunctionRow({ fn, onChanged, hideStatus = false }) {
         ${fn.steps_hidden_nl && html`<p class="small muted" style="margin:0">${fn.steps_hidden_nl}</p>`}
         ${(fn.steps_nl || []).length > 0 && !plan && (applyInfo.stage === 'tool' || fn.can_apply !== 'ja'
           ? html`<div><h4>${t('Stappen')}</h4><ol style="margin:0;padding-left:18px;font-size:14px">${fn.steps_nl.map((x, i) => html`<li key=${i} style="margin:3px 0">${x}</li>`)}</ol></div>`
-          : html`<${Disclosure} summary=${t('Zelf doen met een ander programma')}><ol style="margin:0;padding-left:18px;font-size:14px">${fn.steps_nl.map((x, i) => html`<li key=${i} style="margin:3px 0">${x}</li>`)}</ol><//>`)}
+          : html`<${Disclosure} summary=${t('Wat bekend is en hoe AutoCAN het leert')}><ol style="margin:0;padding-left:18px;font-size:14px">${fn.steps_nl.map((x, i) => html`<li key=${i} style="margin:3px 0">${x}</li>`)}</ol><//>`)}
         ${plan && html`<${PlanResult} plan=${plan} fn=${fn} onClose=${() => setPlan(null)} onDone=${onChanged} />`}
         ${fn.can_apply === 'ja' && applyInfo.stage === 'catalogus' && !blockKnown && !plan && html`<div class="form-grid">
           <${Field} label=${t('Module')} help=${!ecus.length ? t('Doe eerst een Diepe scan.') : t('Waar deze instelling in staat.')}>
@@ -361,7 +362,7 @@ function FindCard({ block, onChanged }) {
       onCancel=${() => setAsk(null)} onConfirm=${confirm}>
       <p class="small" style="margin:0 0 8px">${t('AutoCAN kan niet bewijzen dat dit de instellingen van je auto zijn. Het is een gok op basis van wat er in het blok staat. Na je bevestiging kan AutoCAN hier echt in schrijven.')}</p>
       ${ask && ask.needs_base_choice && ask.base != null && html`<p class="small muted" style="margin:0 0 8px">${t('De inhoud van het blok wijst naar tellen vanaf')} ${ask.base}, ${t('maar dat is niet bewezen: de vaste tekst OUTPUT-SIT staat er niet op de verwachte plek')}.</p>`}
-      ${ask && ask.needs_base_choice && html`<${Field} label=${t('Bytes tellen vanaf')} help=${t('Kies dit alleen als je het zeker weet, bijvoorbeeld uit je eigen uitlezing in Multiecuscan.')}>
+      ${ask && ask.needs_base_choice && html`<${Field} label=${t('Bytes tellen vanaf')} help=${t('Kies dit alleen als je het zeker weet, bijvoorbeeld uit je eigen uitlezing.')}>
         <select class="inp" style="max-width:220px" value=${base} onChange=${(e) => setBase(e.currentTarget.value)}><option value="">${t('Kies…')}</option><option value="0">0</option><option value="1">1</option></select><//>`}
       <label class="check" style="margin-top:12px"><input type="checkbox" checked=${ack} onChange=${(e) => setAck(e.currentTarget.checked)} /><span>${t('Ik heb gelezen waarom AutoCAN dit denkt en het klopt')}</span></label>
     <//>
@@ -524,18 +525,7 @@ function MakePicker({ makes, pick, onPick, known }) {
 // One line instead of the full matrix: what AutoCAN knows for this make, with the details folded away (data: GET /api/car).
 const KNOW_WORD = () => ({ ja: 'ja', beperkt: 'deels', nee: 'nee', onbekend: t('nog onbekend') });
 const KNOW_LOOK = () => ({ ja: ['ok', 'checkCircle', 'Ja'], beperkt: ['info', 'info', t('Gedeeltelijk')], nee: ['off', 'minusCircle', t('Nog niet')], onbekend: ['off', 'minusCircle', t('Nog onbekend')] });
-// "AlfaOBD, Multiecuscan (MES) of AlfaOBD, Multiecuscan of AlfaOBD" -> "AlfaOBD of Multiecuscan": every program once.
-function toolNames(tools) {
-  const out = new Map();
-  for (const t of tools || []) {
-    for (const part of String((t && (t.tool_nl || t.name || t)) || '').split(/,|\bof\b|\/|\+/)) {
-      const name = part.replace(/\([^)]*\)/g, '').trim();
-      if (name && !out.has(name.toLowerCase())) out.set(name.toLowerCase(), name);
-    }
-  }
-  return [...out.values()];
-}
-function KnowledgeLine({ count, tools, readsInCar }) {
+function KnowledgeLine({ count, readsInCar }) {
   const expert = useExpert();
   const [k, setK] = useState(null);
   const make = useStore(appState, (st) => (st && st.car && st.car.make) || null);
@@ -543,12 +533,11 @@ function KnowledgeLine({ count, tools, readsInCar }) {
   if (!k || !k.make) return null;
   const row = (key) => (k.rows || []).find((r) => r.key === key);
   const word = (key) => { const r = row(key); return r ? (KNOW_WORD()[r.state] || r.state) : t('nog onbekend'); };
-  const names = toolNames(tools);
   const parts = [count ? t('{countText} met uitleg', { countText: countText('functie', count) }) : t('nog geen functies'), t('foutcodes {word}', { word: word('codes') }), t('extra waarden {word}', { word: word('waarden') })];
   const textOf = (r) => {
     if (r.key === 'functies' && count) {
       return readsInCar ? t('{countText} met bron en uitleg. Of een functie aan staat, weet AutoCAN pas na het uitlezen van de auto.', { countText: countText('functie', count) })
-        : t('{countText} met bron en uitleg. AutoCAN kan dit merk zelf niet uitlezen of aanpassen{v}.', { countText: countText('functie', count), v: names.length ? t(': dat doe je met {join}', { join: names.join(' of ') }) : '' });
+        : t('{countText} met bron en uitleg. AutoCAN kan dit merk nog niet uitlezen of aanpassen.', { countText: countText('functie', count) });
     }
     return plainWords(r.text_nl, expert);
   };
@@ -613,7 +602,7 @@ export function FunctionsScreen() {
     ${data && html`
       <${Card} title=${carName || t('Auto nog niet herkend')} icon="car" sub=${summaryLine}>
         <div class="col" style="gap:12px">
-        ${!pick.make && all.length > 0 && html`<${KnowledgeLine} count=${all.length} tools=${data.tools} readsInCar=${readsInCar} />`}
+        ${!pick.make && all.length > 0 && html`<${KnowledgeLine} count=${all.length} readsInCar=${readsInCar} />`}
         ${data.makes_available && data.makes_available.length > 0 && html`<${MakePicker} makes=${data.makes_available} pick=${pick} onPick=${onPick} known=${knownMake} />`}
         ${!pick.make && modelNeeded && html`<${ModelCard} suggestions=${modelHints} onSaved=${load} />`}
         ${!pick.make && !modelNeeded && car && car.model && html`<${ModelCard} compact suggestions=${modelHints} current=${car.model} onSaved=${load} />`}

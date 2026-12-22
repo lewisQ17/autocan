@@ -400,8 +400,8 @@ def recipe_public(item: dict) -> dict:
     """The API shape (RecipePublic). No internal fields, no ids the person did not ask for beyond module tx_id."""
     why: list[str] = []
     if item["status"] != "klaar":
-        why.append("De nummers voor jouw auto zijn nog niet bekend. Neem deze functie eenmalig op met je eigen toestel "
-                   "via Leren; daarna kan AutoCAN het zelf.")
+        why.append("De nummers voor jouw auto zijn nog niet bekend. Laat een garage het één keer doen terwijl AutoCAN "
+                   "meeluistert (Leren). Lukt dat, dan kan AutoCAN het daarna zelf.")
     pub = {
         "id": item["id"], "kind": item["kind"], "category": item["category"], "name_nl": item["name_nl"],
         "what_nl": item["what_nl"], "explain_nl": item["explain_nl"],

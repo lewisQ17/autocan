@@ -10,6 +10,9 @@ import { StatusMark } from './shell/marks.js';
 // Short names in the order a garage does them; an unknown id falls back to the recipe's own name.
 export const AFTER_LABEL = {   // Dutch source; shown via t(AFTER_LABEL[id])
   giorgio_bcm_proxi_uitlijning: 'Proxi-uitlijning',
+  giorgio_eps_stuurhoek_kalibreren: 'Stuurhoeksensor kalibreren',
+  giorgio_abs_versnellingssensoren_kalibreren: 'Versnellingssensoren kalibreren',
+  giorgio_abs_druksensor_kalibreren: 'Druksensor van de rem kalibreren',
   giorgio_camera_kalibratie_statisch: 'Voorruitcamera kalibreren',
   giorgio_radar_uitlijnen: 'Radar uitlijnen',
 };
@@ -48,6 +51,6 @@ export function AfterRecipes({ ids }) {
       <span class="after-rec-st"><${StatusMark} kind=${l.badge.mark} label=${l.found ? l.badge.text_nl : t('Status onbekend')} size=${11} /><span aria-hidden="true">${l.found ? l.badge.text_nl.toLowerCase() : t('status onbekend')}</span></span>
       ${l.found && !l.ecu && html`<span class="after-rec-st">${t('module niet in de laatste scan')}</span>`}
     </li>`)}</ol>
-    ${links.some((l) => l.badge.kind === 'leren_nodig') && html`<p class="after-rec-n">${t('Leren nodig: AutoCAN kent de stappen nog niet. Neem ze eerst één keer op bij')} <a href="#leren">${t('Meekijken en leren')}</a>${t(', met AlfaOBD, MultiECUScan of wiTECH.')}</p>`}
+    ${links.some((l) => l.badge.kind === 'leren_nodig') && html`<p class="after-rec-n">${t('Leren nodig: AutoCAN kent de stappen nog niet. Neem ze eerst één keer op bij')} <a href="#leren">${t('Meekijken en leren')}</a>${t(' terwijl een garage het doet en AutoCAN meeluistert.')}</p>`}
   </div>`;
 }

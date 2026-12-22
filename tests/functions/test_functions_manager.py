@@ -222,9 +222,9 @@ async def test_plan_tool_gives_exact_byte_change_from_own_dump():
     assert res["mode"] == "tool" and res["can_apply"] == "via_tool"
     assert res["changes"] == [{"byte": 58, "index": 58, "before": "10", "after": "12"}]
     assert "van 10 naar 12" in res["changes_nl"][0]
-    assert res["tool"].startswith("Multiecuscan") and "Multiecuscan" in res["explain_nl"]
+    assert res["tool"].startswith("AutoCAN") and "meeluistert" in res["explain_nl"]
     assert res["index_base_warning_nl"] and res["after_steps"]
-    assert any("back-up" in s for s in res["steps_nl"]) and any("uitlijning" in s for s in res["steps_nl"])
+    assert any("back-up" in s for s in res["steps_nl"]) and any("modules af" in s for s in res["steps_nl"])
     off = await m.plan("alfa_comfort_windows", {"want": "uit"}, human=True)
     assert off["changes"][0]["after"] == "10"
 
@@ -244,7 +244,7 @@ async def test_plan_tool_without_a_dump_does_not_invent_a_current_value():
 async def test_plan_non_proxi_items_give_tool_steps_only():
     m = mgr({"make": "Volkswagen", "model": "Golf"})
     res = await m.plan("vag_mirror_dip_reverse", {})
-    assert res["mode"] == "tool" and res["can_apply"] == "via_tool" and "VCDS" in res["explain_nl"]
+    assert res["mode"] == "tool" and res["can_apply"] == "via_tool" and "AutoCAN kan dit nog niet" in res["explain_nl"]
     assert any("byte 4" in s for s in res["steps_nl"]) and res["after_steps"] == []
 
 

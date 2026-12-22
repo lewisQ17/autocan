@@ -976,6 +976,218 @@
    "warnings_nl": []
   },
   {
+   "id": "sim_abs_versnellingssensoren_kalibreren",
+   "kind": "service",
+   "category": "remmen",
+   "name_nl": "Versnellingssensoren kalibreren (simulatie)",
+   "what_nl": "De auto leert opnieuw wat vlak en stil is.",
+   "explain_nl": "Na een wielinstelling of het afstemmen van modules kan de remcomputer willen weten wat vlak en stil is. Zet de auto op een vlakke vloer en laat hem helemaal stilstaan. Niet wiegen, niet instappen of uitstappen tijdens het kalibreren.",
+   "makes": [
+    "alfa_romeo"
+   ],
+   "models": [
+    "giulia"
+   ],
+   "platform": "sim",
+   "sim_only": true,
+   "module": {
+    "role": "abs",
+    "names": [
+     "ABS",
+     "ESC"
+    ],
+    "tx_id": null,
+    "rx_id": null,
+    "extended": true,
+    "bus": 0
+   },
+   "critical": true,
+   "confidence": "bevestigd",
+   "sources": [
+    "repo:autocan/sim/service_sim.py"
+   ],
+   "security": {
+    "level": null,
+    "needs_key_file": false
+   },
+   "session": 3,
+   "preconditions": {
+    "speed_zero": true,
+    "engine": "uit",
+    "battery_min_v": 12.0,
+    "wired": true,
+    "estop_off": true,
+    "extra_nl": [
+     "Auto op een vlakke vloer en helemaal stil."
+    ]
+   },
+   "max_seconds": 90,
+   "params": [],
+   "steps": [
+    {
+     "id": "s1",
+     "type": "ask",
+     "text_nl": "Zet de auto op een vlakke vloer, laat hem stilstaan en beweeg niet."
+    },
+    {
+     "id": "s2",
+     "type": "session",
+     "session": 3
+    },
+    {
+     "id": "s3",
+     "type": "routine",
+     "op": "start",
+     "rid": "0x0F52",
+     "data": "",
+     "expect": null,
+     "timeout_s": 10,
+     "text_nl": "De kalibratie loopt."
+    },
+    {
+     "id": "s4",
+     "type": "poll",
+     "routine": "result",
+     "rid": "0x0F52",
+     "until_hex": "00",
+     "every_s": 1,
+     "max_s": 30
+    }
+   ],
+   "verify": [
+    {
+     "type": "routine_result",
+     "rid": "0x0F52",
+     "expect": "00",
+     "text_nl": "De module meldt dat de kalibratie gelukt is."
+    },
+    {
+     "type": "read_did",
+     "did": "0xB303",
+     "expect": "01",
+     "text_nl": "De sensoren voor versnelling zijn geleerd."
+    }
+   ],
+   "on_stop": [
+    {
+     "type": "routine",
+     "op": "stop",
+     "rid": "0x0F52"
+    }
+   ],
+   "target_board_nl": [],
+   "learn_hint_nl": null,
+   "status": "klaar",
+   "risk": "middel",
+   "warnings_nl": []
+  },
+  {
+   "id": "sim_abs_druksensor_kalibreren",
+   "kind": "service",
+   "category": "remmen",
+   "name_nl": "Druksensor van de rem kalibreren (simulatie)",
+   "what_nl": "De auto leert opnieuw welke remdruk nul is.",
+   "explain_nl": "Na een wielinstelling, werk aan de remmen of het afstemmen van modules kan de remcomputer willen weten wat de druk is zonder rempedaal. Haal je voet van het rempedaal en raak het niet aan tijdens het kalibreren.",
+   "makes": [
+    "alfa_romeo"
+   ],
+   "models": [
+    "giulia"
+   ],
+   "platform": "sim",
+   "sim_only": true,
+   "module": {
+    "role": "abs",
+    "names": [
+     "ABS",
+     "ESC"
+    ],
+    "tx_id": null,
+    "rx_id": null,
+    "extended": true,
+    "bus": 0
+   },
+   "critical": true,
+   "confidence": "bevestigd",
+   "sources": [
+    "repo:autocan/sim/service_sim.py"
+   ],
+   "security": {
+    "level": null,
+    "needs_key_file": false
+   },
+   "session": 3,
+   "preconditions": {
+    "speed_zero": true,
+    "engine": "uit",
+    "battery_min_v": 12.0,
+    "wired": true,
+    "estop_off": true,
+    "extra_nl": [
+     "Rempedaal los."
+    ]
+   },
+   "max_seconds": 90,
+   "params": [],
+   "steps": [
+    {
+     "id": "s1",
+     "type": "ask",
+     "text_nl": "Haal je voet van het rempedaal en laat de auto stilstaan."
+    },
+    {
+     "id": "s2",
+     "type": "session",
+     "session": 3
+    },
+    {
+     "id": "s3",
+     "type": "routine",
+     "op": "start",
+     "rid": "0x0F53",
+     "data": "",
+     "expect": null,
+     "timeout_s": 10,
+     "text_nl": "De kalibratie loopt."
+    },
+    {
+     "id": "s4",
+     "type": "poll",
+     "routine": "result",
+     "rid": "0x0F53",
+     "until_hex": "00",
+     "every_s": 1,
+     "max_s": 30
+    }
+   ],
+   "verify": [
+    {
+     "type": "routine_result",
+     "rid": "0x0F53",
+     "expect": "00",
+     "text_nl": "De module meldt dat de kalibratie gelukt is."
+    },
+    {
+     "type": "read_did",
+     "did": "0xB304",
+     "expect": "01",
+     "text_nl": "De druksensor van de rem is geleerd."
+    }
+   ],
+   "on_stop": [
+    {
+     "type": "routine",
+     "op": "stop",
+     "rid": "0x0F53"
+    }
+   ],
+   "target_board_nl": [],
+   "learn_hint_nl": null,
+   "status": "klaar",
+   "risk": "middel",
+   "warnings_nl": []
+  },
+  {
    "id": "sim_ecm_gasklep_adaptatie",
    "kind": "service",
    "category": "motor",

@@ -3,8 +3,7 @@
   "group": "volkswagen_group",
   "label": "Volkswagen, Audi, Skoda, Seat",
   "research": "docs/research/features.md hoofdstuk 3; mk7hq.co.uk/coding zelf geopend op 2026-11-08",
-  "tool_nl": "VCDS (Ross-Tech) of OBDeleven",
-  "hardware_nl": "VCDS: Ross-Tech-kabel, de 'Long Coding Helper' toont per byte/bit wat het doet; geen Immo5 en geen online functies. OBDeleven: abonnement en een Bluetooth-adapter, met 'one-click' apps. ODIS is voor dealers. Bron: https://mk7hq.co.uk/coding",
+  "hardware_nl": "",
   "items": [
     {
       "id": "vag_mirror_dip_reverse", "name_nl": "Passagiersspiegel omlaag bij achteruit",
@@ -15,7 +14,7 @@
       "confidence_nl": "Drie bronnen noemen hetzelfde recept (MK7HQ, Wolfeden, een garageforum-PDF). Werkt alleen met een spiegelschakelaar aan passagierszijde.",
       "sources": ["https://mk7hq.co.uk/coding", "https://www.wolfeden.org/cars/golf-r/mods/vcds-tweaks.html", "https://garageforum.org/attachment.php?aid=9045"],
       "hardware_needed": "Een spiegelschakelaar aan de passagierskant (en elektrische spiegels).",
-      "tool": "VCDS of OBDeleven", "risk": "middel", "safety_relevant": false, "apply_mode": "tool", "requires_alignment": false,
+      "tool": "AutoCAN kan dit nog niet", "risk": "middel", "safety_relevant": false, "apply_mode": "tool", "requires_alignment": false,
       "steps_nl": [
         "Module 52, long coding: byte 4, bit 2 en bit 3 (volgens MK7HQ).",
         "Module 09, aanpassing 'Spiegelabsenkung bei Rueckwaertsfahrt': op actief, en het bijbehorende menu-item ook op actief.",
@@ -31,7 +30,7 @@
       "confidence_nl": "Eén pagina (MK7HQ, geopend), geen onderlinge bevestiging.",
       "sources": ["https://mk7hq.co.uk/coding"],
       "hardware_needed": "Elektrisch inklapbare spiegels.",
-      "tool": "VCDS of OBDeleven", "risk": "middel", "safety_relevant": false, "apply_mode": "tool", "requires_alignment": false,
+      "tool": "AutoCAN kan dit nog niet", "risk": "middel", "safety_relevant": false, "apply_mode": "tool", "requires_alignment": false,
       "steps_nl": [
         "Modules 42 en 52, long coding: byte 4, bit 6.",
         "Module 09: de aanpassing 'Funk Spiegelanklappen' (volgens de bron)."
@@ -46,7 +45,7 @@
       "confidence_nl": "Eén pagina (MK7HQ, geopend). Kleine algemene lijsten bevestigen alleen dat de functie bestaat, zonder detail (laag vertrouwen).",
       "sources": ["https://mk7hq.co.uk/coding"],
       "hardware_needed": "Geen extra hardware gemeld.",
-      "tool": "VCDS of OBDeleven", "risk": "middel", "safety_relevant": false, "apply_mode": "tool", "requires_alignment": false,
+      "tool": "AutoCAN kan dit nog niet", "risk": "middel", "safety_relevant": false, "apply_mode": "tool", "requires_alignment": false,
       "steps_nl": [
         "Module 17, long coding: byte 1, bit 0 aan. Een lijst van eigenaars noemt ook de optie 'Staging' op 'Yes'.",
         "Bewaar de wijziging met de motor uit (volgens de bron)."
@@ -61,7 +60,7 @@
       "confidence_nl": "Eén pagina (MK7HQ, geopend).",
       "sources": ["https://mk7hq.co.uk/coding"],
       "hardware_needed": "Een auto met Kessy (sleutelloos openen).",
-      "tool": "VCDS of OBDeleven", "risk": "middel", "safety_relevant": false, "apply_mode": "tool", "requires_alignment": false,
+      "tool": "AutoCAN kan dit nog niet", "risk": "middel", "safety_relevant": false, "apply_mode": "tool", "requires_alignment": false,
       "steps_nl": ["Module 09, aanpassing 'Access control 2-Kessy Komfort oeffnen/schliessen': op actief. Login volgens de bron: 31347."]
     },
     {
@@ -73,8 +72,8 @@
       "confidence_nl": "Eén pagina (MK7HQ, geopend). Details (kanalen, standaardwaarden) staan niet in onze onderzoeksnotities (docs/research/features.md) en worden daarom niet genoemd.",
       "sources": ["https://mk7hq.co.uk/coding"],
       "hardware_needed": "Geen extra hardware gemeld.",
-      "tool": "VCDS of OBDeleven", "risk": "middel", "safety_relevant": false, "apply_mode": "tool", "requires_alignment": false,
-      "steps_nl": ["Module 09 (login 31347 volgens de bron): de instellingen voor coming home en leaving home. Kanalen en tijden staan niet in onze onderzoeksnotities; zoek ze in je tool."]
+      "tool": "AutoCAN kan dit nog niet", "risk": "middel", "safety_relevant": false, "apply_mode": "tool", "requires_alignment": false,
+      "steps_nl": ["Module 09 (login 31347 volgens de bron): de instellingen voor coming home en leaving home. Kanalen en tijden staan niet in onze onderzoeksnotities; AutoCAN kan dit nog niet."]
     },
     {
       "id": "vag_drl_menu", "name_nl": "Dagrijlicht aan/uit in het menu",
@@ -85,9 +84,9 @@
       "confidence_nl": "Eén pagina (MK7HQ, geopend). Dagrijlicht is wettelijk geregeld.",
       "sources": ["https://mk7hq.co.uk/coding"],
       "hardware_needed": "Geen extra hardware gemeld.",
-      "tool": "VCDS of OBDeleven", "risk": "middel", "safety_relevant": true, "apply_mode": "tool", "requires_alignment": false,
+      "tool": "AutoCAN kan dit nog niet", "risk": "middel", "safety_relevant": true, "apply_mode": "tool", "requires_alignment": false,
       "safety_note_nl": "Dagrijlicht en verlichting zijn wettelijk geregeld. Zet het niet uit als je er in het verkeer op rekent.",
-      "steps_nl": ["Module 09 (login 31347 volgens de bron): de instelling voor dagrijlicht aan of uit in het menu. De exacte naam van de aanpassing staat niet in onze onderzoeksnotities; zoek ze in je tool."]
+      "steps_nl": ["Module 09 (login 31347 volgens de bron): de instelling voor dagrijlicht aan of uit in het menu. De exacte naam van de aanpassing staat niet in onze onderzoeksnotities; AutoCAN kan dit nog niet."]
     },
     {
       "id": "vag_seatbelt_warning_off", "name_nl": "Gordelwaarschuwing uitzetten",
@@ -98,7 +97,7 @@
       "confidence_nl": "Eén pagina (MK7HQ, geopend), mét een waarschuwing van de pagina zelf.",
       "sources": ["https://mk7hq.co.uk/coding"],
       "hardware_needed": "Geen.",
-      "tool": "VCDS of OBDeleven", "risk": "hoog", "safety_relevant": true, "apply_mode": "tool", "requires_alignment": false,
+      "tool": "AutoCAN kan dit nog niet", "risk": "hoog", "safety_relevant": true, "apply_mode": "tool", "requires_alignment": false,
       "safety_note_nl": "De bron zelf zegt (vrij vertaald uit het Engels): 'Het uitzetten van de gordelwaarschuwing haalt een veiligheidsherinnering weg voor iedereen in de auto.' Doe het niet op een auto die je verkoopt of voor een klant bewerkt.",
       "steps_nl": ["Module 17, long coding: byte 0, bits 2 tot 4 uit, of de aanpassing 'Deactivate Seat belt warning' (ook 'Disable channel belt warning' = Yes). Login volgens de bron: 20103."]
     },

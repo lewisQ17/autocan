@@ -3,8 +3,7 @@
  "group": "alfa_named",
  "label": "Alfa Romeo Giulia en Stelvio (alleen benoemd)",
  "research": "zoekfragment van giuliaforums, niet geopend",
- "tool_nl": "Multiecuscan of AlfaOBD",
- "hardware_nl": "Onbekend.",
+ "hardware_nl": "",
  "items": [
   {
    "id": "alfa_named_remote_start",
@@ -25,7 +24,7 @@
     "https://www.giuliaforums.com/threads/desirable-proxi-configurations.59285/page-14"
    ],
    "hardware_needed": "Onbekend.",
-   "tool": "Multiecuscan of AlfaOBD",
+   "tool": "AutoCAN kan dit nog niet",
    "risk": "hoog",
    "safety_relevant": false,
    "apply_mode": "none",
@@ -53,7 +52,7 @@
     "https://www.giuliaforums.com/threads/desirable-proxi-configurations.59285/page-14"
    ],
    "hardware_needed": "Onbekend.",
-   "tool": "Multiecuscan of AlfaOBD",
+   "tool": "AutoCAN kan dit nog niet",
    "risk": "hoog",
    "safety_relevant": false,
    "apply_mode": "none",
@@ -81,7 +80,7 @@
     "https://www.giuliaforums.com/threads/desirable-proxi-configurations.59285/page-14"
    ],
    "hardware_needed": "Onbekend.",
-   "tool": "Multiecuscan of AlfaOBD",
+   "tool": "AutoCAN kan dit nog niet",
    "risk": "hoog",
    "safety_relevant": true,
    "apply_mode": "none",
@@ -110,7 +109,7 @@
     "https://www.giuliaforums.com/threads/desirable-proxi-configurations.59285/page-14"
    ],
    "hardware_needed": "Onbekend.",
-   "tool": "Multiecuscan of AlfaOBD",
+   "tool": "AutoCAN kan dit nog niet",
    "risk": "hoog",
    "safety_relevant": true,
    "apply_mode": "none",

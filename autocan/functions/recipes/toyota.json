@@ -3,12 +3,11 @@
  "group": "toyota_more",
  "label": "Toyota (Customize)",
  "research": "priuschat zelf geopend op 2026-11-09; pdf en Corolla-forum niet leesbaar of niet toegankelijk",
- "tool_nl": "Techstream",
- "hardware_nl": "Techstream met mini-VCI-kabel.",
+ "hardware_nl": "",
  "items": [
   {
    "id": "toyota_customize_howto",
-   "name_nl": "Techstream: zo werkt het menu Customize",
+   "name_nl": "Toyota/Lexus: zo werkt het menu Customize",
    "what_nl": "De route naar de aanpasbare instellingen van een Prius, stap voor stap.",
    "category": "methode",
    "makes": [
@@ -23,15 +22,15 @@
    "sources": [
     "https://www.priuschat.com/goto/post?id=1892737"
    ],
-   "hardware_needed": "Techstream (dealersoftware) met een mini-VCI-kabel en een laptop.",
-   "tool": "Techstream (menu Customize)",
+   "hardware_needed": "Om het te leren: een meekijkkabel of je eigen CAN-bordje.",
+   "tool": "AutoCAN kan dit nog niet",
    "risk": "middel",
    "safety_relevant": false,
    "apply_mode": "tool",
    "requires_alignment": null,
    "steps_nl": [
-    "Sluit de laptop met Techstream aan op de OBD-poort, trap op de rem en druk op de startknop.",
-    "Kies het derde tabblad, Customize, en open de functie. Een vakje toont de keuzes en de uitleg onder 'Item Description'. Sla op met de pijl en 'Yes'."
+    "AutoCAN kan dit nog niet.",
+    "Bewaar eerst de oude waarde en verander één ding tegelijk. Zo kan het leren: laat een garage het één keer doen terwijl AutoCAN meeluistert (Meekijken en leren). Of vergelijk twee uitlezingen: een van vóór en een van na de wijziging."
    ],
    "check_nl": "Elke instelling toont haar huidige keuze in het vakje."
   },
@@ -52,15 +51,15 @@
    "sources": [
     "https://www.priuschat.com/goto/post?id=1892737"
    ],
-   "hardware_needed": "Techstream (dealersoftware) met een mini-VCI-kabel en een laptop.",
-   "tool": "Techstream (menu Customize)",
+   "hardware_needed": "Om het te leren: een meekijkkabel of je eigen CAN-bordje.",
+   "tool": "AutoCAN kan dit nog niet",
    "risk": "laag",
    "safety_relevant": false,
    "apply_mode": "tool",
    "requires_alignment": null,
    "steps_nl": [
-    "Sluit de laptop met Techstream aan op de OBD-poort, trap op de rem en druk op de startknop.",
-    "Kies het derde tabblad, Customize, en open de functie. Een vakje toont de keuzes en de uitleg onder 'Item Description'. Sla op met de pijl en 'Yes'."
+    "AutoCAN kan dit nog niet.",
+    "Bewaar eerst de oude waarde en verander één ding tegelijk. Zo kan het leren: laat een garage het één keer doen terwijl AutoCAN meeluistert (Meekijken en leren). Of vergelijk twee uitlezingen: een van vóór en een van na de wijziging."
    ],
    "check_nl": "Ontgrendel de auto en kijk welke deuren open gaan."
   },
@@ -81,15 +80,15 @@
    "sources": [
     "https://www.priuschat.com/goto/post?id=1892737"
    ],
-   "hardware_needed": "Techstream (dealersoftware) met een mini-VCI-kabel en een laptop.",
-   "tool": "Techstream (menu Customize)",
+   "hardware_needed": "Om het te leren: een meekijkkabel of je eigen CAN-bordje.",
+   "tool": "AutoCAN kan dit nog niet",
    "risk": "laag",
    "safety_relevant": false,
    "apply_mode": "tool",
    "requires_alignment": null,
    "steps_nl": [
-    "Sluit de laptop met Techstream aan op de OBD-poort, trap op de rem en druk op de startknop.",
-    "Kies het derde tabblad, Customize, en open de functie. Een vakje toont de keuzes en de uitleg onder 'Item Description'. Sla op met de pijl en 'Yes'."
+    "AutoCAN kan dit nog niet.",
+    "Bewaar eerst de oude waarde en verander één ding tegelijk. Zo kan het leren: laat een garage het één keer doen terwijl AutoCAN meeluistert (Meekijken en leren). Of vergelijk twee uitlezingen: een van vóór en een van na de wijziging."
    ],
    "check_nl": "Doe de auto op slot en luister."
   },
@@ -110,15 +109,15 @@
    "sources": [
     "https://www.priuschat.com/goto/post?id=1892737"
    ],
-   "hardware_needed": "Techstream (dealersoftware) met een mini-VCI-kabel en een laptop.",
-   "tool": "Techstream (menu Customize)",
+   "hardware_needed": "Om het te leren: een meekijkkabel of je eigen CAN-bordje.",
+   "tool": "AutoCAN kan dit nog niet",
    "risk": "laag",
    "safety_relevant": false,
    "apply_mode": "tool",
    "requires_alignment": null,
    "steps_nl": [
-    "Sluit de laptop met Techstream aan op de OBD-poort, trap op de rem en druk op de startknop.",
-    "Kies het derde tabblad, Customize, en open de functie. Een vakje toont de keuzes en de uitleg onder 'Item Description'. Sla op met de pijl en 'Yes'."
+    "AutoCAN kan dit nog niet.",
+    "Bewaar eerst de oude waarde en verander één ding tegelijk. Zo kan het leren: laat een garage het één keer doen terwijl AutoCAN meeluistert (Meekijken en leren). Of vergelijk twee uitlezingen: een van vóór en een van na de wijziging."
    ],
    "check_nl": "Probeer de knoppen op de sleutel."
   },
@@ -139,15 +138,15 @@
    "sources": [
     "https://www.priuschat.com/goto/post?id=1892737"
    ],
-   "hardware_needed": "Techstream (dealersoftware) met een mini-VCI-kabel en een laptop.",
-   "tool": "Techstream (menu Customize)",
+   "hardware_needed": "Om het te leren: een meekijkkabel of je eigen CAN-bordje.",
+   "tool": "AutoCAN kan dit nog niet",
    "risk": "laag",
    "safety_relevant": false,
    "apply_mode": "tool",
    "requires_alignment": null,
    "steps_nl": [
-    "Sluit de laptop met Techstream aan op de OBD-poort, trap op de rem en druk op de startknop.",
-    "Kies het derde tabblad, Customize, en open de functie. Een vakje toont de keuzes en de uitleg onder 'Item Description'. Sla op met de pijl en 'Yes'."
+    "AutoCAN kan dit nog niet.",
+    "Bewaar eerst de oude waarde en verander één ding tegelijk. Zo kan het leren: laat een garage het één keer doen terwijl AutoCAN meeluistert (Meekijken en leren). Of vergelijk twee uitlezingen: een van vóór en een van na de wijziging."
    ],
    "check_nl": "Zet de auto af en kijk hoe lang de lampen nog branden."
   },
@@ -170,15 +169,15 @@
     "https://attachments.priuschat.com/attachment-files/2020/10/195101_WIRELESS_DOOR_LOCK_CONTROL_SYSTEM_CUSTOMIZE.pdf",
     "https://toyotaownersclub.com/forums/topic/193938-carista-and-fiddling-with-customised-settings-corolla-hybrid-gr-sports-2l"
    ],
-   "hardware_needed": "Techstream (dealersoftware) met een mini-VCI-kabel en een laptop.",
-   "tool": "Techstream (menu Customize)",
+   "hardware_needed": "Om het te leren: een meekijkkabel of je eigen CAN-bordje.",
+   "tool": "AutoCAN kan dit nog niet",
    "risk": "laag",
    "safety_relevant": false,
    "apply_mode": "tool",
    "requires_alignment": null,
    "steps_nl": [
-    "Sluit de laptop met Techstream aan op de OBD-poort, trap op de rem en druk op de startknop.",
-    "Kies het derde tabblad, Customize, en open de functie. Een vakje toont de keuzes en de uitleg onder 'Item Description'. Sla op met de pijl en 'Yes'."
+    "AutoCAN kan dit nog niet.",
+    "Bewaar eerst de oude waarde en verander één ding tegelijk. Zo kan het leren: laat een garage het één keer doen terwijl AutoCAN meeluistert (Meekijken en leren). Of vergelijk twee uitlezingen: een van vóór en een van na de wijziging."
    ],
    "check_nl": "Doe de auto op slot en kijk naar de lichten."
   },
@@ -201,15 +200,15 @@
     "https://attachments.priuschat.com/attachment-files/2020/10/195101_WIRELESS_DOOR_LOCK_CONTROL_SYSTEM_CUSTOMIZE.pdf",
     "https://toyotaownersclub.com/forums/topic/193938-carista-and-fiddling-with-customised-settings-corolla-hybrid-gr-sports-2l"
    ],
-   "hardware_needed": "Techstream (dealersoftware) met een mini-VCI-kabel en een laptop.",
-   "tool": "Techstream (menu Customize)",
+   "hardware_needed": "Om het te leren: een meekijkkabel of je eigen CAN-bordje.",
+   "tool": "AutoCAN kan dit nog niet",
    "risk": "laag",
    "safety_relevant": false,
    "apply_mode": "tool",
    "requires_alignment": null,
    "steps_nl": [
-    "Sluit de laptop met Techstream aan op de OBD-poort, trap op de rem en druk op de startknop.",
-    "Kies het derde tabblad, Customize, en open de functie. Een vakje toont de keuzes en de uitleg onder 'Item Description'. Sla op met de pijl en 'Yes'."
+    "AutoCAN kan dit nog niet.",
+    "Bewaar eerst de oude waarde en verander één ding tegelijk. Zo kan het leren: laat een garage het één keer doen terwijl AutoCAN meeluistert (Meekijken en leren). Of vergelijk twee uitlezingen: een van vóór en een van na de wijziging."
    ],
    "check_nl": "Druk op slot met een deur open en luister."
   },
@@ -232,15 +231,15 @@
     "https://attachments.priuschat.com/attachment-files/2020/10/195101_WIRELESS_DOOR_LOCK_CONTROL_SYSTEM_CUSTOMIZE.pdf",
     "https://toyotaownersclub.com/forums/topic/193938-carista-and-fiddling-with-customised-settings-corolla-hybrid-gr-sports-2l"
    ],
-   "hardware_needed": "Techstream (dealersoftware) met een mini-VCI-kabel en een laptop.",
-   "tool": "Techstream (menu Customize)",
+   "hardware_needed": "Om het te leren: een meekijkkabel of je eigen CAN-bordje.",
+   "tool": "AutoCAN kan dit nog niet",
    "risk": "laag",
    "safety_relevant": false,
    "apply_mode": "tool",
    "requires_alignment": null,
    "steps_nl": [
-    "Sluit de laptop met Techstream aan op de OBD-poort, trap op de rem en druk op de startknop.",
-    "Kies het derde tabblad, Customize, en open de functie. Een vakje toont de keuzes en de uitleg onder 'Item Description'. Sla op met de pijl en 'Yes'."
+    "AutoCAN kan dit nog niet.",
+    "Bewaar eerst de oude waarde en verander één ding tegelijk. Zo kan het leren: laat een garage het één keer doen terwijl AutoCAN meeluistert (Meekijken en leren). Of vergelijk twee uitlezingen: een van vóór en een van na de wijziging."
    ],
    "check_nl": "Ontgrendel met de sleutel, open niets en tel."
   }

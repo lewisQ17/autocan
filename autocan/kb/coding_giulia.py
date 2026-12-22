@@ -16,15 +16,21 @@ FORBIDDEN_BYTES = {66: "Byte 66 (Race op infotainment) blijft met rust: de uitli
 
 AFTER_STEPS = [
     "Na elke wijziging moeten de andere modules dezelfde instellingen krijgen (proxi-uitlijning). Dat doet AutoCAN bij "
-    "Functies › Andere modules afstemmen. Kan AutoCAN een module niet lezen, dan heb je daarvoor een ander programma nodig, zoals Multiecuscan.",
+    "Functies › Andere modules afstemmen.",
     "Zet na het afstemmen het contact uit, doe de auto op slot en wacht vijf minuten. Knipperende kilometers verdwenen zo bij andere eigenaars.",
-    "Na een wijziging aan de rijhulp volgen in het remsysteem nog drie kalibraties: stuurhoek, versnellingssensoren en druksensor. Camera en "
-    "radar alleen als de auto daar een melding over geeft. AutoCAN kent die opdrachten nog niet ('leren nodig'); Multiecuscan heeft ze wel.",
+    "Lees daarna met AutoCAN de foutcodes van de remmodule. Staat er geen code over kalibreren, dan hoef je waarschijnlijk niets te doen.",
+    "Staat er wel zo'n code, gebruik dan de recepten om te kalibreren: stuurhoek, versnellingssensoren en druksensor van de rem. Camera en radar "
+    "alleen als de auto daar een melding over geeft.",
+    "Kent AutoCAN het nummer nog niet? Laat een garage het één keer doen terwijl AutoCAN meeluistert. Lukt dat, dan kan AutoCAN het daarna zelf.",
+    "Rijd niet met rijhulp tot de kalibraties klaar zijn.",
+    "Blijft de auto klagen over de RF-hub (sleutels)? AutoCAN schrijft nooit in die module. Lees de foutcodes en noteer ze. Een garage kan die "
+    "module bijwerken.",
     "Lees daarna alle foutcodes uit en wis ze pas als je begrijpt waar ze vandaan komen.",
 ]
 
 # v6 service recipes (autocan/service/recipes/fca_giorgio_service.json) that follow a proxi change, in this order. The alignment itself is functions/align.py.
-AFTER_RECIPES = ["giorgio_camera_kalibratie_statisch", "giorgio_radar_uitlijnen"]
+AFTER_RECIPES = ["giorgio_eps_stuurhoek_kalibreren", "giorgio_abs_versnellingssensoren_kalibreren", "giorgio_abs_druksensor_kalibreren",
+                 "giorgio_camera_kalibratie_statisch", "giorgio_radar_uitlijnen"]
 
 
 @dataclass(frozen=True)

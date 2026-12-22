@@ -3,7 +3,6 @@
   "group": "alfa_screens",
   "label": "Alfa Romeo Giulia/Stelvio: scherm en paneel",
   "research": "docs/research/tune-screens.md (2026-12-16)",
-  "tool_nl": "Multiecuscan of AlfaOBD",
   "hardware_nl": "",
   "items": [
     {
@@ -33,7 +32,7 @@
         "https://cartechstudio.com/blogs/apple-carplay/alfa-romeo-giulia-apple-carplay"
       ],
       "hardware_needed": "Een USB-kabel van de telefoon. Bij vroege auto's volgens het zoekfragment ook een USB-hub (niet bevestigd).",
-      "tool": "Software-update door de dealer (met zijn eigen diagnoseprogramma wiTECH); geen codering bevestigd",
+      "tool": "Software-update door de dealer; geen codering bevestigd",
       "risk": "laag",
       "safety_relevant": false,
       "apply_mode": "tool",
@@ -85,7 +84,7 @@
     {
       "requires_alignment": null,
       "warnings_nl": [
-        "Een mislukte uitlijning kan fouten geven in andere modules. Gemelde incidenten: een Tipo startte niet meer na een wijziging voor CarPlay (zoekfragment); de MES-uitlezing toont dan welke module of byte afwijkt.",
+        "Een mislukte uitlijning kan fouten geven in andere modules. Gemelde incidenten: een Tipo startte niet meer na een wijziging voor CarPlay (zoekfragment); de foutcodes tonen dan welke module afwijkt.",
         "Bewaar altijd eerst een volledige uitlezing van het configuratieblok en wijzig één ding per keer."
       ],
       "check_nl": "",
@@ -106,13 +105,13 @@
       ],
       "reported_for": "Beschreven voor Uconnect 7 (Abarth 595). Voor Giulia/Stelvio 8,8 inch: een forumbewering in een zoekfragment, waarden afgekapt",
       "confidence": "onbevestigd",
-      "confidence_nl": "De werkwijze voor Uconnect 7 staat op een forumpagina die is geopend, maar dat is een ander scherm en een andere auto. Voor de Giulia en Stelvio is er alleen een zoekfragment ('uitlijning van het configuratieblok, USB-poort wisselen, software via witech2, optie in ETM') zonder waarden. Waarden van de ene auto zijn niet voor een andere auto te gebruiken.",
+      "confidence_nl": "De werkwijze voor Uconnect 7 staat op een forumpagina die is geopend, maar dat is een ander scherm en een andere auto. Voor de Giulia en Stelvio is er alleen een zoekfragment ('uitlijning van het configuratieblok, USB-poort wisselen, software via de dealer, optie in ETM') zonder waarden. Waarden van de ene auto zijn niet voor een andere auto te gebruiken.",
       "sources": [
         "https://www.fiatforum.com/guides/enabling-carplay-androidauto-on-a-uconnect-7.933",
         "https://giuliatech.com/t/multiecuscan-mes-settings-for-alfa-romeo-giulia-stelvio-popular-tweaks-list/80"
       ],
       "hardware_needed": "Onbekend voor deze auto. Een bedrade adapter voor de uitlijning, zoals bij elke wijziging in het configuratieblok.",
-      "tool": "Multiecuscan (MES) of AlfaOBD",
+      "tool": "AutoCAN kan dit nog niet",
       "risk": "hoog",
       "safety_relevant": false,
       "apply_mode": "none",
@@ -141,14 +140,14 @@
       "head_unit_family": [
         "uconnect_onbekend"
       ],
-      "reported_for": "Abarth 500 (zoekfragment van het Multiecuscan-forum); voor Giulia/Stelvio niet bevestigd",
+      "reported_for": "Abarth 500 (zoekfragment van een forum); voor Giulia/Stelvio niet bevestigd",
       "confidence": "onbevestigd",
       "confidence_nl": "Alleen een zoekfragment over een andere auto (Abarth 500): het radiotype staat in de carrosseriecomputer en het instellingenmenu gaat van de radio naar het paneel. Er is geen bewijs dat de Giulia hetzelfde doet.",
       "sources": [
         "https://multiecuscan.net/forum/viewtopic.php?p=25084"
       ],
       "hardware_needed": "Onbekend.",
-      "tool": "Multiecuscan (MES)",
+      "tool": "AutoCAN kan dit nog niet",
       "risk": "middel",
       "safety_relevant": false,
       "apply_mode": "none",
@@ -214,7 +213,7 @@
         "https://www.fiatforum.com/threads/change-layout-of-tft-cluster.497945"
       ],
       "hardware_needed": "Bedrade adapter voor de uitlijning van het configuratieblok.",
-      "tool": "Multiecuscan (MES) of AlfaOBD",
+      "tool": "AutoCAN kan dit nog niet",
       "risk": "hoog",
       "safety_relevant": false,
       "apply_mode": "none",

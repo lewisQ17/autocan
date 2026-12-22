@@ -15,7 +15,7 @@ def test_both_files_load_with_zero_dropped_items():
     assert {"sim_virtualcar", "fca_giorgio_service"} <= {i["group"] for i in items}   # + brand_* groups (v7)
     base = [i for i in items if i["group"] in ("sim_virtualcar", "fca_giorgio_service")]
     assert len(items) == len(catalog.load_bundled())
-    assert len(base) == 42 and len({i["id"] for i in items}) == len(items)
+    assert len(base) == 46 and len({i["id"] for i in items}) == len(items)
 
 
 def _raw(name):
@@ -26,7 +26,7 @@ def _raw(name):
 
 def test_sim_recipes_are_sim_only_confirmed_and_ready():
     items = _raw("sim_virtualcar.json")
-    assert len(items) == 21
+    assert len(items) == 23
     for r in items:
         assert r["sim_only"] is True and r["confidence"] == "bevestigd" and r["status"] == "klaar"
         assert r["sources"] == ["repo:autocan/sim/service_sim.py"]
@@ -41,7 +41,7 @@ def test_every_function_of_the_catalogue_is_in_both_files():
     names = " ".join(sim)
     for needle in ("lampen", "meternaald", "ventilator", "abs_pomp", "epb_motor", "injector_uit", "service_reset",
                    "epb_service_open", "epb_service_dicht", "stuurhoek", "gasklep", "accu", "roetfilter", "injectorcodes",
-                   "abs_ontluchten", "banden", "camera", "radar", "tcm_adaptaties", "proxi", "testroutine_toegang"):
+                   "abs_ontluchten", "abs_versnellingssensoren", "abs_druksensor", "banden", "camera", "radar", "tcm_adaptaties", "proxi", "testroutine_toegang"):
         assert needle in names, needle
 
 
@@ -94,6 +94,16 @@ def test_fca_recipes_are_honest_in_the_public_shape():
         pub = catalog.recipe_public(item)
         assert pub["runnable"] is False and pub["why_not_nl"] and pub["learn_hint_nl"]
         assert "niet bewezen" in " ".join(pub["warnings_nl"])
+
+
+def test_brake_module_calibrations_are_listed_as_to_learn():
+    """Acceleration and pressure sensor live next to the steering angle one, with no invented numbers."""
+    real = {i["id"]: i for i in _raw("fca_giorgio_service.json")}
+    for rid in ("giorgio_abs_versnellingssensoren_kalibreren", "giorgio_abs_druksensor_kalibreren"):
+        item = real[rid]
+        assert item["module"]["role"] == "abs" and item["status"] == "leren_nodig" and item["critical"] is True
+        assert not _ids(item) and item["security"]["level"] is None
+    assert "remmodule" in " ".join(real["giorgio_eps_stuurhoek_kalibreren"]["warnings_nl"])
 
 
 def test_real_modules_use_public_names_only():

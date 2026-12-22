@@ -7,7 +7,7 @@ import { StatusMark } from '../../shell/marks.js';
 import { api, useGet, Sec, PageHead, Err, useAction, when, refreshTree } from './common.js';
 import { txLabel, pickRange, learnStage } from './model.js';
 
-const TOOLS = ['AlfaOBD', 'Multiecuscan', 'wiTECH', 'ABRITES', 'Ander programma'];   // 'Ander programma' is shown via t()
+const TOOLS = () => [t('Toestel van een garage'), t('Iets anders')];   // wie iets op de auto doet terwijl AutoCAN meeluistert
 
 function Recipes({ reload }) {
   const { data, err, reload: again } = useGet('/api/v6/learn/recipes', [reload]);
@@ -29,7 +29,7 @@ export function LearnTapScreen() {
   const traces = useGet('/api/v6/learn/traces');
   const act = useAction();
   const [bus, setBus] = useState(0);
-  const [tool, setTool] = useState(TOOLS[0]);
+  const [tool, setTool] = useState(TOOLS()[0]);
   const [label, setLabel] = useState('');
   const [mark, setMark] = useState('');
   const [trace, setTrace] = useState(null);
@@ -51,7 +51,7 @@ export function LearnTapScreen() {
 
   useProps({
     title: t('Leren via de meekijkkabel'),
-    explain_nl: t('AutoCAN luistert alleen mee terwijl een ander programma (zoals AlfaOBD) iets doet op jouw eigen auto. Het verstuurt zelf niets. Uit wat het hoort maakt AutoCAN een concept-recept. Jij kijkt het na en bevestigt. De eerste keer vraagt AutoCAN nog een extra bevestiging. Geheime sleutelgegevens worden nooit bewaard.'),
+    explain_nl: t('AutoCAN luistert alleen mee terwijl een garage iets doet op jouw eigen auto. Het verstuurt zelf niets. Uit wat het hoort maakt AutoCAN een concept-recept. Jij kijkt het na en bevestigt. De eerste keer vraagt AutoCAN nog een extra bevestiging. Geheime sleutelgegevens worden nooit bewaard.'),
     groups: [{ h: t('Opname'), rows: [[t('Stap'), { opnemen: t('opnemen'), kiezen: t('kiezen'), concept: t('concept'), selecteren: t('selecteren') }[stage] || stage], [t('Transacties'), st ? String(st.transactions) : '0'], [t('Markeringen'), st ? String(st.marks) : '0']] }],
   }, [stage, st && st.transactions]);
 
@@ -69,12 +69,12 @@ export function LearnTapScreen() {
   const confirm = () => act.run(async () => { await api.post(`/api/v6/learn/drafts/${draft.draft_id}/confirm`, {}); setDraft(null); setBump((n) => n + 1); refreshTree(); });
 
   return html`<div class="b-scroll v6t">
-    <${PageHead} title=${t('Meekijken en leren')} sub=${t('Neem op wat een ander diagnoseprogramma met je auto doet en bewaar dat als eigen recept.')} />
-    <p class="b-note info">${t('AutoCAN luistert alleen. Sluit de meekijkkabel aan, start het andere programma pas als de opname loopt.')}</p>
+    <${PageHead} title=${t('Meekijken en leren')} sub=${t('Neem op wat een garage met je auto doet en bewaar dat als eigen recept.')} />
+    <p class="b-note info">${t('AutoCAN luistert alleen. Sluit de meekijkkabel aan. Laat de garage pas beginnen als de opname loopt.')}</p>
     <${Err} e=${act.err || status.err} />
     ${!(st && st.active) && html`<div class="b-ff v6t-form">
       <label class="b-field">${t('Bus')} <input type="number" min="0" max="15" value=${bus} onInput=${(e) => setBus(e.target.value)} /></label>
-      <label class="b-field">${t('Programma')} <select value=${tool} onChange=${(e) => setTool(e.target.value)}>${TOOLS.map((tl) => html`<option value=${tl}>${tl === 'Ander programma' ? t('Ander programma') : tl}</option>`)}</select></label>
+      <label class="b-field">${t('Wie doet iets?')} <select value=${tool} onChange=${(e) => setTool(e.target.value)}>${TOOLS().map((tl) => html`<option value=${tl}>${tl}</option>`)}</select></label>
       <label class="b-field">${t('Naam van de opname')} <input value=${label} placeholder=${t('bijv. Servicemodus rem')} onInput=${(e) => setLabel(e.target.value)} /></label>
       <button class="b-btn pri" disabled=${act.busy || !label.trim()} onClick=${start}>${t('Opname starten')}</button></div>`}
     ${st && st.active && html`<div class="b-ff">

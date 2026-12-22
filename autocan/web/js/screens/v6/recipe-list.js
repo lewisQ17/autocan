@@ -24,7 +24,7 @@ export function RecipeList({ mod, kind, explain }) {
     <${ErrorLine} err=${res.err} />
     ${res.data && res.data.disclaimer_nl ? html`<div class="b-note info">${res.data.disclaimer_nl}</div>` : null}
     ${res.loading && !res.data ? html`<div class="b-empty">${t('Laden…')}</div>` : !items.length ? html`<div class="b-empty">${t('Er is nog geen recept voor deze module.')}
-      <a href="#leren">${t('Leer er een')}</a> ${t('door AlfaOBD, MultiECUScan of wiTECH op je eigen auto op te nemen.')}</div>`
+      <a href="#leren">${t('Leer er een')}</a> ${t('door mee te luisteren terwijl een garage het op je auto doet.')}</div>`
       : html`<div class="b-scroll"><table class="b-t">
         <thead><tr><th>${t('Status')}</th><th>${t('Naam')}</th><th>${t('Wat het doet')}</th><th></th></tr></thead>
         <tbody>${items.map((x) => html`<tr key=${x.id} class=${sel === x.id ? 'on' : ''} tabindex="0" onClick=${() => setSel(x.id)} onKeyDown=${(e) => { if (e.key === 'Enter') setSel(x.id); }}>

@@ -3,8 +3,7 @@
  "group": "renault_dacia",
  "label": "Renault en Dacia (DDT4All)",
  "research": "cliosport.net en ini64.tistory.com zelf geopend op 2026-11-09; github.com/cedricp/ddt4all geopend, discussie alleen als zoekresultaat",
- "tool_nl": "DDT4All",
- "hardware_nl": "Windows-pc met DDT4All en een passende adapter.",
+ "hardware_nl": "",
  "items": [
   {
    "id": "renault_clio4_clock_temp",

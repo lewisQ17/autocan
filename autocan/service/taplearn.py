@@ -408,7 +408,7 @@ class TapLearner:
         recipe = {
             "schema": 2, "id": rid, "kind": kind, "category": CATEGORY.get(role or "", "module"), "name_nl": name,
             "what_nl": f"Eigen recept, opgenomen met {trace['tool_nl']} op de eigen auto.",
-            "explain_nl": "Dit recept is door jou opgenomen met een ander programma op je eigen auto. AutoCAN speelt precies die stappen "
+            "explain_nl": "Dit recept is opgenomen op je eigen auto, terwijl AutoCAN meeluisterde. AutoCAN speelt precies die stappen "
                           "af, met jouw goedkeuring, en controleert daarna het resultaat.",
             "makes": [], "models": [], "platform": "eigen_auto", "sim_only": False,
             "module": {"role": role, "names": [ecu.get("name")] if ecu and ecu.get("name") else [role or "onbekend"], "tx_id": tx_id,

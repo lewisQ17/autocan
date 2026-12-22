@@ -32,7 +32,7 @@ CONFIRM_WORD = "afstemmen"
 REASON_DID = 0x102A            # where a refusing module explains itself, as printed in the 2024 Giulia log ("[102A] errors"); only read, after a refusal
 LANE_BYTE = 166
 HUMAN_ONLY_NL = "Modules afstemmen kan alleen een mens, in de AutoCAN-app zelf. Een agent of script kan het niet starten."
-MES_NL = "Multiecuscan kan dit wel."
+GARAGE_NL = "Een garage kan dit wel bijwerken. Lees de foutcodes met AutoCAN en noteer ze."
 # service/roles.py role -> place in line. Steering, camera, radar and brakes decide whether the assistance works.
 _ORDER = {"eps": 0, "camera": 1, "radar": 2, "abs": 3, "ecm": 5, "tcm": 6, "orc": 90}
 NEEDED_ROLES = ("eps", "camera", "radar", "abs")
@@ -219,21 +219,21 @@ class AlignManager:
         same = [m for m in mods if m["state"] == "gelijk"]
         verdict = "afstemmen" if differ else ("gelijk" if same else "geen")
         if verdict == "geen":
-            text = _t("Geen enkele andere module toont dit blok. AutoCAN kan dan niet zelf afstemmen. Wijzig nog niets.") + " " + _t(MES_NL)
+            text = _t("Geen enkele andere module toont dit blok. AutoCAN kan dan niet zelf afstemmen. Wijzig nog niets.") + " " + _t(GARAGE_NL)
         elif differ:
             text = _t("{n} module(s) hebben nog de oude instellingen en moeten afgestemd worden.", n=len(differ))
         else:
             text = _t("Alle {n} leesbare modules hebben hetzelfde blok als de bodycomputer.", n=len(same))
         if missing and verdict != "geen":
             text += " " + _t("Niet gevonden of niet te lezen: {roles}. Die kan AutoCAN dan niet afstemmen, dus reken er niet op voor rijhulp.",
-                             roles=", ".join(_t(ROLE_NL[r]) for r in missing)) + " " + _t(MES_NL)
+                             roles=", ".join(_t(ROLE_NL[r]) for r in missing)) + " " + _t(GARAGE_NL)
         if unnamed:
             text += " " + _t("{n} module(s) zonder bekende naam hebben het blok ook. AutoCAN schrijft daar niet, want de sleutelmodule kan erbij zitten.",
-                             n=unnamed) + " " + _t(MES_NL)
+                             n=unnamed) + " " + _t(GARAGE_NL)
         behind = [str(m["name"]) for m in mods if m["holds"] and m["state"] == "nooit"]
         if behind:
             text += " " + _t("{names} bewaart dit blok ook, maar AutoCAN schrijft daar nooit (sleutels). Na een wijziging kan de auto daarover blijven "
-                             "klagen, bijvoorbeeld met knipperende kilometers.", names=", ".join(behind)) + " " + _t(MES_NL)
+                             "klagen, bijvoorbeeld met knipperende kilometers.", names=", ".join(behind)) + " " + _t(GARAGE_NL)
         return {"verdict": verdict, "ready": not missing and verdict != "geen" and not self._lost(s), "modules": mods, "missing_roles": missing,
                 "summary_nl": text, "did_hex": f"{s['did']:04x}", "age_s": round(self._clock() - s["t"]), "confirm_word": CONFIRM_WORD,
                 "problem_nl": problem, "last_run": self.last_run()}
@@ -328,7 +328,7 @@ class AlignManager:
             return
         run.update(ok=True, explain=_t("Alle {n} modules zijn afgestemd en teruggelezen.", n=run["total"]))
         if run["not_aligned"]:
-            run["explain"] += " " + _t("Niet meegenomen: {names}. Daar schrijft AutoCAN niet; blijft de auto klagen, gebruik dan Multiecuscan.",
+            run["explain"] += " " + _t("Niet meegenomen: {names}. Daar schrijft AutoCAN niet; blijft de auto klagen, lees dan de foutcodes en noteer ze. Een garage kan die module bijwerken.",
                                        names=", ".join(run["not_aligned"]))
 
     async def _one(self, m: dict, s: dict, charger: bool, wired: Any) -> dict:
@@ -357,7 +357,7 @@ class AlignManager:
             if backup is not None:
                 return block, backup
         raise Blocked(_t("AutoCAN heeft geen back-up van de bodycomputer die past bij wat de modules nu hebben, dus weigert er één, dan is er geen weg "
-                         "terug. Dat gebeurt als een ander programma de wijziging deed: stem dan ook met dat programma af."))
+                         "terug. Dat gebeurt als de wijziging niet met AutoCAN gemaakt is. Laat het afstemmen dan aan een garage over."))
 
     async def _undo(self, run: dict, s: dict, home: tuple[bytes, dict], charger: bool, wired: Any) -> None:
         """Put back what this run wrote (last one first), what an earlier unfinished run wrote, and the body computer. Then read it all."""

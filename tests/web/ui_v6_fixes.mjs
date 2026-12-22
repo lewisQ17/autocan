@@ -94,9 +94,10 @@ for (const mode of ['eenvoudig', 'expert']) {
   await page.waitForSelector('main .after-rec li', { timeout: 6000 * SLOW });
   await page.waitForFunction(() => /leren nodig/.test((document.querySelector('main .after-rec') || {}).innerText || ''), null, { timeout: 6000 * SLOW }).catch(() => {});
   const links = await page.evaluate(() => [...document.querySelectorAll('main .after-rec li')].map((li) => ({ label: li.querySelector('a').textContent.trim(), href: li.querySelector('a').getAttribute('href'), st: li.querySelector('.after-rec-st').textContent.trim() })));
-  ok('plan lists the two recipes in order', JSON.stringify(links.map((l) => l.label)) === JSON.stringify(['1. Voorruitcamera kalibreren', '2. Radar uitlijnen']), JSON.stringify(links));
-  ok('each opens its v6 service recipe', links.length === 2 && links.every((l, i) => l.href.startsWith(`#service?recipe=${['giorgio_camera_kalibratie_statisch', 'giorgio_radar_uitlijnen'][i]}`)), JSON.stringify(links));
-  ok('each shows its status like the service screen', links.length === 2 && links.every((l) => /leren nodig/.test(l.st)), JSON.stringify(links));
+  const AFTER = ['giorgio_eps_stuurhoek_kalibreren', 'giorgio_abs_versnellingssensoren_kalibreren', 'giorgio_abs_druksensor_kalibreren', 'giorgio_camera_kalibratie_statisch', 'giorgio_radar_uitlijnen'];
+  ok('plan lists the recipes in order', JSON.stringify(links.map((l) => l.label)) === JSON.stringify(['1. Stuurhoeksensor kalibreren', '2. Versnellingssensoren kalibreren', '3. Druksensor van de rem kalibreren', '4. Voorruitcamera kalibreren', '5. Radar uitlijnen']), JSON.stringify(links));
+  ok('each opens its v6 service recipe', links.length === AFTER.length && links.every((l, i) => l.href.startsWith(`#service?recipe=${AFTER[i]}`)), JSON.stringify(links));
+  ok('each shows its status like the service screen', links.length === AFTER.length && links.every((l) => /leren nodig/.test(l.st)), JSON.stringify(links));
   if (shots) {
     await scrollWs(page, 'main .probe');
     await page.screenshot({ path: `${shots}/coderen-proef.png` });
@@ -104,7 +105,7 @@ for (const mode of ['eenvoudig', 'expert']) {
     await page.screenshot({ path: `${shots}/coderen-na-het-coderen.png` });
   }
   await page.click('main .after-rec li:first-child a');
-  ok('the link opens the recipe in Servicefuncties', await page.waitForFunction(() => /^#service\?recipe=giorgio_camera_kalibratie_statisch/.test(location.hash) && /camera/i.test(document.querySelector('main').innerText), null, { timeout: 6000 * SLOW }).then(() => true, () => false));
+  ok('the link opens the recipe in Servicefuncties', await page.waitForFunction(() => /^#service\?recipe=giorgio_eps_stuurhoek_kalibreren/.test(location.hash) && /stuurhoek/i.test(document.querySelector('main').innerText), null, { timeout: 6000 * SLOW }).then(() => true, () => false));
   // the tree: number of open AI requests next to Tunen
   const tune = await page.evaluate(() => { const li = document.querySelector('.b-tree [data-id="route:tune"]'); return li ? (li.querySelector('.nav-n') || {}).textContent || '' : null; });
   ok('tree shows the open AI tune requests next to Tunen', !!tune && /^\d+/.test(tune.trim()), JSON.stringify(tune));

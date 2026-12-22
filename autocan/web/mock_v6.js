@@ -79,7 +79,7 @@ export function install(ctx) {
       verify: [{ type: 'routine_result', text_nl: 'Module meldt: servicemodus open.' }] },
     { ...base, id: 'demo_abs_pomp', kind: 'actuator', category: 'remmen', name_nl: 'ABS-pomp kort laten draaien', module: { role: 'abs', names: ['ABS'], tx_id: null }, critical: true,
       status: 'leren_nodig', confidence: 'onbevestigd', runnable: false, why_not_nl: ['De nummers van deze test zijn nog niet gekend. Neem ze eerst op bij Leren.'],
-      learn_hint_nl: 'Neem dit op met AlfaOBD of MultiECUScan via de meekijkkabel: Leren, Opnemen.', risk: 'hoog',
+      learn_hint_nl: 'Laat een garage dit doen terwijl AutoCAN meeluistert: Leren, Opnemen.', risk: 'hoog',
       what_nl: 'Laat de pomp van het ABS 2 seconden draaien.', explain_nl: 'Handig na het ontluchten om lucht uit het ABS-blok te krijgen. Alleen bij stilstand en met de motor uit.',
       preconditions: pre('uit'),
       steps: [{ id: 's1', type: 'session', text_nl: 'Diagnosesessie openen.' }, { id: 's2', type: 'io', text_nl: 'Pomp aan, 2 seconden.' }, { id: 's3', type: 'io', text_nl: 'Controle terug aan de module.' }] },
@@ -91,7 +91,7 @@ export function install(ctx) {
       verify: [{ type: 'routine_result', text_nl: 'Module meldt: kalibratie gelukt.' }] },
     { ...base, id: 'demo_camera_kalibratie', kind: 'service', category: 'adas', name_nl: 'Camera voorruit kalibreren (statisch)', module: { role: 'camera', names: ['CAMERA'], tx_id: null }, critical: true,
       status: 'leren_nodig', confidence: 'onbevestigd', runnable: false, why_not_nl: ['Geen camera gevonden in de scan.', 'De nummers van deze routine zijn nog niet gekend.'],
-      learn_hint_nl: 'Neem dit op met wiTECH via de meekijkkabel.', target_board_nl: ['Doelbord recht voor de auto, midden op de as.', 'Afstand en hoogte volgens het werkplaatsboek; AutoCAN meet niets zelf.'],
+      learn_hint_nl: 'Laat een garage dit doen terwijl AutoCAN meeluistert.', target_board_nl: ['Doelbord recht voor de auto, midden op de as.', 'Afstand en hoogte volgens het werkplaatsboek; AutoCAN meet niets zelf.'],
       what_nl: 'Start de kalibratie van de camera achter de voorruit.', explain_nl: 'Na een nieuwe voorruit kijkt de camera een beetje scheef. De module kalibreert zichzelf met een bord voor de auto.',
       preconditions: pre('contact_aan'), steps: [{ id: 's1', type: 'ask', text_nl: 'Staat het doelbord goed?' }, { id: 's2', type: 'routine', text_nl: 'Kalibratie starten.' }] },
     { ...base, id: 'demo_accu_registreren', kind: 'service', category: 'accu', name_nl: 'Nieuwe accu registreren', module: { role: 'bcm', names: ['BCM'], tx_id: null }, critical: false,
@@ -103,11 +103,14 @@ export function install(ctx) {
     // The three recipes that follow coding the BCM (coding plan/apply `after_recipes`), same ids and status as the real catalogue
     // (service/recipes/fca_giorgio_service.json): words only, all still to be learned.
     ...[['giorgio_bcm_proxi_uitlijning', 'Proxi-uitlijning', 'bcm', 'BCM', 'Laat alle modules opnieuw dezelfde lijst van opties van de auto kennen.'],
+      ['giorgio_eps_stuurhoek_kalibreren', 'Stuurhoeksensor kalibreren', 'eps', 'EPS', 'De auto leert opnieuw welke stand van het stuur rechtdoor is.'],
+      ['giorgio_abs_versnellingssensoren_kalibreren', 'Versnellingssensoren kalibreren', 'abs', 'ABS', 'De auto leert opnieuw wat vlak en stil is.'],
+      ['giorgio_abs_druksensor_kalibreren', 'Druksensor van de rem kalibreren', 'abs', 'ABS', 'De auto leert opnieuw welke remdruk nul is.'],
       ['giorgio_camera_kalibratie_statisch', 'Voorruitcamera kalibreren, statisch', 'camera', 'CAMERA', 'Kalibreer de camera achter de voorruit met een doelbord voor de auto.'],
       ['giorgio_radar_uitlijnen', 'Radar uitlijnen', 'radar', 'RADAR', 'Lijn de radar voor de afstandsregeling opnieuw uit.']].map(([id, name_nl, role, nm, what_nl]) => ({
       ...base, id, kind: 'service', category: role === 'bcm' ? 'module' : 'adas', name_nl, module: { role, names: [nm], tx_id: null }, critical: role !== 'bcm',
       status: 'leren_nodig', confidence: 'onbevestigd', runnable: false, why_not_nl: ['De nummers van deze routine zijn nog niet gekend. Neem ze eerst op bij Meekijken en leren.'],
-      learn_hint_nl: 'Neem dit op met AlfaOBD of wiTECH via de meekijkkabel.', what_nl, explain_nl: what_nl, preconditions: pre('contact_aan'),
+      learn_hint_nl: 'Laat een garage dit doen terwijl AutoCAN meeluistert.', what_nl, explain_nl: what_nl, preconditions: pre('contact_aan'),
       steps: [{ id: 's1', type: 'ask', text_nl: 'Is alles klaar zoals het werkplaatsboek zegt?' }, { id: 's2', type: 'routine', text_nl: 'Routine starten.' }] })),
   ];
   const findRecipe = (rid) => { const r = RECIPES.find((x) => x.id === rid); if (!r) throw new HttpErr(404, 'not_found', 'Dit recept bestaat niet (meer).'); return r; };

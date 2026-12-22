@@ -3,8 +3,7 @@
   "group": "alfa_romeo",
   "label": "Alfa Romeo Giulia / Stelvio",
   "research": "docs/research/features.md hoofdstuk 1 en 2; giuliatech-pagina zelf geopend op 2026-11-08",
-  "tool_nl": "Multiecuscan (MES) of AlfaOBD",
-  "hardware_nl": "Een adapter die de tweede CAN-bus van de Giulia/Stelvio bereikt. AlfaOBD zegt dat de Giulia/Stelvio de 'grey' adapter nodig hebben (behalve OBDKey multipin en Vgate vLinker MS), en dat auto's vanaf 2018 ook een Security Gateway-bypass nodig hebben (https://alfaobd.com/). Volgens Multiecuscan-fora (zoekfragment, niet zelf geverifieerd) werkt proxi-uitlijning alleen met een bedrade adapter of de vLinker MS, niet met wifi.",
+  "hardware_nl": "Een adapter die ook de tweede CAN-bus van de auto bereikt. Voor Giulia en Stelvio is daar meestal de grijze verloopkabel voor nodig (niet bij de Vgate vLinker MS). Auto's vanaf 2018 vragen ook een Security Gateway-bypass. Afstemmen lukt volgens fora alleen met een bedrade adapter of de vLinker MS, niet met wifi.",
   "byte_hints": [
     {"byte": 58, "topic_nl": "comfortramen", "source": "https://www.giuliaforums.com/threads/desirable-proxi-configurations.59285/page-14"},
     {"byte": 59, "topic_nl": "koplampsproeiers, cornering lights, type sleutel", "source": "https://www.giuliaforums.com/threads/desirable-proxi-configurations.59285/page-14"},
@@ -68,9 +67,9 @@
       "category": "rijden", "safety_relevant": false, "apply_mode": "autocan_catalog", "requires_alignment": true,
       "hardware_needed": "Geen extra hardware.",
       "confidence": "meerdere_bronnen",
-      "confidence_nl": "Projectnotities van de eigenaar en een forumpagina (giuliatech) noemen beide byte 88 met AC als fabriekswaarde en CC/EC als alternatieven. De forumpagina koppelt EC aan 'Type 3/DNA/Sport' en CC aan 'Type 2/DNA' in MES 4.5 of nieuwer, de notities noemen CC 'met weergave' en EC 'zonder weergave': die omschrijvingen komen niet overeen en zijn niet gecontroleerd.",
+      "confidence_nl": "Projectnotities van de eigenaar en een forumpagina (giuliatech) noemen beide byte 88 met AC als fabriekswaarde en CC/EC als alternatieven. De forumpagina koppelt EC aan 'Type 3/DNA/Sport' en CC aan 'Type 2/DNA' in een ander programma, de notities noemen CC 'met weergave' en EC 'zonder weergave': die omschrijvingen komen niet overeen en zijn niet gecontroleerd.",
       "sources": ["https://giuliatech.com/t/multiecuscan-mes-settings-for-alfa-romeo-giulia-stelvio-popular-tweaks-list/80"],
-      "source_note_nl": "Giuliatech-pagina geopend op 2026-11-08. Een eerdere MES-versie gebruikt de proxi-editor (Ctrl+Alt+C), vanaf MES 4.5 de 'Dynamic Control Selector' op het tabblad Adjustments.",
+      "source_note_nl": "Giuliatech-pagina geopend op 2026-11-08. De pagina beschrijft twee manieren met een ander programma, een oudere en een nieuwere.",
       "reported_for": "Giulia/Stelvio (giuliatech); notities: Giulia, ook een Stelvio 6d-temp met byte 88 = B4"
     },
     "afstandsstart": {
@@ -93,9 +92,9 @@
       "confidence_nl": "Fora, meerdere threads (geen fabrikantbron). Werkt niet in alle markten: bij auto's voor Noord-Amerika wordt de bit gezet maar werkt de functie niet, tenzij de landcode naar EU wordt gewijzigd, met bijwerkingen (navigatie, comfortstoel).",
       "sources": ["https://giuliatech.com/t/multiecuscan-mes-settings-for-alfa-romeo-giulia-stelvio-popular-tweaks-list/80", "https://www.alfaowner.com/attachments/proxiconfig-pdf.1040419/", "https://www.giuliaforums.com/threads/desirable-proxi-configurations.59285/page-14"],
       "hardware_needed": "Geen extra hardware gemeld.",
-      "tool": "Multiecuscan (MES)", "risk": "hoog", "safety_relevant": false, "apply_mode": "autocan_bits", "requires_alignment": true,
+      "tool": "AutoCAN (schrijft met back-up, daarna afstemmen)", "risk": "hoog", "safety_relevant": false, "apply_mode": "autocan_bits", "requires_alignment": true,
       "fields": [{"byte": 58, "mask": "02", "aan": "02", "uit": "00", "label_nl": "bit 1: 1 = comfortramen aan, 0 = uit"}],
-      "steps_nl": ["Vanaf Multiecuscan 4.7 kan het zonder bytes: kies Body > CAN Setup > Adjustments en zet de optie voor comfortramen aan (volgens de bron).", "In oudere versies: wijzig byte 58, bit 1."],
+      "steps_nl": ["Volgens de bron bestaat er een aan/uit-optie voor comfortramen in de carrosseriemodule.", "Bekend uit fora: byte 58, bit 1."],
       "warnings_nl": ["Dit hoort bij de proxi-configuratie: zie de waarschuwing over de bytenummering en het risico."]
     },
     {
@@ -107,9 +106,9 @@
       "confidence_nl": "Eén forumpagina met recept (giuliatech, geopend). Een tweede forumlijst noemt byte 126 alleen als 'extra veeg/paniekknop', zonder waarden. Let op: bij dit item staat 0 voor AAN en 1 voor UIT, dat is omgekeerd aan de andere items; dat staat zo in de bron en is niet op een auto gecontroleerd.",
       "sources": ["https://giuliatech.com/t/multiecuscan-mes-settings-for-alfa-romeo-giulia-stelvio-popular-tweaks-list/80", "https://www.giuliaforums.com/threads/desirable-proxi-configurations.59285/page-14"],
       "hardware_needed": "Geen extra hardware gemeld.",
-      "tool": "Multiecuscan (MES)", "risk": "hoog", "safety_relevant": false, "apply_mode": "autocan_bits", "requires_alignment": true,
+      "tool": "AutoCAN (schrijft met back-up, daarna afstemmen)", "risk": "hoog", "safety_relevant": false, "apply_mode": "autocan_bits", "requires_alignment": true,
       "fields": [{"byte": 126, "mask": "20", "aan": "00", "uit": "20", "label_nl": "bit 5: 0 = extra veeg aan, 1 = uit (omgekeerd, zoals de bron het stelt)"}],
-      "steps_nl": ["Wijzig byte 126, bit 5, in de proxi-editor van Multiecuscan."]
+      "steps_nl": ["Bekend uit fora: byte 126, bit 5, in het proxi-blok."]
     },
     {
       "id": "alfa_auto_on_comfort", "name_nl": "Stoel- en stuurverwarming automatisch bij afstandsstart",
@@ -120,7 +119,7 @@
       "confidence_nl": "Eén forumbijlage (alfaowner, PROXICONFIG). Pagina niet zelf kunnen openen (doorverwijzing); de inhoud komt uit het onderzoeksverslag. Gemeld voor auto's van de Noord-Amerikaanse markt.",
       "sources": ["https://www.alfaowner.com/attachments/proxiconfig-pdf.1040419/"],
       "hardware_needed": "Afstandsstart en verwarmde stoelen/stuur moeten aanwezig zijn.",
-      "tool": "Multiecuscan (MES)", "risk": "hoog", "safety_relevant": false, "apply_mode": "tool", "requires_alignment": true,
+      "tool": "AutoCAN (schrijft met back-up, daarna afstemmen)", "risk": "hoog", "safety_relevant": false, "apply_mode": "tool", "requires_alignment": true,
       "why_not_autocan_nl": "AutoCAN schrijft dit niet zelf: de bron noemt twee bytes (78 en 148) en AutoCAN wijzigt per keer maar één ding. Bovendien is het alleen gemeld voor auto's uit Noord-Amerika.",
       "fields": [
         {"byte": 78, "mask": "40", "aan": "40", "uit": "00", "label_nl": "bit 6: 1 = automatisch comfort aan"},
@@ -137,7 +136,7 @@
       "confidence_nl": "Eén forumthread (alfisti.net). Werkt volgens de bron afhankelijk van de BCM-software en de radiogeneratie, en de spiegels klappen dan ook open bij ontgrendelen.",
       "sources": ["https://alfisti.net/forum/thread/129996-mes-4-8-menu-mirrors-auto-folding-jemand-probiert/"],
       "hardware_needed": "Elektrisch inklapbare spiegels.",
-      "tool": "Multiecuscan (MES 4.8)", "risk": "hoog", "safety_relevant": false, "apply_mode": "autocan_bits", "requires_alignment": true,
+      "tool": "AutoCAN (schrijft met back-up, daarna afstemmen)", "risk": "hoog", "safety_relevant": false, "apply_mode": "autocan_bits", "requires_alignment": true,
       "fields": [{"byte": 146, "mask": "20", "aan": "20", "uit": "00", "label_nl": "bit 5: 1 = aan, 0 = uit"}],
       "steps_nl": ["Wijzig byte 146, bit 5 (0 = uit, 1 = aan)."]
     },
@@ -147,10 +146,10 @@
       "category": "comfort", "makes": ["alfa_romeo"], "models": ["giulia", "stelvio"],
       "reported_for": "Niet vermeld; sommige auto's tonen na een radiowissel (modeljaar 2020) toch niets",
       "confidence": "een_bron",
-      "confidence_nl": "Twee posters op het Multiecuscan-forum noemen byte 118 maar met verschillende waarden (80 naar 90, en 00 naar 10). Pagina niet zelf kunnen openen (404).",
+      "confidence_nl": "Twee mensen op een forum noemen byte 118 maar met verschillende waarden (80 naar 90, en 00 naar 10). Pagina niet zelf kunnen openen (404).",
       "sources": ["https://www.multiecuscan.net/forum/viewtopic.php?t=7738"],
       "hardware_needed": "Sensoren vooraan en een module met 8 kanalen (anders heb je alleen de 4 achter).",
-      "tool": "Multiecuscan (MES)", "risk": "hoog", "safety_relevant": false, "apply_mode": "tool", "requires_alignment": true,
+      "tool": "AutoCAN (schrijft met back-up, daarna afstemmen)", "risk": "hoog", "safety_relevant": false, "apply_mode": "tool", "requires_alignment": true,
       "why_not_autocan_nl": "AutoCAN schrijft dit niet zelf: twee posters op het forum noemen andere waarden (80 naar 90, en 00 naar 10), dus er is geen exacte waarde om te zetten. Zonder de extra sensoren en de module met 8 kanalen heeft het ook geen zin.",
       "fields": [{"byte": 118, "values": {"80": "alleen 4 sensoren achter", "90": "voor en achter"}, "aan": "90", "uit": "80", "label_nl": "hele byte: 80 = alleen achter, 90 = voor + achter (één poster meldde 00 naar 10)"}],
       "steps_nl": ["Wijzig byte 118 van 80 naar 90 (volgens één poster). Zonder de extra hardware heeft dit geen zin."]
@@ -164,9 +163,9 @@
       "confidence_nl": "Eén forumpagina (giuliatech) noemt de keuze Europees of Amerikaans. Het bytenummer en de waarden staan niet in onze onderzoeksnotities (docs/research/features.md), dus AutoCAN noemt ze niet en leest hier niets uit.",
       "sources": ["https://giuliatech.com/t/multiecuscan-mes-settings-for-alfa-romeo-giulia-stelvio-popular-tweaks-list/80"],
       "hardware_needed": "Schakelpaddles.",
-      "tool": "Multiecuscan (MES)", "risk": "hoog", "safety_relevant": false, "apply_mode": "tool", "requires_alignment": true,
+      "tool": "AutoCAN (schrijft met back-up, daarna afstemmen)", "risk": "hoog", "safety_relevant": false, "apply_mode": "tool", "requires_alignment": true,
       "fields": [],
-      "steps_nl": ["Zoek de optie voor de schakelpaddles in Multiecuscan of AlfaOBD. Welke byte en waarde erbij horen is niet vastgelegd; AutoCAN gokt dat niet."]
+      "steps_nl": ["AutoCAN kan dit nog niet. Welke byte en waarde bij de schakelpaddles horen is niet vastgelegd; AutoCAN gokt dat niet. Zo kan het leren: laat een garage het één keer doen terwijl AutoCAN meeluistert (Meekijken en leren). Of vergelijk twee uitlezingen: een van vóór en een van na de wijziging."]
     },
     {
       "id": "alfa_battery_type", "reading_only": true, "name_nl": "Type accu (alleen lezen)",
@@ -177,7 +176,7 @@
       "confidence_nl": "Eén forumpagina (giuliatech) zegt dat de auto dit zelf instelt na een reset van de accusensor. Bytenummer en waarden staan niet in onze onderzoeksnotities (docs/research/features.md), dus AutoCAN leest hier niets uit.",
       "sources": ["https://giuliatech.com/t/multiecuscan-mes-settings-for-alfa-romeo-giulia-stelvio-popular-tweaks-list/80"],
       "hardware_needed": "Geen.",
-      "tool": "Multiecuscan (MES)", "risk": "hoog", "safety_relevant": false, "apply_mode": "none", "requires_alignment": null,
+      "tool": "AutoCAN (schrijft met back-up, daarna afstemmen)", "risk": "hoog", "safety_relevant": false, "apply_mode": "none", "requires_alignment": null,
       "fields": [],
       "steps_nl": ["Dit wordt alleen getoond. De bron zegt dat de auto dit zelf instelt na een reset van de accusensor."],
       "warnings_nl": ["AutoCAN stelt dit nooit in."]
@@ -191,7 +190,7 @@
       "confidence_nl": "Eén reactie die zegt dat het niet werkte, oorzaak onbekend (misschien basismodel of latere revisie). Niet gebruiken als recept.",
       "sources": ["https://giuliatech.com/t/multiecuscan-mes-settings-for-alfa-romeo-giulia-stelvio-popular-tweaks-list/80"],
       "hardware_needed": "Lampen die bochtverlichting kunnen geven.",
-      "tool": "Multiecuscan (MES)", "risk": "hoog", "safety_relevant": true, "apply_mode": "tool", "requires_alignment": null,
+      "tool": "AutoCAN (schrijft met back-up, daarna afstemmen)", "risk": "hoog", "safety_relevant": true, "apply_mode": "tool", "requires_alignment": null,
       "safety_note_nl": "Verlichting is wettelijk geregeld. Een fout of ongeschikte lamp kan een keuringsprobleem geven.",
       "fields": [],
       "steps_nl": ["Een reactie noemt de optie 'Cornering Lights' op 'Present' en meldt dat het bij die auto niet werkte. Een bytenummer staat niet in onze onderzoeksnotities (docs/research/features.md); AutoCAN noemt er geen."]
@@ -202,25 +201,25 @@
       "category": "veiligheid", "makes": ["alfa_romeo"], "models": ["giulia", "stelvio"],
       "reported_for": "Niet vermeld",
       "confidence": "een_bron",
-      "confidence_nl": "Eén forumpagina (giuliatech): in MES onder Dashboard > Instrument Panel > Adjustments, zonder bytes. De pagina zegt zelf alleen 'zoek maar even'.",
+      "confidence_nl": "Eén forumpagina (giuliatech): een instelling in het instrumentenpaneel, zonder bytes. De pagina zegt zelf alleen 'zoek maar even'.",
       "sources": ["https://giuliatech.com/t/multiecuscan-mes-settings-for-alfa-romeo-giulia-stelvio-popular-tweaks-list/80"],
       "hardware_needed": "Geen.",
-      "tool": "Multiecuscan (MES)", "risk": "middel", "safety_relevant": true, "apply_mode": "tool", "requires_alignment": false,
+      "tool": "AutoCAN (schrijft met back-up, daarna afstemmen)", "risk": "middel", "safety_relevant": true, "apply_mode": "tool", "requires_alignment": false,
       "safety_note_nl": "Dit haalt een veiligheidsherinnering weg voor iedereen in de auto.",
-      "steps_nl": ["In Multiecuscan: Dashboard > Instrument Panel > Adjustments. Geen proxi-uitlijning nodig volgens de bron."]
+      "steps_nl": ["AutoCAN kan dit nog niet. Het is een instelling in het instrumentenpaneel. Geen proxi-uitlijning nodig volgens de bron. Zo kan het leren: laat een garage het één keer doen terwijl AutoCAN meeluistert (Meekijken en leren). Of vergelijk twee uitlezingen: een van vóór en een van na de wijziging."]
     },
     {
       "id": "alfa_tpms_thresholds", "name_nl": "Drempels van de bandenspanningswaarschuwing",
       "what_nl": "Bij welke bandenspanning de auto waarschuwt.",
       "category": "veiligheid", "makes": ["alfa_romeo"], "models": ["giulia", "stelvio"],
-      "reported_for": "Multiecuscan 4.7R3 of nieuwer; de schrijver gebruikte 32 voor en 34 achter (eenheid niet vermeld)",
+      "reported_for": "Een forumschrijver (met een ander programma); gebruikte 32 voor en 34 achter (eenheid niet vermeld)",
       "confidence": "een_bron",
       "confidence_nl": "Eén forumpagina (giuliatech, geopend).",
       "sources": ["https://giuliatech.com/t/multiecuscan-mes-settings-for-alfa-romeo-giulia-stelvio-popular-tweaks-list/80"],
       "hardware_needed": "Geen.",
-      "tool": "Multiecuscan (MES 4.7R3 of nieuwer)", "risk": "middel", "safety_relevant": true, "apply_mode": "tool", "requires_alignment": false,
+      "tool": "AutoCAN kan dit nog niet", "risk": "middel", "safety_relevant": true, "apply_mode": "tool", "requires_alignment": false,
       "safety_note_nl": "Een verkeerde drempel kan een lage bandenspanning verbergen.",
-      "steps_nl": ["In Multiecuscan: Body > RFHub > Adjustments: stel de referentiedruk voor voor- en achterwielen in. Geen proxi-uitlijning nodig volgens de bron."]
+      "steps_nl": ["AutoCAN kan dit nog niet: het schrijft nooit in de sleutelmodule (RF-hub), waar de referentiedruk staat. Een garage kan die instellen."]
     },
     {
       "id": "alfa_start_stop_off", "name_nl": "Start-stop permanent uit",
@@ -228,11 +227,11 @@
       "category": "rijden", "makes": ["alfa_romeo"], "models": ["giulia", "stelvio"],
       "reported_for": "Niet vermeld",
       "confidence": "onbevestigd",
-      "confidence_nl": "AlfaOBD heeft een keuze 'Absent/Present' onder Body > Car configuration change > Stop&Start, maar of dat werkt staat niet bevestigd in de thread. Als echte oplossingen worden daar alleen een adapter of een tune genoemd.",
+      "confidence_nl": "Eén forumdraad noemt een keuze 'Absent/Present' voor Stop&Start, maar of dat werkt staat niet bevestigd in de thread. Als echte oplossingen worden daar alleen een adapter of een tune genoemd.",
       "sources": ["https://www.giuliaforums.com/threads/is-it-a-way-to-disable-stop-start-option.58065/"],
-      "hardware_needed": "AlfaOBD met geschikte adapter.",
-      "tool": "AlfaOBD", "risk": "hoog", "safety_relevant": false, "apply_mode": "tool", "requires_alignment": null,
-      "steps_nl": ["In AlfaOBD bestaat volgens de thread een menu Body > Car configuration change > Stop&Start met 'Absent/Present'. Of dat voor jouw auto werkt is niet bevestigd."]
+      "hardware_needed": "Om het te leren: een meekijkkabel of je eigen CAN-bordje.",
+      "tool": "AutoCAN kan dit nog niet", "risk": "hoog", "safety_relevant": false, "apply_mode": "tool", "requires_alignment": null,
+      "steps_nl": ["AutoCAN kan dit nog niet. Volgens een forumdraad is er een instelling Stop&Start met 'Absent/Present'. Of dat voor jouw auto werkt is niet bevestigd. Zo kan het leren: laat een garage het één keer doen terwijl AutoCAN meeluistert (Meekijken en leren). Of vergelijk twee uitlezingen: een van vóór en een van na de wijziging."]
     },
     {
       "id": "alfa_adas_retrofit", "name_nl": "Rijhulpsystemen nabouwen (filepiloot, snelwegpiloot, achteruitrijcamera, automatisch grootlicht)",
@@ -242,8 +241,8 @@
       "confidence": "een_bron",
       "confidence_nl": "Eén thread (ClubAlfa). Er is volgens een poster buiten Stellantis geen volledige tabel: 'tutto nelle mani dei programmatori'.",
       "sources": ["https://forum.clubalfa.it/threads/installazione-traffic-jam-highway-assist-stelvio-my-2020-business.147089/page-14"],
-      "hardware_needed": "Nieuwe hardware (camera, radar, extra modules) plus byte-wijzigingen via Multiecuscan.",
-      "tool": "Multiecuscan (MES)", "risk": "hoog", "safety_relevant": true, "apply_mode": "none", "requires_alignment": true,
+      "hardware_needed": "Nieuwe hardware (camera, radar, extra modules) plus byte-wijzigingen.",
+      "tool": "AutoCAN (schrijft met back-up, daarna afstemmen)", "risk": "hoog", "safety_relevant": true, "apply_mode": "none", "requires_alignment": true,
       "safety_note_nl": "Rijhulpsystemen horen bij de veiligheid van de auto. Zonder de juiste hardware en kalibratie werken ze niet of verkeerd.",
       "steps_nl": ["AutoCAN geeft hier geen stappen: er is geen openbare, volledige tabel en de hardware moet gemonteerd en gekalibreerd worden."]
     },
@@ -265,12 +264,12 @@
       "category": "spiegels", "makes": ["alfa_romeo"], "models": ["giulia", "stelvio"],
       "reported_for": "Giulia/Stelvio, 2017 tot 2025",
       "confidence": "onbevestigd",
-      "confidence_nl": "Eerlijk antwoord: dit is volgens de meeste threads (2017 tot 2025) geen functie van de Giulia/Stelvio ('never had so called tilt-in-reverse side mirrors option'). Eén thread van augustus 2025 meldt een optie met die naam in AlfaOBD ('found on alfaobd this option'); de thread zelf kon niet gelezen worden en of het werkt is niet bevestigd. Op een Ram wordt dezelfde functie wel via AlfaOBD aangezet, maar daar is extra hardware voor nodig (spiegels met geheugen).",
+      "confidence_nl": "Eerlijk antwoord: dit is volgens de meeste threads (2017 tot 2025) geen functie van de Giulia/Stelvio ('never had so called tilt-in-reverse side mirrors option'). Eén thread van augustus 2025 meldt een optie met die naam in een ander programma (gevonden met een ander programma); de thread zelf kon niet gelezen worden en of het werkt is niet bevestigd. Op een Ram wordt dezelfde functie wel met een ander programma aangezet, maar daar is extra hardware voor nodig (spiegels met geheugen).",
       "sources": ["https://www.giuliaforums.com/threads/passenger-mirror-tilt-in-reverse.10913/", "https://www.giuliaforums.com/threads/noob-question-mirror-tilt-in-reverse.17521/", "https://www.stelvioforum.com/threads/reverse-tilt-mirrors.18029/", "https://www.giuliaforums.com/threads/change-mirrors-to-electric.67924/", "https://www.giuliaforums.com/tags/alfaobd/", "https://www.ramforum.com/threads/mirror-tilt-in-reverse.155679/"],
       "hardware_needed": "Waarschijnlijk spiegels met geheugen (tweede connector/extra draad), zoals bij de Ram; voor de Giulia niet bevestigd.",
-      "tool": "AlfaOBD (of niets: er is geen bevestigde functie)", "risk": "hoog", "safety_relevant": false, "apply_mode": "none", "requires_alignment": null,
+      "tool": "AutoCAN kan dit nog niet", "risk": "hoog", "safety_relevant": false, "apply_mode": "none", "requires_alignment": null,
       "steps_nl": [
-        "Zo ver bekend bestaat er geen fabrieksfunctie. Een optie met die naam in AlfaOBD bewijst niet dat jouw auto het kan: de software van de carrosseriecomputer moet het ondersteunen.",
+        "Zo ver bekend bestaat er geen fabrieksfunctie. Een optie met die naam in een ander programma bewijst niet dat jouw auto het kan: de software van de carrosseriecomputer moet het ondersteunen.",
         "Workaround uit de fora, zonder coderen: sla in stoelgeheugen 2 of 3 een stand op met de gekantelde spiegel. Volgens een thread werken de geheugenknoppen niet boven ongeveer 11 km/u (7 mph).",
         "Zelf iets bouwen met AutoCAN (een geleerde actie en een script) is in theorie mogelijk, maar niet getest en de veiligheidsregels (snelheid, comfortbus, test door een mens) blijven gelden."
       ]

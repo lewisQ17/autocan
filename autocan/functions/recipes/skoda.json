@@ -3,8 +3,7 @@
  "group": "skoda",
  "label": "Skoda (Octavia en Scala)",
  "research": "OBDeleven one-click-lijsten op vag-coding.net zelf geopend op 2026-11-09",
- "tool_nl": "OBDeleven (of VCDS)",
- "hardware_nl": "OBDeleven-adapter en app met credits, of VCDS met kabel.",
+ "hardware_nl": "",
  "items": [
   {
    "id": "skoda_central_lock_ign",
@@ -20,21 +19,21 @@
    ],
    "reported_for": "Octavia 3 (5E), 2013 tot 2020; Scala (NW), 2019 en later; Octavia 4 (NX), 2020 en later",
    "confidence": "een_bron",
-   "confidence_nl": "Eén sitefamilie: lijsten met namen van OBDeleven one-click apps op vag-coding.net (geopend). De pagina's beschrijven de namen, niet wat er precies verandert. Niet bevestigd door een fabrikant of tweede site.",
+   "confidence_nl": "Eén sitefamilie: lijsten met namen van instellingen uit een ander programma op vag-coding.net (geopend). De pagina's beschrijven de namen, niet wat er precies verandert. Niet bevestigd door een fabrikant of tweede site.",
    "sources": [
     "https://www.vag-coding.net/tutorials-information/obdeleven-one-click-apps-list/obdeleven-one-click-apps-octavia-3-5e-list/",
     "https://www.vag-coding.net/tutorials-information/obdeleven-one-click-apps-list/obdeleven-one-click-apps-list-scala-nw/",
     "https://www.vag-coding.net/tutorials-information/obdeleven-one-click-apps-list/obdeleven-one-click-apps-octavia-4-nx-list/"
    ],
-   "hardware_needed": "OBDeleven (adapter en app; one-click apps kosten credits) of VCDS met Ross-Tech-kabel.",
-   "tool": "OBDeleven (of VCDS)",
+   "hardware_needed": "Om het te leren: een meekijkkabel of je eigen CAN-bordje.",
+   "tool": "AutoCAN kan dit nog niet",
    "risk": "middel",
    "safety_relevant": false,
    "apply_mode": "tool",
    "requires_alignment": null,
    "steps_nl": [
-    "Zoek in OBDeleven de one-click app 'Central locking with IGN' voor jouw auto (of de gelijknamige aanpassing in VCDS). De app toont per auto of ze beschikbaar is.",
-    "Maak eerst een back-up van de huidige waarde in de app en verander één ding tegelijk."
+    "AutoCAN kan dit nog niet. Bekende naam van de instelling: 'Central locking with IGN'.",
+    "Bewaar eerst de oude waarde en verander één ding tegelijk. Zo kan het leren: laat een garage het één keer doen terwijl AutoCAN meeluistert (Meekijken en leren). Of vergelijk twee uitlezingen: een van vóór en een van na de wijziging."
    ],
    "check_nl": "Start de auto en rijd weg: vergrendelen de deuren vanzelf?"
   },
@@ -52,20 +51,20 @@
    ],
    "reported_for": "Scala (NW), 2019 en later; Octavia 4 (NX), 2020 en later (automaat)",
    "confidence": "een_bron",
-   "confidence_nl": "Eén sitefamilie: lijsten met namen van OBDeleven one-click apps op vag-coding.net (geopend). De pagina's beschrijven de namen, niet wat er precies verandert. Niet bevestigd door een fabrikant of tweede site.",
+   "confidence_nl": "Eén sitefamilie: lijsten met namen van instellingen uit een ander programma op vag-coding.net (geopend). De pagina's beschrijven de namen, niet wat er precies verandert. Niet bevestigd door een fabrikant of tweede site.",
    "sources": [
     "https://www.vag-coding.net/tutorials-information/obdeleven-one-click-apps-list/obdeleven-one-click-apps-list-scala-nw/",
     "https://www.vag-coding.net/tutorials-information/obdeleven-one-click-apps-list/obdeleven-one-click-apps-octavia-4-nx-list/"
    ],
    "hardware_needed": "Een automaat (DSG).",
-   "tool": "OBDeleven (of VCDS)",
+   "tool": "AutoCAN kan dit nog niet",
    "risk": "middel",
    "safety_relevant": false,
    "apply_mode": "tool",
    "requires_alignment": null,
    "steps_nl": [
-    "Zoek in OBDeleven de one-click app 'Automatic unlocking after P' voor jouw auto (of de gelijknamige aanpassing in VCDS). De app toont per auto of ze beschikbaar is.",
-    "Maak eerst een back-up van de huidige waarde in de app en verander één ding tegelijk."
+    "AutoCAN kan dit nog niet. Bekende naam van de instelling: 'Automatic unlocking after P'.",
+    "Bewaar eerst de oude waarde en verander één ding tegelijk. Zo kan het leren: laat een garage het één keer doen terwijl AutoCAN meeluistert (Meekijken en leren). Of vergelijk twee uitlezingen: een van vóór en een van na de wijziging."
    ],
    "check_nl": "Zet de hendel in P en kijk of de deuren ontgrendelen."
   },
@@ -83,20 +82,20 @@
    ],
    "reported_for": "Scala (NW), 2019 en later; Octavia 4 (NX), 2020 en later",
    "confidence": "een_bron",
-   "confidence_nl": "Eén sitefamilie: lijsten met namen van OBDeleven one-click apps op vag-coding.net (geopend). De pagina's beschrijven de namen, niet wat er precies verandert. Niet bevestigd door een fabrikant of tweede site.",
+   "confidence_nl": "Eén sitefamilie: lijsten met namen van instellingen uit een ander programma op vag-coding.net (geopend). De pagina's beschrijven de namen, niet wat er precies verandert. Niet bevestigd door een fabrikant of tweede site.",
    "sources": [
     "https://www.vag-coding.net/tutorials-information/obdeleven-one-click-apps-list/obdeleven-one-click-apps-list-scala-nw/",
     "https://www.vag-coding.net/tutorials-information/obdeleven-one-click-apps-list/obdeleven-one-click-apps-octavia-4-nx-list/"
    ],
-   "hardware_needed": "OBDeleven (adapter en app; one-click apps kosten credits) of VCDS met Ross-Tech-kabel.",
-   "tool": "OBDeleven (of VCDS)",
+   "hardware_needed": "Om het te leren: een meekijkkabel of je eigen CAN-bordje.",
+   "tool": "AutoCAN kan dit nog niet",
    "risk": "laag",
    "safety_relevant": false,
    "apply_mode": "tool",
    "requires_alignment": null,
    "steps_nl": [
-    "Zoek in OBDeleven de one-click app 'Acoustic confirmation of locking/unlocking' voor jouw auto (of de gelijknamige aanpassing in VCDS). De app toont per auto of ze beschikbaar is.",
-    "Maak eerst een back-up van de huidige waarde in de app en verander één ding tegelijk."
+    "AutoCAN kan dit nog niet. Bekende naam van de instelling: 'Acoustic confirmation of locking/unlocking'.",
+    "Bewaar eerst de oude waarde en verander één ding tegelijk. Zo kan het leren: laat een garage het één keer doen terwijl AutoCAN meeluistert (Meekijken en leren). Of vergelijk twee uitlezingen: een van vóór en een van na de wijziging."
    ],
    "check_nl": "Doe de auto op slot en let op geluid en lichten."
   },
@@ -114,21 +113,21 @@
    ],
    "reported_for": "Octavia 3 (5E), 2013 tot 2020; Scala (NW), 2019 en later; Octavia 4 (NX), 2020 en later",
    "confidence": "een_bron",
-   "confidence_nl": "Eén sitefamilie: lijsten met namen van OBDeleven one-click apps op vag-coding.net (geopend). De pagina's beschrijven de namen, niet wat er precies verandert. Niet bevestigd door een fabrikant of tweede site.",
+   "confidence_nl": "Eén sitefamilie: lijsten met namen van instellingen uit een ander programma op vag-coding.net (geopend). De pagina's beschrijven de namen, niet wat er precies verandert. Niet bevestigd door een fabrikant of tweede site.",
    "sources": [
     "https://www.vag-coding.net/tutorials-information/obdeleven-one-click-apps-list/obdeleven-one-click-apps-octavia-3-5e-list/",
     "https://www.vag-coding.net/tutorials-information/obdeleven-one-click-apps-list/obdeleven-one-click-apps-list-scala-nw/",
     "https://www.vag-coding.net/tutorials-information/obdeleven-one-click-apps-list/obdeleven-one-click-apps-octavia-4-nx-list/"
    ],
-   "hardware_needed": "OBDeleven (adapter en app; one-click apps kosten credits) of VCDS met Ross-Tech-kabel.",
-   "tool": "OBDeleven (of VCDS)",
+   "hardware_needed": "Om het te leren: een meekijkkabel of je eigen CAN-bordje.",
+   "tool": "AutoCAN kan dit nog niet",
    "risk": "middel",
    "safety_relevant": false,
    "apply_mode": "tool",
    "requires_alignment": null,
    "steps_nl": [
-    "Zoek in OBDeleven de one-click app 'Comfort windows (menu) / Window functions from remote control' voor jouw auto (of de gelijknamige aanpassing in VCDS). De app toont per auto of ze beschikbaar is.",
-    "Maak eerst een back-up van de huidige waarde in de app en verander één ding tegelijk."
+    "AutoCAN kan dit nog niet. Bekende naam van de instelling: 'Comfort windows (menu) / Window functions from remote control'.",
+    "Bewaar eerst de oude waarde en verander één ding tegelijk. Zo kan het leren: laat een garage het één keer doen terwijl AutoCAN meeluistert (Meekijken en leren). Of vergelijk twee uitlezingen: een van vóór en een van na de wijziging."
    ],
    "check_nl": "Houd de vergrendelknop op de sleutel ingedrukt: sluiten de ruiten?"
   },
@@ -146,21 +145,21 @@
    ],
    "reported_for": "Octavia 3 (5E), 2013 tot 2020; Scala (NW), 2019 en later; Octavia 4 (NX), 2020 en later",
    "confidence": "een_bron",
-   "confidence_nl": "Eén sitefamilie: lijsten met namen van OBDeleven one-click apps op vag-coding.net (geopend). De pagina's beschrijven de namen, niet wat er precies verandert. Niet bevestigd door een fabrikant of tweede site.",
+   "confidence_nl": "Eén sitefamilie: lijsten met namen van instellingen uit een ander programma op vag-coding.net (geopend). De pagina's beschrijven de namen, niet wat er precies verandert. Niet bevestigd door een fabrikant of tweede site.",
    "sources": [
     "https://www.vag-coding.net/tutorials-information/obdeleven-one-click-apps-list/obdeleven-one-click-apps-octavia-3-5e-list/",
     "https://www.vag-coding.net/tutorials-information/obdeleven-one-click-apps-list/obdeleven-one-click-apps-list-scala-nw/",
     "https://www.vag-coding.net/tutorials-information/obdeleven-one-click-apps-list/obdeleven-one-click-apps-octavia-4-nx-list/"
    ],
    "hardware_needed": "Een elektrisch schuifdak.",
-   "tool": "OBDeleven (of VCDS)",
+   "tool": "AutoCAN kan dit nog niet",
    "risk": "middel",
    "safety_relevant": false,
    "apply_mode": "tool",
    "requires_alignment": null,
    "steps_nl": [
-    "Zoek in OBDeleven de one-click app 'Comfort operation for sunroof' voor jouw auto (of de gelijknamige aanpassing in VCDS). De app toont per auto of ze beschikbaar is.",
-    "Maak eerst een back-up van de huidige waarde in de app en verander één ding tegelijk."
+    "AutoCAN kan dit nog niet. Bekende naam van de instelling: 'Comfort operation for sunroof'.",
+    "Bewaar eerst de oude waarde en verander één ding tegelijk. Zo kan het leren: laat een garage het één keer doen terwijl AutoCAN meeluistert (Meekijken en leren). Of vergelijk twee uitlezingen: een van vóór en een van na de wijziging."
    ],
    "check_nl": "Houd de ontgrendelknop ingedrukt en kijk naar het dak."
   },
@@ -178,20 +177,20 @@
    ],
    "reported_for": "Octavia 3 (5E), 2013 tot 2020; Scala (NW), 2019 en later",
    "confidence": "een_bron",
-   "confidence_nl": "Eén sitefamilie: lijsten met namen van OBDeleven one-click apps op vag-coding.net (geopend). De pagina's beschrijven de namen, niet wat er precies verandert. Niet bevestigd door een fabrikant of tweede site.",
+   "confidence_nl": "Eén sitefamilie: lijsten met namen van instellingen uit een ander programma op vag-coding.net (geopend). De pagina's beschrijven de namen, niet wat er precies verandert. Niet bevestigd door een fabrikant of tweede site.",
    "sources": [
     "https://www.vag-coding.net/tutorials-information/obdeleven-one-click-apps-list/obdeleven-one-click-apps-octavia-3-5e-list/",
     "https://www.vag-coding.net/tutorials-information/obdeleven-one-click-apps-list/obdeleven-one-click-apps-list-scala-nw/"
    ],
    "hardware_needed": "Stoelverwarming.",
-   "tool": "OBDeleven (of VCDS)",
+   "tool": "AutoCAN kan dit nog niet",
    "risk": "laag",
    "safety_relevant": false,
    "apply_mode": "tool",
    "requires_alignment": null,
    "steps_nl": [
-    "Zoek in OBDeleven de one-click app 'Heated seat memory' voor jouw auto (of de gelijknamige aanpassing in VCDS). De app toont per auto of ze beschikbaar is.",
-    "Maak eerst een back-up van de huidige waarde in de app en verander één ding tegelijk."
+    "AutoCAN kan dit nog niet. Bekende naam van de instelling: 'Heated seat memory'.",
+    "Bewaar eerst de oude waarde en verander één ding tegelijk. Zo kan het leren: laat een garage het één keer doen terwijl AutoCAN meeluistert (Meekijken en leren). Of vergelijk twee uitlezingen: een van vóór en een van na de wijziging."
    ],
    "check_nl": "Zet de stoelverwarming aan, zet de auto af, start opnieuw en kijk of ze nog aan staat."
   },
@@ -209,20 +208,20 @@
    ],
    "reported_for": "Octavia 3 (5E), 2013 tot 2020; Octavia 4 (NX), 2020 en later",
    "confidence": "een_bron",
-   "confidence_nl": "Eén sitefamilie: lijsten met namen van OBDeleven one-click apps op vag-coding.net (geopend). De pagina's beschrijven de namen, niet wat er precies verandert. Niet bevestigd door een fabrikant of tweede site.",
+   "confidence_nl": "Eén sitefamilie: lijsten met namen van instellingen uit een ander programma op vag-coding.net (geopend). De pagina's beschrijven de namen, niet wat er precies verandert. Niet bevestigd door een fabrikant of tweede site.",
    "sources": [
     "https://www.vag-coding.net/tutorials-information/obdeleven-one-click-apps-list/obdeleven-one-click-apps-octavia-3-5e-list/",
     "https://www.vag-coding.net/tutorials-information/obdeleven-one-click-apps-list/obdeleven-one-click-apps-octavia-4-nx-list/"
    ],
-   "hardware_needed": "OBDeleven (adapter en app; one-click apps kosten credits) of VCDS met Ross-Tech-kabel.",
-   "tool": "OBDeleven (of VCDS)",
+   "hardware_needed": "Om het te leren: een meekijkkabel of je eigen CAN-bordje.",
+   "tool": "AutoCAN kan dit nog niet",
    "risk": "laag",
    "safety_relevant": false,
    "apply_mode": "tool",
    "requires_alignment": null,
    "steps_nl": [
-    "Zoek in OBDeleven de one-click app 'Air recirculation memory (Octavia 3) / Air-conditioning status memory (Octavia 4)' voor jouw auto (of de gelijknamige aanpassing in VCDS). De app toont per auto of ze beschikbaar is.",
-    "Maak eerst een back-up van de huidige waarde in de app en verander één ding tegelijk."
+    "AutoCAN kan dit nog niet. Bekende naam van de instelling: 'Air recirculation memory (Octavia 3) / Air-conditioning status memory (Octavia 4)'.",
+    "Bewaar eerst de oude waarde en verander één ding tegelijk. Zo kan het leren: laat een garage het één keer doen terwijl AutoCAN meeluistert (Meekijken en leren). Of vergelijk twee uitlezingen: een van vóór en een van na de wijziging."
    ],
    "check_nl": "Zet recirculatie aan, zet de auto af en start weer: staat ze nog aan?"
   },
@@ -239,19 +238,19 @@
    ],
    "reported_for": "Octavia 3 (5E), 2013 tot 2020",
    "confidence": "een_bron",
-   "confidence_nl": "Eén sitefamilie: lijsten met namen van OBDeleven one-click apps op vag-coding.net (geopend). De pagina's beschrijven de namen, niet wat er precies verandert. Niet bevestigd door een fabrikant of tweede site.",
+   "confidence_nl": "Eén sitefamilie: lijsten met namen van instellingen uit een ander programma op vag-coding.net (geopend). De pagina's beschrijven de namen, niet wat er precies verandert. Niet bevestigd door een fabrikant of tweede site.",
    "sources": [
     "https://www.vag-coding.net/tutorials-information/obdeleven-one-click-apps-list/obdeleven-one-click-apps-octavia-3-5e-list/"
    ],
    "hardware_needed": "Een elektrisch verstelbare bestuurdersstoel met geheugen.",
-   "tool": "OBDeleven (of VCDS)",
+   "tool": "AutoCAN kan dit nog niet",
    "risk": "middel",
    "safety_relevant": false,
    "apply_mode": "tool",
    "requires_alignment": null,
    "steps_nl": [
-    "Zoek in OBDeleven de one-click app 'Easy entry' voor jouw auto (of de gelijknamige aanpassing in VCDS). De app toont per auto of ze beschikbaar is.",
-    "Maak eerst een back-up van de huidige waarde in de app en verander één ding tegelijk."
+    "AutoCAN kan dit nog niet. Bekende naam van de instelling: 'Easy entry'.",
+    "Bewaar eerst de oude waarde en verander één ding tegelijk. Zo kan het leren: laat een garage het één keer doen terwijl AutoCAN meeluistert (Meekijken en leren). Of vergelijk twee uitlezingen: een van vóór en een van na de wijziging."
    ],
    "check_nl": "Zet de auto af en open de deur: beweegt de stoel?"
   },
@@ -268,19 +267,19 @@
    ],
    "reported_for": "Octavia 3 (5E), 2013 tot 2020",
    "confidence": "een_bron",
-   "confidence_nl": "Eén sitefamilie: lijsten met namen van OBDeleven one-click apps op vag-coding.net (geopend). De pagina's beschrijven de namen, niet wat er precies verandert. Niet bevestigd door een fabrikant of tweede site.",
+   "confidence_nl": "Eén sitefamilie: lijsten met namen van instellingen uit een ander programma op vag-coding.net (geopend). De pagina's beschrijven de namen, niet wat er precies verandert. Niet bevestigd door een fabrikant of tweede site.",
    "sources": [
     "https://www.vag-coding.net/tutorials-information/obdeleven-one-click-apps-list/obdeleven-one-click-apps-octavia-3-5e-list/"
    ],
-   "hardware_needed": "OBDeleven (adapter en app; one-click apps kosten credits) of VCDS met Ross-Tech-kabel.",
-   "tool": "OBDeleven (of VCDS)",
+   "hardware_needed": "Om het te leren: een meekijkkabel of je eigen CAN-bordje.",
+   "tool": "AutoCAN kan dit nog niet",
    "risk": "middel",
    "safety_relevant": false,
    "apply_mode": "tool",
    "requires_alignment": null,
    "steps_nl": [
-    "Zoek in OBDeleven de one-click app 'Disabling the Start/Stop system' voor jouw auto (of de gelijknamige aanpassing in VCDS). De app toont per auto of ze beschikbaar is.",
-    "Maak eerst een back-up van de huidige waarde in de app en verander één ding tegelijk."
+    "AutoCAN kan dit nog niet. Bekende naam van de instelling: 'Disabling the Start/Stop system'.",
+    "Bewaar eerst de oude waarde en verander één ding tegelijk. Zo kan het leren: laat een garage het één keer doen terwijl AutoCAN meeluistert (Meekijken en leren). Of vergelijk twee uitlezingen: een van vóór en een van na de wijziging."
    ],
    "check_nl": "Sta stil met de motor aan en de voet op de rem: blijft de motor draaien?",
    "warnings_nl": [
@@ -300,19 +299,19 @@
    ],
    "reported_for": "Octavia 3 (5E), 2013 tot 2020",
    "confidence": "een_bron",
-   "confidence_nl": "Eén sitefamilie: lijsten met namen van OBDeleven one-click apps op vag-coding.net (geopend). De pagina's beschrijven de namen, niet wat er precies verandert. Niet bevestigd door een fabrikant of tweede site.",
+   "confidence_nl": "Eén sitefamilie: lijsten met namen van instellingen uit een ander programma op vag-coding.net (geopend). De pagina's beschrijven de namen, niet wat er precies verandert. Niet bevestigd door een fabrikant of tweede site.",
    "sources": [
     "https://www.vag-coding.net/tutorials-information/obdeleven-one-click-apps-list/obdeleven-one-click-apps-octavia-3-5e-list/"
    ],
    "hardware_needed": "Lampjes in de deuren (uitrusting of nabouw).",
-   "tool": "OBDeleven (of VCDS)",
+   "tool": "AutoCAN kan dit nog niet",
    "risk": "middel",
    "safety_relevant": false,
    "apply_mode": "tool",
    "requires_alignment": null,
    "steps_nl": [
-    "Zoek in OBDeleven de one-click app 'Puddle lights' voor jouw auto (of de gelijknamige aanpassing in VCDS). De app toont per auto of ze beschikbaar is.",
-    "Maak eerst een back-up van de huidige waarde in de app en verander één ding tegelijk."
+    "AutoCAN kan dit nog niet. Bekende naam van de instelling: 'Puddle lights'.",
+    "Bewaar eerst de oude waarde en verander één ding tegelijk. Zo kan het leren: laat een garage het één keer doen terwijl AutoCAN meeluistert (Meekijken en leren). Of vergelijk twee uitlezingen: een van vóór en een van na de wijziging."
    ],
    "check_nl": "Open de deur in het donker."
   },
@@ -330,20 +329,20 @@
    ],
    "reported_for": "Octavia 3 (5E), 2013 tot 2020; Scala (NW), 2019 en later",
    "confidence": "een_bron",
-   "confidence_nl": "Eén sitefamilie: lijsten met namen van OBDeleven one-click apps op vag-coding.net (geopend). De pagina's beschrijven de namen, niet wat er precies verandert. Niet bevestigd door een fabrikant of tweede site.",
+   "confidence_nl": "Eén sitefamilie: lijsten met namen van instellingen uit een ander programma op vag-coding.net (geopend). De pagina's beschrijven de namen, niet wat er precies verandert. Niet bevestigd door een fabrikant of tweede site.",
    "sources": [
     "https://www.vag-coding.net/tutorials-information/obdeleven-one-click-apps-list/obdeleven-one-click-apps-octavia-3-5e-list/",
     "https://www.vag-coding.net/tutorials-information/obdeleven-one-click-apps-list/obdeleven-one-click-apps-list-scala-nw/"
    ],
    "hardware_needed": "Mistlampen voorin.",
-   "tool": "OBDeleven (of VCDS)",
+   "tool": "AutoCAN kan dit nog niet",
    "risk": "middel",
    "safety_relevant": false,
    "apply_mode": "tool",
    "requires_alignment": null,
    "steps_nl": [
-    "Zoek in OBDeleven de one-click app 'Static bend lights' voor jouw auto (of de gelijknamige aanpassing in VCDS). De app toont per auto of ze beschikbaar is.",
-    "Maak eerst een back-up van de huidige waarde in de app en verander één ding tegelijk."
+    "AutoCAN kan dit nog niet. Bekende naam van de instelling: 'Static bend lights'.",
+    "Bewaar eerst de oude waarde en verander één ding tegelijk. Zo kan het leren: laat een garage het één keer doen terwijl AutoCAN meeluistert (Meekijken en leren). Of vergelijk twee uitlezingen: een van vóór en een van na de wijziging."
    ],
    "check_nl": "Draai in het donker met lage snelheid het stuur in en kijk of een lamp meeschijnt.",
    "warnings_nl": [
@@ -364,21 +363,21 @@
    ],
    "reported_for": "Octavia 3 (5E), 2013 tot 2020; Scala (NW), 2019 en later (verschilt per modeljaar); Octavia 4 (NX), 2020 en later ('High beam memory')",
    "confidence": "een_bron",
-   "confidence_nl": "Eén sitefamilie: lijsten met namen van OBDeleven one-click apps op vag-coding.net (geopend). De pagina's beschrijven de namen, niet wat er precies verandert. Niet bevestigd door een fabrikant of tweede site.",
+   "confidence_nl": "Eén sitefamilie: lijsten met namen van instellingen uit een ander programma op vag-coding.net (geopend). De pagina's beschrijven de namen, niet wat er precies verandert. Niet bevestigd door een fabrikant of tweede site.",
    "sources": [
     "https://www.vag-coding.net/tutorials-information/obdeleven-one-click-apps-list/obdeleven-one-click-apps-octavia-3-5e-list/",
     "https://www.vag-coding.net/tutorials-information/obdeleven-one-click-apps-list/obdeleven-one-click-apps-list-scala-nw/",
     "https://www.vag-coding.net/tutorials-information/obdeleven-one-click-apps-list/obdeleven-one-click-apps-octavia-4-nx-list/"
    ],
    "hardware_needed": "Een camera voor het automatische grootlicht.",
-   "tool": "OBDeleven (of VCDS)",
+   "tool": "AutoCAN kan dit nog niet",
    "risk": "middel",
    "safety_relevant": true,
    "apply_mode": "tool",
    "requires_alignment": null,
    "steps_nl": [
-    "Zoek in OBDeleven de one-click app 'High beam assistance / High beam memory' voor jouw auto (of de gelijknamige aanpassing in VCDS). De app toont per auto of ze beschikbaar is.",
-    "Maak eerst een back-up van de huidige waarde in de app en verander één ding tegelijk."
+    "AutoCAN kan dit nog niet. Bekende naam van de instelling: 'High beam assistance / High beam memory'.",
+    "Bewaar eerst de oude waarde en verander één ding tegelijk. Zo kan het leren: laat een garage het één keer doen terwijl AutoCAN meeluistert (Meekijken en leren). Of vergelijk twee uitlezingen: een van vóór en een van na de wijziging."
    ],
    "check_nl": "Zet de assistent uit en start opnieuw: is de stand onthouden?",
    "safety_note_nl": "Dit raakt de verlichting en een rijhulp. Schakel zelf met de hand over als de auto het niet doet."
@@ -397,20 +396,20 @@
    ],
    "reported_for": "Scala (NW), 2019 en later; Octavia 4 (NX), 2020 en later",
    "confidence": "een_bron",
-   "confidence_nl": "Eén sitefamilie: lijsten met namen van OBDeleven one-click apps op vag-coding.net (geopend). De pagina's beschrijven de namen, niet wat er precies verandert. Niet bevestigd door een fabrikant of tweede site.",
+   "confidence_nl": "Eén sitefamilie: lijsten met namen van instellingen uit een ander programma op vag-coding.net (geopend). De pagina's beschrijven de namen, niet wat er precies verandert. Niet bevestigd door een fabrikant of tweede site.",
    "sources": [
     "https://www.vag-coding.net/tutorials-information/obdeleven-one-click-apps-list/obdeleven-one-click-apps-list-scala-nw/",
     "https://www.vag-coding.net/tutorials-information/obdeleven-one-click-apps-list/obdeleven-one-click-apps-octavia-4-nx-list/"
    ],
-   "hardware_needed": "OBDeleven (adapter en app; one-click apps kosten credits) of VCDS met Ross-Tech-kabel.",
-   "tool": "OBDeleven (of VCDS)",
+   "hardware_needed": "Om het te leren: een meekijkkabel of je eigen CAN-bordje.",
+   "tool": "AutoCAN kan dit nog niet",
    "risk": "middel",
    "safety_relevant": true,
    "apply_mode": "tool",
    "requires_alignment": null,
    "steps_nl": [
-    "Zoek in OBDeleven de one-click app 'Scandinavian daytime running lights' voor jouw auto (of de gelijknamige aanpassing in VCDS). De app toont per auto of ze beschikbaar is.",
-    "Maak eerst een back-up van de huidige waarde in de app en verander één ding tegelijk."
+    "AutoCAN kan dit nog niet. Bekende naam van de instelling: 'Scandinavian daytime running lights'.",
+    "Bewaar eerst de oude waarde en verander één ding tegelijk. Zo kan het leren: laat een garage het één keer doen terwijl AutoCAN meeluistert (Meekijken en leren). Of vergelijk twee uitlezingen: een van vóór en een van na de wijziging."
    ],
    "check_nl": "Zet het contact aan en kijk welke lichten branden.",
    "safety_note_nl": "Dagrijlicht en de verlichting vallen onder de wet. Kijk wat in jouw land is toegestaan."
@@ -428,19 +427,19 @@
    ],
    "reported_for": "Octavia 3 (5E), 2013 tot 2020",
    "confidence": "een_bron",
-   "confidence_nl": "Eén sitefamilie: lijsten met namen van OBDeleven one-click apps op vag-coding.net (geopend). De pagina's beschrijven de namen, niet wat er precies verandert. Niet bevestigd door een fabrikant of tweede site.",
+   "confidence_nl": "Eén sitefamilie: lijsten met namen van instellingen uit een ander programma op vag-coding.net (geopend). De pagina's beschrijven de namen, niet wat er precies verandert. Niet bevestigd door een fabrikant of tweede site.",
    "sources": [
     "https://www.vag-coding.net/tutorials-information/obdeleven-one-click-apps-list/obdeleven-one-click-apps-octavia-3-5e-list/"
    ],
-   "hardware_needed": "OBDeleven (adapter en app; one-click apps kosten credits) of VCDS met Ross-Tech-kabel.",
-   "tool": "OBDeleven (of VCDS)",
+   "hardware_needed": "Om het te leren: een meekijkkabel of je eigen CAN-bordje.",
+   "tool": "AutoCAN kan dit nog niet",
    "risk": "laag",
    "safety_relevant": false,
    "apply_mode": "tool",
    "requires_alignment": null,
    "steps_nl": [
-    "Zoek in OBDeleven de one-click app 'Oil temperature in DIS' voor jouw auto (of de gelijknamige aanpassing in VCDS). De app toont per auto of ze beschikbaar is.",
-    "Maak eerst een back-up van de huidige waarde in de app en verander één ding tegelijk."
+    "AutoCAN kan dit nog niet. Bekende naam van de instelling: 'Oil temperature in DIS'.",
+    "Bewaar eerst de oude waarde en verander één ding tegelijk. Zo kan het leren: laat een garage het één keer doen terwijl AutoCAN meeluistert (Meekijken en leren). Of vergelijk twee uitlezingen: een van vóór en een van na de wijziging."
    ],
    "check_nl": "Open het boordcomputermenu en blader."
   },
@@ -458,21 +457,21 @@
    ],
    "reported_for": "Octavia 3 (5E), 2013 tot 2020; Scala (NW), 2019 en later; Octavia 4 (NX), 2020 en later",
    "confidence": "een_bron",
-   "confidence_nl": "Eén sitefamilie: lijsten met namen van OBDeleven one-click apps op vag-coding.net (geopend). De pagina's beschrijven de namen, niet wat er precies verandert. Niet bevestigd door een fabrikant of tweede site.",
+   "confidence_nl": "Eén sitefamilie: lijsten met namen van instellingen uit een ander programma op vag-coding.net (geopend). De pagina's beschrijven de namen, niet wat er precies verandert. Niet bevestigd door een fabrikant of tweede site.",
    "sources": [
     "https://www.vag-coding.net/tutorials-information/obdeleven-one-click-apps-list/obdeleven-one-click-apps-octavia-3-5e-list/",
     "https://www.vag-coding.net/tutorials-information/obdeleven-one-click-apps-list/obdeleven-one-click-apps-list-scala-nw/",
     "https://www.vag-coding.net/tutorials-information/obdeleven-one-click-apps-list/obdeleven-one-click-apps-octavia-4-nx-list/"
    ],
-   "hardware_needed": "OBDeleven (adapter en app; one-click apps kosten credits) of VCDS met Ross-Tech-kabel.",
-   "tool": "OBDeleven (of VCDS)",
+   "hardware_needed": "Om het te leren: een meekijkkabel of je eigen CAN-bordje.",
+   "tool": "AutoCAN kan dit nog niet",
    "risk": "laag",
    "safety_relevant": false,
    "apply_mode": "tool",
    "requires_alignment": null,
    "steps_nl": [
-    "Zoek in OBDeleven de one-click app 'Fuel quantity in instrument panel' voor jouw auto (of de gelijknamige aanpassing in VCDS). De app toont per auto of ze beschikbaar is.",
-    "Maak eerst een back-up van de huidige waarde in de app en verander één ding tegelijk."
+    "AutoCAN kan dit nog niet. Bekende naam van de instelling: 'Fuel quantity in instrument panel'.",
+    "Bewaar eerst de oude waarde en verander één ding tegelijk. Zo kan het leren: laat een garage het één keer doen terwijl AutoCAN meeluistert (Meekijken en leren). Of vergelijk twee uitlezingen: een van vóór en een van na de wijziging."
    ],
    "check_nl": "Open het boordcomputermenu en zoek naar de brandstofinhoud."
   },
@@ -489,19 +488,19 @@
    ],
    "reported_for": "Octavia 3 (5E), 2013 tot 2020",
    "confidence": "een_bron",
-   "confidence_nl": "Eén sitefamilie: lijsten met namen van OBDeleven one-click apps op vag-coding.net (geopend). De pagina's beschrijven de namen, niet wat er precies verandert. Niet bevestigd door een fabrikant of tweede site.",
+   "confidence_nl": "Eén sitefamilie: lijsten met namen van instellingen uit een ander programma op vag-coding.net (geopend). De pagina's beschrijven de namen, niet wat er precies verandert. Niet bevestigd door een fabrikant of tweede site.",
    "sources": [
     "https://www.vag-coding.net/tutorials-information/obdeleven-one-click-apps-list/obdeleven-one-click-apps-octavia-3-5e-list/"
    ],
-   "hardware_needed": "OBDeleven (adapter en app; one-click apps kosten credits) of VCDS met Ross-Tech-kabel.",
-   "tool": "OBDeleven (of VCDS)",
+   "hardware_needed": "Om het te leren: een meekijkkabel of je eigen CAN-bordje.",
+   "tool": "AutoCAN kan dit nog niet",
    "risk": "laag",
    "safety_relevant": false,
    "apply_mode": "tool",
    "requires_alignment": null,
    "steps_nl": [
-    "Zoek in OBDeleven de one-click app 'Digital speed on dashboard' voor jouw auto (of de gelijknamige aanpassing in VCDS). De app toont per auto of ze beschikbaar is.",
-    "Maak eerst een back-up van de huidige waarde in de app en verander één ding tegelijk."
+    "AutoCAN kan dit nog niet. Bekende naam van de instelling: 'Digital speed on dashboard'.",
+    "Bewaar eerst de oude waarde en verander één ding tegelijk. Zo kan het leren: laat een garage het één keer doen terwijl AutoCAN meeluistert (Meekijken en leren). Of vergelijk twee uitlezingen: een van vóór en een van na de wijziging."
    ],
    "check_nl": "Kijk in het paneel: staat er een getal bij?"
   },
@@ -519,20 +518,20 @@
    ],
    "reported_for": "Scala (NW), 2019 en later; Octavia 4 (NX), 2020 en later",
    "confidence": "een_bron",
-   "confidence_nl": "Eén sitefamilie: lijsten met namen van OBDeleven one-click apps op vag-coding.net (geopend). De pagina's beschrijven de namen, niet wat er precies verandert. Niet bevestigd door een fabrikant of tweede site.",
+   "confidence_nl": "Eén sitefamilie: lijsten met namen van instellingen uit een ander programma op vag-coding.net (geopend). De pagina's beschrijven de namen, niet wat er precies verandert. Niet bevestigd door een fabrikant of tweede site.",
    "sources": [
     "https://www.vag-coding.net/tutorials-information/obdeleven-one-click-apps-list/obdeleven-one-click-apps-list-scala-nw/",
     "https://www.vag-coding.net/tutorials-information/obdeleven-one-click-apps-list/obdeleven-one-click-apps-octavia-4-nx-list/"
    ],
    "hardware_needed": "Een digitaal instrumentenpaneel (Virtual Cockpit).",
-   "tool": "OBDeleven (of VCDS)",
+   "tool": "AutoCAN kan dit nog niet",
    "risk": "laag",
    "safety_relevant": false,
    "apply_mode": "tool",
    "requires_alignment": null,
    "steps_nl": [
-    "Zoek in OBDeleven de one-click app 'Compass position on dashboard / Dashboard navigation' voor jouw auto (of de gelijknamige aanpassing in VCDS). De app toont per auto of ze beschikbaar is.",
-    "Maak eerst een back-up van de huidige waarde in de app en verander één ding tegelijk."
+    "AutoCAN kan dit nog niet. Bekende naam van de instelling: 'Compass position on dashboard / Dashboard navigation'.",
+    "Bewaar eerst de oude waarde en verander één ding tegelijk. Zo kan het leren: laat een garage het één keer doen terwijl AutoCAN meeluistert (Meekijken en leren). Of vergelijk twee uitlezingen: een van vóór en een van na de wijziging."
    ],
    "check_nl": "Blader door de schermen van het digitale paneel."
   },
@@ -550,20 +549,20 @@
    ],
    "reported_for": "Scala (NW), 2019 en later; Octavia 4 (NX), 2020 en later",
    "confidence": "een_bron",
-   "confidence_nl": "Eén sitefamilie: lijsten met namen van OBDeleven one-click apps op vag-coding.net (geopend). De pagina's beschrijven de namen, niet wat er precies verandert. Niet bevestigd door een fabrikant of tweede site.",
+   "confidence_nl": "Eén sitefamilie: lijsten met namen van instellingen uit een ander programma op vag-coding.net (geopend). De pagina's beschrijven de namen, niet wat er precies verandert. Niet bevestigd door een fabrikant of tweede site.",
    "sources": [
     "https://www.vag-coding.net/tutorials-information/obdeleven-one-click-apps-list/obdeleven-one-click-apps-list-scala-nw/",
     "https://www.vag-coding.net/tutorials-information/obdeleven-one-click-apps-list/obdeleven-one-click-apps-octavia-4-nx-list/"
    ],
    "hardware_needed": "Een digitaal instrumentenpaneel (Virtual Cockpit).",
-   "tool": "OBDeleven (of VCDS)",
+   "tool": "AutoCAN kan dit nog niet",
    "risk": "laag",
    "safety_relevant": false,
    "apply_mode": "tool",
    "requires_alignment": null,
    "steps_nl": [
-    "Zoek in OBDeleven de one-click app 'RS virtual cockpit layout / VRS view of the digital cockpit' voor jouw auto (of de gelijknamige aanpassing in VCDS). De app toont per auto of ze beschikbaar is.",
-    "Maak eerst een back-up van de huidige waarde in de app en verander één ding tegelijk."
+    "AutoCAN kan dit nog niet. Bekende naam van de instelling: 'RS virtual cockpit layout / VRS view of the digital cockpit'.",
+    "Bewaar eerst de oude waarde en verander één ding tegelijk. Zo kan het leren: laat een garage het één keer doen terwijl AutoCAN meeluistert (Meekijken en leren). Of vergelijk twee uitlezingen: een van vóór en een van na de wijziging."
    ],
    "check_nl": "Kies de weergave in het menu van het paneel."
   },
@@ -581,21 +580,21 @@
    ],
    "reported_for": "Octavia 3 (5E), 2013 tot 2020; Scala (NW), 2019 en later; Octavia 4 (NX), 2020 en later",
    "confidence": "een_bron",
-   "confidence_nl": "Eén sitefamilie: lijsten met namen van OBDeleven one-click apps op vag-coding.net (geopend). De pagina's beschrijven de namen, niet wat er precies verandert. Niet bevestigd door een fabrikant of tweede site.",
+   "confidence_nl": "Eén sitefamilie: lijsten met namen van instellingen uit een ander programma op vag-coding.net (geopend). De pagina's beschrijven de namen, niet wat er precies verandert. Niet bevestigd door een fabrikant of tweede site.",
    "sources": [
     "https://www.vag-coding.net/tutorials-information/obdeleven-one-click-apps-list/obdeleven-one-click-apps-octavia-3-5e-list/",
     "https://www.vag-coding.net/tutorials-information/obdeleven-one-click-apps-list/obdeleven-one-click-apps-list-scala-nw/",
     "https://www.vag-coding.net/tutorials-information/obdeleven-one-click-apps-list/obdeleven-one-click-apps-octavia-4-nx-list/"
    ],
-   "hardware_needed": "OBDeleven (adapter en app; one-click apps kosten credits) of VCDS met Ross-Tech-kabel.",
-   "tool": "OBDeleven (of VCDS)",
+   "hardware_needed": "Om het te leren: een meekijkkabel of je eigen CAN-bordje.",
+   "tool": "AutoCAN kan dit nog niet",
    "risk": "laag",
    "safety_relevant": false,
    "apply_mode": "tool",
    "requires_alignment": null,
    "steps_nl": [
-    "Zoek in OBDeleven de one-click app 'Inspection service reset / Oil service reset' voor jouw auto (of de gelijknamige aanpassing in VCDS). De app toont per auto of ze beschikbaar is.",
-    "Maak eerst een back-up van de huidige waarde in de app en verander één ding tegelijk."
+    "AutoCAN kan dit nog niet. Bekende naam van de instelling: 'Inspection service reset / Oil service reset'.",
+    "Bewaar eerst de oude waarde en verander één ding tegelijk. Zo kan het leren: laat een garage het één keer doen terwijl AutoCAN meeluistert (Meekijken en leren). Of vergelijk twee uitlezingen: een van vóór en een van na de wijziging."
    ],
    "check_nl": "De onderhoudsmelding in het paneel verdwijnt en de teller telt opnieuw.",
    "warnings_nl": [
@@ -616,21 +615,21 @@
    ],
    "reported_for": "Octavia 3 (5E), 2013 tot 2020 ('Video in motion', 'MirrorLink on the move'); Scala (NW), 2019 en later en Octavia 4 (NX), 2020 en later ('Motion video MIB3')",
    "confidence": "een_bron",
-   "confidence_nl": "Eén sitefamilie: lijsten met namen van OBDeleven one-click apps op vag-coding.net (geopend). De pagina's beschrijven de namen, niet wat er precies verandert. Niet bevestigd door een fabrikant of tweede site.",
+   "confidence_nl": "Eén sitefamilie: lijsten met namen van instellingen uit een ander programma op vag-coding.net (geopend). De pagina's beschrijven de namen, niet wat er precies verandert. Niet bevestigd door een fabrikant of tweede site.",
    "sources": [
     "https://www.vag-coding.net/tutorials-information/obdeleven-one-click-apps-list/obdeleven-one-click-apps-octavia-3-5e-list/",
     "https://www.vag-coding.net/tutorials-information/obdeleven-one-click-apps-list/obdeleven-one-click-apps-list-scala-nw/",
     "https://www.vag-coding.net/tutorials-information/obdeleven-one-click-apps-list/obdeleven-one-click-apps-octavia-4-nx-list/"
    ],
-   "hardware_needed": "OBDeleven (adapter en app; one-click apps kosten credits) of VCDS met Ross-Tech-kabel.",
-   "tool": "OBDeleven (of VCDS)",
+   "hardware_needed": "Om het te leren: een meekijkkabel of je eigen CAN-bordje.",
+   "tool": "AutoCAN kan dit nog niet",
    "risk": "hoog",
    "safety_relevant": true,
    "apply_mode": "tool",
    "requires_alignment": null,
    "steps_nl": [
-    "Zoek in OBDeleven de one-click app 'Video in motion' voor jouw auto (of de gelijknamige aanpassing in VCDS). De app toont per auto of ze beschikbaar is.",
-    "Maak eerst een back-up van de huidige waarde in de app en verander één ding tegelijk."
+    "AutoCAN kan dit nog niet. Bekende naam van de instelling: 'Video in motion'.",
+    "Bewaar eerst de oude waarde en verander één ding tegelijk. Zo kan het leren: laat een garage het één keer doen terwijl AutoCAN meeluistert (Meekijken en leren). Of vergelijk twee uitlezingen: een van vóór en een van na de wijziging."
    ],
    "check_nl": "Rijd weg met een video aan: verdwijnt het beeld, dan staat het uit.",
    "safety_note_nl": "Beeld voor de bestuurder tijdens het rijden leidt af en is in veel landen verboden. Dit komt nooit voor een programma van buitenaf in aanmerking."
@@ -649,20 +648,20 @@
    ],
    "reported_for": "Scala (NW), 2019 en later (MIB3); Octavia 4 (NX), 2020 en later",
    "confidence": "een_bron",
-   "confidence_nl": "Eén sitefamilie: lijsten met namen van OBDeleven one-click apps op vag-coding.net (geopend). De pagina's beschrijven de namen, niet wat er precies verandert. Niet bevestigd door een fabrikant of tweede site.",
+   "confidence_nl": "Eén sitefamilie: lijsten met namen van instellingen uit een ander programma op vag-coding.net (geopend). De pagina's beschrijven de namen, niet wat er precies verandert. Niet bevestigd door een fabrikant of tweede site.",
    "sources": [
     "https://www.vag-coding.net/tutorials-information/obdeleven-one-click-apps-list/obdeleven-one-click-apps-list-scala-nw/",
     "https://www.vag-coding.net/tutorials-information/obdeleven-one-click-apps-list/obdeleven-one-click-apps-octavia-4-nx-list/"
    ],
    "hardware_needed": "Een infotainment van de nieuwe generatie (MIB3) en een telefoon die draadloos CarPlay of Android Auto kan.",
-   "tool": "OBDeleven (of VCDS)",
+   "tool": "AutoCAN kan dit nog niet",
    "risk": "middel",
    "safety_relevant": false,
    "apply_mode": "tool",
    "requires_alignment": null,
    "steps_nl": [
-    "Zoek in OBDeleven de one-click app 'Wireless CarPlay / Android Auto wireless' voor jouw auto (of de gelijknamige aanpassing in VCDS). De app toont per auto of ze beschikbaar is.",
-    "Maak eerst een back-up van de huidige waarde in de app en verander één ding tegelijk."
+    "AutoCAN kan dit nog niet. Bekende naam van de instelling: 'Wireless CarPlay / Android Auto wireless'.",
+    "Bewaar eerst de oude waarde en verander één ding tegelijk. Zo kan het leren: laat een garage het één keer doen terwijl AutoCAN meeluistert (Meekijken en leren). Of vergelijk twee uitlezingen: een van vóór en een van na de wijziging."
    ],
    "check_nl": "Het infotainment toont een draadloze koppeling in de telefooninstellingen."
   },
@@ -679,19 +678,19 @@
    ],
    "reported_for": "Octavia 4 (NX), 2020 en later",
    "confidence": "een_bron",
-   "confidence_nl": "Eén sitefamilie: lijsten met namen van OBDeleven one-click apps op vag-coding.net (geopend). De pagina's beschrijven de namen, niet wat er precies verandert. Niet bevestigd door een fabrikant of tweede site.",
+   "confidence_nl": "Eén sitefamilie: lijsten met namen van instellingen uit een ander programma op vag-coding.net (geopend). De pagina's beschrijven de namen, niet wat er precies verandert. Niet bevestigd door een fabrikant of tweede site.",
    "sources": [
     "https://www.vag-coding.net/tutorials-information/obdeleven-one-click-apps-list/obdeleven-one-click-apps-octavia-4-nx-list/"
    ],
-   "hardware_needed": "OBDeleven (adapter en app; one-click apps kosten credits) of VCDS met Ross-Tech-kabel.",
-   "tool": "OBDeleven (of VCDS)",
+   "hardware_needed": "Om het te leren: een meekijkkabel of je eigen CAN-bordje.",
+   "tool": "AutoCAN kan dit nog niet",
    "risk": "laag",
    "safety_relevant": false,
    "apply_mode": "tool",
    "requires_alignment": null,
    "steps_nl": [
-    "Zoek in OBDeleven de one-click app 'Automatic rear wiper activation' voor jouw auto (of de gelijknamige aanpassing in VCDS). De app toont per auto of ze beschikbaar is.",
-    "Maak eerst een back-up van de huidige waarde in de app en verander één ding tegelijk."
+    "AutoCAN kan dit nog niet. Bekende naam van de instelling: 'Automatic rear wiper activation'.",
+    "Bewaar eerst de oude waarde en verander één ding tegelijk. Zo kan het leren: laat een garage het één keer doen terwijl AutoCAN meeluistert (Meekijken en leren). Of vergelijk twee uitlezingen: een van vóór en een van na de wijziging."
    ],
    "check_nl": "Zet de wissers aan en leg achteruit in."
   },
@@ -709,20 +708,20 @@
    ],
    "reported_for": "Scala (NW), 2019 en later; Octavia 4 (NX), 2020 en later",
    "confidence": "een_bron",
-   "confidence_nl": "Eén sitefamilie: lijsten met namen van OBDeleven one-click apps op vag-coding.net (geopend). De pagina's beschrijven de namen, niet wat er precies verandert. Niet bevestigd door een fabrikant of tweede site.",
+   "confidence_nl": "Eén sitefamilie: lijsten met namen van instellingen uit een ander programma op vag-coding.net (geopend). De pagina's beschrijven de namen, niet wat er precies verandert. Niet bevestigd door een fabrikant of tweede site.",
    "sources": [
     "https://www.vag-coding.net/tutorials-information/obdeleven-one-click-apps-list/obdeleven-one-click-apps-list-scala-nw/",
     "https://www.vag-coding.net/tutorials-information/obdeleven-one-click-apps-list/obdeleven-one-click-apps-octavia-4-nx-list/"
    ],
-   "hardware_needed": "OBDeleven (adapter en app; one-click apps kosten credits) of VCDS met Ross-Tech-kabel.",
-   "tool": "OBDeleven (of VCDS)",
+   "hardware_needed": "Om het te leren: een meekijkkabel of je eigen CAN-bordje.",
+   "tool": "AutoCAN kan dit nog niet",
    "risk": "laag",
    "safety_relevant": false,
    "apply_mode": "tool",
    "requires_alignment": null,
    "steps_nl": [
-    "Zoek in OBDeleven de one-click app 'Interior lighting when trunk is opened' voor jouw auto (of de gelijknamige aanpassing in VCDS). De app toont per auto of ze beschikbaar is.",
-    "Maak eerst een back-up van de huidige waarde in de app en verander één ding tegelijk."
+    "AutoCAN kan dit nog niet. Bekende naam van de instelling: 'Interior lighting when trunk is opened'.",
+    "Bewaar eerst de oude waarde en verander één ding tegelijk. Zo kan het leren: laat een garage het één keer doen terwijl AutoCAN meeluistert (Meekijken en leren). Of vergelijk twee uitlezingen: een van vóór en een van na de wijziging."
    ],
    "check_nl": "Open de kofferklep in het donker."
   },
@@ -739,19 +738,19 @@
    ],
    "reported_for": "Octavia 3 (5E), facelift 2017 tot 2020",
    "confidence": "een_bron",
-   "confidence_nl": "Eén sitefamilie: lijsten met namen van OBDeleven one-click apps op vag-coding.net (geopend). De pagina's beschrijven de namen, niet wat er precies verandert. Niet bevestigd door een fabrikant of tweede site.",
+   "confidence_nl": "Eén sitefamilie: lijsten met namen van instellingen uit een ander programma op vag-coding.net (geopend). De pagina's beschrijven de namen, niet wat er precies verandert. Niet bevestigd door een fabrikant of tweede site.",
    "sources": [
     "https://www.vag-coding.net/tutorials-information/obdeleven-one-click-apps-list/obdeleven-one-click-apps-octavia-3-5e-list/"
    ],
    "hardware_needed": "Sfeerverlichting.",
-   "tool": "OBDeleven (of VCDS)",
+   "tool": "AutoCAN kan dit nog niet",
    "risk": "laag",
    "safety_relevant": false,
    "apply_mode": "tool",
    "requires_alignment": null,
    "steps_nl": [
-    "Zoek in OBDeleven de one-click app '10 ambient colors' voor jouw auto (of de gelijknamige aanpassing in VCDS). De app toont per auto of ze beschikbaar is.",
-    "Maak eerst een back-up van de huidige waarde in de app en verander één ding tegelijk."
+    "AutoCAN kan dit nog niet. Bekende naam van de instelling: '10 ambient colors'.",
+    "Bewaar eerst de oude waarde en verander één ding tegelijk. Zo kan het leren: laat een garage het één keer doen terwijl AutoCAN meeluistert (Meekijken en leren). Of vergelijk twee uitlezingen: een van vóór en een van na de wijziging."
    ],
    "check_nl": "Het menu voor sfeerverlichting toont meer kleuren."
   },
@@ -768,19 +767,19 @@
    ],
    "reported_for": "Octavia 3 (5E), 2013 tot 2020",
    "confidence": "een_bron",
-   "confidence_nl": "Eén sitefamilie: lijsten met namen van OBDeleven one-click apps op vag-coding.net (geopend). De pagina's beschrijven de namen, niet wat er precies verandert. Niet bevestigd door een fabrikant of tweede site.",
+   "confidence_nl": "Eén sitefamilie: lijsten met namen van instellingen uit een ander programma op vag-coding.net (geopend). De pagina's beschrijven de namen, niet wat er precies verandert. Niet bevestigd door een fabrikant of tweede site.",
    "sources": [
     "https://www.vag-coding.net/tutorials-information/obdeleven-one-click-apps-list/obdeleven-one-click-apps-octavia-3-5e-list/"
    ],
    "hardware_needed": "Parkeersensoren.",
-   "tool": "OBDeleven (of VCDS)",
+   "tool": "AutoCAN kan dit nog niet",
    "risk": "middel",
    "safety_relevant": true,
    "apply_mode": "tool",
    "requires_alignment": null,
    "steps_nl": [
-    "Zoek in OBDeleven de one-click app 'Automatic PDC activation' voor jouw auto (of de gelijknamige aanpassing in VCDS). De app toont per auto of ze beschikbaar is.",
-    "Maak eerst een back-up van de huidige waarde in de app en verander één ding tegelijk."
+    "AutoCAN kan dit nog niet. Bekende naam van de instelling: 'Automatic PDC activation'.",
+    "Bewaar eerst de oude waarde en verander één ding tegelijk. Zo kan het leren: laat een garage het één keer doen terwijl AutoCAN meeluistert (Meekijken en leren). Of vergelijk twee uitlezingen: een van vóór en een van na de wijziging."
    ],
    "check_nl": "Leg achteruit in: klinkt de parkeerhulp zonder dat je de knop indrukt?",
    "safety_note_nl": "Dit raakt de parkeerhulp, een rijhulp. Kijk altijd zelf rond."
@@ -798,19 +797,19 @@
    ],
    "reported_for": "Octavia 3 (5E), 2013 tot 2020",
    "confidence": "een_bron",
-   "confidence_nl": "Eén sitefamilie: lijsten met namen van OBDeleven one-click apps op vag-coding.net (geopend). De pagina's beschrijven de namen, niet wat er precies verandert. Niet bevestigd door een fabrikant of tweede site.",
+   "confidence_nl": "Eén sitefamilie: lijsten met namen van instellingen uit een ander programma op vag-coding.net (geopend). De pagina's beschrijven de namen, niet wat er precies verandert. Niet bevestigd door een fabrikant of tweede site.",
    "sources": [
     "https://www.vag-coding.net/tutorials-information/obdeleven-one-click-apps-list/obdeleven-one-click-apps-octavia-3-5e-list/"
    ],
    "hardware_needed": "Een camera voor verkeersbordherkenning.",
-   "tool": "OBDeleven (of VCDS)",
+   "tool": "AutoCAN kan dit nog niet",
    "risk": "middel",
    "safety_relevant": true,
    "apply_mode": "tool",
    "requires_alignment": null,
    "steps_nl": [
-    "Zoek in OBDeleven de one-click app 'Traffic Sign recognition' voor jouw auto (of de gelijknamige aanpassing in VCDS). De app toont per auto of ze beschikbaar is.",
-    "Maak eerst een back-up van de huidige waarde in de app en verander één ding tegelijk."
+    "AutoCAN kan dit nog niet. Bekende naam van de instelling: 'Traffic Sign recognition'.",
+    "Bewaar eerst de oude waarde en verander één ding tegelijk. Zo kan het leren: laat een garage het één keer doen terwijl AutoCAN meeluistert (Meekijken en leren). Of vergelijk twee uitlezingen: een van vóór en een van na de wijziging."
    ],
    "check_nl": "Rijd langs een snelheidsbord: verschijnt het in het paneel?",
    "safety_note_nl": "Dit is een rijhulp. Het getoonde bord is een hulp, geen garantie."

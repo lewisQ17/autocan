@@ -211,7 +211,7 @@ def matches_head_unit(item: dict, family: str | None) -> bool:
 
 def _check_bits_recipe(item: dict, where: str) -> None:
     """AutoCAN only writes a recipe when the source gives exact values: one field, one byte, one on-value and one off-value
-    inside the mask. Anything vaguer stays 'tool' (exact instructions for another program)."""
+    inside the mask. Anything vaguer stays 'tool' (explanation only)."""
     if item["reading_only"]:
         raise RecipeError(f"{where}: apply_mode autocan_bits kan niet samen met reading_only")
     if len(item["fields"]) != 1:
@@ -245,7 +245,7 @@ def _catalog_items(meta: dict) -> list[dict]:
             "makes": ["alfa_romeo"], "models": list(CATALOG_MODELS), "reported_for": m["reported_for"],
             "confidence": m["confidence"], "confidence_nl": m["confidence_nl"], "sources": list(m["sources"]),
             "source_note_nl": m.get("source_note_nl", ""), "hardware_needed": m["hardware_needed"],
-            "tool": "Multiecuscan (MES) of AlfaOBD voor de uitlijning; AutoCAN kan de byte zelf schrijven (met back-up)",
+            "tool": ("AutoCAN (schrijft met back-up, daarna afstemmen)" if m["apply_mode"].startswith("autocan") else "AutoCAN kan dit nog niet"),
             "risk": fn.risk, "safety_relevant": m["safety_relevant"], "apply_mode": m["apply_mode"],
             "requires_alignment": m["requires_alignment"], "fields": [field], "steps_nl": steps,
             "warnings_nl": [*fn.prerequisites_nl, *fn.notes_nl],
@@ -269,7 +269,7 @@ def load_group(path: Path) -> dict:
     if not isinstance(data, dict) or data.get("schema") != 1 or not isinstance(data.get("items"), list):
         raise RecipeError(f"{path.name}: onbekend formaat")
     group = {"group": str(data.get("group") or path.stem), "label": str(data.get("label") or path.stem),
-             "tool_nl": str(data.get("tool_nl") or ""), "hardware_nl": str(data.get("hardware_nl") or ""),
+             "hardware_nl": str(data.get("hardware_nl") or ""),
              "byte_hints": [], "items": []}
     for h in data.get("byte_hints") or []:
         if isinstance(h, dict) and isinstance(h.get("byte"), int) and h.get("topic_nl") and _URL.match(str(h.get("source"))):

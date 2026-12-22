@@ -11,7 +11,7 @@ export function install(ctx) {
     mkTx(3, t + 2, '2F 09 12 03 01', '6F 09 12 03 01', 'Uitgang aansturen', 'io'), mkTx(4, t + 5, '2F 09 12 00', '6F 09 12 00', 'Uitgang aansturen', 'io'),
     mkTx(5, t + 6, '34 00 44 00', null, 'Download starten', 'other', 'Download starten neemt AutoCAN nooit over in een recept.'),
   ];
-  const traces = [{ id: 'aaaaaaaaaaaa', started: t0() - 3600, ended: t0() - 3500, bus: 0, tool_nl: 'AlfaOBD', label_nl: 'Demo: lampen testen', marks: [{ t: t0() - 3590, label_nl: 'Ik druk op Start' }], transactions: demoTxs(t0() - 3590) }];
+  const traces = [{ id: 'aaaaaaaaaaaa', started: t0() - 3600, ended: t0() - 3500, bus: 0, tool_nl: 'Toestel van een garage', label_nl: 'Demo: lampen testen', marks: [{ t: t0() - 3590, label_nl: 'Ik druk op Start' }], transactions: demoTxs(t0() - 3590) }];
   const drafts = {};
   const owner = [];
   const bayOk = (m) => !/rfhub|immo|keyless/i.test(m);

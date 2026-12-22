@@ -364,7 +364,7 @@ def test_agent_policy_allows_a_comfort_recipe(env):
 def test_each_function_says_why_not_and_what_is_needed(env):
     it = item(env, "alfa_front_parking")
     assert it["can_apply"] == "via_tool" and it["apply"]["button"] is False and "andere waarden" in it["apply"]["why_not_nl"]
-    assert any("adapter" in n for n in it["apply"]["needs_nl"]) and any("Multiecuscan" in n for n in it["apply"]["needs_nl"])
+    assert any("adapter" in n for n in it["apply"]["needs_nl"]) and any("Security Gateway-bypass" in n for n in it["apply"]["needs_nl"])
     env.sgw_state = "waarschijnlijk"
     it = item(env)
     assert it["apply"]["stage"] == "sgw" and "bypass" in " ".join(it["apply"]["needs_nl"]).lower()

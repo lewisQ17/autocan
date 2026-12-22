@@ -304,9 +304,9 @@ async def test_guard_rechecked_right_before_write(env, monkeypatch):
 
 
 # ---- refusals ----------------------------------------------------------------------------------------
-# without a Security Gateway the advice names no brand's tool (the car's make is not assumed to be an Alfa): "the program of your make"
-@pytest.mark.parametrize("err,nrc,word", [(0x33, 0x33, "diagnoseprogramma"), (0x22, 0x22, "omstandigheden"), ("silent", None, "antwoordde niet"),
-                                          (0x31, 0x31, "diagnoseprogramma")])
+# a refusal never sends the person to another program: AutoCAN says it cannot do this yet
+@pytest.mark.parametrize("err,nrc,word", [(0x33, 0x33, "geheime sleutel"), (0x22, 0x22, "omstandigheden"), ("silent", None, "antwoordde niet"),
+                                          (0x31, 0x31, "geheime sleutel")])
 async def test_write_refused_explained_in_dutch(tmp_path, err, nrc, word):
     env = Env(tmp_path, write_error=err)
     r = await env.mgr.apply(await planned(env), True)
@@ -316,7 +316,7 @@ async def test_write_refused_explained_in_dutch(tmp_path, err, nrc, word):
         assert r["written"] is None and "ongewijzigd" in r["explain"]
     else:
         assert r["written"] is False and "niets gewijzigd" in r["explain"]
-    assert "AlfaOBD" not in r["explain"] or env.sgw.status()["effective"] in ("aanwezig", "waarschijnlijk")
+    assert "AlfaOBD" not in r["explain"] and "Multiecuscan" not in r["explain"]
     assert env.ad.requests[-1] == b"\x10\x01"
 
 
@@ -324,7 +324,7 @@ async def test_nrc33_mentions_sgw_when_expected(tmp_path):
     env = Env(tmp_path, write_error=0x33)
     env.settings["sgw"] = "aanwezig"
     r = await env.mgr.apply(await planned(env), True)
-    assert "SGW-bypass" in r["explain"] and "Multiecuscan" in r["explain"]
+    assert "SGW-bypass" in r["explain"] and "AutoCAN kan dit nog niet" in r["explain"]
     assert any("NRC 33" in e for e in env.sgw.status()["detected"]["evidence"])
 
 

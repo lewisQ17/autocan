@@ -362,7 +362,6 @@
  "Deze log heeft al {MAX_NOTES} notities.": "This log already has {MAX_NOTES} notes.",
  "Deze methode heeft geen sleutel voor SecurityAccess. AutoCAN bevat geen sleutel-algoritmes voor echte motorcomputers.": "This method has no key for SecurityAccess. AutoCAN contains no key algorithms for real engine computers.",
  "Deze methode is hier niet toegestaan.": "This method is not allowed here.",
- "Deze methode kan de computer niet lezen; maak een back-up met je eigen tool en importeer die.": "This method cannot read the computer; make a backup with your own tool and import that.",
  "Deze methode kan een deel van wat ze schrijft niet teruglezen; het resultaat is niet volledig gecontroleerd.": "This method cannot read back part of what it writes; the result has not been fully verified.",
  "Deze methode kan niet teruglezen; het resultaat is niet gecontroleerd.": "This method cannot read back; the result has not been verified.",
  "Deze meting bestaat al; alleen de mens kan hem opnieuw nemen.": "This measurement already exists; only a person can take it again.",
@@ -1335,7 +1334,6 @@
  "De module bevat deze back-up al.": "The module already holds this backup.",
  "De rijstrookhulp in byte 166 staat op stand 3. De stuurbekrachtiging van een Giulia uit 2024 weigerde die stand bij het afstemmen (B7), op stand 2 lukte het (AF). AutoCAN zet filepiloot zo niet aan.": "Lane assistance in byte 166 is on setting 3. The power steering of a 2024 Giulia refused that setting during alignment (B7); setting 2 worked (AF). AutoCAN will not switch on traffic jam pilot like this.",
  "Modules afstemmen kan alleen een mens, in de AutoCAN-app zelf. Een agent of script kan het niet starten.": "Only a human can align modules, in the AutoCAN app itself. An agent or script cannot start it.",
- "Multiecuscan kan dit wel.": "Multiecuscan can do this.",
  "stuurbekrachtiging": "power steering",
  "voorruitcamera": "windscreen camera",
  "radar": "radar",
@@ -1349,6 +1347,7 @@
  "Het afstemmen is halverwege afgebroken. Klaar: {done}. Bezig met: {now}. Kijk de modules opnieuw na en ga verder. Niet rijden zolang modules verschillen.": "The alignment was cut off halfway. Done: {done}. Working on: {now}. Check the modules again and continue. Do not drive while modules differ.",
  "{n} module(s) zonder bekende naam hebben het blok ook. AutoCAN schrijft daar niet, want de sleutelmodule kan erbij zitten.": "{n} module(s) without a known name hold the block too. AutoCAN does not write there, because the key module may be one of them.",
  "De modules zijn geschreven, maar de bodycomputer toont nu iets anders of antwoordt niet. Kijk de modules opnieuw na. Niet rijden zolang modules verschillen.": "The modules are written, but the body computer now shows something else or does not answer. Check the modules again. Do not drive while modules differ.",
- "Niet meegenomen: {names}. Daar schrijft AutoCAN niet; blijft de auto klagen, gebruik dan Multiecuscan.": "Not included: {names}. AutoCAN does not write there; if the car keeps complaining, use Multiecuscan.",
- "AutoCAN heeft geen back-up van de bodycomputer die past bij wat de modules nu hebben, dus weigert er één, dan is er geen weg terug. Dat gebeurt als een ander programma de wijziging deed: stem dan ook met dat programma af.": "AutoCAN has no backup of the body computer that matches what the modules hold now, so if one refuses there is no way back. This happens when another program made the change: then align with that program too."
+ "Niet meegenomen: {names}. Daar schrijft AutoCAN niet; blijft de auto klagen, lees dan de foutcodes en noteer ze. Een garage kan die module bijwerken.": "Not included: {names}. AutoCAN does not write there; if the car keeps complaining, read the fault codes and note them. A garage can update that module.",
+ "AutoCAN kan deze computer met deze methode nog niet lezen. Heb je al een back-up als bestand, importeer die dan.": "AutoCAN cannot read this computer with this method yet. If you already have a backup as a file, import that one.",
+ "AutoCAN heeft geen back-up van de bodycomputer die past bij wat de modules nu hebben, dus weigert er één, dan is er geen weg terug. Dat gebeurt als de wijziging niet met AutoCAN gemaakt is. Laat het afstemmen dan aan een garage over.": "AutoCAN has no backup of the body computer that matches what the modules have now, so if one refuses, there is no way back. That happens when the change was not made with AutoCAN. Then leave the alignment to a garage."
 }

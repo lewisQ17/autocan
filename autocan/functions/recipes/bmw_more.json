@@ -3,8 +3,7 @@
  "group": "bmw_more",
  "label": "BMW (meer opties)",
  "research": "bimmerbench.com/coding/g20 en bimmercode.app/cars/g05 zelf geopend op 2026-11-09",
- "tool_nl": "BimmerCode",
- "hardware_nl": "BimmerCode met een ondersteunde adapter.",
+ "hardware_nl": "Bij de G20 werken volgens een gebruiker sommige adapters niet.",
  "items": [
   {
    "id": "bmw_lock_beep_volume",
@@ -19,22 +18,22 @@
     "g05",
     "f95"
    ],
-   "reported_for": "G20 (3-serie); lijst van 173 opties op bimmerbench; X5 en X5 M, G05 en F95 voor de facelift (BimmerCode-autopagina; jaar niet vermeld)",
+   "reported_for": "G20 (3-serie); lijst van 173 opties op bimmerbench; X5 en X5 M, G05 en F95 voor de facelift (autopagina van een ander programma; jaar niet vermeld)",
    "confidence": "een_bron",
-   "confidence_nl": "Eén tool-bron: de optielijst op bimmerbench (die zegt zelf uit BimmerCode en Carly te komen). Namen van opties, geen waarden. Niet bevestigd door BMW.",
+   "confidence_nl": "Eén tool-bron: de optielijst op bimmerbench (die zegt zelf uit andere programma's te komen). Namen van opties, geen waarden. Niet bevestigd door BMW.",
    "sources": [
     "https://bimmerbench.com/coding/g20/",
     "https://bimmercode.app/cars/g05"
    ],
-   "hardware_needed": "BimmerCode (iOS, Android, Windows of macOS) met een ondersteunde adapter; de adapterlijst en een autocheck staan op bimmercode.app. Geen extra onderdelen.",
-   "tool": "BimmerCode",
+   "hardware_needed": "Geen extra onderdelen. Om het te leren: een meekijkkabel of je eigen CAN-bordje.",
+   "tool": "AutoCAN kan dit nog niet",
    "risk": "laag",
    "safety_relevant": false,
    "apply_mode": "tool",
    "requires_alignment": null,
    "steps_nl": [
-    "Zoek in BimmerCode de optie 'volume en lengte van de slotbevestiging' (module FZD). De app toont per auto welke opties bestaan.",
-    "Laat BimmerCode eerst een back-up maken en verander één optie tegelijk."
+    "AutoCAN kan dit nog niet. Bekende naam van de instelling: 'volume en lengte van de slotbevestiging' (module FZD).",
+    "Bewaar eerst de oude waarde en verander één ding tegelijk. Zo kan het leren: laat een garage het één keer doen terwijl AutoCAN meeluistert (Meekijken en leren). Of vergelijk twee uitlezingen: een van vóór en een van na de wijziging."
    ],
    "check_nl": "Doe de auto op slot en luister."
   },
@@ -51,22 +50,22 @@
     "g05",
     "f95"
    ],
-   "reported_for": "G20 (3-serie); lijst van 173 opties op bimmerbench; X5 en X5 M, G05 en F95 voor de facelift (BimmerCode-autopagina; jaar niet vermeld)",
+   "reported_for": "G20 (3-serie); lijst van 173 opties op bimmerbench; X5 en X5 M, G05 en F95 voor de facelift (autopagina van een ander programma; jaar niet vermeld)",
    "confidence": "een_bron",
-   "confidence_nl": "Eén tool-bron: de optielijst op bimmerbench (die zegt zelf uit BimmerCode en Carly te komen). Namen van opties, geen waarden. Niet bevestigd door BMW.",
+   "confidence_nl": "Eén tool-bron: de optielijst op bimmerbench (die zegt zelf uit andere programma's te komen). Namen van opties, geen waarden. Niet bevestigd door BMW.",
    "sources": [
     "https://bimmerbench.com/coding/g20/",
     "https://bimmercode.app/cars/g05"
    ],
-   "hardware_needed": "BimmerCode (iOS, Android, Windows of macOS) met een ondersteunde adapter; de adapterlijst en een autocheck staan op bimmercode.app. Geen extra onderdelen.",
-   "tool": "BimmerCode",
+   "hardware_needed": "Geen extra onderdelen. Om het te leren: een meekijkkabel of je eigen CAN-bordje.",
+   "tool": "AutoCAN kan dit nog niet",
    "risk": "laag",
    "safety_relevant": false,
    "apply_mode": "tool",
    "requires_alignment": null,
    "steps_nl": [
-    "Zoek in BimmerCode de optie 'alarmsirene'. De app toont per auto welke opties bestaan.",
-    "Laat BimmerCode eerst een back-up maken en verander één optie tegelijk."
+    "AutoCAN kan dit nog niet. Bekende naam van de instelling: 'alarmsirene'.",
+    "Bewaar eerst de oude waarde en verander één ding tegelijk. Zo kan het leren: laat een garage het één keer doen terwijl AutoCAN meeluistert (Meekijken en leren). Of vergelijk twee uitlezingen: een van vóór en een van na de wijziging."
    ],
    "check_nl": "Alleen te horen als het alarm afgaat."
   },
@@ -83,22 +82,22 @@
     "g05",
     "f95"
    ],
-   "reported_for": "G20 (3-serie); lijst van 173 opties op bimmerbench (alleen als aanwezig); X5 en X5 M, G05 en F95 voor de facelift (BimmerCode-autopagina; jaar niet vermeld)",
+   "reported_for": "G20 (3-serie); lijst van 173 opties op bimmerbench (alleen als aanwezig); X5 en X5 M, G05 en F95 voor de facelift (autopagina van een ander programma; jaar niet vermeld)",
    "confidence": "een_bron",
-   "confidence_nl": "Eén tool-bron: de optielijst op bimmerbench (die zegt zelf uit BimmerCode en Carly te komen). Namen van opties, geen waarden. Niet bevestigd door BMW.",
+   "confidence_nl": "Eén tool-bron: de optielijst op bimmerbench (die zegt zelf uit andere programma's te komen). Namen van opties, geen waarden. Niet bevestigd door BMW.",
    "sources": [
     "https://bimmerbench.com/coding/g20/",
     "https://bimmercode.app/cars/g05"
    ],
    "hardware_needed": "Een auto met binnensensor.",
-   "tool": "BimmerCode",
+   "tool": "AutoCAN kan dit nog niet",
    "risk": "middel",
    "safety_relevant": false,
    "apply_mode": "tool",
    "requires_alignment": null,
    "steps_nl": [
-    "Zoek in BimmerCode de optie 'binnenruimtebewaking' (module FZD). De app toont per auto welke opties bestaan.",
-    "Laat BimmerCode eerst een back-up maken en verander één optie tegelijk."
+    "AutoCAN kan dit nog niet. Bekende naam van de instelling: 'binnenruimtebewaking' (module FZD).",
+    "Bewaar eerst de oude waarde en verander één ding tegelijk. Zo kan het leren: laat een garage het één keer doen terwijl AutoCAN meeluistert (Meekijken en leren). Of vergelijk twee uitlezingen: een van vóór en een van na de wijziging."
    ],
    "check_nl": "Staat in het iDrive-menu bij de alarminstellingen.",
    "warnings_nl": [
@@ -117,21 +116,21 @@
     "g05",
     "f95"
    ],
-   "reported_for": "X5 en X5 M, G05 en F95 voor de facelift (BimmerCode-autopagina; jaar niet vermeld)",
+   "reported_for": "X5 en X5 M, G05 en F95 voor de facelift (autopagina van een ander programma; jaar niet vermeld)",
    "confidence": "een_bron",
-   "confidence_nl": "Eén tool-bron: de optielijst op bimmerbench (die zegt zelf uit BimmerCode en Carly te komen). Namen van opties, geen waarden. Niet bevestigd door BMW.",
+   "confidence_nl": "Eén tool-bron: de optielijst op bimmerbench (die zegt zelf uit andere programma's te komen). Namen van opties, geen waarden. Niet bevestigd door BMW.",
    "sources": [
     "https://bimmercode.app/cars/g05"
    ],
-   "hardware_needed": "BimmerCode (iOS, Android, Windows of macOS) met een ondersteunde adapter; de adapterlijst en een autocheck staan op bimmercode.app. Geen extra onderdelen.",
-   "tool": "BimmerCode",
+   "hardware_needed": "Geen extra onderdelen. Om het te leren: een meekijkkabel of je eigen CAN-bordje.",
+   "tool": "AutoCAN kan dit nog niet",
    "risk": "middel",
    "safety_relevant": false,
    "apply_mode": "tool",
    "requires_alignment": null,
    "steps_nl": [
-    "Zoek in BimmerCode de optie 'alarm bij OBD-aansluiting'. De app toont per auto welke opties bestaan.",
-    "Laat BimmerCode eerst een back-up maken en verander één optie tegelijk."
+    "AutoCAN kan dit nog niet. Bekende naam van de instelling: 'alarm bij OBD-aansluiting'.",
+    "Bewaar eerst de oude waarde en verander één ding tegelijk. Zo kan het leren: laat een garage het één keer doen terwijl AutoCAN meeluistert (Meekijken en leren). Of vergelijk twee uitlezingen: een van vóór en een van na de wijziging."
    ],
    "check_nl": "Alleen te merken als je een adapter plaatst, niet getest.",
    "warnings_nl": [
@@ -151,22 +150,22 @@
     "g05",
     "f95"
    ],
-   "reported_for": "G20 (3-serie); lijst van 173 opties op bimmerbench; X5 en X5 M, G05 en F95 voor de facelift (BimmerCode-autopagina; jaar niet vermeld)",
+   "reported_for": "G20 (3-serie); lijst van 173 opties op bimmerbench; X5 en X5 M, G05 en F95 voor de facelift (autopagina van een ander programma; jaar niet vermeld)",
    "confidence": "een_bron",
-   "confidence_nl": "Eén tool-bron: de optielijst op bimmerbench (die zegt zelf uit BimmerCode en Carly te komen). Namen van opties, geen waarden. Niet bevestigd door BMW.",
+   "confidence_nl": "Eén tool-bron: de optielijst op bimmerbench (die zegt zelf uit andere programma's te komen). Namen van opties, geen waarden. Niet bevestigd door BMW.",
    "sources": [
     "https://bimmerbench.com/coding/g20/",
     "https://bimmercode.app/cars/g05"
    ],
-   "hardware_needed": "BimmerCode (iOS, Android, Windows of macOS) met een ondersteunde adapter; de adapterlijst en een autocheck staan op bimmercode.app. Geen extra onderdelen.",
-   "tool": "BimmerCode",
+   "hardware_needed": "Geen extra onderdelen. Om het te leren: een meekijkkabel of je eigen CAN-bordje.",
+   "tool": "AutoCAN kan dit nog niet",
    "risk": "laag",
    "safety_relevant": false,
    "apply_mode": "tool",
    "requires_alignment": null,
    "steps_nl": [
-    "Zoek in BimmerCode de optie 'claxonsignaal bij vergrendelen met draaiende motor' (module BDC_BODY3). De app toont per auto welke opties bestaan.",
-    "Laat BimmerCode eerst een back-up maken en verander één optie tegelijk."
+    "AutoCAN kan dit nog niet. Bekende naam van de instelling: 'claxonsignaal bij vergrendelen met draaiende motor' (module BDC_BODY3).",
+    "Bewaar eerst de oude waarde en verander één ding tegelijk. Zo kan het leren: laat een garage het één keer doen terwijl AutoCAN meeluistert (Meekijken en leren). Of vergelijk twee uitlezingen: een van vóór en een van na de wijziging."
    ],
    "check_nl": "Doe de auto op slot met draaiende motor en luister."
   },
@@ -183,22 +182,22 @@
     "g05",
     "f95"
    ],
-   "reported_for": "G20 (3-serie); lijst van 173 opties op bimmerbench; X5 en X5 M, G05 en F95 voor de facelift (BimmerCode-autopagina; jaar niet vermeld)",
+   "reported_for": "G20 (3-serie); lijst van 173 opties op bimmerbench; X5 en X5 M, G05 en F95 voor de facelift (autopagina van een ander programma; jaar niet vermeld)",
    "confidence": "een_bron",
-   "confidence_nl": "Eén tool-bron: de optielijst op bimmerbench (die zegt zelf uit BimmerCode en Carly te komen). Namen van opties, geen waarden. Niet bevestigd door BMW.",
+   "confidence_nl": "Eén tool-bron: de optielijst op bimmerbench (die zegt zelf uit andere programma's te komen). Namen van opties, geen waarden. Niet bevestigd door BMW.",
    "sources": [
     "https://bimmerbench.com/coding/g20/",
     "https://bimmercode.app/cars/g05"
    ],
-   "hardware_needed": "BimmerCode (iOS, Android, Windows of macOS) met een ondersteunde adapter; de adapterlijst en een autocheck staan op bimmercode.app. Geen extra onderdelen.",
-   "tool": "BimmerCode",
+   "hardware_needed": "Geen extra onderdelen. Om het te leren: een meekijkkabel of je eigen CAN-bordje.",
+   "tool": "AutoCAN kan dit nog niet",
    "risk": "laag",
    "safety_relevant": false,
    "apply_mode": "tool",
    "requires_alignment": null,
    "steps_nl": [
-    "Zoek in BimmerCode de optie 'vergrendelen na het wegrijden' (module HU_MGU of HU_NBT_EVO). De app toont per auto welke opties bestaan.",
-    "Laat BimmerCode eerst een back-up maken en verander één optie tegelijk."
+    "AutoCAN kan dit nog niet. Bekende naam van de instelling: 'vergrendelen na het wegrijden' (module HU_MGU of HU_NBT_EVO).",
+    "Bewaar eerst de oude waarde en verander één ding tegelijk. Zo kan het leren: laat een garage het één keer doen terwijl AutoCAN meeluistert (Meekijken en leren). Of vergelijk twee uitlezingen: een van vóór en een van na de wijziging."
    ],
    "check_nl": "Zet het in het iDrive-menu voor deursloten."
   },
@@ -215,22 +214,22 @@
     "g05",
     "f95"
    ],
-   "reported_for": "G20 (3-serie); lijst van 173 opties op bimmerbench; X5 en X5 M, G05 en F95 voor de facelift (BimmerCode-autopagina; jaar niet vermeld) (zes tijden)",
+   "reported_for": "G20 (3-serie); lijst van 173 opties op bimmerbench; X5 en X5 M, G05 en F95 voor de facelift (autopagina van een ander programma; jaar niet vermeld) (zes tijden)",
    "confidence": "een_bron",
-   "confidence_nl": "Eén tool-bron: de optielijst op bimmerbench (die zegt zelf uit BimmerCode en Carly te komen). Namen van opties, geen waarden. Niet bevestigd door BMW.",
+   "confidence_nl": "Eén tool-bron: de optielijst op bimmerbench (die zegt zelf uit andere programma's te komen). Namen van opties, geen waarden. Niet bevestigd door BMW.",
    "sources": [
     "https://bimmerbench.com/coding/g20/",
     "https://bimmercode.app/cars/g05"
    ],
-   "hardware_needed": "BimmerCode (iOS, Android, Windows of macOS) met een ondersteunde adapter; de adapterlijst en een autocheck staan op bimmercode.app. Geen extra onderdelen.",
-   "tool": "BimmerCode",
+   "hardware_needed": "Geen extra onderdelen. Om het te leren: een meekijkkabel of je eigen CAN-bordje.",
+   "tool": "AutoCAN kan dit nog niet",
    "risk": "laag",
    "safety_relevant": false,
    "apply_mode": "tool",
    "requires_alignment": null,
    "steps_nl": [
-    "Zoek in BimmerCode de optie 'tijd tot automatisch vergrendelen' (module BDC_BODY3). De app toont per auto welke opties bestaan.",
-    "Laat BimmerCode eerst een back-up maken en verander één optie tegelijk."
+    "AutoCAN kan dit nog niet. Bekende naam van de instelling: 'tijd tot automatisch vergrendelen' (module BDC_BODY3).",
+    "Bewaar eerst de oude waarde en verander één ding tegelijk. Zo kan het leren: laat een garage het één keer doen terwijl AutoCAN meeluistert (Meekijken en leren). Of vergelijk twee uitlezingen: een van vóór en een van na de wijziging."
    ],
    "check_nl": "Ontgrendel met de sleutel, open niets en tel hoe lang het duurt."
   },
@@ -247,19 +246,19 @@
    ],
    "reported_for": "G20 (3-serie); lijst van 173 opties op bimmerbench",
    "confidence": "een_bron",
-   "confidence_nl": "Eén tool-bron: de optielijst op bimmerbench (die zegt zelf uit BimmerCode en Carly te komen). Namen van opties, geen waarden. Niet bevestigd door BMW.",
+   "confidence_nl": "Eén tool-bron: de optielijst op bimmerbench (die zegt zelf uit andere programma's te komen). Namen van opties, geen waarden. Niet bevestigd door BMW.",
    "sources": [
     "https://bimmerbench.com/coding/g20/"
    ],
    "hardware_needed": "Elektrisch inklapbare spiegels.",
-   "tool": "BimmerCode",
+   "tool": "AutoCAN kan dit nog niet",
    "risk": "laag",
    "safety_relevant": false,
    "apply_mode": "tool",
    "requires_alignment": null,
    "steps_nl": [
-    "Zoek in BimmerCode de optie 'spiegels uitklappen bij comfortabel openen' (module BDC_BODY3). De app toont per auto welke opties bestaan.",
-    "Laat BimmerCode eerst een back-up maken en verander één optie tegelijk."
+    "AutoCAN kan dit nog niet. Bekende naam van de instelling: 'spiegels uitklappen bij comfortabel openen' (module BDC_BODY3).",
+    "Bewaar eerst de oude waarde en verander één ding tegelijk. Zo kan het leren: laat een garage het één keer doen terwijl AutoCAN meeluistert (Meekijken en leren). Of vergelijk twee uitlezingen: een van vóór en een van na de wijziging."
    ],
    "check_nl": "Open de auto met de sleutel en kijk naar de spiegels."
   },
@@ -281,14 +280,14 @@
     "https://bimmerbench.com/coding/g20/"
    ],
    "hardware_needed": "Elektrische spiegels met kantelgeheugen.",
-   "tool": "BimmerCode",
+   "tool": "AutoCAN kan dit nog niet",
    "risk": "laag",
    "safety_relevant": false,
    "apply_mode": "tool",
    "requires_alignment": null,
    "steps_nl": [
-    "Zoek in BimmerCode de optie 'automatisch kantelen van de spiegel' (module BDC_BODY3). De app toont per auto welke opties bestaan.",
-    "Laat BimmerCode eerst een back-up maken en verander één optie tegelijk."
+    "AutoCAN kan dit nog niet. Bekende naam van de instelling: 'automatisch kantelen van de spiegel' (module BDC_BODY3).",
+    "Bewaar eerst de oude waarde en verander één ding tegelijk. Zo kan het leren: laat een garage het één keer doen terwijl AutoCAN meeluistert (Meekijken en leren). Of vergelijk twee uitlezingen: een van vóór en een van na de wijziging."
    ]
   },
   {
@@ -304,19 +303,19 @@
    ],
    "reported_for": "G20 (3-serie); lijst van 173 opties op bimmerbench",
    "confidence": "een_bron",
-   "confidence_nl": "Eén tool-bron: de optielijst op bimmerbench (die zegt zelf uit BimmerCode en Carly te komen). Namen van opties, geen waarden. Niet bevestigd door BMW.",
+   "confidence_nl": "Eén tool-bron: de optielijst op bimmerbench (die zegt zelf uit andere programma's te komen). Namen van opties, geen waarden. Niet bevestigd door BMW.",
    "sources": [
     "https://bimmerbench.com/coding/g20/"
    ],
-   "hardware_needed": "BimmerCode (iOS, Android, Windows of macOS) met een ondersteunde adapter; de adapterlijst en een autocheck staan op bimmercode.app. Geen extra onderdelen.",
-   "tool": "BimmerCode",
+   "hardware_needed": "Geen extra onderdelen. Om het te leren: een meekijkkabel of je eigen CAN-bordje.",
+   "tool": "AutoCAN kan dit nog niet",
    "risk": "middel",
    "safety_relevant": true,
    "apply_mode": "tool",
    "requires_alignment": null,
    "steps_nl": [
-    "Zoek in BimmerCode de optie 'dagrijlicht achterlichten' (module BDC_BODY3). De app toont per auto welke opties bestaan.",
-    "Laat BimmerCode eerst een back-up maken en verander één optie tegelijk."
+    "AutoCAN kan dit nog niet. Bekende naam van de instelling: 'dagrijlicht achterlichten' (module BDC_BODY3).",
+    "Bewaar eerst de oude waarde en verander één ding tegelijk. Zo kan het leren: laat een garage het één keer doen terwijl AutoCAN meeluistert (Meekijken en leren). Of vergelijk twee uitlezingen: een van vóór en een van na de wijziging."
    ],
    "check_nl": "Zet het contact aan bij daglicht en kijk achter de auto.",
    "safety_note_nl": "Dit raakt verlichting die door de wet geregeld is. Kijk wat in jouw land mag."
@@ -334,19 +333,19 @@
    ],
    "reported_for": "G20 (3-serie); lijst van 173 opties op bimmerbench",
    "confidence": "een_bron",
-   "confidence_nl": "Eén tool-bron: de optielijst op bimmerbench (die zegt zelf uit BimmerCode en Carly te komen). Namen van opties, geen waarden. Niet bevestigd door BMW.",
+   "confidence_nl": "Eén tool-bron: de optielijst op bimmerbench (die zegt zelf uit andere programma's te komen). Namen van opties, geen waarden. Niet bevestigd door BMW.",
    "sources": [
     "https://bimmerbench.com/coding/g20/"
    ],
-   "hardware_needed": "BimmerCode (iOS, Android, Windows of macOS) met een ondersteunde adapter; de adapterlijst en een autocheck staan op bimmercode.app. Geen extra onderdelen.",
-   "tool": "BimmerCode",
+   "hardware_needed": "Geen extra onderdelen. Om het te leren: een meekijkkabel of je eigen CAN-bordje.",
+   "tool": "AutoCAN kan dit nog niet",
    "risk": "middel",
    "safety_relevant": true,
    "apply_mode": "tool",
    "requires_alignment": null,
    "steps_nl": [
-    "Zoek in BimmerCode de optie 'automatische lichtregeling' (module BDC_BODY3). De app toont per auto welke opties bestaan.",
-    "Laat BimmerCode eerst een back-up maken en verander één optie tegelijk."
+    "AutoCAN kan dit nog niet. Bekende naam van de instelling: 'automatische lichtregeling' (module BDC_BODY3).",
+    "Bewaar eerst de oude waarde en verander één ding tegelijk. Zo kan het leren: laat een garage het één keer doen terwijl AutoCAN meeluistert (Meekijken en leren). Of vergelijk twee uitlezingen: een van vóór en een van na de wijziging."
    ],
    "check_nl": "Het lichtschakelaartje op AUTO: de lampen gaan aan in het donker.",
    "safety_note_nl": "Dit raakt de verlichting van de auto. Zet de koplampen met de hand aan als het donker is."
@@ -364,19 +363,19 @@
    ],
    "reported_for": "G20 (3-serie); lijst van 173 opties op bimmerbench",
    "confidence": "een_bron",
-   "confidence_nl": "Eén tool-bron: de optielijst op bimmerbench (die zegt zelf uit BimmerCode en Carly te komen). Namen van opties, geen waarden. Niet bevestigd door BMW.",
+   "confidence_nl": "Eén tool-bron: de optielijst op bimmerbench (die zegt zelf uit andere programma's te komen). Namen van opties, geen waarden. Niet bevestigd door BMW.",
    "sources": [
     "https://bimmerbench.com/coding/g20/"
    ],
-   "hardware_needed": "BimmerCode (iOS, Android, Windows of macOS) met een ondersteunde adapter; de adapterlijst en een autocheck staan op bimmercode.app. Geen extra onderdelen.",
-   "tool": "BimmerCode",
+   "hardware_needed": "Geen extra onderdelen. Om het te leren: een meekijkkabel of je eigen CAN-bordje.",
+   "tool": "AutoCAN kan dit nog niet",
    "risk": "laag",
    "safety_relevant": false,
    "apply_mode": "tool",
    "requires_alignment": null,
    "steps_nl": [
-    "Zoek in BimmerCode de optie 'welkomstlicht alleen bij duisternis' (module BDC_BODY3). De app toont per auto welke opties bestaan.",
-    "Laat BimmerCode eerst een back-up maken en verander één optie tegelijk."
+    "AutoCAN kan dit nog niet. Bekende naam van de instelling: 'welkomstlicht alleen bij duisternis' (module BDC_BODY3).",
+    "Bewaar eerst de oude waarde en verander één ding tegelijk. Zo kan het leren: laat een garage het één keer doen terwijl AutoCAN meeluistert (Meekijken en leren). Of vergelijk twee uitlezingen: een van vóór en een van na de wijziging."
    ],
    "check_nl": "Ontgrendel de auto bij daglicht en in het donker en vergelijk."
   },
@@ -393,19 +392,19 @@
    ],
    "reported_for": "G20 (3-serie); lijst van 173 opties op bimmerbench",
    "confidence": "een_bron",
-   "confidence_nl": "Eén tool-bron: de optielijst op bimmerbench (die zegt zelf uit BimmerCode en Carly te komen). Namen van opties, geen waarden. Niet bevestigd door BMW.",
+   "confidence_nl": "Eén tool-bron: de optielijst op bimmerbench (die zegt zelf uit andere programma's te komen). Namen van opties, geen waarden. Niet bevestigd door BMW.",
    "sources": [
     "https://bimmerbench.com/coding/g20/"
    ],
-   "hardware_needed": "BimmerCode (iOS, Android, Windows of macOS) met een ondersteunde adapter; de adapterlijst en een autocheck staan op bimmercode.app. Geen extra onderdelen.",
-   "tool": "BimmerCode",
+   "hardware_needed": "Geen extra onderdelen. Om het te leren: een meekijkkabel of je eigen CAN-bordje.",
+   "tool": "AutoCAN kan dit nog niet",
    "risk": "laag",
    "safety_relevant": false,
    "apply_mode": "tool",
    "requires_alignment": null,
    "steps_nl": [
-    "Zoek in BimmerCode de optie 'comfortopening en comfortsluiting met de afstandsbediening' (module GBDCWINDOWS). De app toont per auto welke opties bestaan.",
-    "Laat BimmerCode eerst een back-up maken en verander één optie tegelijk."
+    "AutoCAN kan dit nog niet. Bekende naam van de instelling: 'comfortopening en comfortsluiting met de afstandsbediening' (module GBDCWINDOWS).",
+    "Bewaar eerst de oude waarde en verander één ding tegelijk. Zo kan het leren: laat een garage het één keer doen terwijl AutoCAN meeluistert (Meekijken en leren). Of vergelijk twee uitlezingen: een van vóór en een van na de wijziging."
    ],
    "check_nl": "Houd de ontgrendelknop ingedrukt en kijk naar de ruiten.",
    "warnings_nl": [
@@ -426,23 +425,23 @@
     "f95",
     "g30"
    ],
-   "reported_for": "G20 (3-serie); lijst van 173 opties op bimmerbench; X5 en X5 M, G05 en F95 voor de facelift (BimmerCode-autopagina; jaar niet vermeld); G30 volgens een eigenaar op een forum (zoekresultaat, pagina niet geopend)",
+   "reported_for": "G20 (3-serie); lijst van 173 opties op bimmerbench; X5 en X5 M, G05 en F95 voor de facelift (autopagina van een ander programma; jaar niet vermeld); G30 volgens een eigenaar op een forum (zoekresultaat, pagina niet geopend)",
    "confidence": "meerdere_bronnen",
-   "confidence_nl": "Twee tool-lijsten (bimmerbench en de BimmerCode-pagina) en een forumbericht noemen het. De bimmerbench-lijst komt deels uit BimmerCode, dus niet geheel onafhankelijk. Bij benzine-uitvoeringen na een latere softwarestand werkt uitzetten via codering volgens BimmerCode niet meer.",
+   "confidence_nl": "Twee lijsten (bimmerbench en de pagina van een ander programma) en een forumbericht noemen het. Die lijsten zijn niet helemaal onafhankelijk van elkaar. Bij benzine-uitvoeringen na een latere softwarestand werkt uitzetten via codering niet meer, volgens de maker van dat programma.",
    "sources": [
     "https://bimmerbench.com/coding/g20/",
     "https://bimmercode.app/cars/g05",
     "https://g30.bimmerpost.com/forums/showthread.php?p=25499328"
    ],
-   "hardware_needed": "BimmerCode (iOS, Android, Windows of macOS) met een ondersteunde adapter; de adapterlijst en een autocheck staan op bimmercode.app. Geen extra onderdelen.",
-   "tool": "BimmerCode",
+   "hardware_needed": "Geen extra onderdelen. Om het te leren: een meekijkkabel of je eigen CAN-bordje.",
+   "tool": "AutoCAN kan dit nog niet",
    "risk": "laag",
    "safety_relevant": false,
    "apply_mode": "tool",
    "requires_alignment": null,
    "steps_nl": [
-    "Zoek in BimmerCode de optie 'geheugen voor de start-stopfunctie' (module DME). De app toont per auto welke opties bestaan.",
-    "Laat BimmerCode eerst een back-up maken en verander één optie tegelijk."
+    "AutoCAN kan dit nog niet. Bekende naam van de instelling: 'geheugen voor de start-stopfunctie' (module DME).",
+    "Bewaar eerst de oude waarde en verander één ding tegelijk. Zo kan het leren: laat een garage het één keer doen terwijl AutoCAN meeluistert (Meekijken en leren). Of vergelijk twee uitlezingen: een van vóór en een van na de wijziging."
    ],
    "check_nl": "Zet start-stop uit met de knop, zet de auto af, start weer: blijft de knop uit?"
   },
@@ -459,19 +458,19 @@
    ],
    "reported_for": "G20 (3-serie); lijst van 173 opties op bimmerbench",
    "confidence": "een_bron",
-   "confidence_nl": "Eén tool-bron: de optielijst op bimmerbench (die zegt zelf uit BimmerCode en Carly te komen). Namen van opties, geen waarden. Niet bevestigd door BMW.",
+   "confidence_nl": "Eén tool-bron: de optielijst op bimmerbench (die zegt zelf uit andere programma's te komen). Namen van opties, geen waarden. Niet bevestigd door BMW.",
    "sources": [
     "https://bimmerbench.com/coding/g20/"
    ],
-   "hardware_needed": "BimmerCode (iOS, Android, Windows of macOS) met een ondersteunde adapter; de adapterlijst en een autocheck staan op bimmercode.app. Geen extra onderdelen.",
-   "tool": "BimmerCode",
+   "hardware_needed": "Geen extra onderdelen. Om het te leren: een meekijkkabel of je eigen CAN-bordje.",
+   "tool": "AutoCAN kan dit nog niet",
    "risk": "laag",
    "safety_relevant": false,
    "apply_mode": "tool",
    "requires_alignment": null,
    "steps_nl": [
-    "Zoek in BimmerCode de optie 'standaard rijmodus' (module BDC_BODY3). De app toont per auto welke opties bestaan.",
-    "Laat BimmerCode eerst een back-up maken en verander één optie tegelijk."
+    "AutoCAN kan dit nog niet. Bekende naam van de instelling: 'standaard rijmodus' (module BDC_BODY3).",
+    "Bewaar eerst de oude waarde en verander één ding tegelijk. Zo kan het leren: laat een garage het één keer doen terwijl AutoCAN meeluistert (Meekijken en leren). Of vergelijk twee uitlezingen: een van vóór en een van na de wijziging."
    ],
    "check_nl": "Start de auto en kijk welke modus actief is."
   },
@@ -488,19 +487,19 @@
    ],
    "reported_for": "G20 (3-serie); lijst van 173 opties op bimmerbench",
    "confidence": "een_bron",
-   "confidence_nl": "Eén tool-bron: de optielijst op bimmerbench (die zegt zelf uit BimmerCode en Carly te komen). Namen van opties, geen waarden. Niet bevestigd door BMW.",
+   "confidence_nl": "Eén tool-bron: de optielijst op bimmerbench (die zegt zelf uit andere programma's te komen). Namen van opties, geen waarden. Niet bevestigd door BMW.",
    "sources": [
     "https://bimmerbench.com/coding/g20/"
    ],
    "hardware_needed": "Een handgeschakelde auto of een auto met dit paneel.",
-   "tool": "BimmerCode",
+   "tool": "AutoCAN kan dit nog niet",
    "risk": "laag",
    "safety_relevant": false,
    "apply_mode": "tool",
    "requires_alignment": null,
    "steps_nl": [
-    "Zoek in BimmerCode de optie 'schakelindicatie in Sport' (module KOMBI). De app toont per auto welke opties bestaan.",
-    "Laat BimmerCode eerst een back-up maken en verander één optie tegelijk."
+    "AutoCAN kan dit nog niet. Bekende naam van de instelling: 'schakelindicatie in Sport' (module KOMBI).",
+    "Bewaar eerst de oude waarde en verander één ding tegelijk. Zo kan het leren: laat een garage het één keer doen terwijl AutoCAN meeluistert (Meekijken en leren). Of vergelijk twee uitlezingen: een van vóór en een van na de wijziging."
    ],
    "check_nl": "Rijd in de sportstand en kijk naar het paneel."
   },
@@ -517,19 +516,19 @@
    ],
    "reported_for": "G20 (3-serie); lijst van 173 opties op bimmerbench",
    "confidence": "een_bron",
-   "confidence_nl": "Eén tool-bron: de optielijst op bimmerbench (die zegt zelf uit BimmerCode en Carly te komen). Namen van opties, geen waarden. Niet bevestigd door BMW.",
+   "confidence_nl": "Eén tool-bron: de optielijst op bimmerbench (die zegt zelf uit andere programma's te komen). Namen van opties, geen waarden. Niet bevestigd door BMW.",
    "sources": [
     "https://bimmerbench.com/coding/g20/"
    ],
    "hardware_needed": "Stuurverwarming.",
-   "tool": "BimmerCode",
+   "tool": "AutoCAN kan dit nog niet",
    "risk": "laag",
    "safety_relevant": false,
    "apply_mode": "tool",
    "requires_alignment": null,
    "steps_nl": [
-    "Zoek in BimmerCode de optie 'geheugen stuurverwarming' (module BDC_BODY3). De app toont per auto welke opties bestaan.",
-    "Laat BimmerCode eerst een back-up maken en verander één optie tegelijk."
+    "AutoCAN kan dit nog niet. Bekende naam van de instelling: 'geheugen stuurverwarming' (module BDC_BODY3).",
+    "Bewaar eerst de oude waarde en verander één ding tegelijk. Zo kan het leren: laat een garage het één keer doen terwijl AutoCAN meeluistert (Meekijken en leren). Of vergelijk twee uitlezingen: een van vóór en een van na de wijziging."
    ],
    "check_nl": "Zet de stuurverwarming aan, zet de auto af, start weer."
   },
@@ -546,22 +545,22 @@
     "g05",
     "f95"
    ],
-   "reported_for": "G20 (3-serie); lijst van 173 opties op bimmerbench; X5 en X5 M, G05 en F95 voor de facelift (BimmerCode-autopagina; jaar niet vermeld) (dertien tinten voor een bepaalde stand)",
+   "reported_for": "G20 (3-serie); lijst van 173 opties op bimmerbench; X5 en X5 M, G05 en F95 voor de facelift (autopagina van een ander programma; jaar niet vermeld) (dertien tinten voor een bepaalde stand)",
    "confidence": "een_bron",
-   "confidence_nl": "Eén tool-bron: de optielijst op bimmerbench (die zegt zelf uit BimmerCode en Carly te komen). Namen van opties, geen waarden. Niet bevestigd door BMW.",
+   "confidence_nl": "Eén tool-bron: de optielijst op bimmerbench (die zegt zelf uit andere programma's te komen). Namen van opties, geen waarden. Niet bevestigd door BMW.",
    "sources": [
     "https://bimmerbench.com/coding/g20/",
     "https://bimmercode.app/cars/g05"
    ],
    "hardware_needed": "Sfeerverlichting.",
-   "tool": "BimmerCode",
+   "tool": "AutoCAN kan dit nog niet",
    "risk": "laag",
    "safety_relevant": false,
    "apply_mode": "tool",
    "requires_alignment": null,
    "steps_nl": [
-    "Zoek in BimmerCode de optie 'kleur van de sfeerverlichting' (module BDC_BODY3). De app toont per auto welke opties bestaan.",
-    "Laat BimmerCode eerst een back-up maken en verander één optie tegelijk."
+    "AutoCAN kan dit nog niet. Bekende naam van de instelling: 'kleur van de sfeerverlichting' (module BDC_BODY3).",
+    "Bewaar eerst de oude waarde en verander één ding tegelijk. Zo kan het leren: laat een garage het één keer doen terwijl AutoCAN meeluistert (Meekijken en leren). Of vergelijk twee uitlezingen: een van vóór en een van na de wijziging."
    ],
    "check_nl": "Het iDrive-menu voor sfeerverlichting toont de kleur."
   },
@@ -577,21 +576,21 @@
     "g05",
     "f95"
    ],
-   "reported_for": "X5 en X5 M, G05 en F95 voor de facelift (BimmerCode-autopagina; jaar niet vermeld)",
+   "reported_for": "X5 en X5 M, G05 en F95 voor de facelift (autopagina van een ander programma; jaar niet vermeld)",
    "confidence": "een_bron",
-   "confidence_nl": "Eén tool-bron: de optielijst op bimmerbench (die zegt zelf uit BimmerCode en Carly te komen). Namen van opties, geen waarden. Niet bevestigd door BMW.",
+   "confidence_nl": "Eén tool-bron: de optielijst op bimmerbench (die zegt zelf uit andere programma's te komen). Namen van opties, geen waarden. Niet bevestigd door BMW.",
    "sources": [
     "https://bimmercode.app/cars/g05"
    ],
    "hardware_needed": "Een auto die dit signaal kent (bijvoorbeeld een hybride).",
-   "tool": "BimmerCode",
+   "tool": "AutoCAN kan dit nog niet",
    "risk": "laag",
    "safety_relevant": false,
    "apply_mode": "tool",
    "requires_alignment": null,
    "steps_nl": [
-    "Zoek in BimmerCode de optie 'startklaar-geluid'. De app toont per auto welke opties bestaan.",
-    "Laat BimmerCode eerst een back-up maken en verander één optie tegelijk."
+    "AutoCAN kan dit nog niet. Bekende naam van de instelling: 'startklaar-geluid'.",
+    "Bewaar eerst de oude waarde en verander één ding tegelijk. Zo kan het leren: laat een garage het één keer doen terwijl AutoCAN meeluistert (Meekijken en leren). Of vergelijk twee uitlezingen: een van vóór en een van na de wijziging."
    ],
    "check_nl": "Start de auto en luister."
   },
@@ -607,21 +606,21 @@
     "g05",
     "f95"
    ],
-   "reported_for": "X5 en X5 M, G05 en F95 voor de facelift (BimmerCode-autopagina; jaar niet vermeld)",
+   "reported_for": "X5 en X5 M, G05 en F95 voor de facelift (autopagina van een ander programma; jaar niet vermeld)",
    "confidence": "een_bron",
-   "confidence_nl": "Eén tool-bron: de optielijst op bimmerbench (die zegt zelf uit BimmerCode en Carly te komen). Namen van opties, geen waarden. Niet bevestigd door BMW.",
+   "confidence_nl": "Eén tool-bron: de optielijst op bimmerbench (die zegt zelf uit andere programma's te komen). Namen van opties, geen waarden. Niet bevestigd door BMW.",
    "sources": [
     "https://bimmercode.app/cars/g05"
    ],
-   "hardware_needed": "BimmerCode (iOS, Android, Windows of macOS) met een ondersteunde adapter; de adapterlijst en een autocheck staan op bimmercode.app. Geen extra onderdelen.",
-   "tool": "BimmerCode",
+   "hardware_needed": "Geen extra onderdelen. Om het te leren: een meekijkkabel of je eigen CAN-bordje.",
+   "tool": "AutoCAN kan dit nog niet",
    "risk": "laag",
    "safety_relevant": false,
    "apply_mode": "tool",
    "requires_alignment": null,
    "steps_nl": [
-    "Zoek in BimmerCode de optie 'Active Sound Design'. De app toont per auto welke opties bestaan.",
-    "Laat BimmerCode eerst een back-up maken en verander één optie tegelijk."
+    "AutoCAN kan dit nog niet. Bekende naam van de instelling: 'Active Sound Design'.",
+    "Bewaar eerst de oude waarde en verander één ding tegelijk. Zo kan het leren: laat een garage het één keer doen terwijl AutoCAN meeluistert (Meekijken en leren). Of vergelijk twee uitlezingen: een van vóór en een van na de wijziging."
    ],
    "check_nl": "Luister bij het optrekken."
   },
@@ -637,21 +636,21 @@
     "g05",
     "f95"
    ],
-   "reported_for": "X5 en X5 M, G05 en F95 voor de facelift (BimmerCode-autopagina; jaar niet vermeld)",
+   "reported_for": "X5 en X5 M, G05 en F95 voor de facelift (autopagina van een ander programma; jaar niet vermeld)",
    "confidence": "een_bron",
-   "confidence_nl": "Eén tool-bron: de optielijst op bimmerbench (die zegt zelf uit BimmerCode en Carly te komen). Namen van opties, geen waarden. Niet bevestigd door BMW.",
+   "confidence_nl": "Eén tool-bron: de optielijst op bimmerbench (die zegt zelf uit andere programma's te komen). Namen van opties, geen waarden. Niet bevestigd door BMW.",
    "sources": [
     "https://bimmercode.app/cars/g05"
    ],
    "hardware_needed": "Een vervangen 12-volt-accu.",
-   "tool": "BimmerCode",
+   "tool": "AutoCAN kan dit nog niet",
    "risk": "middel",
    "safety_relevant": false,
    "apply_mode": "tool",
    "requires_alignment": null,
    "steps_nl": [
-    "Zoek in BimmerCode de optie 'accutype en accucapaciteit'. De app toont per auto welke opties bestaan.",
-    "Laat BimmerCode eerst een back-up maken en verander één optie tegelijk."
+    "AutoCAN kan dit nog niet. Bekende naam van de instelling: 'accutype en accucapaciteit'.",
+    "Bewaar eerst de oude waarde en verander één ding tegelijk. Zo kan het leren: laat een garage het één keer doen terwijl AutoCAN meeluistert (Meekijken en leren). Of vergelijk twee uitlezingen: een van vóór en een van na de wijziging."
    ],
    "check_nl": "Staat niet zichtbaar in het menu.",
    "warnings_nl": [
@@ -670,21 +669,21 @@
     "g05",
     "f95"
    ],
-   "reported_for": "X5 en X5 M, G05 en F95 voor de facelift (BimmerCode-autopagina; jaar niet vermeld)",
+   "reported_for": "X5 en X5 M, G05 en F95 voor de facelift (autopagina van een ander programma; jaar niet vermeld)",
    "confidence": "een_bron",
-   "confidence_nl": "Eén tool-bron: de optielijst op bimmerbench (die zegt zelf uit BimmerCode en Carly te komen). Namen van opties, geen waarden. Niet bevestigd door BMW.",
+   "confidence_nl": "Eén tool-bron: de optielijst op bimmerbench (die zegt zelf uit andere programma's te komen). Namen van opties, geen waarden. Niet bevestigd door BMW.",
    "sources": [
     "https://bimmercode.app/cars/g05"
    ],
    "hardware_needed": "Vierwielaandrijving (xDrive).",
-   "tool": "BimmerCode",
+   "tool": "AutoCAN kan dit nog niet",
    "risk": "laag",
    "safety_relevant": false,
    "apply_mode": "tool",
    "requires_alignment": null,
    "steps_nl": [
-    "Zoek in BimmerCode de optie 'xView'. De app toont per auto welke opties bestaan.",
-    "Laat BimmerCode eerst een back-up maken en verander één optie tegelijk."
+    "AutoCAN kan dit nog niet. Bekende naam van de instelling: 'xView'.",
+    "Bewaar eerst de oude waarde en verander één ding tegelijk. Zo kan het leren: laat een garage het één keer doen terwijl AutoCAN meeluistert (Meekijken en leren). Of vergelijk twee uitlezingen: een van vóór en een van na de wijziging."
    ],
    "check_nl": "Het scherm staat in het iDrive-menu als het aan staat."
   },
@@ -700,21 +699,21 @@
     "g05",
     "f95"
    ],
-   "reported_for": "X5 en X5 M, G05 en F95 voor de facelift (BimmerCode-autopagina; jaar niet vermeld) (zeven indelingen)",
+   "reported_for": "X5 en X5 M, G05 en F95 voor de facelift (autopagina van een ander programma; jaar niet vermeld) (zeven indelingen)",
    "confidence": "een_bron",
-   "confidence_nl": "Eén tool-bron: de optielijst op bimmerbench (die zegt zelf uit BimmerCode en Carly te komen). Namen van opties, geen waarden. Niet bevestigd door BMW.",
+   "confidence_nl": "Eén tool-bron: de optielijst op bimmerbench (die zegt zelf uit andere programma's te komen). Namen van opties, geen waarden. Niet bevestigd door BMW.",
    "sources": [
     "https://bimmercode.app/cars/g05"
    ],
-   "hardware_needed": "BimmerCode (iOS, Android, Windows of macOS) met een ondersteunde adapter; de adapterlijst en een autocheck staan op bimmercode.app. Geen extra onderdelen.",
-   "tool": "BimmerCode",
+   "hardware_needed": "Geen extra onderdelen. Om het te leren: een meekijkkabel of je eigen CAN-bordje.",
+   "tool": "AutoCAN kan dit nog niet",
    "risk": "laag",
    "safety_relevant": false,
    "apply_mode": "tool",
    "requires_alignment": null,
    "steps_nl": [
-    "Zoek in BimmerCode de optie 'indeling van het paneel' (module KOMBI). De app toont per auto welke opties bestaan.",
-    "Laat BimmerCode eerst een back-up maken en verander één optie tegelijk."
+    "AutoCAN kan dit nog niet. Bekende naam van de instelling: 'indeling van het paneel' (module KOMBI).",
+    "Bewaar eerst de oude waarde en verander één ding tegelijk. Zo kan het leren: laat een garage het één keer doen terwijl AutoCAN meeluistert (Meekijken en leren). Of vergelijk twee uitlezingen: een van vóór en een van na de wijziging."
    ],
    "check_nl": "Het paneel toont de nieuwe indeling."
   },
@@ -730,21 +729,21 @@
     "g05",
     "f95"
    ],
-   "reported_for": "X5 en X5 M, G05 en F95 voor de facelift (BimmerCode-autopagina; jaar niet vermeld)",
+   "reported_for": "X5 en X5 M, G05 en F95 voor de facelift (autopagina van een ander programma; jaar niet vermeld)",
    "confidence": "een_bron",
-   "confidence_nl": "Eén tool-bron: de optielijst op bimmerbench (die zegt zelf uit BimmerCode en Carly te komen). Namen van opties, geen waarden. Niet bevestigd door BMW.",
+   "confidence_nl": "Eén tool-bron: de optielijst op bimmerbench (die zegt zelf uit andere programma's te komen). Namen van opties, geen waarden. Niet bevestigd door BMW.",
    "sources": [
     "https://bimmercode.app/cars/g05"
    ],
-   "hardware_needed": "BimmerCode (iOS, Android, Windows of macOS) met een ondersteunde adapter; de adapterlijst en een autocheck staan op bimmercode.app. Geen extra onderdelen.",
-   "tool": "BimmerCode",
+   "hardware_needed": "Geen extra onderdelen. Om het te leren: een meekijkkabel of je eigen CAN-bordje.",
+   "tool": "AutoCAN kan dit nog niet",
    "risk": "laag",
    "safety_relevant": false,
    "apply_mode": "tool",
    "requires_alignment": null,
    "steps_nl": [
-    "Zoek in BimmerCode de optie 'weergave-opties van de hoofdeenheid (HU)' (module HU). De app toont per auto welke opties bestaan.",
-    "Laat BimmerCode eerst een back-up maken en verander één optie tegelijk."
+    "AutoCAN kan dit nog niet. Bekende naam van de instelling: 'weergave-opties van de hoofdeenheid (HU)' (module HU).",
+    "Bewaar eerst de oude waarde en verander één ding tegelijk. Zo kan het leren: laat een garage het één keer doen terwijl AutoCAN meeluistert (Meekijken en leren). Of vergelijk twee uitlezingen: een van vóór en een van na de wijziging."
    ],
    "check_nl": "Start de auto en kijk naar het scherm."
   }

@@ -266,7 +266,7 @@ def test_catalog_matches_contract():
     assert not cat.BY_BYTE[108].plannable and cat.BY_BYTE[108].risk == "hoog"
     assert 66 in cat.FORBIDDEN_BYTES
     joined = " ".join(cat.AFTER_STEPS)
-    assert "uitlijning" in joined and "Multiecuscan" in joined
+    assert "uitlijning" in joined and "remmodule" in joined and "meeluistert" in joined
     notes = " ".join(cat.BY_BYTE[166].notes_nl)
     assert "stand 2" in notes and "dodehoek" in notes
     assert "N-map" in " ".join(cat.BY_BYTE[88].notes_nl)

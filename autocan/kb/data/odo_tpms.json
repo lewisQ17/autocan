@@ -20,7 +20,7 @@
    {"id": "mod_tcm", "role": "tcm", "label_nl": "Automaat", "did": null, "status": "leren_nodig"},
    {"id": "mod_orc", "role": "orc", "label_nl": "Airbagcomputer (crashgeheugen)", "did": null, "status": "leren_nodig"}
   ],
-  "how_to_learn_nl": "Deze nummers publiceert FCA niet. Leer ze zelf: open Meekijken en leren, neem op terwijl je met je eigen toestel de kilometerstand van deze module uitleest, en bevestig het zelf. Daarna kan AutoCAN die waarde ook lezen. Er wordt nooit iets geschreven."
+  "how_to_learn_nl": "Deze nummers publiceert FCA niet. Leer ze zelf: open Meekijken en leren, laat een garage de kilometerstand van deze module uitlezen terwijl AutoCAN meeluistert, en bevestig het zelf. Daarna kan AutoCAN die waarde ook lezen. Er wordt nooit iets geschreven."
  },
  "tpms": {
   "wheels": [
@@ -32,7 +32,7 @@
   "fields": ["sensor_id", "pressure_kpa", "temperature_c", "battery"],
   "status": "leren_nodig",
   "public_source_nl": "Er is geen openbare lijst met nummers voor de bandendruksensoren van de Giulia. Er is ook geen algemene OBD-vraag voor.",
-  "how_to_learn_nl": "Leer het zelf: open Meekijken en leren, neem op terwijl je met je eigen toestel de bandendruk en de sensor-ID's uitleest, en bevestig het zelf. AutoCAN raakt de RF-hub (sleutelmodule) hierbij nooit aan."
+  "how_to_learn_nl": "Leer het zelf: open Meekijken en leren, laat een garage de bandendruk en de sensor-ID's uitlezen terwijl AutoCAN meeluistert, en bevestig het zelf. AutoCAN raakt de RF-hub (sleutelmodule) hierbij nooit aan."
  },
  "tpms_relearn": {
   "id": "tpms_relearn_generiek",

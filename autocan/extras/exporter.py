@@ -108,7 +108,7 @@ CATALOG: list[dict] = [
     {"id": "garage", "label_nl": "Garage en onderhoud", "what_nl": "Je auto's en onderhoudsherinneringen.", "formats": ["json", "csv"]},
     {"id": "markeringen", "label_nl": "Markeringen", "what_nl": "De momenten die je tijdens het rijden hebt gemarkeerd.", "formats": ["csv", "json"]},
     {"id": "instellingen", "label_nl": "Instellingen", "what_nl": "Instellingen, alarmen en koppelingen (zonder wachtwoorden).", "formats": ["json"]},
-    {"id": "coding_backups", "label_nl": "Coding-backups", "what_nl": "De automatische backups van coderingsblokken (hele blok als hex), zodat je ze buiten AutoCAN en buiten je computer kunt bewaren en met een ander diagnoseprogramma kunt terugzetten.", "formats": ["json", "hex"], "privacy": "bevat het chassisnummer"},
+    {"id": "coding_backups", "label_nl": "Coding-backups", "what_nl": "De automatische backups van coderingsblokken (hele blok als hex), zodat je ze buiten AutoCAN en buiten je computer kunt bewaren, om ze later terug te zetten.", "formats": ["json", "hex"], "privacy": "bevat het chassisnummer"},
     {"id": "rapport", "label_nl": "Rapport voor de garage", "what_nl": "Een afdrukbaar rapport van de auto.", "formats": ["html"]},
 ]
 DEFAULT_FORMAT = {"opnames": "origineel"}

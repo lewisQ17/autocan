@@ -53,7 +53,7 @@ def parse_dump(text: Any) -> dict:
     if isinstance(text, (bytes, bytearray)):
         text = bytes(text).decode("utf-8", errors="replace")
     if not isinstance(text, str) or not text.strip():
-        raise BadRequest("Plak de proxi-uitlezing als hex-tekst (bijvoorbeeld uit Multiecuscan of AlfaOBD).")
+        raise BadRequest("Plak de proxi-uitlezing als hex-tekst (AutoCAN of een ander programma kan die tonen).")
     if len(text) > MAX_CHARS:
         raise BadRequest("Deze tekst is te groot voor een proxi-uitlezing.")
     out = bytearray()

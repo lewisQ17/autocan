@@ -88,7 +88,7 @@ export function LearnCard({ car }) {
   const nSaved = (recipes || []).length;
   return html`<${Card} title=${t('{geleerdRecept}: leer wat een instelling doet', { geleerdRecept: NAMES.geleerdRecept })} icon="bulb" sub=${t('Twee uitlezingen, één instelling ertussen veranderd')} id="fn-learn">
     <div class="col" style="gap:12px" data-learn>
-      <p class="small muted" style="margin:0">${t('Heb je een instelling die AutoCAN nog niet kent? Lees het instellingenblok uit met een ander programma, verander in dat programma precies één instelling en lees opnieuw uit. AutoCAN laat zien welke bytes veranderden. Dit schrijft niets naar je auto.')}</p>
+      <p class="small muted" style="margin:0">${t('Heb je een instelling die AutoCAN nog niet kent? Lees het instellingenblok uit, verander precies één instelling (in het menu van de auto of laat een garage dat doen) en lees opnieuw uit. AutoCAN laat zien welke bytes veranderden. Dit schrijft niets naar je auto.')}</p>
       <ol class="small" style="margin:0;padding-left:18px">
         <li>${t('Plak hieronder de uitlezing van voor de wijziging.')}</li><li>${t('Verander één instelling en lees opnieuw uit.')}</li><li>${t('Plak de uitlezing van na de wijziging, vergelijk en geef het een naam.')}</li></ol>
       <div class="tn-cols">
@@ -107,7 +107,7 @@ export function LearnCard({ car }) {
         ${expert && html`<p class="small muted mono" style="margin:0">${diff.length} ${t('bytes · voor')} ${String(diff.before_sha256 || '').slice(0, 12)} · ${t('na')} ${String(diff.after_sha256 || '').slice(0, 12)}</p>`}
         ${changes.length > 0 && html`<div class="col" style="gap:10px">
           <${Field} label=${t('3. Wat veranderde je?')} help=${t('Bijvoorbeeld: Achterruitverwarming nazorg aan.')}><input class="inp" value=${name} onInput=${(e) => setName(e.currentTarget.value)} placeholder=${t('Naam van de instelling')} aria-label=${t('Naam van de wijziging')} /><//>
-          <${Field} label=${t('Notitie (mag leeg)')}><input class="inp" value=${note} onInput=${(e) => setNote(e.currentTarget.value)} placeholder=${t('Welk programma, welk menu')} aria-label=${t('Notitie')} /><//>
+          <${Field} label=${t('Notitie (mag leeg)')}><input class="inp" value=${note} onInput=${(e) => setNote(e.currentTarget.value)} placeholder=${t('Wat je veranderde, en waar')} aria-label=${t('Notitie')} /><//>
           <div><${AsyncBtn} kind="primary" icon="check" busy=${busy} disabled=${name.trim().length < 3 || !picked.length} onClick=${save}>${t('Bewaar als recept')}<//></div>
           <p class="small muted" style="margin:0">${t('Of deze byte iets met veiligheid te maken heeft, weten we niet. Een recept beschrijft alleen wat je zag; wijzigen blijft de gewone stap met een backup en jouw bevestiging.')}</p></div>`}
       </div>`}

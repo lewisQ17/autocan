@@ -284,16 +284,11 @@ def test_loader_reports_a_bad_family_without_crashing(tmp_path):
     assert res["items"] == {} and any("mib7" in e for e in res["errors"])
 
 
-# ---- tool advice stays clean ------------------------------------------------------------------------------
-def test_tool_lists_are_not_duplicated_by_the_new_groups():
-    vw = _mgr(GOLF).list_functions(human=True)
-    names = [t["tool_nl"] for t in vw["tools"]]
-    assert len(names) == len({n.lower() for n in names})
-    assert sum("VCDS" in n for n in names) == 1
-    assert sum("BimmerCode" in t["tool_nl"] for t in _mgr(BMW3).list_functions(human=True)["tools"]) == 1
-    assert sum("MBito" in t["tool_nl"] for t in _mgr(MERC).list_functions(human=True)["tools"]) == 1
-    alfa = [t["tool_nl"] for t in _mgr(GIULIA).list_functions(human=True)["tools"]]
-    assert len(alfa) == len({n.lower() for n in alfa})
+# ---- no other programs ------------------------------------------------------------------------------------
+def test_no_make_gets_a_list_of_other_programs():
+    for car in (GOLF, BMW3, MERC, GIULIA):
+        vw = _mgr(car).list_functions(human=True)
+        assert "tools" not in vw
 
 
 def test_other_makes_still_cannot_be_read_or_written_in_the_car():

@@ -88,7 +88,7 @@
    ],
    "on_stop": [],
    "target_board_nl": [],
-   "learn_hint_nl": "Neem deze functie één keer op met je eigen toestel (AlfaOBD, Multiecuscan of wiTECH) via de meekijkkabel: Leren > Opnemen. AutoCAN maakt er dan een eigen recept van.",
+   "learn_hint_nl": "Laat een garage dit één keer doen terwijl AutoCAN meeluistert (Meekijken en leren > Opname starten). AutoCAN maakt er dan een concept-recept van, dat jij nakijkt.",
    "status": "leren_nodig",
    "risk": "laag",
    "warnings_nl": [
@@ -180,7 +180,7 @@
    ],
    "on_stop": [],
    "target_board_nl": [],
-   "learn_hint_nl": "Neem deze functie één keer op met je eigen toestel (AlfaOBD, Multiecuscan of wiTECH) via de meekijkkabel: Leren > Opnemen. AutoCAN maakt er dan een eigen recept van.",
+   "learn_hint_nl": "Laat een garage dit één keer doen terwijl AutoCAN meeluistert (Meekijken en leren > Opname starten). AutoCAN maakt er dan een concept-recept van, dat jij nakijkt.",
    "status": "leren_nodig",
    "risk": "laag",
    "warnings_nl": [
@@ -272,7 +272,7 @@
    ],
    "on_stop": [],
    "target_board_nl": [],
-   "learn_hint_nl": "Neem deze functie één keer op met je eigen toestel (AlfaOBD, Multiecuscan of wiTECH) via de meekijkkabel: Leren > Opnemen. AutoCAN maakt er dan een eigen recept van.",
+   "learn_hint_nl": "Laat een garage dit één keer doen terwijl AutoCAN meeluistert (Meekijken en leren > Opname starten). AutoCAN maakt er dan een concept-recept van, dat jij nakijkt.",
    "status": "leren_nodig",
    "risk": "middel",
    "warnings_nl": [
@@ -367,7 +367,7 @@
    ],
    "on_stop": [],
    "target_board_nl": [],
-   "learn_hint_nl": "Neem deze functie één keer op met je eigen toestel (AlfaOBD, Multiecuscan of wiTECH) via de meekijkkabel: Leren > Opnemen. AutoCAN maakt er dan een eigen recept van.",
+   "learn_hint_nl": "Laat een garage dit één keer doen terwijl AutoCAN meeluistert (Meekijken en leren > Opname starten). AutoCAN maakt er dan een concept-recept van, dat jij nakijkt.",
    "status": "leren_nodig",
    "risk": "middel",
    "warnings_nl": [
@@ -461,7 +461,7 @@
    ],
    "on_stop": [],
    "target_board_nl": [],
-   "learn_hint_nl": "Neem deze functie één keer op met je eigen toestel (AlfaOBD, Multiecuscan of wiTECH) via de meekijkkabel: Leren > Opnemen. AutoCAN maakt er dan een eigen recept van.",
+   "learn_hint_nl": "Laat een garage dit één keer doen terwijl AutoCAN meeluistert (Meekijken en leren > Opname starten). AutoCAN maakt er dan een concept-recept van, dat jij nakijkt.",
    "status": "leren_nodig",
    "risk": "hoog",
    "warnings_nl": [
@@ -563,7 +563,7 @@
    ],
    "on_stop": [],
    "target_board_nl": [],
-   "learn_hint_nl": "Neem deze functie één keer op met je eigen toestel (AlfaOBD, Multiecuscan of wiTECH) via de meekijkkabel: Leren > Opnemen. AutoCAN maakt er dan een eigen recept van.",
+   "learn_hint_nl": "Laat een garage dit één keer doen terwijl AutoCAN meeluistert (Meekijken en leren > Opname starten). AutoCAN maakt er dan een concept-recept van, dat jij nakijkt.",
    "status": "leren_nodig",
    "risk": "hoog",
    "warnings_nl": [
@@ -670,7 +670,7 @@
     }
    ],
    "target_board_nl": [],
-   "learn_hint_nl": "Neem deze functie één keer op met je eigen toestel (AlfaOBD, Multiecuscan of wiTECH) via de meekijkkabel: Leren > Opnemen. AutoCAN maakt er dan een eigen recept van.",
+   "learn_hint_nl": "Laat een garage dit één keer doen terwijl AutoCAN meeluistert (Meekijken en leren > Opname starten). AutoCAN maakt er dan een concept-recept van, dat jij nakijkt.",
    "status": "leren_nodig",
    "risk": "laag",
    "warnings_nl": [
@@ -780,7 +780,7 @@
     }
    ],
    "target_board_nl": [],
-   "learn_hint_nl": "Neem deze functie één keer op met je eigen toestel (AlfaOBD, Multiecuscan of wiTECH) via de meekijkkabel: Leren > Opnemen. AutoCAN maakt er dan een eigen recept van.",
+   "learn_hint_nl": "Laat een garage dit één keer doen terwijl AutoCAN meeluistert (Meekijken en leren > Opname starten). AutoCAN maakt er dan een concept-recept van, dat jij nakijkt.",
    "status": "leren_nodig",
    "risk": "hoog",
    "warnings_nl": [
@@ -888,7 +888,7 @@
     }
    ],
    "target_board_nl": [],
-   "learn_hint_nl": "Neem deze functie één keer op met je eigen toestel (AlfaOBD, Multiecuscan of wiTECH) via de meekijkkabel: Leren > Opnemen. AutoCAN maakt er dan een eigen recept van.",
+   "learn_hint_nl": "Laat een garage dit één keer doen terwijl AutoCAN meeluistert (Meekijken en leren > Opname starten). AutoCAN maakt er dan een concept-recept van, dat jij nakijkt.",
    "status": "leren_nodig",
    "risk": "hoog",
    "warnings_nl": [
@@ -997,7 +997,226 @@
     }
    ],
    "target_board_nl": [],
-   "learn_hint_nl": "Neem deze functie één keer op met je eigen toestel (AlfaOBD, Multiecuscan of wiTECH) via de meekijkkabel: Leren > Opnemen. AutoCAN maakt er dan een eigen recept van.",
+   "learn_hint_nl": "Laat een garage dit één keer doen terwijl AutoCAN meeluistert (Meekijken en leren > Opname starten). AutoCAN maakt er dan een concept-recept van, dat jij nakijkt.",
+   "status": "leren_nodig",
+   "risk": "middel",
+   "warnings_nl": [
+    "De nummers (routine en gegevens) van deze functie zijn niet bewezen voor jouw auto. AutoCAN verzint ze niet.",
+    "Eigenaren van een Giulia melden deze kalibratie in de remmodule. In welke module ze bij jouw auto zit is niet bewezen: kijk bij het opnemen welke module de garage aanspreekt."
+   ]
+  },
+  {
+   "id": "giorgio_abs_versnellingssensoren_kalibreren",
+   "kind": "service",
+   "category": "remmen",
+   "name_nl": "Versnellingssensoren kalibreren",
+   "what_nl": "De auto leert opnieuw wat vlak en stil is.",
+   "explain_nl": "Na een wielinstelling of het afstemmen van modules kan de remcomputer willen weten wat vlak en stil is. Zet de auto op een vlakke vloer en laat hem helemaal stilstaan. Niet wiegen, niet instappen of uitstappen tijdens het kalibreren. Voor jouw echte auto zijn de nummers nog niet bekend: neem de functie eerst eenmalig op via Leren.",
+   "makes": [
+    "alfa_romeo"
+   ],
+   "models": [
+    "giulia",
+    "stelvio"
+   ],
+   "platform": "giorgio",
+   "sim_only": false,
+   "module": {
+    "role": "abs",
+    "names": [
+     "ABS",
+     "ESC"
+    ],
+    "tx_id": null,
+    "rx_id": null,
+    "extended": true,
+    "bus": 0
+   },
+   "critical": true,
+   "confidence": "onbevestigd",
+   "sources": [
+    "repo:docs/research/proxi-uitlijning.md"
+   ],
+   "security": {
+    "level": null,
+    "needs_key_file": false
+   },
+   "session": 3,
+   "preconditions": {
+    "speed_zero": true,
+    "engine": "uit",
+    "battery_min_v": 12.0,
+    "wired": true,
+    "estop_off": true,
+    "extra_nl": [
+     "Auto op een vlakke vloer en helemaal stil."
+    ]
+   },
+   "max_seconds": 90,
+   "params": [],
+   "steps": [
+    {
+     "id": "s1",
+     "type": "ask",
+     "text_nl": "Zet de auto op een vlakke vloer, laat hem stilstaan en beweeg niet."
+    },
+    {
+     "id": "s2",
+     "type": "session",
+     "session": 3
+    },
+    {
+     "id": "s3",
+     "type": "routine",
+     "op": "start",
+     "rid": null,
+     "data": "",
+     "expect": null,
+     "timeout_s": 10,
+     "text_nl": "De kalibratie loopt."
+    },
+    {
+     "id": "s4",
+     "type": "poll",
+     "routine": "result",
+     "rid": null,
+     "until_hex": null,
+     "every_s": 1,
+     "max_s": 30
+    }
+   ],
+   "verify": [
+    {
+     "type": "routine_result",
+     "rid": null,
+     "expect": null,
+     "text_nl": "De module meldt dat de kalibratie gelukt is."
+    },
+    {
+     "type": "read_did",
+     "did": null,
+     "expect": null,
+     "text_nl": "De sensoren voor versnelling zijn geleerd."
+    }
+   ],
+   "on_stop": [
+    {
+     "type": "routine",
+     "op": "stop",
+     "rid": null
+    }
+   ],
+   "target_board_nl": [],
+   "learn_hint_nl": "Laat een garage dit één keer doen terwijl AutoCAN meeluistert (Meekijken en leren > Opname starten). AutoCAN maakt er dan een concept-recept van, dat jij nakijkt.",
+   "status": "leren_nodig",
+   "risk": "middel",
+   "warnings_nl": [
+    "De nummers (routine en gegevens) van deze functie zijn niet bewezen voor jouw auto. AutoCAN verzint ze niet."
+   ]
+  },
+  {
+   "id": "giorgio_abs_druksensor_kalibreren",
+   "kind": "service",
+   "category": "remmen",
+   "name_nl": "Druksensor van de rem kalibreren",
+   "what_nl": "De auto leert opnieuw welke remdruk nul is.",
+   "explain_nl": "Na een wielinstelling, werk aan de remmen of het afstemmen van modules kan de remcomputer willen weten wat de druk is zonder rempedaal. Haal je voet van het rempedaal en raak het niet aan tijdens het kalibreren. Voor jouw echte auto zijn de nummers nog niet bekend: neem de functie eerst eenmalig op via Leren.",
+   "makes": [
+    "alfa_romeo"
+   ],
+   "models": [
+    "giulia",
+    "stelvio"
+   ],
+   "platform": "giorgio",
+   "sim_only": false,
+   "module": {
+    "role": "abs",
+    "names": [
+     "ABS",
+     "ESC"
+    ],
+    "tx_id": null,
+    "rx_id": null,
+    "extended": true,
+    "bus": 0
+   },
+   "critical": true,
+   "confidence": "onbevestigd",
+   "sources": [
+    "repo:docs/research/proxi-uitlijning.md"
+   ],
+   "security": {
+    "level": null,
+    "needs_key_file": false
+   },
+   "session": 3,
+   "preconditions": {
+    "speed_zero": true,
+    "engine": "uit",
+    "battery_min_v": 12.0,
+    "wired": true,
+    "estop_off": true,
+    "extra_nl": [
+     "Rempedaal los."
+    ]
+   },
+   "max_seconds": 90,
+   "params": [],
+   "steps": [
+    {
+     "id": "s1",
+     "type": "ask",
+     "text_nl": "Haal je voet van het rempedaal en laat de auto stilstaan."
+    },
+    {
+     "id": "s2",
+     "type": "session",
+     "session": 3
+    },
+    {
+     "id": "s3",
+     "type": "routine",
+     "op": "start",
+     "rid": null,
+     "data": "",
+     "expect": null,
+     "timeout_s": 10,
+     "text_nl": "De kalibratie loopt."
+    },
+    {
+     "id": "s4",
+     "type": "poll",
+     "routine": "result",
+     "rid": null,
+     "until_hex": null,
+     "every_s": 1,
+     "max_s": 30
+    }
+   ],
+   "verify": [
+    {
+     "type": "routine_result",
+     "rid": null,
+     "expect": null,
+     "text_nl": "De module meldt dat de kalibratie gelukt is."
+    },
+    {
+     "type": "read_did",
+     "did": null,
+     "expect": null,
+     "text_nl": "De druksensor van de rem is geleerd."
+    }
+   ],
+   "on_stop": [
+    {
+     "type": "routine",
+     "op": "stop",
+     "rid": null
+    }
+   ],
+   "target_board_nl": [],
+   "learn_hint_nl": "Laat een garage dit één keer doen terwijl AutoCAN meeluistert (Meekijken en leren > Opname starten). AutoCAN maakt er dan een concept-recept van, dat jij nakijkt.",
    "status": "leren_nodig",
    "risk": "middel",
    "warnings_nl": [
@@ -1104,7 +1323,7 @@
     }
    ],
    "target_board_nl": [],
-   "learn_hint_nl": "Neem deze functie één keer op met je eigen toestel (AlfaOBD, Multiecuscan of wiTECH) via de meekijkkabel: Leren > Opnemen. AutoCAN maakt er dan een eigen recept van.",
+   "learn_hint_nl": "Laat een garage dit één keer doen terwijl AutoCAN meeluistert (Meekijken en leren > Opname starten). AutoCAN maakt er dan een concept-recept van, dat jij nakijkt.",
    "status": "leren_nodig",
    "risk": "middel",
    "warnings_nl": [
@@ -1196,7 +1415,7 @@
    ],
    "on_stop": [],
    "target_board_nl": [],
-   "learn_hint_nl": "Neem deze functie één keer op met je eigen toestel (AlfaOBD, Multiecuscan of wiTECH) via de meekijkkabel: Leren > Opnemen. AutoCAN maakt er dan een eigen recept van.",
+   "learn_hint_nl": "Laat een garage dit één keer doen terwijl AutoCAN meeluistert (Meekijken en leren > Opname starten). AutoCAN maakt er dan een concept-recept van, dat jij nakijkt.",
    "status": "leren_nodig",
    "risk": "laag",
    "warnings_nl": [
@@ -1306,7 +1525,7 @@
     }
    ],
    "target_board_nl": [],
-   "learn_hint_nl": "Neem deze functie één keer op met je eigen toestel (AlfaOBD, Multiecuscan of wiTECH) via de meekijkkabel: Leren > Opnemen. AutoCAN maakt er dan een eigen recept van.",
+   "learn_hint_nl": "Laat een garage dit één keer doen terwijl AutoCAN meeluistert (Meekijken en leren > Opname starten). AutoCAN maakt er dan een concept-recept van, dat jij nakijkt.",
    "status": "leren_nodig",
    "risk": "hoog",
    "warnings_nl": [
@@ -1461,7 +1680,7 @@
    ],
    "on_stop": [],
    "target_board_nl": [],
-   "learn_hint_nl": "Neem deze functie één keer op met je eigen toestel (AlfaOBD, Multiecuscan of wiTECH) via de meekijkkabel: Leren > Opnemen. AutoCAN maakt er dan een eigen recept van.",
+   "learn_hint_nl": "Laat een garage dit één keer doen terwijl AutoCAN meeluistert (Meekijken en leren > Opname starten). AutoCAN maakt er dan een concept-recept van, dat jij nakijkt.",
    "status": "leren_nodig",
    "risk": "hoog",
    "warnings_nl": [
@@ -1647,7 +1866,7 @@
     }
    ],
    "target_board_nl": [],
-   "learn_hint_nl": "Neem deze functie één keer op met je eigen toestel (AlfaOBD, Multiecuscan of wiTECH) via de meekijkkabel: Leren > Opnemen. AutoCAN maakt er dan een eigen recept van.",
+   "learn_hint_nl": "Laat een garage dit één keer doen terwijl AutoCAN meeluistert (Meekijken en leren > Opname starten). AutoCAN maakt er dan een concept-recept van, dat jij nakijkt.",
    "status": "leren_nodig",
    "risk": "hoog",
    "warnings_nl": [
@@ -1754,7 +1973,7 @@
     }
    ],
    "target_board_nl": [],
-   "learn_hint_nl": "Neem deze functie één keer op met je eigen toestel (AlfaOBD, Multiecuscan of wiTECH) via de meekijkkabel: Leren > Opnemen. AutoCAN maakt er dan een eigen recept van.",
+   "learn_hint_nl": "Laat een garage dit één keer doen terwijl AutoCAN meeluistert (Meekijken en leren > Opname starten). AutoCAN maakt er dan een concept-recept van, dat jij nakijkt.",
    "status": "leren_nodig",
    "risk": "laag",
    "warnings_nl": [
@@ -1865,7 +2084,7 @@
     "Vlakke vloer, gelijkmatig licht, niets tussen auto en bord.",
     "Banden op de juiste spanning, auto leeg, brandstoftank vol."
    ],
-   "learn_hint_nl": "Neem deze functie één keer op met je eigen toestel (AlfaOBD, Multiecuscan of wiTECH) via de meekijkkabel: Leren > Opnemen. AutoCAN maakt er dan een eigen recept van.",
+   "learn_hint_nl": "Laat een garage dit één keer doen terwijl AutoCAN meeluistert (Meekijken en leren > Opname starten). AutoCAN maakt er dan een concept-recept van, dat jij nakijkt.",
    "status": "leren_nodig",
    "risk": "middel",
    "warnings_nl": [
@@ -1975,7 +2194,7 @@
     "Reflector midden voor de auto op de afstand uit de handleiding.",
     "Vlakke vloer, geen metalen voorwerpen rond het bord."
    ],
-   "learn_hint_nl": "Neem deze functie één keer op met je eigen toestel (AlfaOBD, Multiecuscan of wiTECH) via de meekijkkabel: Leren > Opnemen. AutoCAN maakt er dan een eigen recept van.",
+   "learn_hint_nl": "Laat een garage dit één keer doen terwijl AutoCAN meeluistert (Meekijken en leren > Opname starten). AutoCAN maakt er dan een concept-recept van, dat jij nakijkt.",
    "status": "leren_nodig",
    "risk": "middel",
    "warnings_nl": [
@@ -2082,7 +2301,7 @@
     }
    ],
    "target_board_nl": [],
-   "learn_hint_nl": "Neem deze functie één keer op met je eigen toestel (AlfaOBD, Multiecuscan of wiTECH) via de meekijkkabel: Leren > Opnemen. AutoCAN maakt er dan een eigen recept van.",
+   "learn_hint_nl": "Laat een garage dit één keer doen terwijl AutoCAN meeluistert (Meekijken en leren > Opname starten). AutoCAN maakt er dan een concept-recept van, dat jij nakijkt.",
    "status": "leren_nodig",
    "risk": "middel",
    "warnings_nl": [
@@ -2192,7 +2411,7 @@
     }
    ],
    "target_board_nl": [],
-   "learn_hint_nl": "Neem deze functie één keer op met je eigen toestel (AlfaOBD, Multiecuscan of wiTECH) via de meekijkkabel: Leren > Opnemen. AutoCAN maakt er dan een eigen recept van.",
+   "learn_hint_nl": "Laat een garage dit één keer doen terwijl AutoCAN meeluistert (Meekijken en leren > Opname starten). AutoCAN maakt er dan een concept-recept van, dat jij nakijkt.",
    "status": "leren_nodig",
    "risk": "middel",
    "warnings_nl": [
@@ -2299,7 +2518,7 @@
     }
    ],
    "target_board_nl": [],
-   "learn_hint_nl": "Neem deze functie één keer op met je eigen toestel (AlfaOBD, Multiecuscan of wiTECH) via de meekijkkabel: Leren > Opnemen. AutoCAN maakt er dan een eigen recept van.",
+   "learn_hint_nl": "Laat een garage dit één keer doen terwijl AutoCAN meeluistert (Meekijken en leren > Opname starten). AutoCAN maakt er dan een concept-recept van, dat jij nakijkt.",
    "status": "leren_nodig",
    "risk": "middel",
    "warnings_nl": [

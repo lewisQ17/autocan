@@ -356,7 +356,7 @@ if (mode === 'mock') {
   await page.click('label.check:has-text("eigen verantwoordelijkheid")');   // driver assist: the extra safety confirmation
   await page.click('button:has-text("Maak plan")');
   ok('plan shows diff', await waitFor(() => document.querySelector('.diff-bits .chg') !== null, 6000));
-  ok('plan points to Servicefuncties for alignment', /Servicefuncties/.test(await text()) && /Proxi-uitlijning/.test(await text()));
+  ok('plan says what follows: align the other modules, then the calibrations', /Andere modules afstemmen/.test(await text()) && /kalibre/i.test(await text()));
   await page.click('button:has-text("Schrijven")');
   ok('write dialog warns', await waitText(/Echt schrijven/, 4000));
   ok('write blocked without ack', await page.locator('.dlg .btns .btn.danger').isDisabled());

@@ -24,7 +24,7 @@ from . import preconditions as pc
 log = logging.getLogger("autocan.service.routes")
 
 DISCLAIMER_NL = ("Niets van deze functies is op een echte auto getest. Recepten met 'onbevestigd' gebruiken nummers die niet "
-                 "bewezen zijn voor jouw auto; 'leren nodig' betekent dat je ze eerst opneemt met je eigen toestel.")
+                 "bewezen zijn voor jouw auto; 'leren nodig' betekent dat je een garage het eerst één keer moet doen terwijl AutoCAN meeluistert.")
 _DID = re.compile(r"^(0[xX])?[0-9a-fA-F]{4}$")
 
 

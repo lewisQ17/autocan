@@ -3,8 +3,7 @@
   "group": "others",
   "label": "Andere merken (alleen benoemd)",
   "research": "docs/research/features.md hoofdstuk 5 en 7 tot 12",
-  "tool_nl": "per merk",
-  "hardware_nl": "Per merk verschillend, zie het item.",
+  "hardware_nl": "",
   "items": [
     {
       "id": "mercedes_named", "name_nl": "Mercedes: codeerfuncties (alleen benoemd)",
@@ -12,23 +11,23 @@
       "category": "methode", "makes": ["mercedes"], "models": [],
       "reported_for": "Niet vermeld",
       "confidence": "onbevestigd",
-      "confidence_nl": "Marketingteksten van concurrerende tools (MBito/Carly): laag vertrouwen. Een bytegewijs recept is niet gevonden en SCN-coding is niet onderzocht.",
+      "confidence_nl": "Marketingteksten van andere tools: laag vertrouwen. Een bytegewijs recept is niet gevonden en SCN-coding is niet onderzocht.",
       "sources": ["https://mbito.app/blogs/news/mercedes-coding-the-ultimate-guide-to-unlocking-your-vehicles-hidden-features", "https://obdeleven.com/mercedes-coding"],
-      "hardware_needed": "Genoemde tools: DTS Monaco/Vediamo (dealer- of ingenieursniveau), OBDeleven, MBito, Carly.",
-      "tool": "DTS Monaco/Vediamo, OBDeleven, MBito of Carly", "risk": "hoog", "safety_relevant": false, "apply_mode": "none", "requires_alignment": null,
+      "hardware_needed": "Om het te leren: een meekijkkabel of je eigen CAN-bordje.",
+      "tool": "AutoCAN kan dit nog niet", "risk": "hoog", "safety_relevant": false, "apply_mode": "none", "requires_alignment": null,
       "steps_nl": ["Geen stappen: er is geen verifieerbaar recept. Het risico is hoog."]
     },
     {
-      "id": "toyota_customize", "name_nl": "Toyota/Lexus: 'Customize Settings' in Techstream",
-      "what_nl": "Techstream heeft een menu 'Customize Settings' met benoemde opties (deurvergrendeling, beveiliging, ruiten, verlichting) en een knop om terug te zetten naar de standaard.",
+      "id": "toyota_customize", "name_nl": "Toyota/Lexus: het menu 'Customize Settings'",
+      "what_nl": "De dealer heeft een menu 'Customize Settings' met benoemde opties (deurvergrendeling, beveiliging, ruiten, verlichting) en een knop om terug te zetten naar de standaard.",
       "category": "comfort", "makes": ["toyota", "lexus"], "models": [],
       "reported_for": "Eigenaarsvoorbeelden: dagrijlicht uit (Lexus LS 2005), gordeltoon, ruiten omlaag met de afstandsbediening",
       "confidence": "een_bron",
       "confidence_nl": "Eén documentfragment (Scribd) en eigenaarsfora; sommige bronnen zijn verkopers van kabels. De opties zijn benoemd, de waarden niet beschreven. Beschikbaarheid verschilt per model en versie (versie 13 verloor opties; de Hilux heeft geen Customize).",
       "sources": ["https://www.scribd.com/document/516526341/Techstream-Part-3", "https://clublexus.com/forums/es-5th-gen-2007-2012/1024159-techstream-customizations.html", "https://clublexus.com/forums/es-6th-gen-2013-2018/735126-dealer-programmed-settings-5.html"],
-      "hardware_needed": "Techstream (dealersoftware) met een mini-VCI-kabel.",
-      "tool": "Techstream", "risk": "middel", "safety_relevant": false, "apply_mode": "tool", "requires_alignment": null,
-      "steps_nl": ["Open in Techstream het menu 'Customize Settings' voor je auto en zoek de benoemde optie. De standaardknop zet alles terug."],
+      "hardware_needed": "Om het te leren: een meekijkkabel of je eigen CAN-bordje.",
+      "tool": "AutoCAN kan dit nog niet", "risk": "middel", "safety_relevant": false, "apply_mode": "tool", "requires_alignment": null,
+      "steps_nl": ["AutoCAN kan dit nog niet. De dealer heeft hiervoor een menu met benoemde opties en een standaardknop die alles terugzet. Zo kan het leren: laat een garage het één keer doen terwijl AutoCAN meeluistert (Meekijken en leren). Of vergelijk twee uitlezingen: een van vóór en een van na de wijziging."],
       "warnings_nl": ["Sommige opties raken de veiligheid, zoals de gordeltoon. Laat die met rust."]
     },
     {
@@ -37,7 +36,7 @@
       "category": "comfort", "makes": ["hyundai", "kia"], "models": [],
       "reported_for": "Handleidingen van Hyundai (2026) en Kia; EV6-menu op een forum",
       "confidence": "fabrikant",
-      "confidence_nl": "Staat in de handleidingen van de fabrikant. Coderen wordt voor deze merken niet bevestigd: Carly en OBDeleven werkten volgens één Ceed-eigenaar niet op een 2015 en een thread beschrijft het systeem als afgesloten. Bytes zijn niet gevonden.",
+      "confidence_nl": "Staat in de handleidingen van de fabrikant. Coderen wordt voor deze merken niet bevestigd: twee andere programma's werkten volgens één Ceed-eigenaar niet op een 2015 en een thread beschrijft het systeem als afgesloten. Bytes zijn niet gevonden.",
       "sources": ["https://ownersmanual.hyundai.com/full_webhelp/MEa/2026/en_US/ide0afeb4a3e8.html", "https://ownersmanual.kia.com/docview/webhelp/Kia/eb4f9a9a-a9a9-47b7-9e8f-ab976a670538/topics/t00177.html", "https://www.kiaevforums.com/threads/auto-folding-mirrors-and-walking-past-there-car.755/", "https://www.kiaownersclub.co.uk/threads/coding-hidden-features.83446/"],
       "hardware_needed": "Geen: het gaat via het boordmenu.",
       "tool": "Het boordmenu van de auto", "risk": "laag", "safety_relevant": false, "apply_mode": "none", "requires_alignment": null,
@@ -93,15 +92,15 @@
       "steps_nl": ["Voor AutoCAN: alleen lezen (OBD/CAN), geen schrijf-functies."]
     },
     {
-      "id": "mini_unknown", "name_nl": "Mini: BimmerCode (niet onderzocht)",
-      "what_nl": "BimmerCode noemt zichzelf 'for BMW and MINI'. Modelspecifieke Mini-recepten zijn niet onderzocht.",
+      "id": "mini_unknown", "name_nl": "Mini (niet onderzocht)",
+      "what_nl": "Modelspecifieke Mini-recepten zijn niet onderzocht.",
       "category": "methode", "makes": ["mini"], "models": [],
       "reported_for": "Niet onderzocht",
       "confidence": "onbevestigd",
       "confidence_nl": "Alleen de paginatitel van bimmercode.app.",
       "sources": ["https://bimmercode.app/"],
       "hardware_needed": "Onbekend.",
-      "tool": "BimmerCode", "risk": "middel", "safety_relevant": false, "apply_mode": "none", "requires_alignment": null,
+      "tool": "AutoCAN kan dit nog niet", "risk": "middel", "safety_relevant": false, "apply_mode": "none", "requires_alignment": null,
       "steps_nl": ["Geen stappen: niet onderzocht."]
     }
   ]

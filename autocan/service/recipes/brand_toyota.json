@@ -175,7 +175,7 @@
    "category": "olie",
    "name_nl": "Servicebeurt-teller terugzetten (Toyota / Lexus)",
    "what_nl": "Zet de teller van de onderhoudsbeurt in het instrumentenpaneel terug.",
-   "explain_nl": "Voor dit merk is het routinenummer niet openbaar bekend, dus AutoCAN verzint er geen. Neem de functie eenmalig op met je eigen toestel via Leren. De dienst zelf (routine starten) is openbaar beschreven in ISO 14229.",
+   "explain_nl": "Voor dit merk is het routinenummer niet openbaar bekend, dus AutoCAN verzint er geen. Laat een garage het één keer doen terwijl AutoCAN meeluistert (Leren). De dienst zelf (routine starten) is openbaar beschreven in ISO 14229.",
    "makes": [
     "toyota",
     "lexus"
@@ -248,7 +248,7 @@
    ],
    "on_stop": [],
    "target_board_nl": [],
-   "learn_hint_nl": "Neem deze functie een keer op met je eigen toestel via de meekijkkabel: Leren > Opnemen. Zonder opname blijven de nummers onbekend.",
+   "learn_hint_nl": "Laat een garage dit één keer doen terwijl AutoCAN meeluistert met de meekijkkabel: Leren > Opnemen. Zonder opname blijven de nummers onbekend.",
    "status": "leren_nodig",
    "risk": "middel",
    "warnings_nl": [

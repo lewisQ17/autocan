@@ -61,10 +61,10 @@ FAMILIES: list[FamilyInfo] = [
     FamilyInfo(
         key="bosch_mg1_md1", name="Bosch MG1 / MD1", supplier="Bosch", kind="motor",
         obd_read=None, obd_write=None, bench=None, boot=None,
-        tools=["Ontgrendeldiensten van FEMTO en Autotuner (volgens Abrites)"],
+        tools=["Ontgrendeldiensten van FEMTO en Autotuner (volgens een leverancier)"],
         vehicles=[],
         autocan="lezen_importeren",
-        notes_nl=("Referentiefamilie. Volgens Abrites hebben exemplaren vanaf ongeveer 2020 een vergrendelde bootloader "
+        notes_nl=("Referentiefamilie. Volgens een leverancier hebben exemplaren vanaf ongeveer 2020 een vergrendelde bootloader "
                   "(CSM + Secure Boot); oudere zijn doorgaans via bench/OBD leesbaar en schrijfbaar. Lezen/schrijven hangt "
                   "dus af van het exemplaar: onbekend tot de computer herkend is. Voor de Giulia 2.0 noemt niemand MG1."),
         sources=["https://abrites.com/blog/bosch-mg1-md1-ecus-mysteries-myths-and-legends"],

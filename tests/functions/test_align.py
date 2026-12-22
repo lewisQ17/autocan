@@ -164,7 +164,7 @@ async def test_survey_warns_before_the_change_when_the_steering_cannot_be_read(t
     env = Env(tmp_path, {"bcm": OLD, "ipc": OLD})
     st = await env.al.survey()
     assert st["ready"] is False and "eps" in st["missing_roles"]
-    assert "Multiecuscan" in st["summary_nl"]
+    assert "garage" in st["summary_nl"]
 
 
 async def test_survey_shows_the_exact_byte_that_differs_after_coding(env):
@@ -389,7 +389,7 @@ async def test_an_old_alignment_backup_from_before_the_change_is_never_used(env)
 async def test_says_beforehand_that_the_key_module_holds_the_block_too_and_stays_behind(env):
     st = await env.al.survey()
     assert _m(st, "rfh")["state"] == "nooit" and _m(st, "rfh")["holds"] is True
-    assert "RF HUB" in st["summary_nl"] and "Multiecuscan" in st["summary_nl"]
+    assert "RF HUB" in st["summary_nl"] and "garage" in st["summary_nl"]
     del env.car.blocks["rfh"]
     st = await env.al.survey()
     assert _m(st, "rfh")["holds"] is False and "RF HUB" not in st["summary_nl"]

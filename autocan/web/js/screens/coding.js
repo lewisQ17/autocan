@@ -324,7 +324,7 @@ export function CodingScreen() {
     <//>
 
     <${Card} title=${t('2. Wat wil je veranderen?')} icon="wrench" sub=${applies === true ? t('Catalogus voor Alfa Romeo Giulia/Stelvio (eigen notities, niet getest)') : applies === false ? null : t('Eerst je auto lezen')}>
-      ${applies === false ? html`<${Empty} icon="wrench" title=${t('Geen ingebouwde catalogus voor jouw auto')}>${t('De catalogus hier hoort bij één type auto en zou bij jouw auto iets anders betekenen. Op het tabblad')} <a href="#functions?tab=merk">${t('Voor jouw merk')}</a> ${t('staat wat er voor jouw merk bekend is, met de bron en hoe je het met het juiste programma doet. Je kunt hier wel een module lezen en een back-up maken.')}<//>`
+      ${applies === false ? html`<${Empty} icon="wrench" title=${t('Geen ingebouwde catalogus voor jouw auto')}>${t('De catalogus hier hoort bij één type auto en zou bij jouw auto iets anders betekenen. Op het tabblad')} <a href="#functions?tab=merk">${t('Voor jouw merk')}</a> ${t('staat wat er voor jouw merk bekend is, met de bron. Je kunt hier wel een module lezen en een back-up maken.')}<//>`
       : applies === null ? html`<${Empty} icon="wrench" title=${t('Lees eerst je auto')}>${t('De ingebouwde catalogus hoort bij één type auto en verschijnt alleen als AutoCAN weet dat het de jouwe is. Doe eerst een scan (Thuis). Op het tabblad')} <a href="#functions?tab=merk">${t('Voor jouw merk')}</a> ${t('staat wat er voor jouw merk bekend is.')}<//>`
       : catErr ? html`<${ErrorNote} error=${catErr} onRetry=${loadCatalog} />`
         : !catalog ? html`<div class="prog ind"><i></i></div>`
@@ -368,7 +368,7 @@ export function CodingScreen() {
         <li>${t('De auto moet stilstaan, contact aan, motor uit')}. ${speedKnownZero ? html`<span class="c-ok">${t('Snelheid 0 gemeten.')}</span>` : html`<span class="c-warn">${t('Snelheid onbekend: AutoCAN weigert tot ze 0 is.')}</span>`}</li>
         <li>${t('Accu minstens 12,2 V')}. ${batt != null ? html`${t('Gemeten:')} <b class="num">${num(batt, 1)} V</b>.` : html`<span class="c-warn">${t('Spanning onbekend.')}</span>`} ${t('Een acculader is sterk aangeraden')}.</li>
         <li>${t('AutoCAN maakt eerst automatisch een backup, schrijft dan en leest terug ter controle. Terugzetten kan onderaan bij Backups.')}</li>
-        <li>${t('Lukt beveiligde toegang niet (NRC 0x33), dan heb je een diagnoseprogramma nodig dat de sleutels van je merk heeft (op het tabblad Voor jouw merk staat per merk welk programma).')}</li>
+        <li>${t('Lukt beveiligde toegang niet (NRC 0x33), dan kan AutoCAN dit nog niet: het heeft de geheime sleutel van je merk niet.')}</li>
       </ul>
       ${pickedSafety.length > 0 && html`<${Note} level="crit" title=${t('Dit raakt je veiligheid')}>${pickedSafety.map((f) => f.name).join(', ')}. ${t('Dit kan wettelijk verboden zijn en je verzekering raken')}.<//>`}
       ${plan && plan.warnings && plan.warnings.length > 0 && html`<${Note} level="warn" title=${t('Voor deze wijziging')}><ul>${plan.warnings.map((w, i) => html`<li key=${i}>${w}</li>`)}</ul><//>`}
