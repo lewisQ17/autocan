@@ -1,5 +1,5 @@
 """What AutoCAN owners learned together, per car: which modules answer where, where the settings block sits, what worked and what is
-still locked. Built by the maintainer from the opt-in contributions (scripts/inzendingen.py kennis), published in this repository and
+still locked. Built from the approved GitHub issues (scripts/contribution.py), published in this repository and
 fetched only by someone who switched the community updates on. It holds counts and numbers, never who sent what.
 
 It is information for a person. It never changes the status of a recipe, never runs or writes anything, and is checked again here

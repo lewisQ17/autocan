@@ -76,9 +76,9 @@ def add_v6_routes(app: web.Application, session: Any) -> SimpleNamespace:
         log.exception("gemeenschap (deel wat werkt) kon niet starten")
     try:
         from .contribute import add_routes as add_contribute_routes
-        add_contribute_routes(app, session)  # help mee: off until a human says yes (docs/CONTRIBUTIONS.md)
+        add_contribute_routes(app, session)  # help mee: a list on this computer, off until a human says yes (docs/CONTRIBUTIONS.md)
     except Exception:  # noqa: BLE001
-        log.exception("help mee (insturen) kon niet starten")
+        log.exception("help mee kon niet starten")
     try:
         from .knowledge import add_routes as add_knowledge_routes
         add_knowledge_routes(app, session)   # what others learned, per car: opt-in, information only

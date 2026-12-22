@@ -14,7 +14,7 @@ export function install(ctx) {
     hit('IP', /\b(?:\d{1,3}\.){3}\d{1,3}\b/g);
     return s;
   };
-  const help = { enabled: false, asked: new URLSearchParams(location.search).get('help') !== '1', waiting: [], sent: 0 };   // ?help=1: the question on Thuis
+  const help = { enabled: false, asked: new URLSearchParams(location.search).get('help') !== '1', waiting: [], shared: 0 };   // ?help=1: the question on Thuis
   const KNOW = { mine: 0, names: { giorgio_bcm_lampen: 'Lampen testen' }, found: ['0x18DA10F1'], cars: [
     { make: 'Alfa Romeo', model: 'Giulia', years: ['2018', '2024'], people: 3, settings_did: '0x2F10',
       modules: [{ name: 'Motor', address: '0x18DA10F1', people: 3 }, { name: 'Body computer', address: '0x18DA40F1', people: 2 }],
@@ -28,15 +28,21 @@ export function install(ctx) {
     if (seg[0] !== 'v7' || seg[1] !== 'community') return undefined;
     const b = body || {};
     if (seg[2] === 'contribute') {
-      const view = () => ({ available: true, closed: false, hold_s: 1800, refused: 0, last_sent: null, last_error: null, known: help.sent > 0, ...help });
-      const item = () => ({ id: Math.random().toString(16).slice(2).padEnd(32, '0'), kind: b.kind, day: '2026-01-01', app: { version: '0.7.3', os: 'Demo OS' }, car: { make: 'Alfa Romeo', model: 'Giulia', year: '2018', engine: '' }, data: b.data });
+      const view = () => ({ ...help });
+      const item = () => ({ id: Math.random().toString(16).slice(2).padEnd(32, '0'), kind: b.kind, day: '2026-01-01', app: { version: '0.7.4', os: 'Demo OS' }, car: { make: 'Alfa Romeo', model: 'Giulia', year: '2018', engine: '' }, data: b.data });
       if (!seg[3] && method === 'GET') return view();
       if (!seg[3] && method === 'PUT') { help.enabled = b.enabled === true; help.asked = true; return view(); }
       if (seg[3] === 'parts') return { parts: [{ what: 'script', name: 'warme-stoelen', text: 'when temp < 5\n' }] };
       if (seg[3] === 'preview') { const counts = {}; return { item: JSON.parse(strip(JSON.stringify(item()), counts)), redactions: counts }; }
-      if (seg[3] === 'add') { help.waiting.push({ ...item(), auto: false, sends_at: null }); return view(); }
-      if (seg[3] === 'send') { help.sent += help.waiting.length; help.waiting = []; return view(); }
-      if (seg[3] === 'erase') { const n = help.sent; Object.assign(help, { enabled: false, asked: true, waiting: [], sent: 0 }); return { ...view(), deleted: n }; }
+      if (seg[3] === 'add') { help.waiting.push({ ...item(), auto: false }); return view(); }
+      if (seg[3] === 'post') {
+        const text = JSON.stringify({ autocan_contribution: 2, app: { version: '0.7.4', os: 'Demo OS' }, items: help.waiting.map(({ kind, day, car, data }) => ({ kind, day, car, data })) }, null, 1);
+        const q = new URLSearchParams({ template: 'contribution.yml', title: '[Learned] Alfa Romeo Giulia 2018' });
+        const complete = text.length < 1500;
+        if (complete) q.set('data', text);
+        return { url: `https://github.com/lewisQ17/autocan/issues/new?${q}`, text, complete, ids: help.waiting.map((w) => w.id), left: 0 };
+      }
+      if (seg[3] === 'posted') { help.shared += help.waiting.filter((w) => b.ids.includes(w.id)).length; help.waiting = help.waiting.filter((w) => !b.ids.includes(w.id)); return view(); }
       if (method === 'DELETE') { help.waiting = help.waiting.filter((w) => w.id !== seg[3]); return view(); }
     }
     if (seg[2] === 'knowledge') {
@@ -44,13 +50,13 @@ export function install(ctx) {
       if (seg[3] === 'part') { const x = know.parts.find((q) => q.path === b.path); return { what: x.what, name: x.name, filename: x.path.split('/')[1], text: 'when temp < 5\n' }; }
       return know;
     }
-    if (seg[2] === 'info') return { community_updates: optin, app_version: '0.7.3', os: 'Demo OS', repo: 'lewisQ17/autocan', issue_base: 'https://github.com/lewisQ17/autocan/issues/new' };
+    if (seg[2] === 'info') return { community_updates: optin, app_version: '0.7.4', os: 'Demo OS', repo: 'lewisQ17/autocan', issue_base: 'https://github.com/lewisQ17/autocan/issues/new' };
     if (seg[2] === 'settings' && method === 'PUT') { optin = b.community_updates === true; return { community_updates: optin }; }
     if (seg[2] === 'report' && method === 'POST') {
       const counts = {};
       const car = [b.make, b.model, b.year, b.engine].map((x) => strip(String(x || ''), counts)).filter(Boolean).join(' ');
       const lines = ['## AutoCAN test report', '', `**Vehicle:** ${car || '-'}`, `**Adapter:** ${strip(`${b.adapter_type || ''} ${b.adapter || ''}`.trim(), counts) || '-'}`,
-        '**AutoCAN:** 0.7.3  |  **OS:** Demo OS', `**Recipe:** ${strip(String(b.recipe || ''), counts) || '-'}`, `**Result:** ${RES[b.result] || '-'}${b.nrc ? `  |  **NRC:** ${strip(String(b.nrc), counts)}` : ''}`];
+        '**AutoCAN:** 0.7.4  |  **OS:** Demo OS', `**Recipe:** ${strip(String(b.recipe || ''), counts) || '-'}`, `**Result:** ${RES[b.result] || '-'}${b.nrc ? `  |  **NRC:** ${strip(String(b.nrc), counts)}` : ''}`];
       const mods = Array.isArray(b.modules) ? b.modules : [];
       if (mods.length) {
         lines.push('', '### Modules');

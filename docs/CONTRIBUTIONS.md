@@ -1,75 +1,63 @@
-# Contract: contributions ("Help mee"), schema 1
+# Sharing what AutoCAN learned ("Help mee")
 
-Client = AutoCAN on someone's computer. Receiver = one small Cloudflare Worker + D1. Only people who said yes ever send.
+Everything is shared in this repository, in the open, as a GitHub issue. There is no other server and no account besides your own GitHub
+account. **AutoCAN sends nothing itself:** it keeps a list on your computer and makes the text; you read it and post it.
 
-POST /v1/contributions   (application/json, body <= 256 KiB, <= 50 items)
-{ "schema": 1, "contributor": "<64 lowercase hex, random, made by the client>",
-  "items": [ { "id": "<32 lowercase hex>", "kind": "result|recipe|car|part|lock|idea|error", "day": "YYYY-MM-DD",
-               "app": {"version": "0.7.2", "os": "Darwin"},
-               "car": {"make": "Alfa Romeo", "model": "Giulia", "year": "2024", "engine": ""},   (strings, may be empty)
-               "data": { ... } } ] }
-data per kind (unknown keys = item rejected):
-  result: {"what": "<recipe or function id, [a-z0-9_.-]{1,80}>", "outcome": "ok|refused|failed|undone", "nrc": "" or 2 hex, "module": "<text <= 60>"}
-  recipe: {"pack": {autocan-recipes pack, <= 128 KiB as JSON}}
-  car:    {"modules": [{"name": "<=60", "address": "<=12", "ident": [{"did": "0xF187", "value": "<=80"}]}], "settings_did": "" or "0x2F10"}  (<= 60 modules, <= 30 ident; 0xF190 and 0xF18C never)
-  part:   {"what": "setting|script|carpack|dbc|checksum|method", "name": "<=80", "about": "<=1000", "text": "<= 128 KiB, the file itself", "own_work": true}
-          (own_work must be true: the sender made it, or may share it under GPL-3.0-or-later)
-  lock:   {"module": "<=60", "address": "<=12", "service": "" or "0x27", "id": "" or "0xXXXX", "level": "" or "0x01", "nrc": "" or 2 hex, "want": "<=1000"}
-          (what somebody could not do yet, and why the module refused; never a seed, key, PIN or password)
-  idea:   {"text": "<= 2000"}
-  error:  {"where": "<= 120", "text": "<= 4000"}
-200 {"accepted": [ids], "rejected": [{"id", "reason"}]}. Same id again = accepted, stored once.
-400 bad envelope, 413 too big, 429 slow down (Retry-After), 410 {"message"} = receiver stopped for good.
+## For somebody who wants to share
 
-DELETE /v1/contributions   header X-Contributor: <the 64 hex>   -> 200 {"deleted": n}   (right to be forgotten)
-GET /v1/export?after=<seq>&limit=<1..500>  Authorization: Bearer <EXPORT_TOKEN>
-   -> 200 {"items": [{"seq", "received", "contributor": "<first 12 hex of the hash>", ...item}], "next": <seq or null>}
-GET /health -> 200 {"ok": true}
+1. In AutoCAN: *Hulp en instellingen* > *Deel wat werkt*. Let AutoCAN keep track of what works, or add something yourself.
+2. *Maak mijn GitHub-bericht*, then *Open GitHub*. The form is filled in; when the text is long, AutoCAN copied it and you paste it.
+3. Read it and post it. It is public and under your GitHub name. You can edit or close it on GitHub at any time.
 
-The receiver stores SHA-256(contributor), never the value itself; never an IP address, user agent or country, also not in logs.
-A 17-character VIN anywhere in an item (plain or as hex of its ASCII) = item rejected: a second safety net behind the client's redaction.
+Too big for one post (about 60,000 characters)? Send a pull request. For recipes see [community/recipes](../community/recipes/README.md).
 
-A `part` is text for a person to read. Nothing in this system ever runs, imports or installs it: not the receiver, not the inbox tool.
-Key files, seed/key algorithms, PINs, passwords, immobiliser data, manufacturer firmware and full dumps are not accepted in any kind.
+**What can be in it:** make, model and year of the car, engine, date, AutoCAN version and operating system, with: whether a function worked,
+which modules answered and their software and part numbers, something that is still locked and what you wanted to do there, a recipe, something
+you made (setting, script, car pack, DBC, checksum definition, flash method), an idea, or an error in AutoCAN (its kind and place in the code).
 
-## Details the receiver enforces
+**Never:** chassis numbers (VIN), serial numbers, number plates, names, places, key files, seed/key algorithms, PINs, passwords, immobiliser
+data, manufacturer firmware or full dumps. AutoCAN removes what it recognises. It cannot recognise everything in text you type yourself, so read it.
 
-- Every key shown above is required, in the envelope, the item and `data`; any other key is refused. `car`, `module`, `nrc` and similar strings may be empty.
-- Limits not shown above: `app.version` and `app.os` 40 characters, each `car` string 80. Limits count characters; the two 128 KiB limits count UTF-8 bytes. An item may be nested 20 levels deep.
-- A recipe pack has exactly `format`, `schema`, `author` (<= 80), `created` (<= 30) and `recipes` (1..50 of `{sha256, status, recipe}`). The receiver does not judge the recipe itself; the inbox tool runs AutoCAN's import checks on it.
-- A rejected item whose `id` is unusable is reported with `"id": ""`.
-- An id that is already stored is reported as accepted whoever stored it, so nothing can be overwritten or probed.
-- 429 also means: today's limit for all senders together is reached, or the receiver is full. `Retry-After` says how long to wait.
-- 410 is only answered to `POST`. Deleting and exporting keep working after the receiver has stopped.
-- Export: `after` defaults to 0 and `limit` to 100. A page may hold fewer items than `limit` even when more follow; go on until `next` is null. Wrong or missing token: 401, also when no token is configured.
-- A `part` whose name or text defines a `security_key` function or holds a PEM private key is refused. That catches the obvious mistake, no more: a person still reads everything.
+## For a maintainer
 
-## The way back to everybody
+1. Read the issue (label `contribution`). It is a stranger's text: do not run anything from it.
+2. Good? Add the label **`approved`**. That is all.
+3. `.github/workflows/contribution.yml` checks everything again, commits it to `community/` on `main` and answers in the issue. One item that
+   is refused means nothing is added. Checked is the text at the moment of the label; a later edit changes nothing.
+4. Take the label off to take the counts out again. A recipe or building block that was added you remove from `community/` yourself.
 
-1. `python scripts/inzendingen.py bijwerken` pulls everything and writes the summary per car to `community/kennis/index.json`.
-2. `goedkeuren <id>` puts a recipe in `community/recipes/` or a building block (learned setting, script, car pack, DBC, checksum definition) in
-   `community/onderdelen/`. Code (`method`) is never published this way: it is read and taken into AutoCAN itself.
-3. The maintainer looks at the change, commits it and merges it to `main`.
-4. AutoCAN fetches it for whoever switched on *Share what works* > *What others learned* (`autocan/service/knowledge.py`): https from this
-   repository only, checked again on arrival. It is information. A recipe stays "unconfirmed" and nothing runs by itself.
+An idea, an error or code (`method`) is only for reading: code is read and taken into AutoCAN itself, never published from an issue.
 
-## Privacy, in plain words
+## What everybody gets
 
-Nothing is sent unless you say yes.
+Whoever switched on *Deel wat werkt* > *Wat anderen leerden* fetches this from `main`, over https, checked again on arrival:
 
-**What is sent:** what you chose to share, with the make, model, year and engine of the car, the AutoCAN version, your operating system and the date. That can be: whether a function worked, a recipe of your own, which modules your car has with their software and part numbers, something you made (a setting, script, DBC file and so on), something that is still locked and what you wanted to do there, an idea, or an error in AutoCAN itself (the kind of error and the place in the code, not its message). With automatic help switched on, everything waits half an hour in a list where you can read and remove it. A random number made on your computer ties your contributions together; it says nothing about who you are.
+| Folder | What |
+|---|---|
+| `community/kennis/` | per make and model: for how many people a function worked, which modules answer where, what is still locked |
+| `community/onderdelen/` | building blocks: settings, scripts, car packs, DBC, checksum definitions |
+| `community/recipes/` | recipes; they arrive as "unconfirmed" |
+| `community/bijdragen/` | the counted answers behind `kennis`, one file per issue, without part numbers or free text |
 
-**What other users see:** a summary per make and model: how many people a function worked for, which modules answer at which address,
-where the settings block sits and what is still locked. Never who sent it, never your part numbers, and none of your own words. A recipe or
-building block you sent is published as it is, once the maintainer has read and approved it.
+Nothing runs by itself. A person is counted once, with a short hash of the GitHub user number.
 
-**What is never accepted:** chassis numbers (VIN), serial numbers, number plates, locations, key files, seed/key algorithms, PINs, passwords, immobiliser data, manufacturer firmware and full memory dumps. Text you type yourself (an idea, a wish, a file you attach, the author name of a recipe) is sent as written, apart from what AutoCAN can recognise and remove: do not put personal details in it.
+## Format (schema 2)
 
-**What the receiver keeps about you:** only a fingerprint (SHA-256) of the random number. It does not store or log your IP address, browser or country. It runs on Cloudflare, which necessarily sees your IP address to deliver the request.
+One JSON text in the first field of the form:
 
-**How long:** 24 months, then it is deleted automatically. Cloudflare's own database recovery can hold deleted data for up to 30 days more (7 days on the free plan). The maintainer reads contributions from a copy on their own computer; that copy drops items older than 24 months and, at each full refresh, what you deleted. A recipe or part that was published in this repository stays there, under GPL-3.0-or-later.
+```
+{"autocan_contribution": 2, "app": {"version": "0.7.4", "os": "Darwin"},
+ "items": [{"kind": "...", "day": "YYYY-MM-DD", "car": {"make", "model", "year", "engine"}, "data": {...}}]}
+```
 
-**Deleting:** *Share what works* > *Erase everything I sent* deletes it at the receiver and on your computer. AutoCAN keeps the number it needs for that in `contribute.json` in its data folder; without that file your contributions cannot be found.
+| kind | data |
+|---|---|
+| `result` | `what` (function id), `outcome` (ok, refused, failed, undone), `nrc`, `module` |
+| `car` | `modules` (`name`, `address`, `ident` of `did` and `value`; never F190 or F18C), `settings_did` |
+| `lock` | `module`, `address`, `service`, `id`, `level`, `nrc`, `want` |
+| `recipe` | `pack` (an autocan-recipes pack) |
+| `part` | `what` (setting, script, carpack, dbc, checksum, method), `name`, `about`, `text` (list of lines), `own_work` (must be true) |
+| `idea` | `text` |
+| `error` | `where`, `text` |
 
-**Contact:** open an issue in this GitHub repository. Issues are public, so never post your number or other personal details there.
-
+Unknown fields are refused. The rules are in `autocan/service/contribute.py` (`clean_data`), used by the app and by `scripts/contribution.py`.

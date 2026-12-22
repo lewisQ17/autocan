@@ -50,8 +50,8 @@ AutoCAN is open source onder GPL-3.0-or-later; met je bijdrage ga je akkoord dat
 - **Gegevens van elders**: alleen met een GPL-3.0-compatibele licentie, en noteer ze in `THIRD_PARTY.md`.
 - Kleine, gerichte pull requests met tests. Gedrag: zie `CODE_OF_CONDUCT.md`. Beveiligingsproblemen: zie `SECURITY.md`.
 
-## Help without GitHub
+## Help without writing code
 
-In AutoCAN, open *Share what works*. There you can pass on what works on your car, what is still locked, and anything you made: learned
-settings, recipes, scripts, car packs, DBC files, checksums and flash methods. No account needed, nothing leaves without your yes, and a
-person reads everything before it can reach other users. What is sent and what never is: [docs/CONTRIBUTIONS.md](docs/CONTRIBUTIONS.md).
+In AutoCAN, open *Share what works*. It makes a GitHub post of what works on your car, what is still locked, and anything you made: learned
+settings, recipes, scripts, car packs, DBC files, checksums and flash methods. You read it and post it; a person approves it before other
+users get it. What is in it and what never is: [docs/CONTRIBUTIONS.md](docs/CONTRIBUTIONS.md).

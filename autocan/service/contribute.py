@@ -1,12 +1,11 @@
-"""Help mee: send what somebody learned about a car to the maintainer of AutoCAN, so everybody's AutoCAN gets better.
+"""Help mee: collect what somebody learned about a car and make a GitHub issue of it, so everybody's AutoCAN gets better.
 
-Protocol: docs/CONTRIBUTIONS.md. Rules this file keeps:
-- Off until a human says yes. Before that nothing is collected, queued or sent, and no identifier exists.
+Format: docs/CONTRIBUTIONS.md. Rules this file keeps:
+- AutoCAN sends nothing. It makes a text; the person reads it and posts it in the public repository with their own GitHub account.
+- Off until a human says yes. Before that nothing is collected.
 - "Yes" covers what happens afterwards: results of functions, part numbers of modules after a scan, AutoCAN's own errors. All of it
-  waits HOLD_S in a visible list where it can be read and removed. A simulated car is never shared.
-- Things somebody made (recipe, building block, idea, something still locked) go only when they press Send on what they were shown.
+  waits in a visible list on this computer where it can be read and removed. A simulated car is never in it.
 - Every item is rebuilt from a fixed list of fields and then redacted (community.Redactor). Key files are never offered or accepted.
-- "Erase" deletes everything at the receiver and forgets the random number that linked the items.
 """
 from __future__ import annotations
 
@@ -14,37 +13,29 @@ import asyncio
 import hashlib
 import json
 import logging
-import os
 import re
 import secrets
 import time
 import traceback
-import urllib.error
 import urllib.parse
-import urllib.request
 from pathlib import Path
 from typing import Any, Callable
 
 from ..core.model import Blocked
 from ..i18n import t as _t
 from ..session.errors import BadRequest, NotFound
-from .community import Redactor, app_version, default_names, opener
+from .community import ISSUE_BASE, MAX_URL_LEN, Redactor, _did_int, app_version, default_names
 
 log = logging.getLogger("autocan.contribute")
 
-# The address of the receiver (deploy/contributions). Empty = this build cannot send anything and the app says so.
-RECEIVER_URL = "https://autocan.nomaddigital.company"
-SCHEMA = 1
+SCHEMA = 2                           # 1 was the short-lived version with a receiver
 KINDS = ("result", "recipe", "car", "part", "lock", "idea", "error")
 PARTS = ("setting", "script", "carpack", "dbc", "checksum", "method")
-HOLD_S = 30 * 60                     # automatic items wait this long, so there is time to look and remove
 TICK_S = 5 * 60
 MAX_WAITING = 200
-MAX_BATCH = 50
-MAX_BODY = 240 * 1024                # the receiver takes 256 KiB
+MAX_POST = 60_000                    # characters; GitHub takes 65536 in one issue
 MAX_PART = 128 * 1024
 MAX_ERRORS_PER_DAY = 5
-TIMEOUT_S = 15.0
 # Identification numbers that say which part this is, never which copy of it (F18C = serial, F190 = VIN).
 IDENT_OK = frozenset({0xF187, 0xF188, 0xF189, 0xF18A, 0xF191, 0xF192, 0xF193, 0xF194, 0xF195, 0xF197})
 _KEY_RX = re.compile(r"security_key|-----BEGIN [A-Z ]*PRIVATE KEY-----")
@@ -53,32 +44,6 @@ _ID_RX = re.compile(r"^[0-9a-f]{32}$")
 _OUTCOME = {"gelukt": "ok", "niet_gelukt": "failed", "fout": "failed"}
 NO_KEYS_NL = "Hier zit een sleutelbestand of geheime sleutel in. Die deelt AutoCAN nooit: ze blijven van jou, op jouw computer."
 HUMAN_NL = "Dit kan alleen een mens, in de AutoCAN-app zelf."
-
-
-class _Gone(BadRequest):
-    """The receiver stopped for good (410)."""
-
-
-def request(method: str, url: str, body: bytes | None, headers: dict | None = None, *, allow_test_http: bool = False) -> dict:
-    """One blocking request to the receiver. HTTPS only, no redirects, small answer. (`allow_test_http`: tests only.)"""
-    if urllib.parse.urlsplit(url).scheme != "https" and not allow_test_http:
-        raise BadRequest(_t("De ontvanger heeft geen veilig adres (https)."))
-    h = {"User-Agent": "AutoCAN", "Accept": "application/json", **(headers or {})}
-    if body is not None:
-        h["Content-Type"] = "application/json"
-    req = urllib.request.Request(url, data=body, method=method, headers=h)
-    try:
-        with opener().open(req, timeout=TIMEOUT_S) as resp:
-            data = json.loads(resp.read(256 * 1024).decode("utf-8"))
-    except urllib.error.HTTPError as e:
-        if e.code == 410:
-            raise _Gone(_t("De ontvanger is gestopt. AutoCAN stuurt niets meer.")) from None
-        raise BadRequest(_t("De ontvanger antwoordde met een fout ({code}). AutoCAN probeert het later opnieuw.", code=e.code)) from None
-    except (urllib.error.URLError, OSError, ValueError):
-        raise BadRequest(_t("De ontvanger is nu niet bereikbaar. AutoCAN probeert het later opnieuw.")) from None
-    if not isinstance(data, dict):
-        raise BadRequest(_t("De ontvanger is nu niet bereikbaar. AutoCAN probeert het later opnieuw."))
-    return data
 
 
 # ---- building one item: only known fields, then redacted -------------------------------------------------------------
@@ -101,14 +66,14 @@ def _modules(v: Any, rd: Redactor) -> list[dict]:
         raise BadRequest(_t("Het veld {key} klopt niet of is te lang.", key="modules"))
     out = []
     for m in v[:60]:
-        ident = [{"did": f"0x{e['did']:04X}", "value": rd.text(str(e.get("value") or "")[:80])} for e in m.get("ident") or []
-                 if isinstance(e, dict) and e.get("did") in IDENT_OK and e.get("value")]
+        ident = [{"did": f"0x{_did_int(e['did']):04X}", "value": rd.text(str(e.get("value") or "")[:80])} for e in m.get("ident") or []
+                 if isinstance(e, dict) and _did_int(e.get("did")) in IDENT_OK and e.get("value")]
         out.append({"name": rd.text(str(m.get("name") or "")[:60]), "address": str(m.get("address") or "")[:12], "ident": ident[:30]})
     return out
 
 
 def _leaves(v: Any, rd: Redactor) -> Any:
-    """Every text redacted; 12.0 written as 12, which is what the receiver's JSON makes of it (the checksum must survive the trip)."""
+    """Every text redacted; 12.0 written as 12, so the checksum survives any JSON reader on the way."""
     if isinstance(v, str):
         return rd.text(v)
     if isinstance(v, dict):
@@ -125,7 +90,7 @@ _FIELDS = {"result": {"what", "outcome", "nrc", "module"}, "recipe": {"pack"}, "
 
 def clean_data(kind: str, d: Any, rd: Redactor) -> dict:
     if kind not in KINDS or not isinstance(d, dict) or set(d) - _FIELDS[kind]:
-        raise BadRequest(_t("Dit kan AutoCAN niet insturen."))
+        raise BadRequest(_t("Dit kan AutoCAN niet delen."))
     if kind == "result":
         return {"what": _match(d, "what", r"[a-z0-9_.-]{1,80}"), "outcome": _match(d, "outcome", "ok|refused|failed|undone"),
                 "nrc": _match(d, "nrc", "([0-9A-F]{2})?"), "module": _text(d, "module", 60, rd)}
@@ -151,7 +116,7 @@ def clean_data(kind: str, d: Any, rd: Redactor) -> dict:
     if d.get("own_work") is not True:
         raise BadRequest(_t("Deel alleen wat je zelf maakte of mag delen, en vink dat aan."))
     if not isinstance(d.get("text"), str) or len(d["text"].encode("utf-8", "replace")) > MAX_PART:
-        raise BadRequest(_t("Dit bestand is te groot om in te sturen."))
+        raise BadRequest(_t("Dit bestand is te groot om te delen."))
     if _KEY_RX.search(d["text"]) or _KEY_RX.search(str(d.get("name"))):
         raise Blocked(_t(NO_KEYS_NL))
     # Line breaks matter in a file, so it is redacted line by line.
@@ -160,7 +125,18 @@ def clean_data(kind: str, d: Any, rd: Redactor) -> dict:
             "text": text + ("\n" if d["text"].endswith("\n") else ""), "own_work": True}
 
 
-# ---- collecting, waiting, sending --------------------------------------------------------------------------------------
+def post_text(items: list[dict]) -> str:
+    """The JSON in the issue. Files are written as a list of lines so a person can read them there; hidden characters show up as \\uXXXX."""
+    out = []
+    for i in items:
+        data = i["data"]
+        if i["kind"] == "part":
+            data = {**data, "text": data["text"].split("\n")}
+        out.append({"kind": i["kind"], "day": i["day"], "car": i["car"], "data": data})
+    return json.dumps({"autocan_contribution": SCHEMA, "app": items[0]["app"], "items": out}, indent=1)
+
+
+# ---- collecting, waiting, posting --------------------------------------------------------------------------------------
 class _ErrorTap(logging.Handler):
     """AutoCAN's own unexpected errors (a log record with an exception). Ordinary warnings are not read."""
 
@@ -177,17 +153,12 @@ class _ErrorTap(logging.Handler):
 
 
 class Contributor:
-    def __init__(self, session: Any, *, url: str | None = None, allow_test_http: bool = False, clock: Callable[[], float] = time.time,
-                 functions: Callable[[], Any] = lambda: None):
+    def __init__(self, session: Any, *, clock: Callable[[], float] = time.time, functions: Callable[[], Any] = lambda: None):
         self.s = session
         self._functions = functions
-        self.url = (os.environ.get("AUTOCAN_CONTRIBUTE_URL", RECEIVER_URL) if url is None else url).rstrip("/")
-        self._http = allow_test_http
         self._clock = clock
         self.path = Path(session.home) / "contribute.json"
-        self._sending = asyncio.Lock()
         self._st = self._load()
-        self._inflight: set[str] = set()
         self._tap = _ErrorTap(self)
         coding = getattr(session, "coding", None)
         if coding is not None:
@@ -202,8 +173,7 @@ class Contributor:
     # ---- state ----
     @staticmethod
     def _fresh() -> dict:
-        return {"enabled": False, "asked": False, "closed": False, "since": 0, "contributor": None, "waiting": [], "seen": [], "sent": 0,
-                "refused": 0, "last_sent": None, "last_error": None}
+        return {"enabled": False, "asked": False, "since": 0, "waiting": [], "seen": [], "shared": 0}
 
     def _load(self) -> dict:
         st = self._fresh()
@@ -214,7 +184,7 @@ class Contributor:
         except FileNotFoundError:
             pass
         except (OSError, ValueError, TypeError, AttributeError):
-            log.warning("contribute.json is niet leesbaar: insturen staat uit")
+            log.warning("contribute.json is niet leesbaar: meehelpen staat uit")
             return self._fresh()
         return st
 
@@ -227,15 +197,11 @@ class Contributor:
 
     def status(self) -> dict:
         st = self._st
-        return {"available": bool(self.url), "enabled": st["enabled"], "asked": st["asked"], "closed": st["closed"], "hold_s": HOLD_S,
-                "waiting": [{**w["item"], "auto": w["auto"], "sends_at": w["at"] + HOLD_S if w["auto"] else None} for w in st["waiting"]],
-                "sent": st["sent"], "refused": st["refused"], "last_sent": st["last_sent"], "last_error": st["last_error"], "known": bool(st["contributor"])}
+        return {"enabled": st["enabled"], "asked": st["asked"], "shared": st["shared"], "waiting": [{**w["item"], "auto": w["auto"]} for w in st["waiting"]]}
 
     def set_enabled(self, value: Any) -> dict:
         if not isinstance(value, bool):
-            raise BadRequest(_t("Zet insturen aan of uit."))
-        if value and (not self.url or self._st["closed"]):
-            raise BadRequest(_t("Insturen kan in deze versie nog niet."))
+            raise BadRequest(_t("Zet meehelpen aan of uit."))
         if value and not self._st["enabled"]:
             self._st["since"] = self._clock()
         if not value:
@@ -255,7 +221,7 @@ class Contributor:
         return {k: rd.text(str(v or "")[:60]) for k, v in out.items()}
 
     def build(self, kind: Any, data: Any) -> tuple[dict, dict]:
-        """(item, what was taken out). The item is exactly what would be sent."""
+        """(item, what was taken out). The item is exactly what would be shared."""
         rd = Redactor(default_names())
         body = clean_data(kind, data, rd)
         import platform
@@ -264,20 +230,18 @@ class Contributor:
         return item, dict(rd.counts)
 
     def _queue(self, item: dict, auto: bool) -> bool:
-        if len(self._st["waiting"]) >= MAX_WAITING or len(json.dumps(item).encode()) > MAX_BODY - 1024:
+        if len(self._st["waiting"]) >= MAX_WAITING or len(post_text([item])) > MAX_POST:
             return False
         self._st["waiting"].append({"item": item, "auto": auto, "at": self._clock()})
         self._save()
         return True
 
     def add(self, kind: Any, data: Any, confirm: Any) -> dict:
-        if not self.url or self._st["closed"]:
-            raise BadRequest(_t("Insturen kan in deze versie nog niet."))
         if confirm is not True:
-            raise Blocked(_t("Bekijk eerst wat er verstuurd wordt en bevestig het dan."))
+            raise Blocked(_t("Bekijk eerst wat er gedeeld wordt en bevestig het dan."))
         item, _ = self.build(kind, data)
         if not self._queue(item, auto=False):
-            raise Blocked(_t("Er wacht al te veel, of dit is te groot. Verstuur eerst wat klaarstaat."))
+            raise Blocked(_t("Er staat al te veel klaar, of dit is te groot voor een GitHub-bericht. Plaats eerst wat klaarstaat, of stuur het in als pull request."))
         return self.status()
 
     def _auto(self, kind: str, data: dict, seen: str | None = None) -> None:
@@ -333,73 +297,40 @@ class Contributor:
         return f"0x{did:04X}" if isinstance(did, int) else ""
 
     def remove(self, item_id: str) -> dict:
-        if item_id in self._inflight:
-            raise BadRequest(_t("Dit wordt net verstuurd. Met 'Wis alles' haal je het ook bij de ontvanger weg."))
         left = [w for w in self._st["waiting"] if w["item"]["id"] != item_id]
         if not _ID_RX.match(item_id) or len(left) == len(self._st["waiting"]):
-            raise NotFound(_t("Dit staat niet (meer) klaar om te versturen."))
+            raise NotFound(_t("Dit staat niet (meer) klaar."))
         self._st["waiting"] = left
         self._save()
         return self.status()
 
-    # ---- sending ----
-    async def tick(self) -> None:
-        self.collect()
-        await self.flush(due_only=True)
+    # ---- the GitHub issue ----
+    def post(self) -> dict:
+        """What waits, as the text of one issue and the address that opens GitHub's form. Nothing is sent and nothing leaves the list."""
+        waiting, take = self.waiting(), []
+        for item in waiting:
+            if len(post_text([*take, item])) <= MAX_POST:
+                take.append(item)
+        if not take:
+            raise BadRequest(_t("Er staat niets klaar."))
+        text = post_text(take)
+        car = next((c for i in take if (c := " ".join(x for x in (i["car"][k] for k in ("make", "model", "year")) if x))), "")
+        form = {"template": "contribution.yml", "title": f"[Learned] {car or 'AutoCAN'}"[:100]}
+        url = f"{ISSUE_BASE}?{urllib.parse.urlencode({**form, 'data': text}, quote_via=urllib.parse.quote)}"
+        complete = len(url) <= MAX_URL_LEN
+        if not complete:                                     # the person pastes the text into the form
+            url = f"{ISSUE_BASE}?{urllib.parse.urlencode(form, quote_via=urllib.parse.quote)}"
+        return {"url": url, "text": text, "complete": complete, "ids": [i["id"] for i in take], "left": len(waiting) - len(take)}
 
-    async def flush(self, due_only: bool = False) -> dict:
-        """Send what waits. A failure keeps everything; what the receiver refuses for good is dropped and counted."""
-        async with self._sending:
-            now = self._clock()
-            tried: set[str] = set()
-            while self.url:
-                # Looked up again for every batch: what somebody removed or switched off in the meantime does not go.
-                todo = [w["item"] for w in self._st["waiting"] if w["item"]["id"] not in tried and not (due_only and w["auto"] and w["at"] + HOLD_S > now)]
-                if not todo:
-                    break
-                batch, size = [], 0
-                while todo and len(batch) < MAX_BATCH and (not batch or size + len(json.dumps(todo[0]).encode()) < MAX_BODY):
-                    batch.append(todo.pop(0))
-                    size += len(json.dumps(batch[-1]).encode())
-                tried |= {i["id"] for i in batch}
-                if not self._st["contributor"]:
-                    self._st["contributor"] = secrets.token_hex(32)
-                    self._save()
-                body = json.dumps({"schema": SCHEMA, "contributor": self._st["contributor"], "items": batch}).encode()
-                self._inflight = {i["id"] for i in batch}
-                try:
-                    r = await asyncio.to_thread(request, "POST", f"{self.url}/v1/contributions", body, allow_test_http=self._http)
-                except _Gone as e:
-                    self._st.update(enabled=False, closed=True, waiting=[], last_error=str(e))
-                    self._save()
-                    break
-                except BadRequest as e:
-                    self._st["last_error"] = str(e)
-                    self._save()
-                    break
-                finally:
-                    self._inflight = set()
-                ids = {i["id"] for i in batch}
-                ok = ids & {x for x in r.get("accepted") or [] if isinstance(x, str)}
-                no = ids & {x.get("id") for x in r.get("rejected") or [] if isinstance(x, dict)}
-                self._st["waiting"] = [w for w in self._st["waiting"] if w["item"]["id"] not in ok | no]
-                self._st.update(sent=self._st["sent"] + len(ok), refused=self._st["refused"] + len(no), last_error=None)
-                if ok:
-                    self._st["last_sent"] = now
-                self._save()
-            return self.status()
-
-    async def erase(self, confirm: Any) -> dict:
-        if confirm is not True:
-            raise Blocked(_t("Bevestig eerst dat alles wat je instuurde gewist mag worden."))
-        async with self._sending:
-            n = 0
-            if self._st["contributor"] and self.url:
-                r = await asyncio.to_thread(request, "DELETE", f"{self.url}/v1/contributions", None, {"X-Contributor": self._st["contributor"]}, allow_test_http=self._http)
-                n = r.get("deleted") if isinstance(r.get("deleted"), int) else 0
-            self._st = {**self._fresh(), "asked": True}
-            self._save()
-        return {**self.status(), "deleted": n}
+    def posted(self, ids: Any) -> dict:
+        """The person says it is on GitHub: only then it leaves the list."""
+        if not isinstance(ids, list) or not all(isinstance(i, str) for i in ids):
+            raise BadRequest(_t("Dit staat niet (meer) klaar."))
+        left = [w for w in self._st["waiting"] if w["item"]["id"] not in ids]
+        self._st["shared"] += len(self._st["waiting"]) - len(left)
+        self._st["waiting"] = left
+        self._save()
+        return self.status()
 
     # ---- building blocks somebody made in AutoCAN --------------------------------------------------------------------
     def parts(self) -> list[dict]:
@@ -434,13 +365,13 @@ class Contributor:
         return out
 
 
-def add_routes(app: Any, session: Any, *, url: str | None = None, allow_test_http: bool = False, clock: Callable[[], float] = time.time) -> Contributor:
+def add_routes(app: Any, session: Any, *, clock: Callable[[], float] = time.time) -> Contributor:
     """/api/v7/community/contribute*: every one is the human's (also fenced by server/app.py _UI_ONLY_V7)."""
     from aiohttp import web
     from ..server.app import body_json, ok, ui_token_ok
 
     from ..functions.routes import FUNCTIONS_KEY
-    c = Contributor(session, url=url, allow_test_http=allow_test_http, clock=clock, functions=lambda: app.get(FUNCTIONS_KEY))
+    c = Contributor(session, clock=clock, functions=lambda: app.get(FUNCTIONS_KEY))
 
     def human(fn: Callable) -> Callable:
         async def h(r: web.Request) -> web.Response:
@@ -468,11 +399,11 @@ def add_routes(app: Any, session: Any, *, url: str | None = None, allow_test_htt
         b = await body_json(r)
         return c.add(b.get("kind"), b.get("data"), b.get("confirm"))
 
-    async def h_send(r):
-        return await c.flush()
+    async def h_post(r):
+        return c.post()
 
-    async def h_erase(r):
-        return await c.erase((await body_json(r)).get("confirm"))
+    async def h_posted(r):
+        return c.posted((await body_json(r)).get("ids"))
 
     async def h_remove(r):
         return c.remove(r.match_info["id"])
@@ -484,17 +415,17 @@ def add_routes(app: Any, session: Any, *, url: str | None = None, allow_test_htt
     a.add_get(f"{p}/parts", human(h_parts))
     a.add_post(f"{p}/preview", human(h_preview))
     a.add_post(f"{p}/add", human(h_add))
-    a.add_post(f"{p}/send", human(h_send))
-    a.add_post(f"{p}/erase", human(h_erase))
+    a.add_post(f"{p}/post", human(h_post))
+    a.add_post(f"{p}/posted", human(h_posted))
     a.add_delete(f"{p}/{{id}}", human(h_remove))
 
     async def loop() -> None:
         while True:
             await asyncio.sleep(TICK_S)
             try:
-                await c.tick()
+                c.collect()
             except Exception:  # noqa: BLE001 - helping out must never bother the car side
-                log.exception("insturen faalde")
+                log.exception("meehelpen: verzamelen faalde")
 
     async def ctx(_app: web.Application):
         c.open()

@@ -1,5 +1,4 @@
-"""Help mee (docs/CONTRIBUTIONS.md), client side: nothing leaves without a yes, everything is shown first, and all of it can be taken back.
-The receiver here is a fake one on this computer; no test touches the real network."""
+"""Help mee (docs/CONTRIBUTIONS.md), in AutoCAN: it keeps a list on this computer and makes the text of a GitHub issue. It sends nothing itself."""
 from __future__ import annotations
 
 import json
@@ -7,6 +6,7 @@ import logging
 import sys
 from pathlib import Path
 from types import SimpleNamespace
+from urllib.parse import parse_qs, urlsplit
 
 import pytest
 from aiohttp import web
@@ -15,7 +15,7 @@ from aiohttp.test_utils import TestClient, TestServer
 from autocan.server.app import UI_HEADER, UI_TOKEN_KEY, _UI_ONLY_V7, error_mw
 from autocan.script.store import Stored
 from autocan.service import contribute as ct
-from autocan.session.errors import BadRequest
+from autocan.service.community import REPO
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "v7_share"))
 from test_v7_share import base_recipe  # noqa: E402
@@ -24,27 +24,6 @@ TOKEN = "t-help"
 UI = {UI_HEADER: TOKEN, "Origin": "http://127.0.0.1"}
 VIN = "ZARFAEBN7J7123456"
 P = "/api/v7/community/contribute"
-
-
-class Receiver:
-    def __init__(self):
-        self.posts, self.deletes, self.status, self.reject = [], [], 200, set()
-
-    async def post(self, r):
-        body = await r.json()
-        if self.status != 200:
-            return web.json_response({"message": "x"}, status=self.status, headers={"Retry-After": "60"})
-        self.posts.append((dict(r.headers), body))
-        ids = [i["id"] for i in body["items"]]
-        return web.json_response({"accepted": [i for i in ids if i not in self.reject], "rejected": [{"id": i, "reason": "no"} for i in ids if i in self.reject]})
-
-    async def delete(self, r):
-        self.deletes.append(r.headers.get("X-Contributor"))
-        return web.json_response({"deleted": 3}, status=self.status)
-
-    @property
-    def items(self):
-        return [i for _h, b in self.posts for i in b["items"]]
 
 
 class Clock:
@@ -64,12 +43,6 @@ def car(**kw):
 
 @pytest.fixture
 async def env(tmp_path, monkeypatch):
-    rec = Receiver()
-    srv_app = web.Application()
-    srv_app.router.add_post("/v1/contributions", rec.post)
-    srv_app.router.add_delete("/v1/contributions", rec.delete)
-    srv = TestServer(srv_app, host="127.0.0.1")
-    await srv.start_server()
     jobs = []
     sess = SimpleNamespace(home=tmp_path, vehicle=car(), sim=False, coding=SimpleNamespace(on_result=None), vehicles=None, scripts=None,
                            v6=SimpleNamespace(owner=None, engine=SimpleNamespace(history=lambda since=None, until=None: [j for j in jobs if j["started"] >= (since or 0)])))
@@ -77,16 +50,15 @@ async def env(tmp_path, monkeypatch):
     app = web.Application(middlewares=[error_mw])
     app[UI_TOKEN_KEY] = TOKEN
     monkeypatch.setattr(ct, "default_names", lambda: ["jansens"])
-    c = ct.add_routes(app, sess, url=str(srv.make_url("/")).rstrip("/"), allow_test_http=True, clock=Clock())
+    c = ct.add_routes(app, sess, clock=Clock())
     async with TestClient(TestServer(app, host="127.0.0.1")) as http:
         async def call(method, path="", body=None, status=200):
             r = await http.request(method, P + path, json=body, headers=UI)
             data = await r.json()
             assert r.status == status, data
             return data
-        yield SimpleNamespace(http=http, call=call, rec=rec, sess=sess, c=c, jobs=jobs, home=tmp_path)
+        yield SimpleNamespace(http=http, call=call, sess=sess, c=c, jobs=jobs, home=tmp_path)
     c.close()
-    await srv.close()
 
 
 def run(rid="run_1", state="gelukt", **kw):
@@ -95,14 +67,13 @@ def run(rid="run_1", state="gelukt", **kw):
 
 
 # ---- nothing without a yes -----------------------------------------------------------------------------------------
-async def test_off_by_default_and_nothing_is_collected_or_sent(env):
+async def test_off_by_default_and_nothing_is_collected(env):
     env.jobs.append(run())
     env.c.coding_result("bcm", 0x2F10, {"ok": True})
     env.c.collect()
-    await env.c.flush()
     s = await env.call("GET")
-    assert s["enabled"] is False and s["asked"] is False and s["waiting"] == [] and env.rec.posts == []
-    assert not (env.home / "contribute.json").exists()                      # not even an identifier is made
+    assert s["enabled"] is False and s["asked"] is False and s["waiting"] == []
+    assert not (env.home / "contribute.json").exists()                      # nothing is kept either
 
 
 async def test_yes_collects_only_what_happens_afterwards(env):
@@ -195,11 +166,10 @@ async def test_preview_shows_exactly_what_is_queued(env):
 
 async def test_a_single_item_by_hand_does_not_switch_automatic_on(env):
     await env.call("POST", "/add", {"kind": "idea", "data": {"text": "Support my Golf"}, "confirm": True})
-    await env.call("POST", "/send")
-    assert [i["kind"] for i in env.rec.items] == ["idea"]
+    assert [i["kind"] for i in env.c.waiting()] == ["idea"]
     env.jobs.append(run())
     env.c.collect()
-    assert env.c.waiting() == [] and env.c.status()["enabled"] is False
+    assert len(env.c.waiting()) == 1 and env.c.status()["enabled"] is False
 
 
 async def test_lock_and_part(env):
@@ -274,100 +244,76 @@ async def test_nothing_rides_along_with_a_recipe(env):
         assert "Dorpsstraat" not in raw and VIN not in raw and "Jansens" not in raw, where
 
 
-# ---- sending, waiting, taking back ---------------------------------------------------------------------------------
-async def test_send_uses_a_random_number_and_nothing_personal(env):
+# ---- the GitHub issue ------------------------------------------------------------------------------------------------
+def issue(post):
+    u = urlsplit(post["url"])
+    return f"{u.scheme}://{u.netloc}{u.path}", {k: v[0] for k, v in parse_qs(u.query).items()}
+
+
+async def idea(env, text="Support my Golf"):
+    await env.call("POST", "/add", {"kind": "idea", "data": {"text": text}, "confirm": True})
+
+
+async def test_the_issue_holds_what_was_shown_and_opens_in_this_repository(env):
     await env.call("PUT", "", {"enabled": True})
     env.c.collect()
-    await env.c.flush()
-    headers, body = env.rec.posts[0]
-    assert body["schema"] == 1 and len(body["contributor"]) == 64
-    assert headers["User-Agent"] == "AutoCAN" and "Cookie" not in headers and "Accept-Language" not in headers
-    assert env.c.waiting() == [] and env.c.status()["sent"] == 1
-    await env.c.flush()
-    assert len(env.rec.posts) == 1                                         # nothing waiting = no request at all
+    await idea(env)
+    post = await env.call("POST", "/post")
+    where, q = issue(post)
+    assert where == f"https://github.com/{REPO}/issues/new" and q["template"] == "contribution.yml" and "Alfa Romeo Giulia" in q["title"]
+    assert post["complete"] is True and len(post["url"]) <= 6000 and q["data"] == post["text"]
+    d = json.loads(post["text"])
+    assert d["autocan_contribution"] == ct.SCHEMA and set(d) == {"autocan_contribution", "app", "items"}
+    assert [(i["kind"], i["data"]) for i in d["items"]] == [(i["kind"], i["data"]) for i in env.c.waiting()]
+    assert all(set(i) == {"kind", "day", "car", "data"} for i in d["items"])       # no number that ties posts together
+    assert len(env.c.waiting()) == 2 and env.c.status()["shared"] == 0              # opening GitHub is not the same as posting
 
 
-async def test_what_is_removed_or_switched_off_during_sending_does_not_go_after_all(env, monkeypatch):
-    monkeypatch.setattr(ct, "MAX_BATCH", 1)
-    await env.call("PUT", "", {"enabled": True})
-    for t in "ab":
-        await env.call("POST", "/add", {"kind": "idea", "data": {"text": t}, "confirm": True})
-    env.c.collect()                                                        # third in line: the automatic car item
-    first, second = (i["id"] for i in env.c.waiting()[:2])
-    real, seen = ct.request, []
-
-    def slow(method, url, body, headers=None, **kw):
-        if not seen:
-            seen.append(1)
-            env.c.remove(second)
-            env.c.set_enabled(False)
-            with pytest.raises(BadRequest):                                # this one is on its way: say so, do not pretend
-                env.c.remove(first)
-        return real(method, url, body, headers, **kw)
-    monkeypatch.setattr(ct, "request", slow)
-    await env.c.flush()
-    assert [i["data"] for i in env.rec.items] == [{"text": "a"}]
+async def test_only_a_person_says_that_it_was_posted(env):
+    await idea(env, "a")
+    post = await env.call("POST", "/post")
+    await idea(env, "b")
+    s = await env.call("POST", "/posted", {"ids": post["ids"]})
+    assert [w["data"]["text"] for w in s["waiting"]] == ["b"] and s["shared"] == 1
+    await env.call("POST", "/posted", {"ids": "x"}, status=400)
+    await env.call("POST", "/post", {})
+    await env.call("POST", "/posted", {"ids": [w["id"] for w in s["waiting"]]})
+    await env.call("POST", "/post", {}, status=400)                                 # nothing waiting
 
 
-async def test_waiting_item_can_be_removed_before_it_goes(env):
-    await env.call("POST", "/add", {"kind": "idea", "data": {"text": "a"}, "confirm": True})
+async def test_a_long_text_does_not_go_in_the_address_and_is_copied(env):
+    part = {"what": "script", "name": "Long", "about": "", "text": "when temp < 5\n" * 900, "own_work": True}
+    await env.call("POST", "/add", {"kind": "part", "confirm": True, "data": part})
+    post = await env.call("POST", "/post")
+    _, q = issue(post)
+    assert post["complete"] is False and "data" not in q and len(post["url"]) < 500
+    assert json.loads(post["text"])["items"][0]["data"]["text"][:2] == ["when temp < 5", "when temp < 5"]     # one line per line: readable on GitHub
+
+
+async def test_one_issue_never_gets_larger_than_github_takes(env):
+    part = {"what": "script", "name": "Big", "about": "", "text": "x = 1  # " + "y" * 30000, "own_work": True}
+    for _ in range(3):
+        await env.call("POST", "/add", {"kind": "part", "confirm": True, "data": part})
+    post = await env.call("POST", "/post")
+    assert len(post["ids"]) == 1 and len(post["text"]) <= ct.MAX_POST and post["left"] == 2
+    r = await env.http.post(P + "/add", json={"kind": "part", "confirm": True, "data": {**part, "text": "z" * (ct.MAX_POST + 1)}}, headers=UI)
+    assert r.status == 403 and "pull request" in (await r.json())["error"]
+
+
+async def test_hidden_characters_are_visible_in_the_text(env):
+    await idea(env, "a\u202eb \u00e9")
+    assert "\\u202e" in (await env.call("POST", "/post"))["text"]
+
+
+def test_there_is_no_address_to_send_to():
+    src = Path(ct.__file__).read_text("utf-8")
+    assert not any(x in src for x in ("urllib.request", "urlopen", "opener", "http_get", "socket"))
+
+
+async def test_waiting_item_can_be_removed(env):
+    await idea(env)
     await env.call("DELETE", f"/{env.c.waiting()[0]['id']}")
-    await env.call("POST", "/send")
-    assert env.rec.posts == []
-
-
-async def test_automatic_items_wait_so_they_can_be_seen_first(env):
-    await env.call("PUT", "", {"enabled": True})
-    env.c.collect()
-    await env.c.tick()
-    assert env.rec.posts == [] and len(env.c.waiting()) == 1
-    env.c._clock.t += ct.HOLD_S + 1
-    await env.c.tick()
-    env.c._clock.t = Clock.t
-    assert len(env.rec.posts) == 1
-
-
-async def test_failed_send_keeps_items_and_backs_off(env):
-    await env.call("POST", "/add", {"kind": "idea", "data": {"text": "a"}, "confirm": True})
-    env.rec.status = 429
-    r = await env.call("POST", "/send")
-    assert r["last_error"] and len(r["waiting"]) == 1
-    env.rec.status = 200
-    env.rec.reject = {env.c.waiting()[0]["id"]}
-    r = await env.call("POST", "/send")
-    assert r["waiting"] == [] and r["refused"] == 1 and r["sent"] == 0      # refused for good: not tried forever, and said
-
-
-async def test_receiver_gone_stops_automatic_sending(env):
-    await env.call("PUT", "", {"enabled": True})
-    env.c.collect()
-    env.rec.status = 410
-    await env.c.flush()
-    s = env.c.status()
-    assert s["enabled"] is False and s["closed"] is True and s["waiting"] == []
-
-
-async def test_erase_deletes_there_and_here_and_stops(env):
-    await env.call("PUT", "", {"enabled": True})
-    env.c.collect()
-    await env.c.flush()
-    who = env.rec.posts[0][1]["contributor"]
-    r = await env.call("POST", "/erase", {"confirm": True})
-    assert env.rec.deletes == [who] and r["deleted"] == 3
-    s = env.c.status()
-    assert s["enabled"] is False and s["waiting"] == [] and s["sent"] == 0
-    assert who not in (env.home / "contribute.json").read_text()
-
-
-async def test_erase_that_fails_keeps_the_number_so_it_can_be_tried_again(env):
-    await env.call("PUT", "", {"enabled": True})
-    env.c.collect()
-    await env.c.flush()
-    env.rec.status = 500
-    await env.call("POST", "/erase", {"confirm": True}, status=400)
-    env.rec.status = 200
-    await env.call("POST", "/erase", {"confirm": True})
-    assert env.rec.deletes[0] == env.rec.deletes[1]
+    assert env.c.waiting() == []
 
 
 async def test_switching_off_drops_waiting_automatic_items(env):
@@ -381,10 +327,10 @@ async def test_switching_off_drops_waiting_automatic_items(env):
 async def test_state_survives_a_restart_and_a_damaged_file_means_off(env):
     await env.call("PUT", "", {"enabled": True})
     env.c.collect()
-    again = ct.Contributor(env.sess, url="https://x.example", clock=Clock())
+    again = ct.Contributor(env.sess, clock=Clock())
     assert again.status()["enabled"] is True and len(again.waiting()) == 1
     (env.home / "contribute.json").write_text("{broken")
-    assert ct.Contributor(env.sess, url="https://x.example", clock=Clock()).status()["enabled"] is False
+    assert ct.Contributor(env.sess, clock=Clock()).status()["enabled"] is False
 
 
 async def test_queue_is_bounded(env, monkeypatch):
@@ -397,21 +343,11 @@ async def test_queue_is_bounded(env, monkeypatch):
     assert len(env.c.waiting()) == 3
 
 
-# ---- only a human, only https --------------------------------------------------------------------------------------
+# ---- only a human --------------------------------------------------------------------------------------------------
 async def test_only_a_human_in_the_app(env):
-    for m, p in (("GET", ""), ("PUT", ""), ("GET", "/parts"), ("POST", "/preview"), ("POST", "/add"), ("POST", "/send"), ("POST", "/erase"), ("DELETE", "/abc")):
+    for m, p in (("GET", ""), ("PUT", ""), ("GET", "/parts"), ("POST", "/preview"), ("POST", "/add"), ("POST", "/post"), ("POST", "/posted"), ("DELETE", "/abc")):
         assert _UI_ONLY_V7.match(P + p)
         assert (await env.http.request(m, P + p, json={} if m != "GET" else None)).status == 403
-
-
-def test_no_receiver_means_not_available_and_plain_http_is_refused(tmp_path):
-    sess = SimpleNamespace(home=tmp_path, vehicle={}, coding=None, v6=None, _is_simulation=lambda: False)
-    c = ct.Contributor(sess, url="")
-    assert c.status()["available"] is False
-    with pytest.raises(BadRequest):
-        c.set_enabled(True)
-    with pytest.raises(BadRequest):
-        ct.request("POST", "http://example.com/v1/contributions", b"{}")
 
 
 # ---- in the real app -----------------------------------------------------------------------------------------------
@@ -419,7 +355,6 @@ async def test_wired_into_the_real_app(tmp_path, monkeypatch):
     from autocan.functions.routes import FUNCTIONS_KEY
     from autocan.server.app import SESSION_KEY, make_app
     monkeypatch.setenv("AUTOCAN_HOME", str(tmp_path))
-    monkeypatch.setenv("AUTOCAN_CONTRIBUTE_URL", "https://receiver.invalid")
     app = make_app()
     sess = app[SESSION_KEY]
     learn = app[FUNCTIONS_KEY].learn
@@ -427,7 +362,7 @@ async def test_wired_into_the_real_app(tmp_path, monkeypatch):
     async with TestClient(TestServer(app, host="127.0.0.1")) as c:
         h = {UI_HEADER: app[UI_TOKEN_KEY], "Origin": f"http://127.0.0.1:{c.port}"}
         r = await c.get(P, headers=h)
-        assert r.status == 200 and (await r.json())["available"] is True
+        assert r.status == 200 and (await r.json())["enabled"] is False
         assert (await c.get(P)).status == 403
         parts = (await (await c.get(P + "/parts", headers=h)).json())["parts"]
         assert ("setting", "Camera on") in [(p["what"], p["name"]) for p in parts]
@@ -449,7 +384,7 @@ async def test_a_learned_setting_travels_from_one_owner_to_the_next(tmp_path):
     before, after = pair()
     mine.store({"name": "Testinstelling aan", "before": before, "after": after, "make": "Alfa Romeo", "model": "Giulia"}, human=True)
     ex = mine.export()
-    c = ct.Contributor(SimpleNamespace(home=tmp_path), url="", functions=lambda: SimpleNamespace(learn=mine))
+    c = ct.Contributor(SimpleNamespace(home=tmp_path), functions=lambda: SimpleNamespace(learn=mine))
     (p,) = [x for x in c.parts() if x["what"] == "setting"]
     item, _ = c.build("part", {**p, "about": "", "own_work": True})
     got = theirs.import_json(item["data"]["text"], human=True)

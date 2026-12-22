@@ -58,3 +58,14 @@ export function Verdict({ state, label }) {
   const sym = state === 'klopt' ? '\u2713' : state === 'wijkt_af' ? '!' : '?';
   return html`<span class=${`v7-verdict s-${state}`} role="status"><i aria-hidden="true">${sym}</i><b>${label}</b></span>`;
 }
+
+export async function copyText(text) {
+  try { await navigator.clipboard.writeText(text); return true; } catch { /* val terug op een tijdelijk tekstvak */ }
+  const ta = document.createElement('textarea');
+  ta.value = text; ta.setAttribute('readonly', ''); ta.style.position = 'fixed'; ta.style.opacity = '0';
+  document.body.appendChild(ta); ta.select();
+  let ok = false;
+  try { ok = document.execCommand('copy'); } catch { ok = false; }
+  ta.remove();
+  return ok;
+}

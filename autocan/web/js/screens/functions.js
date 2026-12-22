@@ -184,7 +184,7 @@ function PlanResult({ plan: res, fn, onClose, onDone }) {
     ${(plan.warnings || []).length > 0 && html`<${Note} level="warn" title=${t('Let op')}><ul>${plan.warnings.map((w, i) => html`<li key=${i}>${w}</li>`)}</ul><//>`}
     ${(plan.after_steps || []).length > 0 && html`<${Note} level="info" title=${t('Daarna doe jij zelf nog')} icon="wrench"><ul>${plan.after_steps.map((w, i) => html`<li key=${i}>${w}</li>`)}</ul><//>`}
     ${!result && html`<${AfterRecipes} ids=${plan.after_recipes} />`}
-    ${!canWrite && html`<p class="small" style="margin:0"><a data-want href=${`#bijdragen?wil=${encodeURIComponent(fn.name_nl || fn.id)}`}>${t('Laat de maker weten dat je dit wil kunnen')}</a></p>`}
+    ${!canWrite && html`<p class="small" style="margin:0"><a data-want href=${`#bijdragen?wil=${encodeURIComponent(fn.name_nl || fn.id)}`}>${t('Deel dat je dit wil kunnen')}</a></p>`}
     ${canWrite && !result && html`<div class="row wrap">
       <${Btn} kind="danger solid" icon="alert" onClick=${() => setOpen(true)}>${t('Schrijven…')}<//>
       ${!allowWrite && html`<span class="small muted">${t('Zet eerst')} <a href="#settings">${NAMES.schrijven}</a> ${t('aan.')}</span>`}

@@ -1,0 +1,30 @@
+name: Share what AutoCAN learned / Deel wat AutoCAN leerde
+description: What works on your car, what is still locked, or something you made. AutoCAN fills this in. / AutoCAN vult dit in.
+title: "[Learned] "
+labels: ["contribution"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        In AutoCAN: **Hulp en instellingen > Deel wat werkt > Maak mijn GitHub-bericht**. This page then opens filled in, or you paste the copied text below.
+        **This is public, under your GitHub name. Read it before you post. / Dit is openbaar, onder je GitHub-naam. Lees het na voor je het plaatst.**
+        Never add a VIN, serial number, number plate, key, PIN or password. / Zet er nooit een chassisnummer, serienummer, nummerplaat, sleutel, pincode of wachtwoord bij.
+  - type: textarea
+    id: data
+    attributes:
+      label: What AutoCAN learned / Wat AutoCAN leerde
+      description: The text from AutoCAN, unchanged. / De tekst uit AutoCAN, ongewijzigd.
+      render: json
+    validations:
+      required: true
+  - type: textarea
+    id: notes
+    attributes:
+      label: Notes / Opmerkingen
+  - type: checkboxes
+    id: privacy
+    attributes:
+      label: Checklist
+      options:
+        - label: I read the text. It holds nothing personal, and what I made myself may be shared under GPL-3.0-or-later. / Ik las de tekst na, er staat niets persoonlijks in, en wat ik zelf maakte mag gedeeld worden.
+          required: true
