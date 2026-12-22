@@ -19,6 +19,7 @@ import { ZONE_ORDER, zoneName, useZoneStates } from '../zones.js';
 import { ZonePanel, useWide, useRevealCar } from './zonepanel.js';
 import { StatusMark } from '../shell/marks.js';
 import { t } from '../i18n.js';
+import { HelpAsk } from './v7/helpmee.js';
 
 const MARK_OF = { ok: 'ok', warn: 'warn', crit: 'err', info: 'unknown', none: 'unknown' };
 
@@ -171,6 +172,7 @@ export function HomeScreen({ go }) {
       ${!empty && html`<div class="actions"><${ExportButton} rows=${rows} filename="autocan-thuis" /></div>`}
     </div>
     <${DemoNote} />
+    <${HelpAsk} />
     ${s && s.lan && s.lan.enabled && s.lan.code && html`<${Note} level="ok" title=${t('Telefoon koppelen')}>${t('Open')} <b class="mono">${s.lan.url || t('het adres van deze computer')}</b> ${t('op je telefoon en typ koppelcode')} <b class="mono">${s.lan.code}</b>.<//>`}
 
     <div class=${`hm-grid${sel ? ' has-sel' : ''}${d3 ? ' hm-grid--3d' : ''}`}>

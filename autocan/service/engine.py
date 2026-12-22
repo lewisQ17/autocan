@@ -330,7 +330,7 @@ class ServiceEngine:
                "steps": [{"id": st.get("id"), "type": st.get("type"), "text_nl": _step_text(st), "state": "wacht", "detail_nl": None}
                          for st in recipe.get("steps") or []],
                "ask": None, "verify": [], "stop_reason_nl": None, "cleanup": {"done": False, "detail_nl": "Nog bezig."},
-               "onbevestigd": pc.needs_onbevestigd(recipe), "by": "mens"}
+               "onbevestigd": pc.needs_onbevestigd(recipe), "by": "mens", "demo": self._simulation()}
         run = _Run(job, recipe, ecu, params, key_fn, onb_ok, key_fn is not None)
         run.critical_ok = crit_ok
         if fb.needs_critical_confirm(recipe) or fb.needs_critical_confirm(recipe, ecu):

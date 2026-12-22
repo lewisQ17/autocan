@@ -426,3 +426,8 @@ def test_nrc_free_text_after_a_valid_code_is_redacted():
     vin = "ZARFAEBN6K7612345"
     rep = cm.build_report({"recipe": "x", "result": "werkt_niet", "nrc": f"0x33 {vin}"})
     assert vin not in str(rep)
+
+
+def test_count_says_what_was_really_removed():
+    text = "sha 89465f42465f935a63ac97c0cc8b318a6b6cd0c17a1d862780dbe0b210fd738b versie 1.2.3.400 abcdefghijklmnopq"
+    assert cm.redact(text, []) == (text, {})

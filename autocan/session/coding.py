@@ -52,13 +52,10 @@ CRITICAL_CONFIRM_NL = ("Bevestig apart dat deze module rijkritisch is: kies of t
 
 
 def explain_write_failure(exc: Exception, sgw_state: str | None = None) -> dict:
-    """Dutch explanation for a refused or unanswered write. Points at the tools that can do what AutoCAN cannot."""
-    tools = "Daarvoor heb je een diagnoseprogramma nodig dat de sleutels van je merk heeft (bij Functies staat per merk welk)"
+    """Dutch explanation for a refused or unanswered write. Says what AutoCAN cannot do yet."""
+    tools = "AutoCAN kan dit nog niet: het heeft de geheime sleutel van je merk niet."
     if sgw_state in ("aanwezig", "waarschijnlijk"):
-        # AutoCAN only thinks a Security Gateway is there for the FCA group (session/sgw.py), so naming its tools here is about that group
-        tools = ("Daarvoor heb je een diagnoseprogramma nodig dat de sleutels van je merk heeft, zoals AlfaOBD of Multiecuscan, "
-                 "en op deze auto ook een toegelaten weg langs de Security Gateway (SGW-bypass)")
-    tools += ". AutoCAN kan dat niet voor je regelen."
+        tools += " Op deze auto is ook een toegelaten weg langs de Security Gateway nodig (SGW-bypass)."
     if isinstance(exc, UdsNegative) and exc.nrc == 0x33:
         return {"nrc": 0x33, "explain": "De module vraagt beveiligingstoegang (NRC 33). AutoCAN bevat geen sleutels voor "
                                         f"SecurityAccess (0x27). {tools}"}
@@ -94,6 +91,7 @@ class CodingManager:
         self._run_task: asyncio.Task | None = None        # the alignment run that owns the car now (align_run)
         self._run_stop: Callable[[], None] | None = None
         self._last_block: dict | None = None
+        self.on_result: Callable[[str, int, dict], None] | None = None      # service/contribute.py: how a write ended, no bytes
         # Recipe bytes AutoCAN may write besides the catalog (filled once by FunctionsManager, never by a request)
         self._bit_fields: dict[int, dict] = {}
         self._block_listeners: list[Callable[[str, int, bytes | None], None]] = []
@@ -400,7 +398,7 @@ class CodingManager:
         out["did_hex"] = f"{did:04X}" if did is not None else None
         out["length"] = len(item.get("hex", "")) // 2
         out["restore_hint_nl"] = (f"Zet dit terug met UDS-dienst 2E: schrijf DID {out['did_hex']} naar module {((item.get('ecu') or {}).get('name') or 'onbekend')} "
-                                  "met de bytes uit 'hex'. Dat kan met elk diagnoseprogramma dat UDS-diensten kan sturen, zonder AutoCAN. "
+                                  "met de bytes uit 'hex'. Een garage kan dit ook zonder AutoCAN terugzetten. "
                                   "Alleen met de auto stil, contact aan, liefst met een acculader.")
         return out
 
@@ -901,6 +899,11 @@ class CodingManager:
     def _after_write(self, ecu_key: str, did: int, result: dict) -> None:
         """Keep what is cached and shown true after a write: the block read back, or nothing when the outcome is unknown."""
         block = result.pop("_block", None)
+        if self.on_result is not None:
+            try:
+                self.on_result(str(ecu_key), did, result)
+            except Exception:  # noqa: BLE001 - telling others how it went never touches the write itself
+                log.exception("uitslag doorgeven faalde")
         if result.get("written") is not False:
             self._last_block = None
             self._block_written(ecu_key, did, block)
@@ -933,8 +936,8 @@ class CodingManager:
         state = self._sgw_state()
         if state == "aanwezig" or (agent and state in SGW_BLOCKS):
             raise Blocked("Deze auto heeft " + ("een" if state == "aanwezig" else "waarschijnlijk een") + " Security Gateway. Die houdt schrijven tegen, "
-                          "ook terugzetten: AutoCAN begint er niet aan. Leg je Security Gateway-bypass vast bij Instellingen, of zet het "
-                          "terug met een diagnoseprogramma.")
+                          "ook terugzetten: AutoCAN begint er niet aan. Leg je Security Gateway-bypass vast bij Instellingen, of laat een "
+                          "garage het terugzetten.")
         target = bytes.fromhex(item["hex"])
         did = self._did(item.get("did"))
         if 0xF180 <= did <= 0xF19F:

@@ -75,6 +75,11 @@ def add_v6_routes(app: web.Application, session: Any) -> SimpleNamespace:
     except Exception:  # noqa: BLE001
         log.exception("gemeenschap (deel wat werkt) kon niet starten")
     try:
+        from .contribute import add_routes as add_contribute_routes
+        add_contribute_routes(app, session)  # help mee: off until a human says yes (docs/CONTRIBUTIONS.md)
+    except Exception:  # noqa: BLE001
+        log.exception("help mee (insturen) kon niet starten")
+    try:
         from .odo_tpms_routes import add_routes as add_v7_routes
         add_v7_routes(app, session)          # v7: read-only kilometer-controle + TPMS
     except Exception:  # noqa: BLE001

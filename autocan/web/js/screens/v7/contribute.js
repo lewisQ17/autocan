@@ -1,11 +1,12 @@
 // Deel wat werkt: een testrapport maken (lokaal, zonder chassisnummer en serienummers), eigen recepten insturen via een pull request,
 // en (alleen als jij het aanzet) recepten van de gemeenschap ophalen. Backend: autocan/service/community.py (/api/v7/community/*).
-// Er wordt niets automatisch verstuurd: jij leest de tekst, jij kopieert ze of opent zelf het GitHub-formulier.
+// Rechtstreeks insturen (alleen na jouw ja) staat in helpmee.js. Via GitHub: jij leest de tekst, jij kopieert ze of opent zelf het formulier.
 import { html, useState } from '../../lib.js';
 import { useProps } from '../../shell/props.js';
 import { saveBlob } from '../../widgets.js';
 import { t, tn } from '../../i18n.js';
 import { api, useGet, Sec, PageHead, Err, useAction, notTested } from './common.js';
+import { HelpMee } from './helpmee.js';
 
 const ADAPTERS = ['ELM327 Bluetooth', 'ELM327 WiFi', 'ELM327 USB', 'J2534', 'CAN-adapter', 'Simulator'];
 
@@ -51,7 +52,7 @@ export function ContributeScreen() {
   const enabled = !!(info.data && info.data.community_updates);
   useProps({
     title: t('Deel wat werkt'),
-    explain_nl: t('Help andere eigenaars: vertel wat op jouw auto werkt en wat niet. AutoCAN maakt de tekst op jouw computer, haalt chassisnummer, serienummers, MAC- en IP-adressen en persoonlijke paden weg, en toont alles voor er iets je computer verlaat. Er is geen account, geen telemetrie en geen automatische upload. Je eigen tunes, opnames, sleutelbestanden en plug-ins horen er nooit bij.'),
+    explain_nl: t('Help andere eigenaars: vertel wat op jouw auto werkt en wat niet. AutoCAN maakt de tekst op jouw computer, haalt chassisnummer, serienummers, MAC- en IP-adressen en persoonlijke paden weg, en toont alles voor er iets je computer verlaat. Er is geen account. Er vertrekt pas iets nadat jij ja zegt, en je kan het altijd laten wissen. Sleutelbestanden horen er nooit bij.'),
     groups: [{ h: t('Delen'), rows: [[t('Eigen recepten'), String(items.length)], [t('Recepten van de gemeenschap'), enabled ? t('Aan') : t('Uit')]] }],
   }, [items.length, enabled]);
   const set = (k) => (e) => setF({ ...f, [k]: e.currentTarget.value });
@@ -85,9 +86,11 @@ export function ContributeScreen() {
     <${PageHead} title=${t('Deel wat werkt')} sub=${t('Vertel wat op jouw auto werkt, zonder iets over jezelf of je auto prijs te geven.')} />
     <${Err} e=${act.err || info.err || own.err} />
     ${note ? html`<div class="b-note ok" role="status"><p>${note}</p></div>` : null}
-    <div class="b-note info"><p>${notTested()} ${t('AutoCAN stuurt zelf niets op. Jij leest de tekst, jij kopieert ze of opent het formulier.')}</p></div>
+    <div class="b-note info"><p>${notTested()} ${t('Zonder jouw ja vertrekt er niets. Alles wat vertrekt zie je hier eerst.')}</p></div>
 
-    <${Sec} title=${t('Een testrapport maken')} />
+    <${HelpMee} recipes=${items} />
+
+    <${Sec} title=${t('Een testrapport maken (via GitHub, openbaar)')} />
     <p class="d">${t('Kies wat je wil delen. Chassisnummer, serienummers, MAC- en IP-adressen, paden op je computer en namen worden altijd verwijderd.')}</p>
     <div class="v7-row">${tick('car', t('Auto'))}${tick('adapter', t('Adapter'))}${tick('modules', t('Modules en ident-nummers'))}${tick('result', t('Uitslag van een recept'))}${tick('app', t('Versie en besturingssysteem'))}</div>
     <div class="b-ff v6t-form">
@@ -118,7 +121,7 @@ export function ContributeScreen() {
       ${rep.issue && !rep.issue.complete ? html`<div class="b-note warn"><p>${t('Het rapport is te lang voor een webadres. Het formulier opent met de korte velden; klik eerst op Kopieer en plak de tekst in het veld "Full report".')}</p></div>` : null}
       <p class="d">${t('GitHub opent in je browser. Je hebt daar een eigen account nodig om te plaatsen; AutoCAN heeft er geen nodig.')}</p>` : null}
 
-    <${Sec} title=${t('Een recept insturen')} />
+    <${Sec} title=${t('Een recept insturen (via GitHub, openbaar)')} />
     ${items.length === 0 ? html`<p class="d">${t('Je hebt nog geen eigen recepten. Maak er een bij Meekijken en leren.')}</p>` : html`
       <div class="v7-tablewrap"><table class="b-t"><tbody>${items.map((r) => html`<tr key=${r.id}><td><input type="checkbox" aria-label=${t('Kies {naam}', { naam: r.name_nl })} checked=${!!picked[r.id]} onChange=${(e) => setPicked({ ...picked, [r.id]: e.currentTarget.checked })} /></td><td class="v7-wrap">${r.name_nl}</td></tr>`)}</tbody></table></div>
       <div class="b-ff v6t-form"><label class="b-field">${t('Merk (de map in de gemeenschap)')} <input value=${sub.make} maxlength="30" placeholder="alfa-romeo" onInput=${(e) => setSub({ ...sub, make: e.currentTarget.value })} /></label>

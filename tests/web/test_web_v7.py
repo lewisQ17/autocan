@@ -74,3 +74,19 @@ def test_v7_screens_in_the_browser():
     finally:
         srv.terminate()
         srv.wait(timeout=10)
+
+
+@pytest.mark.skipif(not NODE, reason="node not installed")
+def test_help_mee_in_the_browser():
+    port = free_port()
+    srv = subprocess.Popen([sys.executable, "-m", "http.server", str(port), "--bind", "127.0.0.1", "-d", str(WEB)],
+                           stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+    try:
+        wait_http(f"http://127.0.0.1:{port}/index.html")
+        r = subprocess.run([NODE, str(HERE / "ui_helpmee.mjs"), f"http://127.0.0.1:{port}"], capture_output=True, text=True, timeout=300, cwd=str(HERE))
+        if r.returncode == 77:
+            pytest.skip("playwright-core not available")
+        assert r.returncode == 0, f"{r.stdout}\n{r.stderr}"
+    finally:
+        srv.terminate()
+        srv.wait(timeout=10)

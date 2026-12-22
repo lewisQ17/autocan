@@ -14,10 +14,23 @@ export function install(ctx) {
     hit('IP', /\b(?:\d{1,3}\.){3}\d{1,3}\b/g);
     return s;
   };
+  const help = { enabled: false, asked: new URLSearchParams(location.search).get('help') !== '1', waiting: [], sent: 0 };   // ?help=1: the question on Thuis
   const learned = [{ id: 'eigen_olie1', name_nl: 'Olie-interval terugzetten (mijn versie)' }];
   return async (method, p, seg, body = {}) => {
     if (seg[0] !== 'v7' || seg[1] !== 'community') return undefined;
     const b = body || {};
+    if (seg[2] === 'contribute') {
+      const view = () => ({ available: true, closed: false, hold_s: 1800, refused: 0, last_sent: null, last_error: null, known: help.sent > 0, ...help });
+      const item = () => ({ id: Math.random().toString(16).slice(2).padEnd(32, '0'), kind: b.kind, day: '2026-01-01', app: { version: '0.7.2', os: 'Demo OS' }, car: { make: 'Alfa Romeo', model: 'Giulia', year: '2018', engine: '' }, data: b.data });
+      if (!seg[3] && method === 'GET') return view();
+      if (!seg[3] && method === 'PUT') { help.enabled = b.enabled === true; help.asked = true; return view(); }
+      if (seg[3] === 'parts') return { parts: [{ what: 'script', name: 'warme-stoelen', text: 'when temp < 5\n' }] };
+      if (seg[3] === 'preview') { const counts = {}; return { item: JSON.parse(strip(JSON.stringify(item()), counts)), redactions: counts }; }
+      if (seg[3] === 'add') { help.waiting.push({ ...item(), auto: false, sends_at: null }); return view(); }
+      if (seg[3] === 'send') { help.sent += help.waiting.length; help.waiting = []; return view(); }
+      if (seg[3] === 'erase') { const n = help.sent; Object.assign(help, { enabled: false, asked: true, waiting: [], sent: 0 }); return { ...view(), deleted: n }; }
+      if (method === 'DELETE') { help.waiting = help.waiting.filter((w) => w.id !== seg[3]); return view(); }
+    }
     if (seg[2] === 'info') return { community_updates: optin, app_version: '0.7.2', os: 'Demo OS', repo: 'lewisQ17/autocan', issue_base: 'https://github.com/lewisQ17/autocan/issues/new' };
     if (seg[2] === 'settings' && method === 'PUT') { optin = b.community_updates === true; return { community_updates: optin }; }
     if (seg[2] === 'report' && method === 'POST') {

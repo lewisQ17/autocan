@@ -66,6 +66,13 @@ def sent_to(ad, tx):
     return [p.hex() for t, p in ad.sent if t == tx]
 
 
+@pytest.mark.parametrize("sim", [True, False])
+async def test_a_run_says_whether_the_car_was_simulated(tmp_path, sim):
+    """Help mee (service/contribute.py) shares only runs on a real car."""
+    _s, _abs, _bcm, e = build(tmp_path, [recipe()], sim=sim)
+    assert (await run_to_end(e, await start(e)))["demo"] is sim
+
+
 async def test_happy_path_actuator_on_critical_module(tmp_path):
     s, abs_ecu, _, e = build(tmp_path, [recipe()])
     job = await start(e)

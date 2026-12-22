@@ -23,7 +23,7 @@ Meedoen: [CONTRIBUTING.md](CONTRIBUTING.md) · [Gedragscode](CODE_OF_CONDUCT.md)
 AutoCAN leest wat je auto via de OBD-poort vertelt en legt het uit in gewone taal (Nederlands of Engels): foutcodes, accuspanning,
 motorlampje, live-waarden. Het is bedoeld voor **auto's met een OBD-poort, van elk merk** (**nog op geen enkele echte auto getest**, zie hieronder), ook als je niets van auto's kent.
 Het draait volledig op je eigen computer (ook zonder internet, dus ook in de auto) en je bedient het in de browser.
-Er is geen account, geen abonnement en geen chatbot. AutoCAN stuurt niets naar het internet, tenzij je zelf een koppeling aanzet.
+Er is geen account, geen abonnement en geen chatbot. AutoCAN stuurt niets naar het internet, tenzij je zelf een koppeling aanzet of ja zegt op *Help mee AutoCAN beter maken*. Dan zie je alles voor het vertrekt en kan je het later wissen ([wat er verstuurd wordt](docs/CONTRIBUTIONS.md)).
 
 **Zo begin je.** Je hoeft geen terminal te kennen. Dubbelklik op het startbestand voor jouw computer (`start.command` op een Mac,
 `start.bat` op Windows, `start.sh` op Linux). De eerste keer zet het zichzelf klaar en opent het de browser; op het eerste scherm

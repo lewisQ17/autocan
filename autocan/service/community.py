@@ -83,8 +83,10 @@ class Redactor:
 
     def _sub(self, kind: str, rx: re.Pattern, text: str, repl: Callable | str = _MASK) -> str:
         def f(m: re.Match) -> str:
-            self._hit(kind)
-            return repl(m) if callable(repl) else repl
+            new = repl(m) if callable(repl) else repl
+            if new != m.group(0):                # looked at and left alone (not a VIN after all) is not "removed"
+                self._hit(kind)
+            return new
         return rx.sub(f, text)
 
     def text(self, s: Any) -> str:

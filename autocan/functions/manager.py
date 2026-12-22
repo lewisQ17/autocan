@@ -39,23 +39,23 @@ AGENT_REFUSAL_NL = ("Dit is een veiligheidsrelevante functie. Alleen een mens ka
 SAFETY_CONFIRM_NL = ("Dit raakt de veiligheid. Bevestig uitdrukkelijk dat je begrijpt wat je wijzigt (safety_confirm: true).")
 INDEX_BASE_WARNING_NL = ("Let op: de bytenummers in de bronnen tellen mogelijk vanaf 0 of vanaf 1. Geen enkele bron zegt het "
                          "met zekerheid. Controleer het op je eigen uitlezing voor je iets wijzigt.")
+CANNOT_NL = "AutoCAN kan dit nog niet."
+LEARN_NL = ("Zo kan het leren: laat een garage het één keer doen terwijl AutoCAN meeluistert (Meekijken en leren). Of vergelijk twee uitlezingen: "
+            "een van vóór en een van na de wijziging.")
 PROXI_STEPS_NL = (
-    "Lees eerst de volledige proxi uit en bewaar die als back-up (kopieer alle bytes). In Multiecuscan: Elettronica centrale "
-    "(Body) > CAN > 'Setup PROXI Alignment Procedure', tabblad ADEGUAMENTO, Ctrl+Alt+C: dan opent het venster met de hex-bytes "
-    "(bron: ClubAlfa-thread).",
+    "Lees eerst de volledige proxi uit met AutoCAN (Zoek mijn instellingen) en bewaar die als back-up.",
     "Zorg voor een stabiele spanning van de accu (lader aan) en wijzig één byte tegelijk.",
-    "Na de wijziging volgt de proxi-uitlijning in Multiecuscan of AlfaOBD. Tijdens de uitlijning kan de auto volgens een forumpost "
+    "Stem na de wijziging de andere modules af (Functies › Andere modules afstemmen). Tijdens het afstemmen kan de auto volgens een forumpost "
     "tijdelijk niet in versnelling gezet worden: doe dit op een veilige plek.",
 )
 RANK = {"dit_model": 0, "merk_algemeen": 1, "model_onbekend": 2, "ander_model": 3}
 
 ENGINE_RUNNING_RPM = 50
 SGW_BLOCKS = ("aanwezig", "waarschijnlijk")
-SGW_NEEDS_NL = ("Een Security Gateway-bypass (een kabel die de gateway omzeilt), of Multiecuscan/AlfaOBD met zo'n bypass.",
+SGW_NEEDS_NL = ("Een Security Gateway-bypass (een kabel die de gateway omzeilt).",
                 "Heb je al een bypass aangesloten? Leg dat dan vast: Instellingen > Security Gateway > Bypass.")
 SGW_REFUSAL_NL = ("Deze auto heeft waarschijnlijk een Security Gateway. Die houdt schrijven tegen, dus AutoCAN begint er niet aan. "
-                  "Je hebt een Security Gateway-bypass nodig (of AlfaOBD/Multiecuscan met zo'n bypass). Heb je er al een aangesloten, "
-                  "leg dat dan vast bij Instellingen > Security Gateway.")
+                  "Je hebt een Security Gateway-bypass nodig. Heb je er al een aangesloten, leg dat dan vast bij Instellingen > Security Gateway.")
 ENGINE_REFUSAL_NL = "Zet eerst de motor uit (contact aan laten). AutoCAN schrijft niet terwijl de motor draait."
 NO_BLOCK_NL = ("AutoCAN weet nog niet in welk blok je instellingen staan. Tik op 'Zoek mijn instellingen' en bevestig het gevonden blok: "
                "zolang een mens dat niet deed, schrijft AutoCAN niets.")
@@ -185,7 +185,7 @@ class FunctionsManager:
                     self._safety_from_catalog(it, items)
                     if it["apply_mode"] == "autocan_bits":           # a car pack can never add bytes AutoCAN writes
                         it["apply_mode"] = "tool"
-                        it["why_not_autocan_nl"] = "AutoCAN schrijft recepten uit autopakketten nooit zelf; volg de stappen met een ander programma."
+                        it["why_not_autocan_nl"] = "AutoCAN schrijft recepten uit autopakketten nooit zelf."
                     items[it["id"]] = it
         return items
 
@@ -365,14 +365,13 @@ class FunctionsManager:
             return {"button": False, "stage": "catalogus", "why_not_nl": None, "needs_nl": needs,
                     "block_known": conf is not None and conf["base"] is not None}
         if mode != "autocan_bits":
-            why = item.get("why_not_autocan_nl") or ("AutoCAN schrijft dit niet zelf: de bronnen geven geen exacte byte en bit om te zetten. "
-                                                      f"Doe het met {item['tool']}.")
+            why = item.get("why_not_autocan_nl") or f"{CANNOT_NL} {LEARN_NL}"
             return {"button": False, "stage": "tool", "why_not_nl": why, "needs_nl": needs}
         if applies != "dit_model" or not self._bits_writer:
             if applies == "model_onbekend":
                 return {"button": False, "stage": "kies_model", "needs_nl": [], "models": list(item["models"]),
                         "why_not_nl": "AutoCAN kent je model nog niet, en dit recept is alleen gemeld voor " + " en ".join(str(m).title() for m in item["models"]) + ". Kies je model bovenaan dit scherm; dan kan AutoCAN het zelf."}
-            return {"button": False, "stage": "tool", "why_not_nl": f"AutoCAN kan dit nu niet zelf schrijven. Je kan het wel met {item['tool']}.", "needs_nl": needs}
+            return {"button": False, "stage": "tool", "why_not_nl": f"{CANNOT_NL} {LEARN_NL}", "needs_nl": needs}
         if self._sgw_effective() in SGW_BLOCKS:
             return {"button": False, "stage": "sgw", "why_not_nl": SGW_REFUSAL_NL, "needs_nl": [*SGW_NEEDS_NL, *needs]}
         conf = self._live_confirmed()
@@ -441,31 +440,17 @@ class FunctionsManager:
             summary = (f"Voor {car['make']} hebben we geen recepten in onze lijst. Dat betekent niet dat er niets bestaat; "
                        "het betekent dat wij er geen bron voor hebben. Zo'n recept verzinnen we niet.")
         else:
-            tools = " of ".join(t["tool_nl"] for t in self._tools_for(car)) or "het programma dat bij jouw merk hoort"
             summary = (f"{counts['totaal']} mogelijkheden gevonden voor {car['make']}" + (f" {car['model']}" if car["model"] else "")
                        + (f". Van {counts['onbekend']} weten we niet of ze aan staan: dat kan pas na het uitlezen van de proxi "
                           "of door een uitlezing te plakken." if reads_in_car else
-                          f". Dit zijn beschrijvingen met bron: AutoCAN legt uit wat er bestaat en hoe je het doet met {tools}. "
-                          "Of een functie bij jouw auto aan of uit staat, kan AutoCAN voor dit merk niet uitlezen, en AutoCAN zet er zelf niets aan."))
+                          ". Dit zijn beschrijvingen met bron: AutoCAN legt uit wat er bestaat. Aanzetten kan AutoCAN voor dit merk nog niet, "
+                          "en uitlezen of het aan staat ook niet."))
         return {"car": {k: v for k, v in car.items() if k != "makes"}, "items": items, "counts": counts, "summary_nl": summary,
                 "reads_in_car": reads_in_car, "explains_dump": any(i["recipe"]["fields"] for i in items),
-                "disclaimer_nl": DISCLAIMER_NL, "tools": self._tools_for(car),
+                "disclaimer_nl": DISCLAIMER_NL,
                 "makes_available": sorted({m for it in self._all_items().values() for m in it["makes"]}),
                 "proxi": self._proxi_brief(ctx), "block": self.block_status(), "load_errors": list(self.load_errors),
                 "geleerd": self.learn.list(car) if self.learn is not None else None}
-
-    def _tools_for(self, car: dict) -> list[dict]:
-        out = []
-        seen: set[frozenset] = set()
-        for g in self._groups:
-            if any(set(i["makes"]) & set(car["makes"]) for i in g["items"]):
-                # "VCDS (Ross-Tech) of OBDeleven", "VCDS of OBDeleven" and "OBDeleven (of VCDS)" are one and the same advice
-                key = frozenset(re.findall(r"[a-z0-9]+", str(g["tool_nl"]).lower())) - {"of", "en", "ross", "tech"}
-                if key in seen:
-                    continue
-                seen.add(key)
-                out.append({"group": g["group"], "label": g["label"], "tool_nl": g["tool_nl"], "hardware_nl": g["hardware_nl"]})
-        return out
 
     @staticmethod
     def _proxi_brief(ctx: dict | None) -> dict:
@@ -509,7 +494,7 @@ class FunctionsManager:
         ctx = self._context()
         if ctx is None:
             return {"loaded": False, "read_only": True, "rows": [],
-                    "summary_nl": "Er is nog geen proxi ingelezen. Plak een uitlezing uit Multiecuscan of AlfaOBD, of lees het blok in AutoCAN."}
+                    "summary_nl": "Er is nog geen proxi ingelezen. Plak een uitlezing, of lees het blok in AutoCAN."}
         data, binfo = ctx["data"], ctx["base"]
         base = binfo["base"]
         midx = self._meaning_index()
@@ -675,13 +660,13 @@ class FunctionsManager:
         if can_write and want_off_mask:
             return {**head, "mode": "tool", "can_apply": "via_tool",
                     "explain_nl": ("AutoCAN kent voor dit item alleen de aan-wijziging. Terugzetten kan met de back-up die AutoCAN "
-                                   "vóór het schrijven maakte (Functies > back-ups), of met je eigen tool."),
+                                   "vóór het schrijven maakte (Functies > back-ups)."),
                     "changes_nl": lines, "changes": structured, "steps_nl": self._steps(item, human),
                     "warnings_nl": list(item["warnings_nl"]), "after_steps": list(giulia_cat.AFTER_STEPS)}
         if can_write:
             return await self._autocan_plan(head, item, body, want, ctx, lines, structured)
         return {**head, "mode": "tool", "can_apply": "via_tool",
-                "explain_nl": f"AutoCAN schrijft dit niet zelf. Doe het met {item['tool']}.",
+                "explain_nl": f"{CANNOT_NL} {LEARN_NL}",
                 "changes_nl": lines, "changes": structured, "steps_nl": self._steps(item, human),
                 "warnings_nl": list(item["warnings_nl"]), "after_steps": list(giulia_cat.AFTER_STEPS) if item["fields"] else []}
 
@@ -761,6 +746,11 @@ class FunctionsManager:
         conf = self._live_confirmed()
         return (conf["ecu"], conf["did"]) if conf is not None else None
 
+    def confirmed_did(self) -> int | None:
+        """The DID a human confirmed as this car's settings block, or None."""
+        conf = self._live_confirmed()
+        return conf["did"] if conf else None
+
     def _on_block_written(self, ecu_key: str, did: int, block: bytes | None) -> None:
         """The module's block changed (`block` = what was read back) or may have changed (`None`: unknown, so the cached copy
         and the human's confirmation can no longer be trusted: search and confirm again)."""
@@ -790,7 +780,7 @@ class FunctionsManager:
         return self._align
 
     def _align_check(self) -> tuple[str, str]:
-        """For the checklist: could AutoCAN also bring the other modules along? Not a hard stop: another tool can do that part."""
+        """For the checklist: could AutoCAN also bring the other modules along? Not a hard stop: a garage can do that part."""
         st = self._align.status() if self._align is not None else None
         if st is None or st["verdict"] == "onbekend":
             return "onbekend", _t("Kijk eerst de andere modules na, hieronder bij 'Andere modules afstemmen'. Dat verandert niets. Wijzig pas als stuur, "

@@ -34,7 +34,7 @@ Contribute: [CONTRIBUTING.md](CONTRIBUTING.md) · [Code of Conduct](CODE_OF_COND
 
 AutoCAN reads what your car tells you through the OBD port and explains it in plain English or Dutch (it follows your browser, and you can switch in Settings): fault codes, battery voltage, check-engine light, live values. It is meant for **cars with an OBD port, of any make** (**not yet tested on a single real car**, see below), also if you know nothing about cars.
 It runs entirely on your own computer (also without internet, so also in the car) and you operate it in your browser.
-There is no account, no subscription and no chatbot. AutoCAN sends nothing to the internet unless you switch on a connection yourself.
+There is no account, no subscription and no chatbot. AutoCAN sends nothing to the internet unless you switch on a connection yourself or say yes to *Help make AutoCAN better*; then you see everything before it goes and can erase it later ([what is sent](docs/CONTRIBUTIONS.md)).
 
 **How to start.** You do not need to know anything about terminals. Double-click the start file for your computer (`start.command` on a Mac, `start.bat` on Windows, `start.sh` on Linux). The first time, it sets itself up and opens the browser; the first screen shows, in steps and drawings, which plug you need and how to connect it. Everything is in **[docs/en/START.md](docs/en/START.md)**.
 
