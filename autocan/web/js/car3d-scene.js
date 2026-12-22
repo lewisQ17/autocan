@@ -33,12 +33,16 @@ const ease = (t) => (t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2);
 const dampTo = (cur, tgt, dt, rate = 9) => cur + (tgt - cur) * (1 - Math.exp(-rate * dt));
 const wrapPi = (a) => { while (a > Math.PI) a -= 2 * Math.PI; while (a < -Math.PI) a += 2 * Math.PI; return a; };
 
-/** Read a CSS token as a THREE.Color (hex, rgb() or rgba()). */
+/** Read a CSS token as a THREE.Color. The browser does the conversion (one canvas pixel), so every CSS notation works: the theme uses oklch(). */
+let pixel = null;
 function tokenColor(cs, name, fallback) {
-  const v = (cs.getPropertyValue(name) || '').trim();
-  const c = new THREE.Color();
-  try { c.set(v || fallback); } catch { c.set(fallback); }
-  return c;
+  const v = (cs.getPropertyValue(name) || '').trim(), c = new THREE.Color(fallback);
+  if (!v) return c;
+  if (!pixel) { const k = document.createElement('canvas'); k.width = k.height = 1; pixel = k.getContext('2d', { willReadFrequently: true }); }
+  pixel.fillStyle = fallback; pixel.fillStyle = v;                 // an unknown notation leaves the fallback in place
+  pixel.clearRect(0, 0, 1, 1); pixel.fillRect(0, 0, 1, 1);
+  const d = pixel.getImageData(0, 0, 1, 1).data;
+  return d[3] ? c.setRGB(d[0] / 255, d[1] / 255, d[2] / 255, THREE.SRGBColorSpace) : c;
 }
 
 /** Which zone a hit on the closed body counts for (hood = engine, tail = tank / exhaust, roof = interior ...). */
@@ -83,7 +87,7 @@ export class Car3DScene {
     // light: the studio environment does the work, one soft key adds shape
     this.key = new THREE.DirectionalLight(0xffffff, 0.55); this.key.position.set(4, 9, -5); this.scene.add(this.key);
 
-    // floor grid + contact shadow
+    // polished floor + contact shadow
     this.floor = new THREE.Mesh(new THREE.PlaneGeometry(24, 24).rotateX(-Math.PI / 2), floorMaterial()); this.floor.renderOrder = -6; this.scene.add(this.floor);
     this.shadowTex = shadowTexture();
     this.shadow = new THREE.Mesh(new THREE.PlaneGeometry(SHADOW.w, SHADOW.d).rotateX(-Math.PI / 2), new THREE.MeshBasicMaterial({ map: this.shadowTex, transparent: true, depthWrite: false, opacity: 0.8 }));
@@ -123,7 +127,8 @@ export class Car3DScene {
     this.U.uAccent.value.copy(this.col.accent);
     this.U.uGhost.value.copy(this.col.none);
     this.floor.material.uniforms.uCol.value.copy(this.col.line);
-    this.floor.material.uniforms.uAlpha.value = this.dark ? 0.42 : 0.5;
+    this.floor.material.uniforms.uBg.value.copy(this.col.bg);
+    this.floor.material.uniforms.uAlpha.value = this.dark ? 1.0 : 0.25;
     this.shadow.material.opacity = this.dark ? 0.9 : 0.75;
     if (this.envRT) this.envRT.dispose();
     this.envRT = studioEnv(this.renderer, { dark: this.dark });
@@ -296,7 +301,7 @@ export class Car3DScene {
     }
     // wheels
     if (this.moving) {
-      const w = Math.min(16, (this.speed / 3.6) / 0.335);
+      const w = Math.min(16, (this.speed / 3.6) / 0.35);
       for (const wh of this.car.wheels) wh.spin.rotation.z += (wh.left ? 1 : -1) * w * dt;
       busy = true;
     }
@@ -319,7 +324,7 @@ export class Car3DScene {
     const gap = Math.max(this.cost > 30 ? Math.min(700, this.cost * 1.15) : 0, continuous && !this.fly ? 30 : 0);
     if (draw && now - this.lastRender >= gap) {
       const t0 = performance.now();
-      this.renderer.render(this.scene, this.camera);
+      this.draw();
       this.frames++; this.lastRender = now;
       this.updateOverlay();
       this.need = Math.max(0, this.need - 1);
@@ -329,13 +334,29 @@ export class Car3DScene {
     else this.last = 0;
   }
 
+  /** One frame: first the car upside down (its reflection), then the floor and the car itself. Slow GPUs and the x-ray view skip the reflection. */
+  draw() {
+    const r = this.renderer, root = this.car.root;
+    r.autoClear = false; r.clear();
+    if (this.mirror && this.U.uX.value < 0.5 && this.camera.position.y > 0.05) {
+      const rest = [this.floor, this.shadow, this.beamHead], was = rest.map((o) => o.visible);
+      for (const o of rest) o.visible = false;
+      root.scale.y = -1; r.render(this.scene, this.camera);
+      root.scale.y = 1; rest.forEach((o, i) => { o.visible = was[i]; }); r.clearDepth();
+    }
+    r.render(this.scene, this.camera);
+    r.autoClear = true;
+  }
+
   /** Measure what a frame really costs (now and then, with a finish) and trade resolution for speed on slow GPUs. */
   sample(t0) {
     this.samples = (this.samples || 0) + 1;
-    if (this.samples > 3 && this.samples % 40 !== 0) return;
+    if (this.samples > 3 && this.samples % (this.mirror ? 40 : 8) !== 0) return;
     const gl = this.renderer.getContext();
     gl.readPixels(0, 0, 1, 1, gl.RGBA, gl.UNSIGNED_BYTE, this.px || (this.px = new Uint8Array(4)));   // waits until the GPU is done with the frame
     const c = performance.now() - t0;
+    // the floor reflection costs a second pass: only on when a frame has proved to be quick (the first ones compile the shaders)
+    if (this.samples >= 3) { if (c > 34) this.mirror = false; else if (c < 20 && !this.mirror) { this.mirror = true; this.need = Math.max(this.need, 1); } }
     this.cost = this.cost ? this.cost * 0.4 + c * 0.6 : c;
     const max = Math.min(window.devicePixelRatio || 1, 2), pr = this.renderer.getPixelRatio();
     let n = pr;

@@ -24,9 +24,10 @@ function windowPoly(xa, xb, frame = 0.024) {
   const topF = (x) => yTop(x) - 0.07 - frame;
   // trim the front/back to where the glass is at least 7 cm high
   let a = xa, b = xb;
-  while (a < b && topF(a) - beltAt(a) < 0.07) a += 0.005;
-  while (b > a && topF(b) - beltAt(b) < 0.07) b -= 0.005;
-  for (let i = 0; i <= n; i++) { const x = lerp(a, b, i / n); pts.push([x, beltAt(x)]); }
+  const lowF = (x) => beltAt(x) + 0.05 * smooth(-1.2, -1.5, x);   // a small kick-up at the end of the side glass
+  while (a < b && topF(a) - lowF(a) < 0.055) a += 0.005;
+  while (b > a && topF(b) - lowF(b) < 0.07) b -= 0.005;
+  for (let i = 0; i <= n; i++) { const x = lerp(a, b, i / n); pts.push([x, lowF(x)]); }
   for (let i = n; i >= 0; i--) { const x = lerp(a, b, i / n); pts.push([x, topF(x)]); }
   return pts;
 }
@@ -82,17 +83,18 @@ const grow = (pts, d) => { const cx = pts.reduce((s, p) => s + p[0], 0) / pts.le
   return pts.map((p) => { const dx = p[0] - cx, dy = p[1] - cy, l = Math.hypot(dx, dy) || 1; return [p[0] + dx / l * d, p[1] + dy / l * d]; }); };
 
 function paintSide() {
-  const w = 2048, h = 640, sx = w / (MASK.sx1 - MASK.sx0);
+  const w = 3072, h = 1046, sx = w / (MASK.sx1 - MASK.sx0);
   const m = (x, y) => [(x - MASK.sx0) * sx, (1 - y / MASK.sy1) * h]; m.s = sx;
   const [R, G, B, A] = [plane(w, h), plane(w, h), plane(w, h), plane(w, h)];
   const fd = outline(DOORS.front), rd = outline(DOORS.rear);
   // R glass
   for (const k of ['front', 'rear']) poly(R, m, WINDOWS[k](), { width: 0.01 });
-  // G trim: window frames, B pillar, side skirts, wheel-arch rings, door handles, bumper corners
+  // G trim: window frames, B pillar, side skirts, a thin arch edge, the bars in the side glass
   for (const k of ['front', 'rear']) poly(G, m, WINDOWS[k](), { width: 0.03 });
-    rrect(G, m, -0.9, 0.2, 0.9, 0.262, 0.028);
-    rrect(G, m, 1.7, 0.0, 2.4, 0.29, 0.03); rrect(G, m, -2.3, 0.0, -1.7, 0.36, 0.03);
-  rrect(G, m, 0.085, 0.936, 0.225, 0.956, 0.01); rrect(G, m, -0.8, 0.936, -0.66, 0.956, 0.01);
+    rrect(G, m, -0.93, 0.18, 0.93, 0.25, 0.02);
+    rrect(G, m, 1.7, 0.0, 2.4, 0.262, 0.02); rrect(G, m, -2.3, 0.0, -1.7, 0.36, 0.03);
+  // the bar between the rear door glass and the fixed quarter light, on the edge of the door
+  { const e = []; for (let i = 0; i <= 12; i++) { const t = 0.5 + i / 24, x = DOORS.rear.xr(t); e.push([x, lerp(DOORS.rear.y0, doorTop(x), t)]); } G.save(); G.beginPath(); WINDOWS.rear().forEach((p, i) => { const q = m(p[0], p[1]); i ? G.lineTo(q[0], q[1]) : G.moveTo(q[0], q[1]); }); G.clip(); line(G, m, e, 0.034); G.restore(); }
   // B pillar between the door windows: gloss black, like the window frames
   poly(G, m, [[-0.09, beltAt(-0.09)], [0.02, beltAt(0.02)], [0.02, doorTop(0.02)], [-0.09, doorTop(-0.09)]], { width: 0.0 });
   // B seams: door outlines
@@ -101,21 +103,21 @@ function paintSide() {
   poly(A, m, grow(fd, -0.003)); poly(A, m, grow(rd, -0.003));   // a hair smaller than the doors: the door skin covers the rim, no aliased gap
   for (const xw of DIM.wheelX) {
     disc(A, m, xw, DIM.wheelR, DIM.archR);
-    // a satin black flare round the arch: it frames the opening and hides the pixel edge of the cut-out
-    const q = m(xw, DIM.wheelR); G.save(); G.lineWidth = 0.034 * m.s; G.beginPath(); G.arc(q[0], q[1], (DIM.archR + 0.017) * m.s, 0, Math.PI * 2); G.stroke(); G.restore();
+    // a thin black lip round the arch: it frames the opening and hides the pixel edge of the cut-out
+    const q = m(xw, DIM.wheelR); G.save(); G.lineWidth = 0.012 * m.s; G.beginPath(); G.arc(q[0], q[1], (DIM.archR + 0.004) * m.s, 0, Math.PI * 2); G.stroke(); G.restore();
   }
   return pack(w, h, [R, G, B, A]);
 }
 
 const mirrored = (half) => [...half, ...half.slice().reverse().map(([x, z]) => [x, -z])];
 function paintTop() {
-  const w = 2048, h = 560, sx = w / (MASK.sx1 - MASK.sx0);
+  const w = 2048, h = 959, sx = w / (MASK.sx1 - MASK.sx0);
   const m = (x, z) => [(x - MASK.sx0) * sx, (1 - (z + MASK.tz) / (2 * MASK.tz)) * h]; m.s = sx;
   const [R, G, B, A] = [plane(w, h), plane(w, h), plane(w, h), plane(w, h)];
   // windscreen and rear window as plan-view outlines (the surface slopes under them)
-  const ws = mirrored([[1.03, 0.69], [0.9, 0.7], [0.7, 0.68], [0.5, 0.64], [0.34, 0.6], [0.3, 0.58]]);
+  const ws = mirrored([[0.985, 0.0], [0.98, 0.3], [0.955, 0.6], [0.93, 0.69], [0.8, 0.69], [0.62, 0.66], [0.44, 0.615], [0.27, 0.565], [0.245, 0.52], [0.232, 0.3], [0.23, 0.0]]);
   poly(G, m, ws, { width: 0.04 }); poly(R, m, ws, { width: 0.01 });
-  const rw = mirrored([[-1.17, 0.54], [-1.35, 0.57], [-1.55, 0.59], [-1.79, 0.62]]);
+  const rw = mirrored([[-1.2, 0.0], [-1.202, 0.3], [-1.215, 0.5], [-1.26, 0.545], [-1.45, 0.56], [-1.65, 0.565], [-1.735, 0.54], [-1.762, 0.3], [-1.77, 0.0]]);
   poly(G, m, rw, { width: 0.04 }); poly(R, m, rw, { width: 0.01 });
   // seams: tailgate (cut out of the body so it can open) and bonnet (a soft U round the nose)
   const b = BOOT, bp = [];
@@ -128,41 +130,40 @@ function paintTop() {
 }
 
 function paintFront() {
-  const w = 1024, h = 512, sx = w / (2 * MASK.fz);
+  const w = 1536, h = 1229, sx = w / (2 * MASK.fz);
   const m = (z, y) => [(z + MASK.fz) * sx, (1 - y / MASK.fy1) * h]; m.s = sx;
   const [R, G, B, A] = [plane(w, h), plane(w, h), plane(w, h), plane(w, h)];
-  const fill = (pts) => { G.beginPath(); pts.forEach((q, i) => { const c = m(q[0], q[1]); i ? G.lineTo(c[0], c[1]) : G.moveTo(c[0], c[1]); }); G.closePath(); G.fill(); };
-  // black lower valance with the wide air intake, a splitter lip, and the narrow upper grille
-  fill([[-1, 0], [1, 0], [1, 0.3], [0.8, 0.325], [0.7, 0.36], [0.64, 0.44], [0.55, 0.452], [-0.55, 0.452], [-0.64, 0.44], [-0.7, 0.36], [-0.8, 0.325], [-1, 0.3]]);
-  // one trapezoid grille panel between the head lights, running down into the intake (it also covers the flat end cap of the loft)
-  fill([[-0.58, 0.3], [0.58, 0.3], [0.5, 0.46], [0.4, 0.62], [0.3, 0.7], [0.16, 0.726], [0, 0.73], [-0.16, 0.726], [-0.3, 0.7], [-0.4, 0.62], [-0.5, 0.46]]);
+  const both = (ctx, half, o) => poly(ctx, m, mirrored(half.map(([z, y]) => [y, z])).map(([y, z]) => [z, y]), o);
+  // the lower intake: wide and low, its ends drawn down towards the splitter
+  both(G, [[0, 0.5], [0.3, 0.498], [0.47, 0.486], [0.55, 0.44], [0.6, 0.35], [0.585, 0.318], [0.4, 0.306], [0, 0.302]]);
+  rrect(G, m, -1, 0, 1, 0.262, 0);                                        // valance
+  // a slim gloss band joins the lamps
+  both(G, [[0, 0.668], [0.2, 0.67], [0.5, 0.688], [0.5, 0.632], [0.2, 0.612], [0, 0.606]]);
   for (const s of [1, -1]) {
-    // slim LED head light strip: a long wedge, swept up towards the wing, with a thin day-light line
-    const lamp = [[0.44, 0.665], [0.58, 0.68], [0.7, 0.706], [0.79, 0.73], [0.83, 0.706], [0.8, 0.68], [0.7, 0.655], [0.58, 0.64], [0.44, 0.634]].map(([z, y]) => [z * s, y]);
-    poly(R, m, lamp, { width: 0.008 });
-    poly(G, m, lamp, { width: 0.03 });
-    line(A, m, [[0.49, 0.652], [0.62, 0.664], [0.74, 0.686], [0.8, 0.706]].map(([z, y]) => [z * s, y]), 0.01);
-    // corner air curtains
-    G.beginPath(); { const p = [[0.66, 0.36], [0.82, 0.37], [0.84, 0.46], [0.7, 0.45]].map(([z, y]) => [z * s, y]); p.forEach((q, i) => { const c = m(q[0], q[1]); i ? G.lineTo(c[0], c[1]) : G.moveTo(c[0], c[1]); }); G.closePath(); G.fill(); }
+    // a slim wedge of a head lamp that sweeps up into the wing: three lenses and a daylight line that turns down at the inner end
+    const Z = (pts) => pts.map(([z, y]) => [z * s, y]);
+    const lamp = Z([[0.47, 0.676], [0.6, 0.694], [0.72, 0.717], [0.79, 0.738], [0.805, 0.736], [0.79, 0.71], [0.73, 0.668], [0.62, 0.636], [0.5, 0.626]]);
+    poly(R, m, lamp, { width: 0.006 }); poly(G, m, lamp, { width: 0.02 });
+    line(A, m, Z([[0.505, 0.64], [0.494, 0.672], [0.6, 0.6855], [0.72, 0.7085], [0.785, 0.7285]]), 0.0075);
+    // upright air curtains at the corners
+    poly(G, m, Z([[0.72, 0.5], [0.785, 0.515], [0.8, 0.43], [0.785, 0.33], [0.7, 0.318], [0.71, 0.41]]), { width: 0.01 });
   }
-  line(B, m, [[-0.78, 0.79], [-0.5, 0.775], [0, 0.77], [0.5, 0.775], [0.78, 0.79]], 0.006);   // the bonnet's leading edge
-  line(B, m, [[-0.62, 0.44], [-0.43, 0.44]], 0.004); line(B, m, [[0.43, 0.44], [0.62, 0.44]], 0.004);
+  line(B, m, [[-0.8, 0.775], [-0.5, 0.744], [0, 0.732], [0.5, 0.744], [0.8, 0.775]], 0.006);   // the bonnet's leading edge
   return pack(w, h, [R, G, B, A]);
 }
 
 function paintRear() {
-  const w = 1024, h = 512, sx = w / (2 * MASK.fz);
+  const w = 1536, h = 1229, sx = w / (2 * MASK.fz);
   const m = (z, y) => [(z + MASK.fz) * sx, (1 - y / MASK.fy1) * h]; m.s = sx;
   const [R, G, B, A] = [plane(w, h), plane(w, h), plane(w, h), plane(w, h)];
-  const fill = (pts) => { G.beginPath(); pts.forEach((q, i) => { const c = m(q[0], q[1]); i ? G.lineTo(c[0], c[1]) : G.moveTo(c[0], c[1]); }); G.closePath(); G.fill(); };
-  // black diffuser, the plate recess
-  fill([[-1, 0], [1, 0], [1, 0.46], [0.74, 0.485], [0.44, 0.5], [-0.44, 0.5], [-0.74, 0.485], [-1, 0.46]]);
-  rrect(G, m, -0.26, 0.6, 0.26, 0.69, 0.012);
-  // full-width tail light bar: tall clusters at the corners, one slim line between them
-  const bar = [[-0.84, 0.9], [-0.81, 0.965], [-0.64, 0.972], [-0.3, 0.953], [0.3, 0.953], [0.64, 0.972], [0.81, 0.965], [0.84, 0.9], [0.7, 0.882], [0.46, 0.918], [0.3, 0.925], [-0.3, 0.925], [-0.46, 0.918], [-0.7, 0.882]];
-  poly(R, m, bar, { width: 0.008 });
-  poly(G, m, bar, { width: 0.03 });
-  for (const s of [1, -1]) disc(A, m, 0.7 * s, 0.926, 0.02);
+  const both = (ctx, half, o) => poly(ctx, m, mirrored(half.map(([z, y]) => [y, z])).map(([y, z]) => [z, y]), o);
+  // the diffuser, stepped up in the middle, and the bumper seam above it
+  both(G, [[0, 0.452], [0.34, 0.45], [0.42, 0.425], [0.74, 0.415], [1, 0.4], [1, 0], [0, 0]]);
+  line(B, m, [[-0.86, 0.655], [-0.6, 0.64], [0, 0.636], [0.6, 0.64], [0.86, 0.655]], 0.006);
+  // one slim light line across the tail that opens into a blade at each corner
+  const bar = [[0, 0.888], [0.36, 0.89], [0.6, 0.906], [0.8, 0.928], [0.88, 0.925], [0.885, 0.885], [0.82, 0.836], [0.66, 0.822], [0.5, 0.846], [0.36, 0.868], [0, 0.87]];
+  both(G, bar, { width: 0.022 }); both(R, bar, { width: 0.002 });
+  for (const s of [1, -1]) rrect(A, m, Math.min(0.6 * s, 0.68 * s), 0.84, Math.max(0.6 * s, 0.68 * s), 0.862, 0.008);
   return pack(w, h, [R, G, B, A]);
 }
 

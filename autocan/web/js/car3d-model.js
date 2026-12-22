@@ -1,7 +1,7 @@
 // Car3D, part 4: the whole car as a scene graph. Body shell + glass + doors + boot from car3d-body.js, wheels with tyres, rims, brake
 // discs and callipers, and the technical parts inside (engine, gearbox, exhaust, tank, battery, steering, dashboard, HVAC, airbag
 // markers, driver-assist sensors, data bus, OBD port). Every zone id of carviz.js owns one group of meshes (zones[id]).
-// All procedural: no model files. Generic modern 5-door hatchback, no brand shapes.
+// All procedural: no model files. Generic modern sports saloon, no brand shapes.
 import * as THREE from '../vendor/three/three.module.min.js';
 import { RoundedBoxGeometry } from '../vendor/three/RoundedBoxGeometry.js';
 import { mergeGeometries } from '../vendor/three/BufferGeometryUtils.js';
@@ -22,15 +22,19 @@ const alongZ = (g) => g.rotateX(Math.PI / 2);   // cylinder axis y -> z
 const KINDS = {
   metal: { color: 0x8a919b, metalness: 0.85, roughness: 0.38 },
   alu: { color: 0xb9bfc8, metalness: 1.0, roughness: 0.26 },
-  rim: { color: 0x3a3f48, metalness: 1.0, roughness: 0.3 },
+  rim: { color: 0x17191d, metalness: 0.85, roughness: 0.3 },
+  barrel: { color: 0x0f1013, metalness: 0.6, roughness: 0.5, side: THREE.DoubleSide },
+  disc: { color: 0x6d737b, metalness: 1.0, roughness: 0.34 },
+  caliper: { color: 0xa4aab3, metalness: 0.6, roughness: 0.32 },
   chrome: { color: 0xdfe3e8, metalness: 1.0, roughness: 0.1 },
   dark: { color: 0x1b1e24, metalness: 0.2, roughness: 0.55 },
-  rubber: { color: 0x0e0f11, metalness: 0.0, roughness: 0.92 },
-  cloth: { color: 0x22252b, metalness: 0.0, roughness: 0.95 },
+  rubber: { color: 0x101114, metalness: 0.0, roughness: 0.8 },
+  cloth: { color: 0x4a4038, metalness: 0.0, roughness: 0.95 },
   plastic: { color: 0x30343b, metalness: 0.1, roughness: 0.5 },
   screen: { color: 0x05070a, metalness: 0.3, roughness: 0.12, emissive: 0x0b1a24 },
   glass: { color: 0x10151b, metalness: 1.0, roughness: 0.06 },
   lamp: { color: 0xcfd6de, metalness: 0.6, roughness: 0.15, emissive: 0x000000 },
+  plate: { color: 0xd5d8dc, metalness: 0.0, roughness: 0.45 },
   liner: { color: 0x0b0c0e, metalness: 0.0, roughness: 0.95, side: THREE.DoubleSide },
 };
 
@@ -104,22 +108,42 @@ export function buildCar(U, decals) {
   }
 
   // ================================================================== wheels (wielen) + brakes (remmen)
-  const R = B.DIM.wheelR, RS = 1.08;   // the rim parts below are drawn for a 0.225 m rim radius; RS scales them to the 19 inch look
-  const tyreProfile = new THREE.SplineCurve([[0.222, -0.088], [0.25, -0.108], [0.305, -0.113], [0.327, -0.096], [0.3355, -0.06], [0.3365, 0], [0.3355, 0.06], [0.327, 0.096], [0.305, 0.113], [0.25, 0.108], [0.222, 0.088]].map((p) => new THREE.Vector2(p[0], p[1]))).getPoints(48);
-  const tyreGeo = alongZ(new THREE.LatheGeometry(tyreProfile, 72)).scale(R / 0.3365, R / 0.3365, 1);
-  const lip = alongZ(new THREE.LatheGeometry([[0.186, 0.092], [0.2, 0.1], [0.223, 0.1], [0.226, 0.085], [0.222, 0.07], [0.205, 0.062], [0.205, -0.07], [0.222, -0.09]].map((p) => new THREE.Vector2(p[0], p[1])), 56));
-  // five twin spokes: ten slim tapered arms, each pair with a gap between, over a darker dished face
-  const spokeShape = new THREE.Shape(); spokeShape.moveTo(0.045, -0.011); spokeShape.lineTo(0.2, -0.019); spokeShape.lineTo(0.2, 0.019); spokeShape.lineTo(0.045, 0.011); spokeShape.closePath();
-  const spokes = [];
+  const R = B.DIM.wheelR, lathe = (pts, seg = 60) => alongZ(new THREE.LatheGeometry(pts.map((p) => new THREE.Vector2(p[0], p[1])), seg));
+  // low-profile tyre: square shoulders, a rim protector and three grooves in the tread
+  const half = [[0.262, 0.096], [0.268, 0.108], [0.285, 0.1135], [0.312, 0.1125], [0.334, 0.106], [0.3455, 0.094], [0.3488, 0.078], [0.3492, 0.062], [0.342, 0.059], [0.342, 0.051], [0.3498, 0.048], [0.35, 0.03], [0.35, 0.008], [0.343, 0.005]];
+  const tyreGeo = lathe([...half.map(([a, z]) => [a, -z]), ...half.slice().reverse()]);
+  // rim: a dark barrel with a machined outer edge
+  const barrelGeo = lathe([[0.262, -0.09], [0.24, -0.07], [0.236, 0.05], [0.246, 0.082], [0.254, 0.094]]);
+  const lip = lathe([[0.25, 0.084], [0.252, 0.0965], [0.257, 0.1015], [0.2645, 0.1015], [0.267, 0.097], [0.264, 0.088]]);
+  /** A spoke: an eight-sided bar from the hub to the rim edge that dishes inwards; w0 / w1 half width at hub and rim. */
+  const spoke = (a0, a1, w0, w1, depth, zOff, r0 = 0.04, r1 = 0.253) => {
+    const n = 7, pos = [], idx = [], p0 = [Math.cos(a0) * r0, Math.sin(a0) * r0], p1 = [Math.cos(a1) * r1, Math.sin(a1) * r1];
+    const dx = p1[0] - p0[0], dy = p1[1] - p0[1], l = Math.hypot(dx, dy), nx = -dy / l, ny = dx / l;
+    for (let i = 0; i <= n; i++) {
+      const t = i / n, cx = p0[0] + dx * t, cy = p0[1] + dy * t, w = w0 + (w1 - w0) * t, zf = 0.07 + 0.026 * Math.pow(t, 2.2) + zOff;
+      for (const [q, z] of [[-0.72, 0], [0.72, 0], [1, -0.005], [0.8, -depth], [-0.8, -depth], [-1, -0.005]]) pos.push(cx + nx * w * q, cy + ny * w * q, zf + z);
+    }
+    for (let i = 0; i < n; i++) for (let j = 0; j < 6; j++) { const a = i * 6 + j, b2 = i * 6 + (j + 1) % 6; idx.push(a, a + 6, b2, b2, a + 6, b2 + 6); }
+    const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); g.setIndex(idx);
+    const f = g.toNonIndexed(); f.computeVertexNormals(); g.dispose(); return f;                          // hard edges: machined metal
+  };
+  // five pairs of arms that open into a V; a dark body with a bright machined face on top
+  const arms = [], faces = [];
   for (let i = 0; i < 5; i++) for (const sg of [-1, 1]) {
-    const g = new THREE.ExtrudeGeometry(spokeShape, { depth: 0.022, bevelEnabled: true, bevelThickness: 0.006, bevelSize: 0.005, bevelSegments: 2, curveSegments: 4 });
-    g.translate(0, sg * 0.0, 0); g.rotateZ(i * Math.PI * 2 / 5 + sg * 0.19); g.translate(0, 0, 0.05); spokes.push(g);
+    const c = Math.PI / 2 + i * Math.PI * 2 / 5, a0 = c + sg * 0.3, a1 = c + sg * 0.235;
+    arms.push(spoke(a0, a1, 0.0165, 0.0125, 0.03, 0)); faces.push(spoke(a0, a1, 0.0112, 0.0082, 0.002, 0.0016, 0.062, 0.252));
   }
-  const rimFace = mergeGeometries(spokes);
-  const hubGeo = alongZ(CYL(0.058, 0.04, 32)).translate(0, 0, 0.065);
-  const nutGeo = mergeGeometries([0, 1, 2, 3, 4].map((i) => { const a = i * Math.PI * 2 / 5; return alongZ(CYL(0.0105, 0.02, 12)).translate(Math.cos(a) * 0.04, Math.sin(a) * 0.04, 0.088); }));
-  const discGeo = mergeGeometries([alongZ(CYL(0.158, 0.022, 48)).translate(0, 0, -0.012), alongZ(CYL(0.085, 0.06, 32)).translate(0, 0, 0.004)]);
-  const calGeo = RB(0.1, 0.085, 0.075, 0.016);
+  const rimFace = mergeGeometries(arms), rimCut = mergeGeometries(faces);
+  const hubGeo = lathe([[0.0001, 0.078], [0.024, 0.078], [0.027, 0.075], [0.03, 0.072], [0.055, 0.07], [0.064, 0.062], [0.066, 0.03]], 48);
+  const backGeo = new THREE.CircleGeometry(0.262, 64).translate(0, 0, -0.045);   // hides the parts behind the wheel
+  const nutGeo = mergeGeometries([0, 1, 2, 3, 4].map((i) => { const a = Math.PI / 2 + (i + 0.5) * Math.PI * 2 / 5; return alongZ(new THREE.CylinderGeometry(0.0072, 0.0085, 0.012, 6)).translate(Math.cos(a) * 0.045, Math.sin(a) * 0.045, 0.072); }));
+  // ventilated, drilled disc: two faces with a gap, the holes are small dark studs
+  const discGeo = mergeGeometries([lathe([[0.1, 0.012], [0.186, 0.012], [0.188, 0.01], [0.188, 0.003], [0.18, 0.003], [0.18, -0.003], [0.188, -0.003], [0.188, -0.012], [0.1, -0.012]]), lathe([[0.02, 0.03], [0.088, 0.03], [0.094, 0.024], [0.1, 0.011]], 48)]);
+  const holes = []; for (let i = 0; i < 40; i++) { const a = i * Math.PI * 2 / 40, q = 0.118 + (i % 4) * 0.018; holes.push(new THREE.CircleGeometry(0.0034, 8).translate(Math.cos(a) * q, Math.sin(a) * q, 0.0126)); }
+  const holeGeo = mergeGeometries(holes);
+  // calliper: an arc over the edge of the disc
+  const calShape = new THREE.Shape(); calShape.absarc(0, 0, 0.212, -0.46, 0.46, false); calShape.absarc(0, 0, 0.128, 0.38, -0.38, true); calShape.closePath();
+  const calGeo = new THREE.ExtrudeGeometry(calShape, { depth: 0.058, bevelEnabled: true, bevelThickness: 0.007, bevelSize: 0.006, bevelSegments: 3, curveSegments: 18 }).translate(0, 0, -0.03);
   for (let i = 0; i < 4; i++) {
     const front = i < 2, left = i % 2 === 1;
     const wr = new THREE.Group(); wr.name = `wheel-${front ? 'v' : 'a'}${left ? 'l' : 'r'}`;
@@ -128,16 +152,20 @@ export function buildCar(U, decals) {
     root.add(wr);
     const spin = new THREE.Group(); wr.add(spin);
     add('wielen', tyreGeo, 'rubber', 0, 0, 0, null, spin);
-    for (const [geo, kind] of [[lip, 'alu'], [rimFace, 'rim'], [hubGeo, 'rim'], [nutGeo, 'chrome']]) add('wielen', geo, kind, 0, 0, 0, null, spin).scale.set(RS, RS, 1);
-    add('remmen', discGeo, 'metal', 0, 0, 0, null, spin).scale.set(RS, RS, 1);
-    const cal = add('remmen', calGeo, 'plastic', -0.115, 0.082, 0.0, [0, 0, -0.6], wr);
-    cal.scale.set(front ? 1 : 0.85, front ? 1 : 0.85, 1);
+    for (const [geo, kind] of [[backGeo, 'rubber'], [barrelGeo, 'barrel'], [lip, 'alu'], [rimFace, 'rim'], [rimCut, 'alu'], [hubGeo, 'rim'], [nutGeo, 'chrome']]) add('wielen', geo, kind, 0, 0, 0, null, spin);
+    add('remmen', discGeo, 'disc', 0, 0, 0.012, null, spin); add('remmen', holeGeo, 'rubber', 0, 0, 0.012, null, spin);
+    // behind the axle in front, ahead of it at the rear; the group of a left wheel is turned round, so its x is mirrored
+    add('remmen', calGeo, 'caliper', 0, 0, 0.012, [0, 0, front !== left ? Math.PI - 0.35 : 0.35], wr);
     wheels.push({ root: wr, spin, left, front });
   }
   // wheel-arch liners: the dark half-pipe behind each arch opening
-  const linerGeo = alongZ(new THREE.CylinderGeometry(B.DIM.archR + 0.004, B.DIM.archR + 0.004, 0.5, 48, 1, true, Math.PI * 0.42, Math.PI * 1.16));
-  disposables.push(linerGeo);
-  for (const xw of B.DIM.wheelX) mirrorZ((sd) => add('wielen', linerGeo, 'liner', xw, R, sd * 0.7));
+  // its outer edge follows the skin of the car, so there is no gap to look through and nothing sticks out below
+  const linerR = B.DIM.archR - 0.003;
+  for (const xw of B.DIM.wheelX) mirrorZ((sd) => {
+    const g = alongZ(new THREE.CylinderGeometry(linerR, linerR, 0.42, 64, 1, true, Math.PI * 0.42, Math.PI * 1.16)), p = g.getAttribute('position');
+    for (let i = 0; i < p.count; i++) p.setZ(i, sd * (p.getZ(i) > 0 ? Math.max(0.6, B.surfaceZ(xw + p.getX(i), R + p.getY(i)) - 0.003) : 0.45));
+    g.computeVertexNormals(); add('wielen', g, 'liner', xw, R, 0);
+  });
 
   // ================================================================== engine bay (motor)
   add('motor', RB(0.5, 0.4, 0.58, 0.04), 'metal', 1.56, 0.52, 0);
@@ -174,10 +202,12 @@ export function buildCar(U, decals) {
   add('uitlaat', alongX(new THREE.CapsuleGeometry(0.1, 0.34, 6, 18)).scale(1, 0.85, 1.4), 'metal', -1.6, 0.3, 0.3);
   // the tail pipe ends flush in the bumper: x of the rear face at (y, z) by bisection on the body surface, a slim chrome ring round a dark opening
   const tailFace = (y, z) => { let lo = -2.08, hi = -1.6; for (let i = 0; i < 30; i++) { const mid = (lo + hi) / 2; if (B.surfaceZ(mid, y) < z) lo = mid; else hi = mid; } return hi; };
-  { const ty = 0.56, tz = 0.46, tx = tailFace(ty, tz);
-    add('uitlaat', tube([[-1.85, 0.3, 0.3], [-1.95, 0.42, 0.4], [tx + 0.03, ty, tz]], 0.028, 24), 'metal');
-    add('uitlaat', new THREE.TorusGeometry(0.04, 0.0065, 10, 28).rotateY(Math.PI / 2).scale(1, 0.8, 1), 'chrome', tx - 0.001, ty, tz);
-    add('uitlaat', alongX(CYL(0.037, 0.02, 24)).scale(1, 0.8, 1), 'rubber', tx + 0.012, ty, tz); }
+  mirrorZ((sd) => { const ty = 0.355, tz = 0.56, tx = tailFace(ty, tz);
+    if (sd > 0) add('uitlaat', tube([[-1.75, 0.3, 0.36], [-1.85, 0.32, 0.5], [tx + 0.05, ty, tz]], 0.028, 24), 'metal');
+    else add('uitlaat', tube([[-1.75, 0.3, 0.2], [-1.82, 0.31, -0.2], [-1.85, 0.32, -0.45], [tx + 0.05, ty, -tz]], 0.024, 40), 'metal');
+    const turn = [0, sd * 0.32, 0];
+    add('uitlaat', new THREE.TorusGeometry(0.046, 0.0055, 12, 40).rotateY(Math.PI / 2).scale(9, 0.78, 1.3), 'chrome', tx + 0.03, ty, sd * tz, turn);
+    add('uitlaat', alongX(CYL(0.043, 0.01, 32)).scale(1, 0.78, 1.3), 'rubber', tx + 0.034, ty, sd * tz, turn); });
 
   // ================================================================== fuel tank (brandstof)
   add('brandstof', RB(0.95, 0.2, 0.7, 0.08), 'plastic', -0.9, 0.32, 0.0);
@@ -186,9 +216,9 @@ export function buildCar(U, decals) {
   add('brandstof', tube([[-0.5, 0.3, -0.2], [0.4, 0.24, -0.38], [1.2, 0.3, -0.4]], 0.01), 'dark');
 
   // ================================================================== battery (accu)
-  add('accu', RB(0.27, 0.2, 0.19, 0.015), 'dark', 1.86, 0.7, -0.55);
-  add('accu', CYL(0.016, 0.03, 12), 'chrome', 1.8, 0.82, -0.5); add('accu', CYL(0.016, 0.03, 12), 'chrome', 1.92, 0.82, -0.5);
-  add('accu', tube([[1.8, 0.83, -0.5], [1.5, 0.84, -0.4], [1.3, 0.75, -0.25]], 0.009), 'dark');
+  add('accu', RB(0.27, 0.2, 0.19, 0.015), 'dark', 1.8, 0.575, -0.52);
+  add('accu', CYL(0.016, 0.03, 12), 'chrome', 1.74, 0.69, -0.47); add('accu', CYL(0.016, 0.03, 12), 'chrome', 1.86, 0.69, -0.47);
+  add('accu', tube([[1.74, 0.7, -0.47], [1.5, 0.74, -0.4], [1.3, 0.7, -0.25]], 0.009), 'dark');
 
   // ================================================================== steering (stuur)
   const wheelAxis = V(-0.92, 0.38, 0).normalize();
@@ -209,8 +239,8 @@ export function buildCar(U, decals) {
   add('interieur', RB(0.8, 0.14, 0.2, 0.04), 'plastic', 0.12, 0.5, 0);
   mirrorZ((s) => {
     add('interieur', RB(0.3, 0.1, 0.34, 0.05), 'cloth', 0.0, 0.5, s * 0.37);
-    add('interieur', RB(0.1, 0.5, 0.34, 0.05), 'cloth', -0.24, 0.78, s * 0.37, [0, 0, -0.22]);
-    add('interieur', RB(0.06, 0.12, 0.16, 0.03), 'cloth', -0.31, 1.1, s * 0.37, [0, 0, -0.22]);
+    add('interieur', RB(0.1, 0.5, 0.34, 0.05), 'cloth', -0.24, 0.76, s * 0.37, [0, 0, -0.22]);
+    add('interieur', RB(0.06, 0.12, 0.16, 0.03), 'cloth', -0.31, 1.07, s * 0.37, [0, 0, -0.22]);
   });
   add('interieur', RB(0.3, 0.1, 1.3, 0.05), 'cloth', -0.98, 0.5, 0);
   add('interieur', RB(0.1, 0.46, 1.3, 0.05), 'cloth', -1.18, 0.74, 0, [0, 0, -0.2]);
@@ -226,8 +256,8 @@ export function buildCar(U, decals) {
   // ================================================================== driver assist (rijhulp)
   add('rijhulp', RB(0.04, 0.1, 0.17, 0.015), 'plastic', 2.185, 0.5, 0);
   add('rijhulp', alongX(CYL(0.035, 0.02, 20)), 'dark', 2.205, 0.5, 0);
-  add('rijhulp', RB(0.07, 0.06, 0.15, 0.015), 'plastic', 0.5, 1.3, 0, [0, 0, -0.52]);
-  add('rijhulp', alongX(CYL(0.02, 0.03, 14)), 'glass', 0.54, 1.27, 0, [0, 0, -0.52]);
+  add('rijhulp', RB(0.07, 0.06, 0.15, 0.015), 'plastic', 0.44, 1.27, 0, [0, 0, -0.52]);
+  add('rijhulp', alongX(CYL(0.02, 0.03, 14)), 'glass', 0.48, 1.24, 0, [0, 0, -0.52]);
   const sensorGeo = alongX(CYL(0.015, 0.012, 14));
   for (const z of [0.3, 0.62]) mirrorZ((s) => add('rijhulp', sensorGeo, 'dark', B.noseX(z) - 0.004, 0.4, s * z));
   for (const z of [0.2, 0.46]) mirrorZ((s) => add('rijhulp', sensorGeo, 'dark', B.tailX(z) + 0.004, 0.56, s * z));
@@ -236,7 +266,7 @@ export function buildCar(U, decals) {
   add('airbags', alongZ(new THREE.TorusGeometry(0.06, 0.009, 8, 28)).rotateY(0.0), 'chrome', 0.46, 0.99, -0.38, [0, 1.2, 0]);
   add('airbags', alongZ(new THREE.TorusGeometry(0.075, 0.009, 8, 28)), 'chrome', 0.62, 1.0, 0.38, [0.0, 0.0, 0.2]);
   mirrorZ((s) => {
-    add('airbags', tube([[0.4, 1.28, s * 0.62], [-0.3, 1.36, s * 0.65], [-0.9, 1.3, s * 0.64], [-1.15, 1.18, s * 0.6]], 0.012), 'chrome');
+    add('airbags', tube([[0.36, 1.26, s * 0.6], [-0.3, 1.33, s * 0.63], [-0.9, 1.28, s * 0.62], [-1.15, 1.16, s * 0.58]], 0.012), 'chrome');
     add('airbags', new THREE.SphereGeometry(0.035, 14, 12), 'chrome', -0.28, 0.82, s * 0.66);
     add('airbags', new THREE.SphereGeometry(0.035, 14, 12), 'chrome', -1.0, 0.82, s * 0.66);
   });
@@ -259,26 +289,64 @@ export function buildCar(U, decals) {
   mirrorZ((s) => {
     add('verlichting', new THREE.SphereGeometry(0.07, 20, 14, 0, Math.PI), 'alu', 1.97, 0.67, s * 0.6, [0, -Math.PI / 2, 0]);
     add('verlichting', alongX(CYL(0.03, 0.06, 20)), 'lamp', 2.02, 0.67, s * 0.6);
-    add('verlichting', RB(0.04, 0.025, 0.2, 0.008), 'lamp', 2.04, 0.69, s * 0.5);
-    add('verlichting', RB(0.04, 0.06, 0.22, 0.015), 'lamp', B.tailX(0.7) + 0.09, 0.9, s * 0.52);
+    add('verlichting', RB(0.04, 0.025, 0.2, 0.008), 'lamp', 2.02, 0.665, s * 0.5);
+    add('verlichting', RB(0.04, 0.06, 0.22, 0.015), 'lamp', B.tailX(0.7) + 0.09, 0.875, s * 0.52);
   });
 
   // ================================================================== mirrors (spiegels)
   mirrorZ((s) => {
     const hinge = doorHinge[s > 0 ? 'rv' : 'lv'], hp = hinge.position;
-    const wx = 0.8, wy = 1.0, wz = s * (B.surfaceZ(wx, 0.97) + 0.085);
+    const wx = 0.78, wy = 1.012, z0 = B.surfaceZ(wx, 0.955), wz = s * (z0 + 0.135);
     const hm = paintMaterial(U, decals, { holes: false, useDecals: false }); zones.spiegels.paints.push(hm); disposables.push(hm);
     // the mirror sits on the door (parent = its hinge group), so it swings with it
     const L = (X, Y, Z) => [X - hp.x, Y - hp.y, Z - hp.z];
-    const mh = add('spiegels', RB(0.16, 0.105, 0.08, 0.04, 4), hm, ...L(wx, wy, wz), null, hinge); mh.renderOrder = 10; mh.userData.shell = true;
-    add('spiegels', RB(0.012, 0.085, 0.066, 0.006), 'glass', ...L(wx - 0.082, wy, wz), null, hinge);
-    add('spiegels', RB(0.07, 0.03, 0.1, 0.012), 'plastic', ...L(wx + 0.01, wy - 0.065, wz - s * 0.06), [0, s * 0.5, 0], hinge);
+    // housing: an egg cut flat at the back, thinner and lower towards the tip
+    const eg = new THREE.SphereGeometry(1, 28, 18), ep = eg.getAttribute('position');
+    for (let i = 0; i < ep.count; i++) {
+      const X = ep.getX(i), Y = ep.getY(i), Z = ep.getZ(i), sq = (v) => Math.sign(v) * Math.pow(Math.abs(v), 0.72), tip = 1 - 0.16 * (Z * s + 1) / 2;
+      ep.setXYZ(i, (X > 0 ? 0.082 * X * (1 - 0.25 * Y) : 0.034 * sq(X)) * tip, 0.057 * sq(Y) * tip, 0.108 * sq(Z));
+    }
+    eg.computeVertexNormals();
+    const mh = add('spiegels', eg, hm, ...L(wx, wy, wz), [0, s * 0.1, 0], hinge); mh.renderOrder = 10; mh.userData.shell = true;
+    add('spiegels', RB(0.004, 0.084, 0.172, 0.002), 'glass', ...L(wx - 0.033, wy, wz), [0, s * 0.1, 0], hinge);
+    add('spiegels', RB(0.075, 0.016, 0.12, 0.007), 'dark', ...L(wx + 0.012, wy - 0.053, wz - s * 0.085), [s * 0.28, 0, 0], hinge);
   });
+
+  // ================================================================== small outside parts that belong to no zone: a click goes through to the body
+  const trimMat = paintMaterial(U, decals, { useDecals: false, trim: true }), finMat = paintMaterial(U, decals, { useDecals: false });
+  doorPaints.push(trimMat, finMat); disposables.push(trimMat, finMat);
+  const trim = (geo, mat, x = 0, y = 0, z = 0, rot = null, parent = root) => {
+    const m = new THREE.Mesh(geo, mat); m.position.set(x, y, z); if (rot) m.rotation.set(...rot); m.renderOrder = 10; parent.add(m); disposables.push(geo); return m;
+  };
+  /** A flat blade that follows the nose or the tail in plan: from |z| = half to half, sticking out by `out`. */
+  const blade = (edge, sign, halfW, out, deep, thick) => {
+    const sh = new THREE.Shape(), n = 40, at = (i) => { const z = -halfW + 2 * halfW * i / n; return [edge(Math.abs(z)), z]; };
+    for (let i = 0; i <= n; i++) { const [x, z] = at(i); if (i) sh.lineTo(x + sign * out, z); else sh.moveTo(x + sign * out, z); }
+    for (let i = n; i >= 0; i--) { const [x, z] = at(i); sh.lineTo(x - sign * deep, z); }
+    return new THREE.ExtrudeGeometry(sh, { depth: thick, bevelEnabled: true, bevelThickness: 0.003, bevelSize: 0.003, bevelSegments: 2 }).rotateX(Math.PI / 2);
+  };
+  trim(blade(B.noseX, 1, 0.8, 0.004, 0.2, 0.012), trimMat, -0.055, 0.222, 0);                            // front splitter
+  for (const z of [-0.3, -0.15, 0, 0.15, 0.3]) trim(RB(0.2, 0.055, 0.01, 0.004), trimMat, B.tailX(Math.abs(z)) + 0.115, 0.335, z, [0, 0, 0.12]);   // diffuser fins
+  { const fin = new THREE.Shape(); fin.moveTo(-0.075, 0); fin.quadraticCurveTo(-0.07, 0.04, -0.056, 0.05); fin.quadraticCurveTo(0.0, 0.03, 0.085, 0); fin.closePath();   // aerial
+    trim(new THREE.ExtrudeGeometry(fin, { depth: 0.008, bevelEnabled: true, bevelThickness: 0.009, bevelSize: 0.004, bevelSegments: 4, curveSegments: 14 }).translate(0, 0, -0.004), finMat, -0.98, B.yTop(-0.98) - 0.014, 0, [0, 0, 0.24]); }
+  // flush door handles: a slim bright bar in a shadow gap, on the hinge of their door
+  for (const [key, x, sd] of [['lv', 0.12, -1], ['rv', 0.12, 1], ['la', -0.78, -1], ['ra', -0.78, 1]]) {
+    const hp = doorHinge[key].position, y = 0.872, z = B.surfaceZ(x, y);
+    trim(RB(0.196, 0.026, 0.012, 0.006), trimMat, x - hp.x, y - hp.y, sd * (z - 0.002) - hp.z, [sd * 0.12, 0, 0], doorHinge[key]);
+    add('deuren', RB(0.184, 0.0165, 0.014, 0.006), 'alu', x - hp.x, y - hp.y, sd * (z + 0.002) - hp.z, [sd * 0.12, 0, 0], doorHinge[key]);
+  }
+  // number plate at the back, without a number
+  { const px = B.DIM.X0 - 0.036, py = 0.535; trim(RB(0.05, 0.128, 0.548, 0.006), trimMat, px + 0.02, py, 0); add('verlichting', RB(0.008, 0.108, 0.52, 0.003), 'plate', px - 0.006, py, 0); }
+  // wipers, parked at the foot of the windscreen
+  for (const [za, zb] of [[-0.48, 0.02], [0.08, 0.56]]) {
+    const pt = (x, z) => [x + 0.004, B.surfaceY(x, Math.abs(z)) + 0.009, z];
+    trim(tube([pt(0.985, za), pt(0.955, (za + zb) / 2), pt(0.935, zb)], 0.0055, 24), trimMat);
+  }
 
   // ================================================================== anchors (badges, camera targets)
   const A = (id, x, y, z) => { anchors[id] = V(x, y, z); };
   A('motor', 1.5, 0.9, 0); A('versnellingsbak', 1.45, 0.55, -0.55); A('uitlaat', -1.8, 0.5, 0.3); A('brandstof', -0.9, 0.46, 0);
-  A('accu', 1.84, 0.84, -0.55); A('wielen', 1.34, 0.66, 0.86); A('remmen', 1.26, 0.34, 0.74); A('stuur', 0.44, 1.17, -0.38); A('verlichting', B.noseX(0.66) - 0.01, 0.7, 0.66);
+  A('accu', 1.8, 0.71, -0.52); A('wielen', 1.34, 0.66, 0.86); A('remmen', 1.26, 0.34, 0.74); A('stuur', 0.44, 1.17, -0.38); A('verlichting', B.noseX(0.66) - 0.01, 0.7, 0.66);
   A('spiegels', 0.8, 1.1, 1.0); A('deuren', -0.4, 0.9, 0.92); A('interieur', 0.5, 1.12, 0.1); A('klimaat', 0.8, 0.76, 0.1);
   A('rijhulp', 2.2, 0.5, 0); A('airbags', 0.62, 1.1, 0.38); A('netwerk', 0.0, 0.4, -0.55); A('obd', 0.76, 0.66, -0.42);
 

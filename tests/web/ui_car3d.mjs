@@ -39,6 +39,8 @@ async function open(width, { theme = 'dark', only = 'mixed', reduced = false, se
   return { ctx, page };
 }
 const api = (page, expr) => page.evaluate(`${TEST_API}.then((a) => a && (${expr})(a))`);
+/** Wait until cond(value of expr) holds: a software GPU under load draws a frame in seconds, so a fixed pause proves nothing. Gives up after ms. */
+async function until(page, expr, cond, ms = 30000) { const end = Date.now() + ms; let v = await api(page, expr); while (!cond(v) && Date.now() < end) { await sleep(150); v = await api(page, expr); } return v; }
 async function settle(page, ms = 4000) { await sleep(ms); }
 
 /** share of the stage pixels that differ from the page background (screenshot analysed inside the page) */
@@ -90,8 +92,7 @@ async function litShare(page) {
   ok('no selection = solid', (await page.getAttribute('.c3', 'data-mode')) === 'solid');
   await page.click('.c3-btn:has-text("Röntgen")');
   ok('the Röntgen button turns the x-ray on without a selection', (await page.getAttribute('.c3', 'data-mode')) === 'xray' && (await page.getAttribute('.c3-btn:has-text("Röntgen")', 'aria-pressed')) === 'true');
-  await settle(page, 1800);
-  ok('the x-ray fades the body (shader value reaches 1)', (await api(page, '(a) => a.xray()')) > 0.95);
+  ok('the x-ray fades the body (shader value reaches 1)', (await until(page, '(a) => a.xray()', (v) => v > 0.95)) > 0.95);
   await page.click('.c3-btn:has-text("Röntgen")');
   ok('and off again', (await page.getAttribute('.c3', 'data-mode')) === 'solid');
   await ctx.close();
@@ -174,8 +175,8 @@ async function litShare(page) {
   await settle(page, 3500);
   const door = await api(page, '(a) => [a.doorAngle("lv"), a.doorAngle("rv"), a.doorAngle("ra"), a.doorAngle("boot")]');
   ok('doors open when live.doors says so (lv, ra, boot open, rv closed)', Math.abs(door[0]) > 0.8 && Math.abs(door[2]) > 0.8 && Math.abs(door[3]) > 0.5 && Math.abs(door[1]) < 0.01, JSON.stringify(door));
-  const s0 = await api(page, '(a) => a.wheelSpin()'); await sleep(600);
-  ok('wheels spin while moving', Math.abs((await api(page, '(a) => a.wheelSpin()')) - s0) > 0.3);
+  const s0 = await api(page, '(a) => a.wheelSpin()'); const s1 = await until(page, '(a) => a.wheelSpin()', (v) => Math.abs(v - s0) > 0.3);
+  ok('wheels spin while moving', Math.abs(s1 - s0) > 0.3, `${s0.toFixed(2)} -> ${s1.toFixed(2)}`);
   const u = await api(page, '(a) => a.uniforms()');
   ok('headlights and tail lights glow with live.lights', u.head > 0.9 && u.tail > 0.3 && u.off === 0, JSON.stringify(u));
   await ctx.close();
@@ -218,6 +219,9 @@ for (const theme of ['dark', 'light']) {
   ok(`390 px (${theme}): no horizontal scroll`, m.sw <= m.iw, `${m.sw} <= ${m.iw}`);
   ok(`390 px (${theme}): the canvas fits the width`, m.stage <= 390 && m.stage > 250, `${m.stage}`);
   ok(`390 px (${theme}): the car draws`, (await litShare(page)) > 0.02);
+  // the theme is written in oklch(): the scene must read the real token, not fall back
+  ok(`${theme}: the scene knows the theme and its colours`, (await api(page, '(a) => a.dark()')) === (theme === 'dark')
+    && (await page.evaluate(() => { const g = Object.assign(document.createElement('canvas'), { width: 1, height: 1 }).getContext('2d'); g.fillStyle = getComputedStyle(document.documentElement).getPropertyValue('--ok').trim(); g.fillRect(0, 0, 1, 1); return [...g.getImageData(0, 0, 1, 1).data].slice(0, 3).map((v) => v.toString(16).padStart(2, '0')).join(''); })) === (await api(page, "(a) => a.col('ok')")));
   await ctx.close();
 }
 

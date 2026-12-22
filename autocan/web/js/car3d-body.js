@@ -3,16 +3,16 @@
 // (roof line, shoulder line, floor line) and a plan-view taper. Windows, lamps, grille, trim, door seams and the wheel-arch holes are
 // painted by the shader from four small mask textures (side / top / front / rear), see car3d-materials.js. Doors and the boot lid are
 // separate patches cut from the SAME surface (surfaceZ / surfaceY), so they close flush and can swing on their hinges.
-// A generic modern C-segment 5-door hatchback / crossover: 4.30 x 1.82 x 1.46 m, wheelbase 2.68 m. No brand shapes.
+// A generic modern sports saloon with a fast tail: 4.30 x 1.82 x 1.43 m, wheelbase 2.68 m. No brand shapes.
 import * as THREE from '../vendor/three/three.module.min.js';
 
 // ------------------------------------------------------------------ dimensions (metres)
-// length 4.30 (nose 2.22, tail -2.08), width 1.82 without mirrors, height 1.46, wheelbase 2.68 (front axle 1.34), overhangs 0.88 / 0.74,
-// wheels 0.68 m, track 1.56 m
+// length 4.30 (nose 2.22, tail -2.08), width 1.82 without mirrors, height 1.43, wheelbase 2.68 (front axle 1.34), overhangs 0.88 / 0.74,
+// wheels 0.70 m, track 1.56 m
 export const DIM = {
   X0: -2.08, X1: 2.22,        // tail / nose
   W: 0.91,                    // half width of the body
-  wheelR: 0.34, wheelX: [1.34, -1.34], wheelZ: 0.78, archR: 0.37, belt: 0.03,
+  wheelR: 0.35, wheelX: [1.34, -1.34], wheelZ: 0.785, archR: 0.378, belt: 0.03,
 };
 // decal mask frames: the shader and the canvas painter use the same numbers
 export const MASK = { sx0: -2.3, sx1: 2.4, sy1: 1.6, tz: 1.1, fz: 1.0, fy1: 1.6, fx: 1.88, rx: -1.8 };   // fx / rx: in front of / behind these x the front / rear mask is used
@@ -64,18 +64,17 @@ function crSpline(P, k, lead, trail) {
 }
 
 // ------------------------------------------------------------------ side profiles
-// yTop: centre line (bonnet, windscreen, roof, rear window, spoiler lip). Short bonnet, gentle rise to the cowl at x = 1.08, windscreen
-// raked 60 degrees from the vertical (30 above the horizontal), roof peak at x = -0.3, long roof falling to a fast rear window,
-// a small lip at the top of the tailgate.
-export const yTop = pchip([[-2.08, 0.93], [-2.06, 1.035], [-2.0, 1.078], [-1.9, 1.118], [-1.75, 1.172], [-1.4, 1.29], [-1.05, 1.395], [-0.7, 1.446], [-0.3, 1.46],
-  [0.05, 1.452], [0.3, 1.418], [0.5, 1.335], [0.7, 1.218], [0.9, 1.1], [1.08, 1.003], [1.2, 0.972], [1.45, 0.924], [1.8, 0.862], [2.08, 0.82], [2.17, 0.79], [2.22, 0.73]]);
+// yTop: centre line (bonnet, windscreen, roof, rear window, ducktail). Long low bonnet to the cowl at x = 1.02, a fast windscreen, the roof
+// peak just behind the driver, and one flowing line over the rear window into a short deck with a crisp lip.
+export const yTop = pchip([[-2.08, 0.95], [-2.066, 1.026], [-2.03, 1.062], [-1.94, 1.066], [-1.8, 1.09], [-1.55, 1.186], [-1.25, 1.303], [-0.9, 1.392], [-0.5, 1.428], [-0.15, 1.432],
+  [0.1, 1.418], [0.28, 1.378], [0.48, 1.292], [0.75, 1.142], [0.96, 1.022], [1.06, 0.982], [1.3, 0.95], [1.6, 0.9], [1.88, 0.838], [2.07, 0.778], [2.17, 0.73], [2.22, 0.67]]);
 const yBot = pchip([[-2.08, 0.46], [-2.0, 0.34], [-1.82, 0.25], [-1.5, 0.2], [1.6, 0.2], [1.95, 0.215], [2.12, 0.255], [2.22, 0.32]]);
 /** The shoulder / beltline at the side of the body (the fender top in front of the cowl). */
-export const ySh = pchip([[-2.08, 0.93], [-1.95, 1.03], [-1.5, 1.047], [-1.0, 1.024], [-0.3, 1.0], [0.4, 0.975], [1.08, 0.95], [1.5, 0.878], [1.9, 0.826], [2.12, 0.76], [2.22, 0.69]]);
+export const ySh = pchip([[-2.08, 0.885], [-1.95, 0.98], [-1.6, 1.012], [-1.2, 1.003], [-0.7, 0.98], [-0.2, 0.962], [0.4, 0.945], [1.0, 0.922], [1.34, 0.89], [1.7, 0.826], [1.95, 0.762], [2.12, 0.69], [2.22, 0.61]]);
 
 // plan-view outline of nose and tail (cap: half width of the last ring of the loft; a shallow dome closes it): a superellipse corner of depth Lc plus a gentle convex bulge, so the bumper faces curve in plan
 const NOSE = { Lc: 0.6, bulge: 0.13, n: 2.6, cap: 0.3 };
-const TAIL = { Lc: 0.5, bulge: 0.07, n: 3.0, cap: 0.3 };
+const TAIL = { Lc: 0.46, bulge: 0.075, n: 2.8, cap: 0.3 };
 const outlineA = (u, c) => c.Lc * (1 - Math.pow(Math.max(0, 1 - Math.pow(u, c.n)), 1 / c.n)) + c.bulge * u * u;   // u = |z| / W: distance behind the tip
 // the outline reaches its virtual tip a little beyond the last ring: the loft ends at x = X1 / X0 where the half width is `cap`
 const TIP_N = DIM.X1 + outlineA(NOSE.cap / DIM.W, NOSE), TIP_T = DIM.X0 - outlineA(TAIL.cap / DIM.W, TAIL);
@@ -96,8 +95,11 @@ export const tailX = (z) => TIP_T + outlineA(Math.min(1, z / DIM.W), TAIL);
 function sillTuck(x) {
   let b = 1;
   for (const xw of DIM.wheelX) b = Math.min(b, smooth(DIM.archR - 0.02, DIM.archR + 0.32, Math.abs(x - xw)));
-  return 0.034 * b;
+  return 0.03 * b;
 }
+/** The fenders swell over the wheels (more at the rear) and the doors draw in between them: x -> metres outward. */
+const bump = (x, c, w) => Math.exp(-Math.pow((x - c) / w, 2));
+const haunch = (x) => 0.016 * bump(x, -1.36, 0.48) + 0.01 * bump(x, 1.36, 0.42) - 0.014 * bump(x, 0.05, 0.75);
 
 /** Right half of the cross-section at x, from the floor centre up to the roof centre: array of [z, y] samples. */
 const ringCache = new Map();
@@ -109,9 +111,12 @@ export function ringHalf(x) {
   const g = smooth(0.10, 0.30, H), k = Math.min(1, W / 0.6);
   const o = (d) => d * k;
   const hb = yS - yB, f = Math.min(1, hb / 0.78), tk = sillTuck(x) * k;
+  // side: sill, a hollow above it that catches the light, a full flank, a crisp shoulder crease and the shelf under the windows
+  const hu = haunch(x) * k, sc = tk * 0.95;
   const P = [
-    [0, yB], [Math.max(W * 0.4, W - o(0.3)), yB + 0.003], [W - tk - o(0.12), yB + 0.014 * f], [W - tk - o(0.045), yB + 0.07 * f], [W - tk - o(0.008), yB + 0.17 * f],
-    [W - o(0.002), yB + hb * 0.56], [W - o(0.004), yS - 0.165 * f], [W - o(0.016), yS - 0.135 * f], [W - o(0.036), yS - 0.07 * f], [W - o(0.054), yS],
+    [0, yB], [Math.max(W * 0.4, W - o(0.3)), yB + 0.003], [W - tk - o(0.12), yB + 0.014 * f], [W - tk * 0.7 - o(0.04), yB + 0.055 * f], [W - tk * 0.5 - o(0.01), yB + 0.125 * f],
+    [W - sc - o(0.012) + hu * 0.4, yB + hb * 0.34], [W - sc * 0.35 - o(0.004) + hu * 0.8, yB + hb * 0.56], [W + hu, yS - 0.165 * f], [W - o(0.002) + hu, yS - 0.128 * f], [W - o(0.013) + hu, yS - 0.108 * f],
+    [W - o(0.036) + hu * 0.8, yS - 0.055 * f], [W - o(0.058) + hu * 0.6, yS],
   ];
   const hood = [[0.88 * W, yS + 0.12 * H], [0.66 * W, yS + 0.5 * H], [0.44 * W, yS + 0.8 * H], [0.22 * W, yS + 0.95 * H]];
   const house = [[0.86 * W, yS + 0.06], [0.755 * W, yT - 0.075], [0.6 * W, yT - 0.03], [0.3 * W, yT - 0.007]];
@@ -135,6 +140,17 @@ export function surfaceZ(x, y) {
   }
   return r[r.length - 1][0];
 }
+/** Fractional index in the ring at height y (side) or at |z| = z (top): where a panel point lies on the loft. */
+function ringParam(x, y, z = null) {
+  const r = ringHalf(x);
+  if (z === null) {
+    for (let i = 1; i < r.length; i++) if (y <= r[i][1]) return i - 1 + clamp((y - r[i - 1][1]) / Math.max(1e-6, r[i][1] - r[i - 1][1]), 0, 1);
+    return r.length - 1;
+  }
+  let i0 = 0; for (let i = 0; i < r.length; i++) if (r[i][0] > r[i0][0]) i0 = i;
+  for (let i = i0 + 1; i < r.length; i++) if (z >= r[i][0]) return i - 1 + clamp((z - r[i - 1][0]) / (r[i][0] - r[i - 1][0] || -1e-6), 0, 1);
+  return r.length - 1;
+}
 /** y on the top of the body at |z| = z (the part of the ring from the widest point to the roof centre, z falling). */
 export function surfaceY(x, z) {
   const r = ringHalf(x);
@@ -147,7 +163,8 @@ export function surfaceY(x, z) {
 }
 
 // ------------------------------------------------------------------ the body loft
-export function buildBodyGeometry(N = 230) {
+let skin = null;   // { stations, m, n }: the smooth normals of the loft, shared by the doors and the boot lid
+export function buildBodyGeometry(N = 190) {
   const stations = [];
   for (let i = 0; i <= N; i++) stations.push(DIM.X0 + (DIM.X1 - DIM.X0) * (0.5 - 0.5 * Math.cos(Math.PI * i / N)));
   const first = ringHalf(stations[0]), m = first.length, M = 2 * m - 2;
@@ -172,23 +189,45 @@ export function buildBodyGeometry(N = 230) {
     const ny = e1[2] * e2[0] - e1[0] * e2[2];
     if (ny < 0) { for (let t = 0; t < idx.length; t += 3) { const x = idx[t + 1]; idx[t + 1] = idx[t + 2]; idx[t + 2] = x; } }
   }
-  // both ends are closed by a flat cap on the last ring (ear clipping: the ring is not star-shaped, a fan from the centre would poke out at the
-  // shoulder crease); the cap shares the ring's vertices, so the normals blend smoothly into the skin
+  // both ends are closed by a cap that leaves every point of the last section in the direction the loft had there and runs flat into the
+  // middle, so nose and tail have no edge where the loft stops
+  const all = Array.from(pos), STEPS = 10;
   const addCap = (ring, outX) => {
-    const pts = [];
-    for (let j = 0; j < M; j++) pts.push(new THREE.Vector2(pos[(ring * M + j) * 3 + 2], pos[(ring * M + j) * 3 + 1]));
-    for (const [a, b, c] of THREE.ShapeUtils.triangulateShape(pts, [])) {
-      const ay = pts[b].y - pts[a].y, az = pts[b].x - pts[a].x, by = pts[c].y - pts[a].y, bz = pts[c].x - pts[a].x;
-      const nx = ay * bz - az * by;   // x component of (b - a) x (c - a), both vectors lying in the y-z plane
-      const o = ring * M;
-      if (nx * outX > 0) idx.push(o + a, o + b, o + c); else idx.push(o + a, o + c, o + b);
+    const o = ring * M, before = (ring - outX * 5) * M; let yc = 0; for (let j = 0; j < M; j++) yc += pos[(o + j) * 3 + 1] / M;
+    const c = [pos[o * 3] + outX * 0.03, yc, 0], quad = (p, q, r) => { if (outX > 0) idx.push(p, r, q); else idx.push(p, q, r); };
+    const lead = [];
+    for (let j = 0; j < M; j++) {
+      const v = [0, 1, 2].map((k) => pos[(o + j) * 3 + k] - pos[(before + j) * 3 + k]), l = Math.hypot(...v) || 1;
+      const d = Math.hypot(yc - pos[(o + j) * 3 + 1], pos[(o + j) * 3 + 2]);
+      lead.push(v.map((q) => q / l * d));
     }
+    const base = all.length / 3;
+    let prev = o;
+    for (let i = 1; i < STEPS; i++) {
+      const t = i / STEPS, t2 = t * t, t3 = t2 * t, h0 = 2 * t3 - 3 * t2 + 1, h1 = t3 - 2 * t2 + t, h2 = 3 * t2 - 2 * t3, h3 = t3 - t2, start = all.length / 3;
+      for (let j = 0; j < M; j++) {
+        const p0 = [0, 1, 2].map((k) => pos[(o + j) * 3 + k]), end = [0, c[1] - p0[1], -p0[2]];
+        for (let k = 0; k < 3; k++) all.push(h0 * p0[k] + h1 * lead[j][k] + h2 * c[k] + h3 * end[k]);
+      }
+      for (let j = 0; j < M; j++) { const k = (j + 1) % M; quad(prev + j, prev + k, start + j); quad(prev + k, start + k, start + j); }
+      prev = start;
+    }
+    const mid = all.length / 3; all.push(...c);
+    // even out the inner rings (the outer three keep the direction of the loft), so there is no star where the curves meet
+    const at = (i, j, k) => all[(i >= STEPS ? mid : base + (i - 1) * M + (j + M) % M) * 3 + k];
+    for (let round = 0; round < 90; round++) {
+      for (let i = 4; i < STEPS; i++) for (let j = 0; j < M; j++) for (const k of [0, 1, 2]) all[(base + (i - 1) * M + j) * 3 + k] = (at(i - 1, j, k) + at(i + 1, j, k) + at(i, j - 1, k) + at(i, j + 1, k)) / 4;
+      let x = 0; for (let j = 0; j < M; j++) x += at(STEPS - 1, j, 0) / M;
+      all[mid * 3] = x;
+    }
+    for (let j = 0; j < M; j++) quad(prev + j, prev + (j + 1) % M, mid);
   };
   addCap(0, -1); addCap(N, 1);
   const geo = new THREE.BufferGeometry();
-  geo.setAttribute('position', new THREE.BufferAttribute(pos, 3));
+  geo.setAttribute('position', new THREE.Float32BufferAttribute(all, 3));
   geo.setIndex(idx);
   geo.computeVertexNormals();
+  skin = { stations, m, M, n: geo.getAttribute('normal').array };
   return geo;
 }
 
@@ -226,13 +265,45 @@ const offsetAlongNormals = (g, d) => {
   return g;
 };
 
+/** Give a panel the normals of the body it was cut from, so the reflections run on across the seams. at(k) -> [x, ring parameter, side]. */
+function skinNormals(g, at, inward = false) {
+  if (!skin) return g;
+  const { stations: S, m, M, n } = skin, N = S.length - 1, a = g.getAttribute('normal'), v = new THREE.Vector3(), w = inward ? -1 : 1;
+  for (let k = 0; k < a.count; k++) {
+    const [x, u, side] = at(k);
+    const fi = clamp(Math.acos(clamp(1 - 2 * (x - DIM.X0) / (DIM.X1 - DIM.X0), -1, 1)) / Math.PI * N, 0, N - 1e-4), i = Math.floor(fi), s = fi - i;
+    const j = Math.min(m - 2, Math.floor(u)), t = u - j;
+    v.set(0, 0, 0);
+    for (const [ii, jj, c] of [[i, j, (1 - s) * (1 - t)], [i + 1, j, s * (1 - t)], [i, j + 1, (1 - s) * t], [i + 1, j + 1, s * t]]) {
+      const q = (ii * M + jj) * 3; v.x += n[q] * c; v.y += n[q + 1] * c; v.z += n[q + 2] * c;
+    }
+    v.normalize(); a.setXYZ(k, v.x * w, v.y * w, v.z * side * w);
+  }
+  return g;
+}
+
 /** A door panel as a patch of the body surface. shape = { xr(t), xf(t), y0, top(x) }; side = +1 right, -1 left. */
 export function buildDoor(shape, side) {
-  const nu = 48, nv = 80, thick = 0.045;
-  const f = (s, t) => { const x = lerp(shape.xr(t), shape.xf(t), s); const y = lerp(shape.y0, shape.top(x), t); return [x, y, surfaceZ(x, y) * side]; };
-  const dir = new THREE.Vector3(0, 0, side);
-  const outer = offsetAlongNormals(gridMesh(nu, nv, f, dir), 0.0015);
-  const inner = offsetAlongNormals(gridMesh(nu, nv, f, dir, true), thick);
+  // the rows of the grid run along the lines of the loft (constant ring index), so the shoulder crease stays one clean line; at the bottom
+  // and top they are cut off by the outline of the door
+  const nu = 30, thick = 0.045, cols = [];
+  const ringY = (x, u) => { const r = ringHalf(x), i = Math.min(r.length - 2, Math.floor(u)); return lerp(r[i][1], r[i + 1][1], u - i); };
+  let lo = Infinity, hi = 0;
+  for (let i = 0; i <= nu; i++) { const x = lerp(shape.xr(0.5), shape.xf(0.5), i / nu); lo = Math.min(lo, ringParam(x, shape.y0)); hi = Math.max(hi, ringParam(x, shape.top(x))); }
+  lo = Math.floor(lo) - 1; const nv = Math.ceil(hi) + 1 - lo;
+  for (let j = 0; j <= nv; j++) for (let i = 0; i <= nu; i++) {
+    let x = lerp(shape.xr(0.5), shape.xf(0.5), i / nu), y = 0, u = lo + j;
+    for (let q = 0; q < 4; q++) {
+      const top = shape.top(x);
+      u = clamp(lo + j, ringParam(x, shape.y0), ringParam(x, top)); y = clamp(ringY(x, u), shape.y0, top);
+      if (q < 3) { const t = (y - shape.y0) / (top - shape.y0); x = lerp(shape.xr(t), shape.xf(t), i / nu); }
+    }
+    cols.push([x, y, u]);
+  }
+  const f = (s, t) => { const [x, y] = cols[Math.round(t * nv) * (nu + 1) + Math.round(s * nu)]; return [x, y, surfaceZ(x, y) * side]; };
+  const dir = new THREE.Vector3(0, 0, side), at = (k) => [cols[k][0], cols[k][2], side];
+  const outer = offsetAlongNormals(skinNormals(gridMesh(nu, nv, f, dir), at), 0.0015);
+  const inner = offsetAlongNormals(skinNormals(gridMesh(nu, nv, f, dir, true), at, true), thick);
   // rim: a strip between the outer and inner boundary loops
   const loop = [];
   for (let i = 0; i <= nu; i++) loop.push(i);
@@ -255,5 +326,6 @@ export function buildBoot(shape) {
   const nu = 80, nv = 34, thick = 0.04;
   const f = (s, t) => { const x = lerp(shape.xf, shape.xr, s), z = shape.half(x) * (t * 2 - 1); return [x, surfaceY(x, Math.abs(z)), z]; };
   const up = new THREE.Vector3(0, 1, 0);
-  return { outer: offsetAlongNormals(gridMesh(nu, nv, f, up), 0.0015), inner: offsetAlongNormals(gridMesh(nu, nv, f, up, true), thick) };
+  const at = (k) => { const s = (k % (nu + 1)) / nu, t = Math.floor(k / (nu + 1)) / nv, x = lerp(shape.xf, shape.xr, s), z = shape.half(x) * (t * 2 - 1); return [x, ringParam(x, 0, Math.abs(z)), z < 0 ? -1 : 1]; };
+  return { outer: offsetAlongNormals(skinNormals(gridMesh(nu, nv, f, up), at), 0.0015), inner: offsetAlongNormals(gridMesh(nu, nv, f, up, true), thick) };
 }
