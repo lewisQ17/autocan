@@ -17,13 +17,13 @@ def vehicle(vin):
 
 # VINs of the NHTSA vPIC checks (model named by vPIC) and of sales listings (EU patterns), see kb/vin_models.py
 @pytest.mark.parametrize("vin,model,basis", [
-    ("ZARFAEBN5K7604796", "Giulia", "nhtsa"), ("ZARFANBN0L7625299", "Giulia", "nhtsa"), ("ZARFAMBNXR7684900", "Giulia", "nhtsa"),
-    ("ZAREAEPN1S7697423", "Giulia", "nhtsa"), (SIM_VIN, "Giulia", "nhtsa"),
+    ("ZARFAEBN5K7000001", "Giulia", "nhtsa"), ("ZARFANBN0L7000001", "Giulia", "nhtsa"), ("ZARFAMBNXR7000001", "Giulia", "nhtsa"),
+    ("ZAREAEPN1S7000001", "Giulia", "nhtsa"), (SIM_VIN, "Giulia", "nhtsa"),
     ("ZASFAKAN0K7000001", "Stelvio", "nhtsa"), ("ZASPAKBN4K7000001", "Stelvio", "nhtsa"), ("ZASFAJAN0K7000001", "Stelvio", "nhtsa"),
-    ("ZARPAHLX1K7C49493", "Stelvio", "lijsten"),
-    ("ZASPATCW0R3054010", "Tonale", "nhtsa"), ("ZARNASAA6N3035997", "Tonale", "lijsten"),
-    ("ZARPAABN0K7000001", "4C", "nhtsa"), ("ZAR9600000M164938", "4C", "lijsten"),
-    ("ZAR94000007427124", "Giulietta", "lijsten"), ("ZAR95500001196005", "MiTo", "lijsten"), ("ZAR93200001388953", "156", "lijsten"),
+    ("ZARPAHLX1K7000001", "Stelvio", "lijsten"),
+    ("ZASPATCW0R3000001", "Tonale", "nhtsa"), ("ZARNASAA6N3000001", "Tonale", "lijsten"),
+    ("ZARPAABN0K7000001", "4C", "nhtsa"), ("ZAR9600000M000001", "4C", "lijsten"),
+    ("ZAR94000007000001", "Giulietta", "lijsten"), ("ZAR95500001000001", "MiTo", "lijsten"), ("ZAR93200001000001", "156", "lijsten"),
 ])
 def test_documented_patterns_give_the_model(vin, model, basis):
     r = vin_models.model_from_vin(vin)
@@ -33,10 +33,10 @@ def test_documented_patterns_give_the_model(vin, model, basis):
 
 
 @pytest.mark.parametrize("vin", [
-    "ZAR93900007285959",      # 159 and Brera share type 939: names no single model
+    "ZAR93900007000001",      # 159 and Brera share type 939: names no single model
     "ZAR95200001234567",      # a 952 in positions 4-6 is not how Giulia VINs are built (not in NHTSA data or listings)
     "ZAR94900001234567",
-    "WVWZZZ7XZAW000001", "ZFA31200000166743", "1C4RJFBG0JC123456",   # other makes: only with a source, none for these
+    "WVWZZZ7XZAW000001", "ZFA31200000000001", "1C4RJFBG0JC123456",   # other makes: only with a source, none for these
     "ZARFAEBN5K76047", "", None, "ZARFAEBN5K76IOQ96",                  # not a VIN
 ])
 def test_unconfirmed_or_invalid_gives_nothing(vin):

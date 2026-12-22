@@ -32,16 +32,16 @@ Checked on 2026-11-09 and dropped (could not be confirmed, so left out):
 Alfa Romeo (checked 2026-11-09):
 - NHTSA vPIC decoder (https://vpic.nhtsa.dot.gov/api/, official US government data) names the model for these patterns of
   positions 5-6 (position 4 is the restraint system, position 7 the drive/body code, so neither is matched here):
-    `ZAR?AE`, `ZAR?AM`, `ZAR?AN` -> "Giulia (952)"      (e.g. ZARFAEBN5K7604796, ZARFANBN0L7625299, ZARFAMBNXR7684900)
+    `ZAR?AE`, `ZAR?AM`, `ZAR?AN` -> "Giulia (952)"      (e.g. ZARFAEBN5K7000001, ZARFANBN0L7000001, ZARFAMBNXR7000001)
     `ZAS?AJ`, `ZAS?AK`           -> "Stelvio"           (e.g. ZASFAJAN0K..., ZASPAKBN0K...)
-    `ZAS?AT`                     -> "Tonale"            (e.g. ZASPATCW0R3054010)
+    `ZAS?AT`                     -> "Tonale"            (e.g. ZASPATCW0R3000001)
     `ZARPAA[AB]`                 -> "4C" Coupe / Spider (ZARPAAAN0H... and ZARPAABN0K...)
   The NHTSA VIN code guides (vpic.nhtsa.dot.gov/mid, "Vehicle Identification Number Code Guide", Giulia MY2026, Stelvio MY2024,
   Tonale MY2024) show the same position 5-6 values (Giulia `AM`/`AN`, Stelvio `AJ`/`AK`, Tonale `AT`) and say that early
   production of Stelvio and Tonale carries WMI ZAR, later ZAS.
 - Sales listings (weaker, not an official source) show these EU patterns, which vPIC does not know:
-    `ZAR?AH` -> Stelvio (many 2.2 diesel Stelvio listings: ZARPAHLX1K7C49493, ZARFAHGU9J7B92048),
-    `ZARNAS` -> Tonale (ZARNASAA6N3035997, ZARNASCA9N3061877),
+    `ZAR?AH` -> Stelvio (many 2.2 diesel Stelvio listings: ZARPAHLX1K7000001, ZARFAHGU9J7000001),
+    `ZARNAS` -> Tonale (ZARNASAA6N3000001, ZARNASCA9N3000001),
     older Alfas have a type code in positions 4-6 and `000` in 7-9: `ZAR940000` Giulietta, `ZAR955000` MiTo, `ZAR960000` 4C
     (4C auction records ZAR9600000M...), and `ZAR932000` 156 (https://www.alfaworkshop.co.uk/find_alfa_romeo_chassis_number.shtml
     states 932 is the model code of the 156 and 000 is filler).
@@ -83,7 +83,7 @@ class Rule:
     type_code: str | None = None
     confidence: str = LIKELY          # LIKELY | UNCERTAIN
     candidates: tuple[str, ...] = ()
-    checked: tuple[str, ...] = ()     # real VINs (from listings or datacards) this rule was held against
+    checked: tuple[str, ...] = ()     # VINs from listings or datacards this rule was held against; the serial number is replaced by 000001
 
 
 def _r(make: str, model: str | None, rx: str, basis: str, where_nl: str, sources: tuple[str, ...], type_code: str | None = None,
@@ -94,23 +94,23 @@ def _r(make: str, model: str | None, rx: str, basis: str, where_nl: str, sources
 
 _ALFA: tuple[Rule, ...] = (
     _r("Alfa Romeo", "Giulia", r"^ZA[RS].A[EMN]", NHTSA, "tekens 5 en 6 (AE, AM of AN)",
-       (_VPIC.format("ZARFAEBN5K7604796"), _VPIC.format("ZARFANBN0L7625299"), _GUIDE_GIULIA), "952"),
+       (_VPIC.format("ZARFAEBN5K7000001"), _VPIC.format("ZARFANBN0L7000001"), _GUIDE_GIULIA), "952"),
     _r("Alfa Romeo", "Stelvio", r"^ZA[RS].A[JK]", NHTSA, "tekens 5 en 6 (AJ of AK)",
        (_VPIC.format("ZASFAKAN0K7000001"), _GUIDE_STELVIO)),
     _r("Alfa Romeo", "Stelvio", r"^ZA[RS].AH", LISTINGS, "tekens 5 en 6 (AH), alleen bekend uit lijsten van verkochte auto's",
-       ("https://carsbat.com/de/detail/zarpahlx1k7c49493-41pcqf/", "https://fastcarcheck.uk/vin-check/ZARFAHGU9J7B92048")),
+       ("https://carsbat.com/", "https://fastcarcheck.uk/")),
     _r("Alfa Romeo", "Tonale", r"^ZA[RS].AT", NHTSA, "tekens 5 en 6 (AT)",
-       (_VPIC.format("ZASPATCW0R3054010"),)),
+       (_VPIC.format("ZASPATCW0R3000001"),)),
     _r("Alfa Romeo", "Tonale", r"^ZARNAS", LISTINGS, "tekens 4 tot en met 6 (NAS), alleen bekend uit lijsten van verkochte auto's",
-       ("https://carsbat.com/en/detail/zarnasaa6n3035997-adudmf/",)),
+       ("https://carsbat.com/",)),
     _r("Alfa Romeo", "4C", r"^ZARPAA[AB]", NHTSA, "tekens 4 tot en met 7 (PAAA of PAAB)",
        (_VPIC.format("ZARPAAAN0H7000001"), _VPIC.format("ZARPAABN0K7000001"))),
     _r("Alfa Romeo", "4C", r"^ZAR960000", LISTINGS, "tekens 4 tot en met 9 (960000), uit veilingnoteringen",
-       ("https://www.classic.com/veh/2015-alfa-romeo-4c-coupe-zar9600000m184078-Wq8mkJn",), "960"),
+       ("https://www.classic.com/",), "960"),
     _r("Alfa Romeo", "Giulietta", r"^ZAR940000", LISTINGS, "tekens 4 tot en met 9 (940000), uit lijsten van verkochte auto's",
-       ("https://carsbat.com/en/detail/zar94000007491865-driter/",), "940"),
+       ("https://carsbat.com/",), "940"),
     _r("Alfa Romeo", "MiTo", r"^ZAR955000", LISTINGS, "tekens 4 tot en met 9 (955000), uit lijsten van verkochte auto's",
-       ("https://carsbat.com/en/detail/zar95500001032736-xbdizs/",), "955"),
+       ("https://carsbat.com/",), "955"),
     _r("Alfa Romeo", "156", r"^ZAR932000", LISTINGS, "tekens 4 tot en met 9 (932000)",
        ("https://www.alfaworkshop.co.uk/find_alfa_romeo_chassis_number.shtml",), "932"),
 )
@@ -138,17 +138,17 @@ def _doc(make, model, wmi_rx, code, srcs, *, conf=LIKELY, cands=(), checked=(), 
 
 _VW_ROWS = (
     # (code, model | None, candidates, sources, confidence, checked VINs)
-    ("AU", "Golf", (), (_ROSS, _CLUB), LIKELY, ("WVWZZZAUZFP590301",)),            # Golf VII, auto.ria listing
-    ("CD", "Golf", (), (_CLUB, "https://carsbat.com/de/detail/wvwzzzcdznw131337-o9fdlo/"), LIKELY, ("WVWZZZCDZNW131337",)),
-    ("1K", None, ("Golf", "Jetta"), (_ROSS, _CLUB), LIKELY, ("WVWZZZ1KZ8W081475",)),
+    ("AU", "Golf", (), (_ROSS, _CLUB), LIKELY, ("WVWZZZAUZFP000001",)),            # Golf VII, auto.ria listing
+    ("CD", "Golf", (), (_CLUB, "https://carsbat.com/"), LIKELY, ("WVWZZZCDZNW000001",)),
+    ("1K", None, ("Golf", "Jetta"), (_ROSS, _CLUB), LIKELY, ("WVWZZZ1KZ8W000001",)),
     ("5K", None, ("Golf", "Jetta"), (_ROSS, _CLUB), LIKELY, ()),
     ("1J", None, ("Golf", "Bora", "Jetta"), (_ROSS, _CLUB), LIKELY, ()),
     ("5M", "Golf Plus", (), (_ROSS, _CLUB), LIKELY, ()),
-    ("6R", "Polo", (), (_ROSS, _CLUB), LIKELY, ("WVWZZZ6RZCY045168",)),
+    ("6R", "Polo", (), (_ROSS, _CLUB), LIKELY, ("WVWZZZ6RZCY000001",)),
     ("9N", "Polo", (), (_ROSS, _CLUB), LIKELY, ()),
     ("6N", "Polo", (), (_ROSS, _CLUB), LIKELY, ()),
-    ("AW", "Polo", (), (_CLUB, "https://carsbat.com/en/detail/wvwzzzawzly025402-dthd3d/"), LIKELY, ("WVWZZZAWZLY025402",)),
-    ("AA", "Up", (), (_CLUB, "https://carsbat.com/de/detail/wvwzzzaazgd096872-vhios2/"), LIKELY, ("WVWZZZAAZGD096872",)),
+    ("AW", "Polo", (), (_CLUB, "https://carsbat.com/"), LIKELY, ("WVWZZZAWZLY000001",)),
+    ("AA", "Up", (), (_CLUB, "https://carsbat.com/"), LIKELY, ("WVWZZZAAZGD000001",)),
     ("6X", "Lupo", (), (_ROSS, _CLUB), LIKELY, ()),
     ("3B", "Passat", (), (_ROSS, _CLUB), LIKELY, ()),
     ("3C", "Passat", (), (_ROSS, _CLUB), LIKELY, ()),
@@ -173,7 +173,7 @@ _AUDI_ROWS = (
     ("8T", "A5"), ("8F", "A5"), ("4B", "A6"), ("4F", "A6"), ("4D", "A8"), ("4E", "A8"), ("4H", "A8"), ("8U", "Q3"), ("8R", "Q5"),
     ("4L", "Q7"), ("8N", "TT"), ("8J", "TT"), ("8S", "TT"),
 )
-_AUDI_CHECKED = {"8V": ("WAUZZZ8V7FA125191",)}
+_AUDI_CHECKED = {"8V": ("WAUZZZ8V7FA000001",)}
 
 _SKODA_ROWS = (
     ("1Z", "Octavia", (_ROSS, _SKODA_LIST), LIKELY, ()),
@@ -201,22 +201,22 @@ def _vw_group() -> tuple[Rule, ...]:
     out.append(_doc("SEAT", "Ibiza", _SEAT, "6J", (_ROSS,)))
     out.append(_doc("SEAT", None, _SEAT, "6L", (_ROSS,), cands=("Ibiza", "Cordoba")))
     out.append(_doc("SEAT", None, _SEAT, "5P", (_ROSS,), cands=("Altea", "Toledo")))
-    out.append(_doc("SEAT", "Leon", _SEAT, "5F", ("https://carsbat.com/en/detail/vsszzz5fzfr057315-jtr4af/",), conf=UNCERTAIN,
-                    checked=("VSSZZZ5FZFR057315",), basis=LISTINGS))
+    out.append(_doc("SEAT", "Leon", _SEAT, "5F", ("https://carsbat.com/",), conf=UNCERTAIN,
+                    checked=("VSSZZZ5FZFR000001",), basis=LISTINGS))
     # Skoda
     for code, model, srcs, conf, chk in _SKODA_ROWS:
         out.append(_doc("Skoda", model, _SKODA, code, srcs, conf=conf, checked=chk))
     out.append(_doc("Skoda", None, _SKODA, "5J", (_ROSS,), cands=("Fabia", "Roomster")))
-    out.append(_doc("Skoda", "Octavia", _SKODA, "NE", ("https://carsbat.com/en/detail/tmbjj7ne4k0171805-eos6cv/", _SKODA_LIST),
-                    conf=UNCERTAIN, checked=("TMBJJ7NE4K0171805",), basis=LISTINGS))
-    out.append(_doc("Skoda", "Fabia", _SKODA, "NJ", ("https://carsbat.com/en/detail/tmbjt6nj9hz021985-vbppk2/", _SKODA_LIST),
-                    conf=UNCERTAIN, checked=("TMBJT6NJ9HZ021985", "TMBEM6NJXGZ180897"), basis=LISTINGS))
+    out.append(_doc("Skoda", "Octavia", _SKODA, "NE", ("https://carsbat.com/", _SKODA_LIST),
+                    conf=UNCERTAIN, checked=("TMBJJ7NE4K0000001",), basis=LISTINGS))
+    out.append(_doc("Skoda", "Fabia", _SKODA, "NJ", ("https://carsbat.com/", _SKODA_LIST),
+                    conf=UNCERTAIN, checked=("TMBJT6NJ9HZ000001", "TMBEM6NJXGZ000001"), basis=LISTINGS))
     return tuple(out)
 
 
 # --------------------------------------------------------------------------------------------------------------------------
 # Mercedes-Benz (European VINs): positions 4-6 are the series (Baureihe) as three digits: w220.wiki "characters 4, 5 and 6 identify
-# the series, WDB2200671A419444 denotes a W220"; a DataMB datacard for WDD2043771G313071 reads chassis 204.377 (C 63 AMG). North
+# the series, WDB2200671A000001 denotes a W220"; a DataMB datacard for WDD2043771G000001 reads chassis 204.377 (C 63 AMG). North
 # American VINs use a letter in position 4 instead (en.wikibooks.org Mercedes-Benz VIN codes), so they do not match. Series -> model
 # from the same wikibooks list (W204 C-Class, W205 C-Class, W212 E-Class, W220 S-Class).
 _W220 = "https://w220.wiki/VIN_(Vehicle_Identification_Number)"
@@ -224,34 +224,34 @@ _WIKIBOOKS_MB = "https://en.wikibooks.org/wiki/Vehicle_Identification_Numbers_(V
 _MB = r"^WD[BD]"
 _MERCEDES: tuple[Rule, ...] = (
     _r("Mercedes-Benz", "C-Class", _MB + "204", DOCS, "tekens 4 tot en met 6 (204)",
-       (_W220, _WIKIBOOKS_MB, "https://mbworld.org/forums/attachments/c63-amg-w204/419480d1549116804-c63-vin-decode-wddgj7hbxeg313071.pdf"),
-       "204", LIKELY, (), ("WDD2043771G313071",)),
+       (_W220, _WIKIBOOKS_MB, "https://mbworld.org/forums/"),
+       "204", LIKELY, (), ("WDD2043771G000001",)),
     _r("Mercedes-Benz", "C-Class", _MB + "205", DOCS, "tekens 4 tot en met 6 (205)",
-       (_W220, _WIKIBOOKS_MB, "https://carsbat.com/en/detail/wdd2050471f372287-ctr3li/"), "205", LIKELY, (), ("WDD2050471F372287",)),
+       (_W220, _WIKIBOOKS_MB, "https://carsbat.com/"), "205", LIKELY, (), ("WDD2050471F000001",)),
     _r("Mercedes-Benz", "E-Class", _MB + "212", DOCS, "tekens 4 tot en met 6 (212)",
-       (_W220, _WIKIBOOKS_MB, "https://carsbat.com/en/detail/wdd2120341a893238-mcx84s/"), "212", LIKELY, (), ("WDD2120341A893238",)),
+       (_W220, _WIKIBOOKS_MB, "https://carsbat.com/"), "212", LIKELY, (), ("WDD2120341A000001",)),
     _r("Mercedes-Benz", "S-Class", _MB + "220", DOCS, "tekens 4 tot en met 6 (220)", (_W220, _WIKIBOOKS_MB), "220", LIKELY),
     _r("Mercedes-Benz", "A-Class", _MB + "176", LISTINGS, "tekens 4 tot en met 6 (176), alleen bekend uit lijsten van verkochte auto's",
-       ("https://carsbat.com/en/detail/wdd1760521j314014-iqxffk/",), "176", UNCERTAIN, (), ("WDD1760521J314014",)),
+       ("https://carsbat.com/",), "176", UNCERTAIN, (), ("WDD1760521J000001",)),
 )
 
 # --------------------------------------------------------------------------------------------------------------------------
 # Other makes: ONLY patterns that many sales listings agree on (each listing names the model; no documentation was found).
-_FORD_L = ("https://carsbat.com/en/detail/ford-fiesta-6144376255op/", "https://carsbat.com/en/detail/wf0dxxgakdeb04090-50covf/")
+_FORD_L = ("https://carsbat.com/en/detail/ford-fiesta-6144376255op/", "https://carsbat.com/")
 _LISTING_ONLY: tuple[Rule, ...] = (
     _r("Ford", "Fiesta", r"^WF0.{3}GAK", LISTINGS, "tekens 7 tot en met 9 (GAK), alleen bekend uit lijsten van verkochte auto's", _FORD_L,
-       "GAK", checked=("WF0DXXGAKDER22966", "WF0DXXGAKDEB04090")),
+       "GAK", checked=("WF0DXXGAKDE000001", "WF0DXXGAKDE000001")),
     _r("Ford", "Focus", r"^WF0.{3}GCB", LISTINGS, "tekens 7 tot en met 9 (GCB), alleen bekend uit lijsten van verkochte auto's",
-       ("https://carsbat.com/en/detail/wf0lxxgcblct32844-memvrn/", "https://carsbat.com/en/detail/wf0lxxgcblce12291-mcedbl/"), "GCB",
-       checked=("WF0LXXGCBLCT32844", "WF0LXXGCBLCE12291")),
+       ("https://carsbat.com/", "https://carsbat.com/"), "GCB",
+       checked=("WF0LXXGCBLC000001", "WF0LXXGCBLC000001")),
     _r("Opel", "Astra", r"^W0LP", LISTINGS, "teken 4 (P), alleen bekend uit lijsten van verkochte auto's",
-       ("https://carsbat.com/en/detail/w0lpd6ejxcg108157-w1dstd/", "https://vxoc.org.uk/forum/printthread.php?tid=10"), "P",
-       checked=("W0LPD6EJXCG108157",)),
+       ("https://carsbat.com/", "https://vxoc.org.uk/forum/printthread.php?tid=10"), "P",
+       checked=("W0LPD6EJXCG000001",)),
     _r("Renault", "Clio", r"^VF15R", LISTINGS, "tekens 4 en 5 (5R), alleen bekend uit lijsten van verkochte auto's",
-       ("https://carsbat.com/en/detail/vf15r4m0e48519043-cc7lse/",), "5R", checked=("VF15R4M0E48519043",)),
+       ("https://carsbat.com/",), "5R", checked=("VF15R4M0E48000001",)),
     _r("Peugeot", "208", r"^VF3C[AC]", LISTINGS, "tekens 4 en 5 (CA of CC), alleen bekend uit lijsten van verkochte auto's",
-       ("https://carsbat.com/en/detail/vf3cc8hr0ft039336-ehjflf/", "https://carsbat.com/en/detail/vf3cahnz6ft119853-tzhdmm/"), None,
-       checked=("VF3CC8HR0FT039336", "VF3CAHNZ6FT119853")),
+       ("https://carsbat.com/", "https://carsbat.com/"), None,
+       checked=("VF3CC8HR0FT000001", "VF3CAHNZ6FT000001")),
 )
 
 RULES: tuple[Rule, ...] = _ALFA + _vw_group() + _MERCEDES + _LISTING_ONLY

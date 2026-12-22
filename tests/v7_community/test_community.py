@@ -44,7 +44,7 @@ def red(s, names=None):
 
 
 @pytest.mark.parametrize("text", [
-    f"VIN {VIN} gelezen", VIN, VIN.lower(), "chassis: WVWZZZ1JZ3W386752", "WVWZZZ1JZ3W******", "WVWZZZ1JZ3W•••••• x",
+    f"VIN {VIN} gelezen", VIN, VIN.lower(), "chassis: WVWZZZ1JZ3W000001", "WVWZZZ1JZ3W******", "WVWZZZ1JZ3W•••••• x",
     "ZAR FAE BN7 J7 123456", "ZAR-FAE-BN7-J7-123456", "auto ZAR FAE BN7 J7 123456 klaar", "VIN=ZARFAEBN7J7123456;",
     "(ZARFAEBN7J7123456)", "WVWZZZXXXXXXXXXXX", "vin: abc", "VIN nr: ABC123",
     "F190=" + VIN, "0xF190: whatever", "62F190" + VIN.encode().hex() + "AA",
@@ -52,7 +52,7 @@ def red(s, names=None):
 ])
 def test_vin_variants_removed(text):
     out = red(text)
-    assert VIN.lower() not in out.lower() and "WVWZZZ1JZ3W386752" not in out
+    assert VIN.lower() not in out.lower() and "WVWZZZ1JZ3W000001" not in out
     assert "7123456" not in out and "123456" not in out.replace("[verwijderd]", "")
     assert cm._MASK in out
 

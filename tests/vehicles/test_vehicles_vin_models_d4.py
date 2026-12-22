@@ -12,15 +12,15 @@ from autocan.vehicles.profile import ProfileResolver, facts_from_vehicle
 
 # VINs from sales listings / datacards (URLs in kb/vin_models.py) with the model the listing names: the rule must give exactly this.
 CHECKED = [
-    ("WVWZZZAUZFP590301", "Volkswagen", "Golf"), ("WVWZZZCDZNW131337", "Volkswagen", "Golf"), ("WVWZZZ6RZCY045168", "Volkswagen", "Polo"),
-    ("WVWZZZAWZLY025402", "Volkswagen", "Polo"), ("WVWZZZAAZGD096872", "Volkswagen", "Up"),
-    ("WAUZZZ8V7FA125191", "Audi", "A3"),
-    ("TMBJJ7NE4K0171805", "Skoda", "Octavia"), ("TMBJT6NJ9HZ021985", "Skoda", "Fabia"), ("TMBEM6NJXGZ180897", "Skoda", "Fabia"),
-    ("VSSZZZ5FZFR057315", "SEAT", "Leon"),
-    ("WDD2043771G313071", "Mercedes-Benz", "C-Class"), ("WDD2050471F372287", "Mercedes-Benz", "C-Class"),
-    ("WDD2120341A893238", "Mercedes-Benz", "E-Class"), ("WDD1760521J314014", "Mercedes-Benz", "A-Class"),
-    ("WF0DXXGAKDER22966", "Ford", "Fiesta"), ("WF0LXXGCBLCT32844", "Ford", "Focus"), ("W0LPD6EJXCG108157", "Opel", "Astra"),
-    ("VF15R4M0E48519043", "Renault", "Clio"), ("VF3CC8HR0FT039336", "Peugeot", "208"), ("VF3CAHNZ6FT119853", "Peugeot", "208"),
+    ("WVWZZZAUZFP000001", "Volkswagen", "Golf"), ("WVWZZZCDZNW000001", "Volkswagen", "Golf"), ("WVWZZZ6RZCY000001", "Volkswagen", "Polo"),
+    ("WVWZZZAWZLY000001", "Volkswagen", "Polo"), ("WVWZZZAAZGD000001", "Volkswagen", "Up"),
+    ("WAUZZZ8V7FA000001", "Audi", "A3"),
+    ("TMBJJ7NE4K0000001", "Skoda", "Octavia"), ("TMBJT6NJ9HZ000001", "Skoda", "Fabia"), ("TMBEM6NJXGZ000001", "Skoda", "Fabia"),
+    ("VSSZZZ5FZFR000001", "SEAT", "Leon"),
+    ("WDD2043771G000001", "Mercedes-Benz", "C-Class"), ("WDD2050471F000001", "Mercedes-Benz", "C-Class"),
+    ("WDD2120341A000001", "Mercedes-Benz", "E-Class"), ("WDD1760521J000001", "Mercedes-Benz", "A-Class"),
+    ("WF0DXXGAKDE000001", "Ford", "Fiesta"), ("WF0LXXGCBLC000001", "Ford", "Focus"), ("W0LPD6EJXCG000001", "Opel", "Astra"),
+    ("VF15R4M0E48000001", "Renault", "Clio"), ("VF3CC8HR0FT000001", "Peugeot", "208"), ("VF3CAHNZ6FT000001", "Peugeot", "208"),
 ]
 
 
@@ -51,15 +51,15 @@ def test_every_rule_is_sourced_graded_and_checked_against_a_real_vin_or_says_so(
 
 
 def test_listing_only_rules_say_so_in_the_note():
-    r = vin_models.model_from_vin("WF0DXXGAKDER22966")
+    r = vin_models.model_from_vin("WF0DXXGAKDE000001")
     assert r["basis"] == "lijsten" and r["confidence"] == "uncertain" and "geen officiële bron" in r["note_nl"]
-    d = vin_models.model_from_vin("WVWZZZAUZFP590301")
+    d = vin_models.model_from_vin("WVWZZZAUZFP000001")
     assert d["basis"] == "documentatie" and d["confidence"] == "likely" and "gepubliceerde lijst" in d["note_nl"]
-    assert d["checked"] == ["WVWZZZAUZFP590301"]
+    assert d["checked"] == ["WVWZZZAUZFP000001"]
 
 
 @pytest.mark.parametrize("vin,cands", [
-    ("WVWZZZ1KZ8W081475", ["Golf", "Jetta"]), ("WVWZZZ5KZAW000001", ["Golf", "Jetta"]),
+    ("WVWZZZ1KZ8W000001", ["Golf", "Jetta"]), ("WVWZZZ5KZAW000001", ["Golf", "Jetta"]),
     ("TMBZZZ5JZ5A000001", ["Fabia", "Roomster"]), ("WAUZZZ4G1CN000001", ["A6", "A7"]),
 ])
 def test_a_shared_code_names_no_model_but_lists_the_candidates(vin, cands):
@@ -71,7 +71,7 @@ def test_a_shared_code_names_no_model_but_lists_the_candidates(vin, cands):
 
 @pytest.mark.parametrize("vin", [
     "WVWZZZ7XZAW000001",                 # a VW code nobody documented
-    "WDDGJ7HBXEG313071",                 # a US-spec Mercedes (letter in position 4): the 3-digit rule does not apply
+    "WDDGJ7HBXEG000001",                 # a US-spec Mercedes (letter in position 4): the 3-digit rule does not apply
     "WBAFW11060C000001",                 # BMW: no public table, dropped
     "JTDKB20U793000001",                 # Toyota: dropped
     "VSSZZZ1PZ9R000001"[:17].replace("VSS", "WVW"),   # the SEAT Leon code under a VW WMI is not a Leon
@@ -109,28 +109,28 @@ def profile(tmp_path, veh, choice=None):
 
 
 def test_vw_vin_model_flows_into_the_profile_and_matches_the_obdb_model(tmp_path):
-    f, p = profile(tmp_path, vehicle("WVWZZZAUZFP590301"))
+    f, p = profile(tmp_path, vehicle("WVWZZZAUZFP000001"))
     j = p.to_json()
     assert f.model == "Golf" and f.model_source == "chassisnummer" and j["model"] == "Golf" and j["make"].startswith("Volkswagen")
-    assert j["model_basis"]["confidence"] == "likely" and j["model_basis"]["checked"] == ["WVWZZZAUZFP590301"]
+    assert j["model_basis"]["confidence"] == "likely" and j["model_basis"]["checked"] == ["WVWZZZAUZFP000001"]
     assert any("afgeleid uit" in n and "Klopt het niet" in n for n in p.notes)
 
 
 def test_a_human_choice_wins_for_other_makes_too(tmp_path):
-    f, p = profile(tmp_path, vehicle("WVWZZZAUZFP590301"), {"model": "Passat"})
+    f, p = profile(tmp_path, vehicle("WVWZZZAUZFP000001"), {"model": "Passat"})
     assert f.model == "Passat" and f.model_source == "gekozen" and f.model_basis is None and p.to_json()["model"] == "Passat"
-    f2, _ = profile(tmp_path, vehicle("WVWZZZAUZFP590301"), {"make": "Audi"})
+    f2, _ = profile(tmp_path, vehicle("WVWZZZAUZFP000001"), {"make": "Audi"})
     assert f2.model is None                                          # they look at another car than the VIN says
-    f3, _ = profile(tmp_path, vehicle("TMBJJ7NE4K0171805"), {"make": "skoda"})
+    f3, _ = profile(tmp_path, vehicle("TMBJJ7NE4K0000001"), {"make": "skoda"})
     assert f3.model == "Octavia"
 
 
 def test_a_shared_code_leaves_the_model_to_the_person_and_says_so(tmp_path):
-    f, p = profile(tmp_path, vehicle("WVWZZZ1KZ8W081475"))
+    f, p = profile(tmp_path, vehicle("WVWZZZ1KZ8W000001"))
     j = p.to_json()
     assert f.model is None and f.model_source is None and j["model"] is None and j["model_candidates"] == ["Golf", "Jetta"]
     assert any("Golf of Jetta" in n and "kies je model zelf" in n for n in p.notes)
-    f2, p2 = profile(tmp_path, vehicle("WVWZZZ1KZ8W081475"), {"model": "Jetta"})
+    f2, p2 = profile(tmp_path, vehicle("WVWZZZ1KZ8W000001"), {"model": "Jetta"})
     assert f2.model == "Jetta" and p2.to_json()["model"] == "Jetta"
 
 
