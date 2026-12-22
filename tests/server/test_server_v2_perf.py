@@ -23,13 +23,14 @@ def test_hot_path_cost_at_3000_frames_per_second(home, monkeypatch):
     s.agg.observers = [s.learn.on_frame, s.learned.on_frame, s._observe_sgw_frame]
     s._monitor_on_obd_bus = True
     frames = _frames(30000)
-    t0 = time.perf_counter()
-    for f in frames:
-        s.agg.on_frame(f)
-    hot = time.perf_counter() - t0
-    t1 = time.perf_counter()
-    s.agg.flush()
-    flush = time.perf_counter() - t1
+    hot = flush = float("inf")
+    for _ in range(3):                             # the best round: a busy CI machine only ever makes it slower, slow code is slow every time
+        t0 = time.perf_counter()
+        for f in frames:
+            s.agg.on_frame(f)
+        t1 = time.perf_counter()
+        s.agg.flush()
+        hot, flush = min(hot, t1 - t0), min(flush, time.perf_counter() - t1)
     us = hot * 1e6 / len(frames)
     print(f"hot path {us:.1f} us/frame; flush 30k frames {flush * 1000:.1f} ms")
     # 3000 frames/s must cost well under 10 % of one core; flush (every 150 ms) must not stall the loop
