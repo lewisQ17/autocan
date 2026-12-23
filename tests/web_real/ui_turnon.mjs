@@ -53,7 +53,16 @@ try {
   }
   await page.getByRole('button', { name: /Zoek mijn instellingen/ }).first().waitFor({ timeout: 10000 });
   const did = parseInt(didHex, 16);
-  await page.evaluate(async ([from, to]) => { await fetch('/api/functions/scan', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ from, to }) }); }, [did - 2, did + 2]);
+  // The car is on the screen a moment before the scan has saved its history; until then the app answers "er loopt al een scan" (409): ask again, as a person would.
+  let search = await api('POST', '/api/functions/scan', { from: did - 2, to: did + 2 });
+  for (let i = 0; search.status === 409 && i < 60; i += 1) { await page.waitForTimeout(500); search = await api('POST', '/api/functions/scan', { from: did - 2, to: did + 2 }); }
+  if (search.status !== 200) throw new Error(`zoeken is niet gestart: ${search.status} ${JSON.stringify(search.json).slice(0, 300)}`);
+  for (let i = 0; ; i += 1) {
+    const job = (await api('GET', '/api/state')).json.jobs.find((j) => j.id === search.json.id);
+    if (job && job.state === 'done') break;
+    if (!job || job.state !== 'running' || i > 240) throw new Error(`zoeken is niet gelukt: ${JSON.stringify(job || null).slice(0, 600)}`);
+    await page.waitForTimeout(500);
+  }
   const confirm = page.getByRole('button', { name: /Dit klopt, bevestigen/ });
   await page.reload();
   await confirm.waitFor({ timeout: 60000 });
