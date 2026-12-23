@@ -161,6 +161,7 @@ def _read_pycan(reader_cls: type, path: Path, st: Stats, **kw: Any) -> Iterator[
 
 
 def _read_candump(path: Path, st: Stats) -> Iterator[CanFrame]:
+    buses: dict[str, int] = {}          # a capture has a handful of channel names; a regex per frame is a quarter of the read
     with open(path, encoding="utf-8", errors="replace") as fh:
         for line in fh:
             line = line.strip()
@@ -177,7 +178,10 @@ def _read_candump(path: Path, st: Stats) -> Iterator[CanFrame]:
             if len(data) % 2:
                 st.skipped += 1
                 continue
-            yield CanFrame(arb_id=int(ident, 16), data=bytes.fromhex(data), ts=float(ts), bus=_bus_of(chan),
+            bus = buses.get(chan)
+            if bus is None:
+                bus = buses[chan] = _bus_of(chan)
+            yield CanFrame(arb_id=int(ident, 16), data=bytes.fromhex(data), ts=float(ts), bus=bus,
                            extended=len(ident) > 3, fd=fd, rx=direction != "T")
 
 
