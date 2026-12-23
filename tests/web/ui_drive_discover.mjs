@@ -83,7 +83,7 @@ for (const mode of ['expert', 'eenvoudig']) {
   await open('drive?tab=cockpit');
   await stub('/api/trips($|\\?)', { items: [] });
   await page.evaluate(() => { location.hash = 'drive?tab=ritten'; });
-  await page.waitForTimeout(800);
+  await page.waitForFunction(() => /Nog geen ritten/.test(document.querySelector('main').innerText), null, { timeout: 8000 * SLOW }).catch(() => {});   // the list has loaded; the check below decides
   t = await body();
   ok(`[${mode}] Ritten empty text: starts by itself while driving, or Start rit on Cockpit`, /Nog geen ritten/.test(t) && /start vanzelf zodra de auto rijdt/.test(t) && /Start rit op het tabblad Cockpit/.test(t) && !/tabblad Rijden/.test(t), t.slice(0, 300));
 
