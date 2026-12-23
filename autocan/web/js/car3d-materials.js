@@ -146,6 +146,18 @@ export function partMaterial(k) {
   return m;
 }
 
+/** Depth only: the closed parts of the body (not the glass, not the openings) are laid down first, so nothing that hides behind them is shaded. */
+export function depthMaterial(U, decals, { holes = false } = {}) {
+  return new THREE.ShaderMaterial({ colorWrite: false, polygonOffset: true, polygonOffsetFactor: 1, polygonOffsetUnits: 2,
+    uniforms: { ...U, uHoles: { value: holes ? 1 : 0 }, uSel: { value: 0 }, uDecals: { value: 1 }, uSelCol: { value: new THREE.Color() }, uTSide: { value: decals.side }, uTTop: { value: decals.top }, uTFront: { value: decals.front }, uTRear: { value: decals.rear } },
+    vertexShader: `${VERT_DECL} void main() { vBP = position; vBN = normal; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }`,
+    fragmentShader: `${FRAG_DECL}
+      void main() { int k = 0; vec4 d = c3Decal(vBP, normalize(vBN), k);
+        if ((k == 0 || k == 3) && d.r > 0.0) discard;
+        if (uHoles > 0.5 && (k == 0 || (k == 3 && vBP.y > 0.86)) && d.a > 0.0) discard;
+        gl_FragColor = vec4(0.0); }` });
+}
+
 // ------------------------------------------------------------------ the cabin: one shader for every material in it (so one compile), with the baked
 // daylight per point (vertex attribute `sky`) and a grain that is projected along the surface, so no texture coordinates are needed.
 const TEX = { none: 0, leather: 1, perf: 2, cloth: 3, brushed: 4, mesh: 5 };
@@ -155,14 +167,14 @@ export function cabinMaterial(U, k, grain) {
   m.customProgramCacheKey = () => 'c3cabin';
   m.onBeforeCompile = (sh) => {
     Object.assign(sh.uniforms, own, { uNoise: { value: grain }, uCabin: U.uCabin });
-    sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nattribute float sky; varying float vSky; varying vec3 vP; varying vec3 vO; varying mat3 vNM;')
-      .replace('#include <begin_vertex>', '#include <begin_vertex>\n vSky = sky; vP = (modelMatrix * vec4(position, 1.0)).xyz; vO = mat3(modelMatrix) * normal; vNM = mat3(viewMatrix);');
+    sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nattribute float sky; varying float vSky; varying vec3 vP; varying vec3 vO;')
+      .replace('#include <begin_vertex>', '#include <begin_vertex>\n vSky = sky; vP = (modelMatrix * vec4(position, 1.0)).xyz; vO = mat3(modelMatrix) * normal;');
     sh.fragmentShader = FADES(sh.fragmentShader).replace('#include <common>', `#include <common>
-uniform int uTex; uniform float uCabin; uniform float uGrain; uniform sampler2D uNoise; varying float vSky; varying vec3 vP; varying vec3 vO; varying mat3 vNM;
+uniform int uTex; uniform float uCabin; uniform float uGrain; uniform sampler2D uNoise; varying float vSky; varying vec3 vP; varying vec3 vO;
 float c3cav = 1.0;`)
       .replace('#include <normal_fragment_maps>', `
   if (uTex > 0) {
-    vec3 on = normalize(vO), w = pow(abs(on), vec3(6.0)); w /= w.x + w.y + w.z;
+    mat3 vNM = mat3(viewMatrix); vec3 on = normalize(vO), w = pow(abs(on), vec3(6.0)); w /= w.x + w.y + w.z;
     vec2 a = vP.zy, b = vP.xz, c = vP.xy;
     if (uTex == 1) {                                   // leather: a fine cell grain
       vec2 na = texture2D(uNoise, a * 14.0).rg - 0.5, nb = texture2D(uNoise, b * 14.0).rg - 0.5, nc = texture2D(uNoise, c * 14.0).rg - 0.5;

@@ -6,7 +6,7 @@ import { OrbitControls } from '../vendor/three/OrbitControls.js';
 import { buildCar, maskTextures, standIns, ZONE_IDS } from './car3d-model.js';
 import { makeScreens } from './car3d-screens.js';
 import { makeUniforms, floorMaterial, shadowTexture, SHADOW } from './car3d-materials.js';
-import { studioEnv, envStandIn } from './car3d-env.js';
+import { studioEnv, envStandIn, softwareGl } from './car3d-env.js';
 import { t } from './i18n.js';
 
 /** The seat of the viewer in the cabin view: between the front seats, looking at the dashboard. */
@@ -77,7 +77,8 @@ export class Car3DScene {
     canvas.className = 'c3-canvas'; canvas.setAttribute('aria-hidden', 'true');
     this.canvas = canvas; this.stage.appendChild(canvas);
     const r = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: true, powerPreference: 'high-performance' });
-    r.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+    this.soft = softwareGl(r.getContext());                                 // no graphics card: start with few pixels, sample() raises it when a frame proves quick
+    r.setPixelRatio(this.soft ? 0.5 : Math.min(window.devicePixelRatio || 1, 2));
     r.toneMapping = THREE.ACESFilmicToneMapping; r.toneMappingExposure = 1.05;
     r.setClearColor(0x000000, 0);
     this.renderer = r;
@@ -118,15 +119,20 @@ export class Car3DScene {
 
   /** Get everything onto the graphics card without holding up the page: the driver compiles the shaders side by side while the masks upload. Then draw. */
   async prepare(files, live) {
-    const warm = this.warm, ready = this.compiled.then(() => { if (!this.disposed) this.renderer.render(this.scene, this.camera); });
+    const warm = this.warm, ready = this.compiled.then(() => { if (!this.disposed && !this.soft) this.renderer.render(this.scene, this.camera); });
     const [model, masks] = await Promise.all([files.model, files.masks]);
     if (this.disposed) return;
-    this.decals = maskTextures(masks); this.car = buildCar(this.U, this.decals, model); this.screens = makeScreens(this.car);
+    this.decals = maskTextures(masks); this.car = buildCar(this.U, this.decals, model, { plain: this.soft }); this.screens = makeScreens(this.car);
     this.screens.draw(live); this.restyle();
     for (const t of [...Object.values(this.decals), this.car.grain]) this.renderer.initTexture(t);
     await ready;
     if (this.disposed) return;
-    this.scene.remove(warm); this.scene.add(this.car.root); this.draw(); warm.userData.free();
+    this.scene.remove(warm); this.scene.add(this.car.root);
+    if (this.soft) {                                                          // the processor draws: first the car, the cabin a moment later
+      for (const m of this.car.cabin) m.visible = false;
+      setTimeout(() => { if (this.disposed) return; for (const m of this.car.cabin) m.visible = true; this.invalidate(1); }, 400);
+    }
+    this.draw(); warm.userData.free();
     this.hold = false; this.arUntil = performance.now() + AUTO_MS; this.invalidate(3);
   }
 
@@ -183,6 +189,7 @@ export class Car3DScene {
     const x = this.xrayTarget;
     this.U.uX.target = x ? 1 : 0;
     this.car.tub.visible = !x;
+    for (const m of this.car.pre) m.visible = !x;
     // markers and wires are for the x-ray view: behind the glass of the closed car they only look like loose balls
     this.screens.show(!x || CABIN_ZONES.includes(this.selected));
     for (const id of ['airbags', 'netwerk']) for (const m of this.car.zones[id].meshes) m.visible = x;

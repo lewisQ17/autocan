@@ -70,3 +70,13 @@ startbestanden op Windows en Linux; alleen de macOS-versie is echt gedraaid.
 - `constraints.txt` bevat de geteste versies van alle afhankelijkheden. Installeren zoals CI: `pip install -c constraints.txt -e '.[dev]'`. `deploy/raspberrypi.sh` gebruikt hetzelfde bestand.
 - De versie komt uit `pyproject.toml` (`project.version`) en verschijnt in `/api/state`.
 - Browser-tests (Chrome) slaan zichzelf over als er geen browser is; de lokale volledige run duurt lang (ruim 10 minuten).
+
+## De 3D-auto
+
+De auto is in code gemodelleerd in `scripts/car3d/` (`body.js` de carrosserie, `car.js` de techniek, `interior.js` het interieur, `masks.js` ruiten,
+lampen en naden) en wordt vooraf gebakken tot `autocan/web/assets/car3d-model.bin` en `car3d-masks.bin`. De app laadt enkel die twee bestanden.
+
+- Na een wijziging in `scripts/car3d/`: `node scripts/car3d/bake.mjs` (vraagt `playwright-core` en Chrome). Met `--quick` is het licht grof, handig
+  bij het uitproberen. `tests/web/test_web_car3d.py` faalt als de bestanden niet bij de bron horen of uit een snelle bak komen.
+- Laadtijd: `node scripts/meet-3d.mjs [oudere kopie van de repo] .` meet elke stap op je eigen videokaart, om de beurt, met een lege
+  three.js-pagina als ondergrens.

@@ -4,7 +4,7 @@
 import * as THREE from '../vendor/three/three.module.min.js';
 
 /** True when there is no graphics card behind this context (SwiftShader, llvmpipe, Microsoft Basic Render). */
-function softwareGl(gl) {
+export function softwareGl(gl) {
   const x = gl.getExtension('WEBGL_debug_renderer_info');
   return /swiftshader|llvmpipe|softpipe|software|basic render/i.test(String(gl.getParameter(x ? x.UNMASKED_RENDERER_WEBGL : gl.RENDERER)));
 }

@@ -30,17 +30,18 @@ async function open(width, { theme = 'dark', only = 'mixed', reduced = false, se
     const orig = HTMLCanvasElement.prototype.getContext;
     HTMLCanvasElement.prototype.getContext = function (type, ...a) { return /webgl/i.test(String(type)) ? null : orig.call(this, type, ...a); };
   });
+  ctx.setDefaultTimeout(120000);
   const page = await ctx.newPage();
   page.on('pageerror', (e) => errors.push(e.message));
   page.on('console', (m) => { if (m.type() === 'error' && !/404|GPU stall|GL Driver/.test(m.text())) errors.push(m.text()); });
   await page.goto(`${base}/tests/web/car3d_harness.html?theme=${theme}&only=${only}&sel=${sel}`);
   await page.waitForSelector('html[data-ready]');
-  if (!noGl) await page.waitForSelector('.c3[data-ready="true"]', { timeout: 60000 });
+  if (!noGl) await page.waitForSelector('.c3[data-ready="true"]', { timeout: 240000 });   // a busy machine without a graphics card needs its time
   return { ctx, page };
 }
 const api = (page, expr) => page.evaluate(`${TEST_API}.then((a) => a && (${expr})(a))`);
 /** Wait until cond(value of expr) holds: a software GPU under load draws a frame in seconds, so a fixed pause proves nothing. Gives up after ms. */
-async function until(page, expr, cond, ms = 30000) { const end = Date.now() + ms; let v = await api(page, expr); while (!cond(v) && Date.now() < end) { await sleep(150); v = await api(page, expr); } return v; }
+async function until(page, expr, cond, ms = 90000) { const end = Date.now() + ms; let v = await api(page, expr); while (!cond(v) && Date.now() < end) { await sleep(150); v = await api(page, expr); } return v; }
 async function settle(page, ms = 4000) { await sleep(ms); }
 
 /** share of the stage pixels that differ from the page background (screenshot analysed inside the page) */

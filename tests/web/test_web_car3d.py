@@ -104,7 +104,7 @@ def test_car3d_in_the_browser():
                            stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
     try:
         wait_http(f"http://127.0.0.1:{port}/tests/web/car3d_harness.html")
-        r = subprocess.run([NODE, str(HERE / "ui_car3d.mjs"), f"http://127.0.0.1:{port}"], capture_output=True, text=True, timeout=900, cwd=str(HERE))
+        r = subprocess.run([NODE, str(HERE / "ui_car3d.mjs"), f"http://127.0.0.1:{port}"], capture_output=True, text=True, timeout=1800, cwd=str(HERE))
         if r.returncode == 77:
             pytest.skip("playwright-core not available")
         print(r.stdout)

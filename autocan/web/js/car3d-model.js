@@ -1,7 +1,7 @@
 // Car3D, part 2: from data to a scene graph. Every part of the car arrives merged per material (scripts/car3d/); this file makes the real
 // materials, hangs the parts on their hinges and wheels, and sorts them into the zones of carviz.js (zones[id]).
 import * as THREE from '../vendor/three/three.module.min.js';
-import { paintMaterial, partMaterial, cabinMaterial, liningMaterial } from './car3d-materials.js';
+import { paintMaterial, depthMaterial, partMaterial, cabinMaterial, liningMaterial } from './car3d-materials.js';
 
 export const ZONE_IDS = ['motor', 'versnellingsbak', 'uitlaat', 'brandstof', 'accu', 'wielen', 'remmen', 'stuur', 'verlichting',
   'spiegels', 'deuren', 'interieur', 'klimaat', 'rijhulp', 'airbags', 'netwerk', 'obd'];
@@ -74,14 +74,15 @@ export function standIns(U) {
     geo.setAttribute('normal', new THREE.InterleavedBufferAttribute(n, 3, 0, true)); geo.setAttribute('sky', new THREE.InterleavedBufferAttribute(n, 1, 3, true)); geo.setIndex([0, 1, 2]); return geo;
   };
   const flat = layout(false), full = layout(true), mats = [];
-  for (const [geo, m] of [[full, paintMaterial(U, none, {})], [full, liningMaterial(U, none)], [flat, cabinMaterial(U, CABIN.pad, null)], [flat, partMaterial(KINDS.metal)]]) { const o = new THREE.Mesh(geo, m); o.frustumCulled = false; g.add(o); mats.push(m); }
+  for (const [geo, m] of [[full, depthMaterial(U, none)], [full, paintMaterial(U, none, {})], [full, liningMaterial(U, none)], [flat, cabinMaterial(U, CABIN.pad, null)], [flat, partMaterial(KINDS.metal)]]) { const o = new THREE.Mesh(geo, m); o.frustumCulled = false; g.add(o); mats.push(m); }
   g.userData.free = () => { for (const m of mats) m.dispose(); for (const x of [flat, full]) x.dispose(); };
   return g;
 }
 
-export function buildCar(U, decals, { head, buf, base }) {
+/** plain: leave out the finest detail of the cabin (a computer without a graphics card). out.cabin lists the meshes of the cabin. */
+export function buildCar(U, decals, { head, buf, base }, { plain: simple = false } = {}) {
   const root = new THREE.Group(); root.name = 'car';
-  const zones = {}, nodes = { root }, hinges = {}, anchors = {}, wheels = [], doorPaints = [], cache = new Map(), out = { root, zones, hinges, anchors, wheels, doorPaints };
+  const zones = {}, nodes = { root }, hinges = {}, anchors = {}, wheels = [], doorPaints = [], cache = new Map(), out = { root, zones, hinges, anchors, wheels, doorPaints, pre: [], cabin: [] };
   for (const id of ZONE_IDS) zones[id] = { id, group: new THREE.Group(), mats: new Set(), meshes: [], paints: id === 'deuren' ? doorPaints : [] };
   for (const [k, h] of Object.entries(head.hinges)) { const group = new THREE.Group(); group.position.set(...h.p); root.add(group); nodes[`hinge:${k}`] = group; hinges[k] = { group, axis: h.axis, open: h.open, angle: 0, target: 0 }; }
   head.wheels.forEach((w, i) => { const g = new THREE.Group(), spin = new THREE.Group(); g.position.set(...w.p); if (w.left) g.rotation.y = Math.PI; g.add(spin); root.add(g); nodes[`wheel:${i}`] = g; nodes[`spin:${i}`] = spin; wheels.push({ root: g, spin, left: w.left, front: w.front }); });
@@ -117,8 +118,14 @@ export function buildCar(U, decals, { head, buf, base }) {
     const mat = material(m);
     // what turns is stored once and hung on all four wheels
     for (const node of m.node === 'spin:0' ? ['spin:0', 'spin:1', 'spin:2', 'spin:3'] : [m.node]) {
-      const mesh = new THREE.Mesh(geo, mat); mesh.position.set(...m.c); mesh.scale.setScalar(m.s); nodes[node].add(mesh);
+      if (simple && ['thread', 'white', 'gap', 'steel', 'glow'].includes(m.kind)) continue;
+      const mesh = new THREE.Mesh(geo, mat); if (mat.userData.base && mat.userData.base.cabin) out.cabin.push(mesh);
+      mesh.position.set(...m.c); mesh.scale.setScalar(m.s); nodes[node].add(mesh);
       if (m.paint) mesh.renderOrder = 10;
+      if (m.paint === 'body' || m.paint === 'door') {
+        const key = `pre:${m.paint}`; if (!cache.has(key)) cache.set(key, depthMaterial(U, decals, { holes: m.paint === 'body' }));
+        const pre = new THREE.Mesh(geo, cache.get(key)); pre.position.copy(mesh.position); pre.renderOrder = -20; nodes[node].add(pre); out.pre.push(pre);
+      }
       if (m.paint === 'body') out.body = mesh; else if (m.kind === 'tub') out.tub = mesh;
       if (m.zone) { mesh.userData.zone = m.zone; if (m.shell) mesh.userData.shell = true; zones[m.zone].meshes.push(mesh); }
     }
