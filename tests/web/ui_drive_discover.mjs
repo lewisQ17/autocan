@@ -35,6 +35,12 @@ for (const mode of ['expert', 'eenvoudig']) {
     await page.waitForTimeout(400);
   };
   const body = () => page.evaluate(() => document.querySelector('main').innerText);
+  // The text of the screen once it holds every given pattern. On a busy machine data can take longer than any fixed pause; when a pattern never
+  // comes, the text is returned as it is and the check that follows fails.
+  const bodyWith = async (...res) => {
+    await page.waitForFunction((list) => { const m = document.querySelector('main'); return !!m && list.every((x) => new RegExp(x).test(m.innerText)); }, res.map((x) => x.source), { timeout: 8000 * SLOW }).catch(() => {});
+    return body();
+  };
   // The demo backend answers inside the page (window.fetch), so Playwright's network routes never see it: wrap fetch instead.
   const stub = (pattern, json) => page.evaluate(([pat, j]) => {
     const orig = window.fetch.__orig || window.fetch;
@@ -48,15 +54,14 @@ for (const mode of ['expert', 'eenvoudig']) {
 
   // ------------------------------------------------------------ M4: Rijden
   await open('drive?tab=cockpit');
-  let t = await body();
+  let t = await bodyWith(/Tijdmeting klaarzetten/);
   ok(`[${mode}] cockpit: h1 is the tab name Cockpit`, (await h1s()).join() === 'Cockpit', (await h1s()).join());
   ok(`[${mode}] cockpit: only a link to the timer, no timer of its own`, /Tijdmeting klaarzetten/.test(t) && !/Soort meting/.test(t) && !(await page.locator('main button:has-text("Meting klaarzetten")').count()));
   await page.click('main a:has-text("Tijdmeting klaarzetten")');
   await page.waitForFunction(() => /tab=meten/.test(location.hash));
   await page.waitForSelector('main h1');
-  await page.waitForTimeout(500);
-  if (E) { await page.click('main .seg button:has-text("Optrekken")'); await page.waitForTimeout(500); }
-  t = await body();
+  if (E) await page.click('main .seg button:has-text("Optrekken")');
+  t = await bodyWith(/Optrekken en remmen/, /Meting klaarzetten/);
   ok(`[${mode}] Meten shows the one timer (Optrekken en remmen)`, /Optrekken en remmen/.test(t) && (await page.locator('main button:has-text("Meting klaarzetten")').count()) === 1);
   const parts = await page.locator('main button:has-text("Vermogen"), main button:has-text("Rondetijden")').count();
   if (E) ok('[expert] Meten has Vermogen, Optrekken and Rondetijden', /Vermogen/.test(t) && /Optrekken/.test(t) && /Rondetijden/.test(t));
@@ -69,8 +74,9 @@ for (const mode of ['expert', 'eenvoudig']) {
   await page.waitForSelector('#trip-banner', { timeout: 8000 * SLOW });
   for (const tab of ['cockpit', 'ritten']) {
     await page.evaluate((x) => { location.hash = `drive?tab=${x}`; }, tab);
-    await page.waitForTimeout(400);
-    t = await body();
+    await page.waitForFunction((h) => [...document.querySelectorAll('main h1')].some((x) => x.textContent.trim() === h), tab === 'cockpit' ? 'Cockpit' : 'Ritten', { timeout: 8000 * SLOW }).catch(() => {});
+    await page.waitForTimeout(400);                 // a second banner would show up by now
+    t = await bodyWith(/Stop rit/);
     ok(`[${mode}] trip banner on ${tab}: one banner, one Stop rit, no second banner text`, (await page.locator('#trip-banner').count()) === 1 && count(t, /Stop rit/g) === 1 && !/Er loopt een rit/.test(t) && !/Naar cockpit/.test(t), `stop=${count(t, /Stop rit/g)}`);
   }
   const bannerUnderTabs = await page.evaluate(() => { const b = document.querySelector('#trip-banner'); const bar = document.querySelector('main > .tabsbar'); return !!(b && bar && (bar.compareDocumentPosition(b) & Node.DOCUMENT_POSITION_FOLLOWING)); });
@@ -83,8 +89,7 @@ for (const mode of ['expert', 'eenvoudig']) {
   await open('drive?tab=cockpit');
   await stub('/api/trips($|\\?)', { items: [] });
   await page.evaluate(() => { location.hash = 'drive?tab=ritten'; });
-  await page.waitForFunction(() => /Nog geen ritten/.test(document.querySelector('main').innerText), null, { timeout: 8000 * SLOW }).catch(() => {});   // the list has loaded; the check below decides
-  t = await body();
+  t = await bodyWith(/Nog geen ritten/);
   ok(`[${mode}] Ritten empty text: starts by itself while driving, or Start rit on Cockpit`, /Nog geen ritten/.test(t) && /start vanzelf zodra de auto rijdt/.test(t) && /Start rit op het tabblad Cockpit/.test(t) && !/tabblad Rijden/.test(t), t.slice(0, 300));
 
   // ------------------------------------------------------------ M5: Functies / Coderen / the write switch
@@ -95,7 +100,7 @@ for (const mode of ['expert', 'eenvoudig']) {
   ok(`[${mode}] Functies: one count unit ("functies gevonden")`, !/mogelijkheden gevonden/.test(t) && !/beschrijvingen/.test(t.replace(/Dit zijn beschrijvingen met bron/g, '')));
   if (E) {
     await open('functions?tab=coderen');
-    t = await body();
+    t = await bodyWith(/Nog nooit op een echte/, /Wijzigen in de auto toestaan/);
     ok('[expert] Coderen has its own title and a link to Voor jouw merk', (await h1s()).join() === 'Coderen' && /Voor jouw merk/.test(t), (await h1s()).join());
     ok('[expert] Coderen keeps the "never tested on a real car" warning', /Nog nooit op een echte/.test(t));
     ok('[expert] Coderen names the switch "Wijzigen in de auto toestaan"', /Wijzigen in de auto toestaan/.test(t) && !/Schrijfdiensten toestaan/.test(t));
@@ -106,7 +111,7 @@ for (const mode of ['expert', 'eenvoudig']) {
 
   // ------------------------------------------------------------ Instellingen / Agents / one mode switch
   await open('settings?tab=instellingen');
-  t = await body();
+  t = await bodyWith(/Wijzigen in de auto toestaan/, /Ritten automatisch bijhouden/, /Eenvoudig of Expert kies je/);
   ok(`[${mode}] Instellingen: the write switch is called "Wijzigen in de auto toestaan"`, /Wijzigen in de auto toestaan/.test(t) && !/Schrijfdiensten toestaan/.test(t) && !/Instellingen in de auto laten wijzigen/.test(t));
   ok(`[${mode}] Instellingen: ritgegevens say "bijhouden", not "opnemen"`, /Ritten automatisch bijhouden/.test(t) && !/Ritten automatisch opnemen/.test(t));
   // v6 shell (owner-approved 2026-12-19): ONE mode switch, in the toolbar (wide) or the Meer sheet (phone); the Weergave card says where.
@@ -119,7 +124,7 @@ for (const mode of ['expert', 'eenvoudig']) {
   await page.waitForSelector('.sheet .more-grid', { state: 'detached', timeout: 5000 }).catch(() => {});
   ok(`[${mode}] Instellingen has no Agents card (that is the Agents tab) and no tabs inside the tab`, (await page.locator('main a[href="#settings?tab=agents"]').count()) === 0 && !/Mag foutcodes/.test(t) && (await page.locator('main .seg[aria-label="Onderdeel"]').count()) === 0);
   await open('settings?tab=agents');
-  t = await body();
+  t = await bodyWith(/Wat mogen agents\?/, /Mag foutcodes/);
   ok(`[${mode}] Agents tab has the full level explanation`, /Wat mogen agents\?/.test(t) && /Mag foutcodes/.test(t));
   await open('agents');
   ok(`[${mode}] #agents redirects to the Agents tab`, /tab=agents/.test(await page.evaluate(() => location.hash)));
@@ -127,7 +132,7 @@ for (const mode of ['expert', 'eenvoudig']) {
   // ------------------------------------------------------------ M7: Ontdekken, Monitor, Opnames
   if (E) {
     await open('discover?tab=monitor');
-    t = await body();
+    t = await bodyWith(/Soorten berichten/);
     ok('[expert] Monitor tab: title CAN-monitor, tile "Soorten berichten", no "Unieke ID"', (await h1s()).join() === 'CAN-monitor' && /Soorten berichten/.test(t) && !/Unieke ID/.test(t), (await h1s()).join());
     // one source for the count of message kinds, in Ontdekken and in the Monitor
     const monitorSize = await page.evaluate(async () => {
@@ -136,21 +141,20 @@ for (const mode of ['expert', 'eenvoudig']) {
       api.monitorTick.set((n) => n + 1);
       return api.monitorRows.size;
     });
-    await page.waitForTimeout(300);
+    await page.waitForFunction((n) => [...document.querySelectorAll('main .tile')].some((x) => /Soorten berichten/.test(x.innerText) && x.innerText.replace(/\./g, '').trim().endsWith(String(n))), monitorSize, { timeout: 8000 * SLOW }).catch(() => {});
     const tile = await page.evaluate(() => [...document.querySelectorAll('main .tile')].find((x) => /Soorten berichten/.test(x.innerText)).innerText.replace(/\s+/g, ' '));
     const N = (tile.match(/(\d[\d.]*)\s*$/) || [])[1];
     ok('[expert] Monitor counts the kinds from its table', monitorSize === Number(String(N).replace(/\./g, '')) && monitorSize >= 7, `${tile} / table=${monitorSize}`);
     await page.evaluate(() => { location.hash = 'discover?tab=ontdekken'; });
-    await page.waitForTimeout(800);
-    t = await body();
+    t = await bodyWith(/\d soorten berichten/);
     const shownKinds = (t.match(/(\d[\d.]*) soorten berichten/g) || []);
     ok('[expert] Ontdekken says the same count as the Monitor', shownKinds.length === 1 && Number(shownKinds[0].replace(/\D/g, '')) === monitorSize, JSON.stringify(shownKinds));
     await page.evaluate(async () => { const api = await import('/js/api.js'); api.monitorRows.clear(); });
     // Opnames: playing one back goes to the Monitor tab of Ontdekken
     await open('discover?tab=opnames', '&conn=0');   // not connected: no "current connection is dropped" question
-    ok('[expert] Opnames tab shows the recordings', /Opgeslagen opnames/.test(await body()));
+    ok('[expert] Opnames tab shows the recordings', /Opgeslagen opnames/.test(await bodyWith(/Opgeslagen opnames/)));
     await page.click('main button:not([disabled]):has-text("Afspelen")');
-    await page.waitForTimeout(600);
+    await page.waitForFunction(() => /^#discover\?tab=monitor/.test(location.hash) || !!document.querySelector('.dlg'), null, { timeout: 8000 * SLOW }).catch(() => {});
     const dlg = page.locator('.dlg button:has-text("Afspelen")');
     if (await dlg.count()) await dlg.click();
     await page.waitForFunction(() => /^#discover\?tab=monitor/.test(location.hash), null, { timeout: 15000 * SLOW }).then(() => ok('[expert] playing a recording opens #discover?tab=monitor', true), () => ok('[expert] playing a recording opens #discover?tab=monitor', false, 'address did not change'));
@@ -181,6 +185,7 @@ for (const mode of ['expert', 'eenvoudig']) {
   ok(`[${mode}] names carry the port, or "poort n" when the ports share a name`, names.some((n) => /usbserial-1410/.test(n)) && names.some((n) => /usbserial-1420/.test(n)) && names.filter((n) => /poort [12]/.test(n)).length === 2, JSON.stringify(names));
 
   await open('connect?tab=test');
+  await page.waitForSelector('#connect-steps', { timeout: 8000 * SLOW }).catch(() => {});
   t = await body();
   ok(`[${mode}] Adapter testen: title, no Verbindingsdokter, one ConnectSteps list, no stekker`, (await h1s()).join() === 'Adapter testen' && !/Verbindingsdokter/.test(t) && (await page.locator('#connect-steps').count()) === 1 && !/stekker|namaak-?stekker|dongle/i.test(t), (await h1s()).join());
   await page.click('main button:has-text("Start onderzoek")');
@@ -190,8 +195,7 @@ for (const mode of ['expert', 'eenvoudig']) {
 
   // connected: one status line
   await open('connect?tab=verbinden');
-  await page.waitForTimeout(500);
-  t = await body();
+  t = await bodyWith(/Naar mijn auto/);
   const statusLines = count(t, /Verbonden met je auto/g) + count(t, /Verbinding: Verbonden/g);
   if (/Naar mijn auto/.test(t)) ok(`[${mode}] Verbinden: one status line while connected`, E ? count(t, /\nVerbonden\n/g) <= 1 : statusLines === 1, `lines=${statusLines}`);
   else ok(`[${mode}] Verbinden: demo not connected at start (skipped)`, true);
