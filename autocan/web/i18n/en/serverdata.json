@@ -175,6 +175,7 @@
  "Accu controleren": "Check battery",
  "Accu lezen mislukte: {e}": "Reading the battery failed: {e}",
  "Accu niet gemeten: {e_or_time_out}": "Battery not measured: {e_or_time_out}",
+ "Nog geen antwoord van de auto; we vragen het nog één keer": "No answer from the car yet; asking once more",
  "Accu {nl_num_bat} V: de dynamo laadt goed.": "Battery {nl_num_bat} V: the alternator is charging well.",
  "Accu {nl_num_bat} V: laag. Laad de accu.": "Battery {nl_num_bat} V: low. Charge the battery.",
  "Accu {nl_num_bat} V: te hoog. Laat de laadregeling nakijken.": "Battery {nl_num_bat} V: too high. Have the charging control checked.",

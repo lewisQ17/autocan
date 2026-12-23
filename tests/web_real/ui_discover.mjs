@@ -5,7 +5,7 @@
 import { createRequire } from 'module';
 import { existsSync, mkdirSync } from 'fs';
 import { join } from 'path';
-import { until } from './until.mjs';
+import { until, scanDone } from './until.mjs';
 
 function loadPlaywright() {
   const roots = [process.env.PLAYWRIGHT_ROOT, process.cwd() + '/node_modules/', process.env.HOME + '/node_modules/'].filter(Boolean);
@@ -52,7 +52,7 @@ try {
     if (st.frames !== 0) throw new Error(`de simulator zou geen gewone berichten mogen laten zien, maar ${st.frames} gezien`);
     // after a scan the car is known (Alfa Romeo 2024): now the note says "waarschijnlijk een Security Gateway"
     await page.evaluate(() => fetch('/api/scan', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: '{}' }));
-    await until(page, async () => (await (await fetch('/api/state')).json()).jobs.some((j) => j.kind === 'scan' && j.state === 'done'), 120000);
+    await scanDone(page, 120000);
     await until(page, async () => ((await (await fetch('/api/sgw')).json()).effective) === 'waarschijnlijk', 30000);
     await page.waitForFunction(() => document.body.innerText.includes('Je auto heeft waarschijnlijk een beveiligde tussenschakel (Security Gateway)'), null, { timeout: 15000 });
     text = await body();

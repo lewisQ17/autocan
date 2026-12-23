@@ -7,7 +7,7 @@
 import { createRequire } from 'module';
 import { existsSync, mkdirSync, writeFileSync } from 'fs';
 import { join } from 'path';
-import { until } from './until.mjs';
+import { until, scanDone } from './until.mjs';
 
 function loadPlaywright() {
   const roots = [process.env.PLAYWRIGHT_ROOT, process.cwd() + '/node_modules/', process.env.HOME + '/node_modules/'].filter(Boolean);
@@ -61,7 +61,7 @@ try {
   await page.waitForSelector('main > .page', { timeout: 60000 });
   await until(page, async () => (await (await fetch('/api/state')).json()).conn.state === 'connected', 60000);
   await api('/api/scan', 'POST', {});
-  await until(page, async () => (await (await fetch('/api/state')).json()).jobs.some((j) => j.kind === 'scan' && j.state === 'done'), 150000);
+  await scanDone(page, 150000);
   const st = await api('/api/state');
   if (!st.vehicle || st.vehicle.vin !== car.vin) errors.push(`VIN ${st.vehicle && st.vehicle.vin}, verwacht ${car.vin}`);
   // let the decoder, the live poller and the manufacturer values run for a while

@@ -12,7 +12,7 @@ import time
 from typing import Any
 
 from ..core.adapter import Adapter
-from ..core.model import AdapterError, Capability, NoData, NotConnected, Unsupported
+from ..core.model import AdapterError, AdapterTimeout, Capability, NoData, NotConnected, Unsupported
 from ..kb import dtc as kb_dtc
 from ..kb import obd_info, pids as kb_pids, uds_info
 from ..kb import vin as kb_vin
@@ -301,6 +301,9 @@ def build_summary(v: dict) -> dict:
 
 
 # ---- full scan ------------------------------------------------------------------------------------
+FIRST_RETRY_WAIT = 0.5      # s between the first question to the car and the one repeat of it
+
+
 def _require_diag(adapter: Adapter | None) -> Adapter:
     if adapter is None or not adapter.connected:
         raise NotConnected(_t("Geen adapter verbonden."))
@@ -333,7 +336,13 @@ async def full_scan(adapter: Adapter, job: Job, deep: bool, previous: dict | Non
 
     job.update(0.06, "Ondersteunde waarden (PID's) opvragen")
     try:
-        sup = await obd.supported_pids(1)
+        try:
+            sup = await obd.supported_pids(1)
+        except (NoData, AdapterTimeout):
+            # One lost answer to the very first question must not end the scan (a car that wakes up, a busy computer): ask once more.
+            job.note("Nog geen antwoord van de auto; we vragen het nog één keer")
+            await asyncio.sleep(FIRST_RETRY_WAIT)
+            sup = await obd.supported_pids(1)
     except NoData as e:
         raise NoData(_t("De auto antwoordt niet op OBD-vragen. Staat het contact aan? (motor mag uit, contact moet aan)")) from e
     v["protocol"] = adapter.info.protocol if adapter.info else None

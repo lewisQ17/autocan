@@ -4,6 +4,7 @@
 import { createRequire } from 'module';
 import { existsSync, mkdirSync } from 'fs';
 import { join } from 'path';
+import { scanDone } from '../web_real/until.mjs';
 
 function loadPlaywright() {
   const roots = [process.env.PLAYWRIGHT_ROOT, process.cwd() + '/node_modules/', process.env.HOME + '/node_modules/'].filter(Boolean);
@@ -63,7 +64,7 @@ try {
   await shot('2-verbonden');
   // the scan reads this car's own chassis number
   await api('/api/scan', 'POST', {});
-  await until(page, async () => (await (await fetch('/api/state')).json()).jobs.some((j) => j.kind === 'scan' && j.state === 'done'), 150000);
+  await scanDone(page, 150000);
   const v = (await api('/api/state')).vehicle;
   if (!v || v.vin !== vin) fail(`VIN ${v && v.vin} in plaats van ${vin}`);
   if (!v.vin_info || !(v.vin_info.manufacturer || '').includes(make)) fail(`merk ${v.vin_info && v.vin_info.manufacturer} in plaats van ${make}`);

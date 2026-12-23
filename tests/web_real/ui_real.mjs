@@ -4,7 +4,7 @@
 import { createRequire } from 'module';
 import { existsSync, mkdirSync } from 'fs';
 import { join } from 'path';
-import { until } from './until.mjs';
+import { until, scanDone } from './until.mjs';
 
 function loadPlaywright() {
   const roots = [process.env.PLAYWRIGHT_ROOT, process.cwd() + '/node_modules/', process.env.HOME + '/node_modules/'].filter(Boolean);
@@ -117,7 +117,7 @@ await flow('V3 Functies: merk kiezen laat recepten van een ander merk zien', asy
 await flow('voorbereiding: scan en voertuigprofiel (alle volgende stappen hebben een herkende auto nodig)', async () => {
   const scan = await api('POST', '/api/scan', {});
   if (scan.status !== 200) throw new Error(`scan startte niet: ${scan.status}`);
-  await until(page, async () => { const j = await (await fetch('/api/state')).json(); return (j.jobs || []).some((x) => x.kind === 'scan' && x.state === 'done'); }, 90000);
+  await scanDone(page, 90000);
   await until(page, async () => { const p = await (await fetch('/api/vehicle/profile')).json(); return p.make && p.commands > 0; }, 60000);
 });
 

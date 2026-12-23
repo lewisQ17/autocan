@@ -505,6 +505,8 @@
  "Dit toestel of deze verbinding laat plaatsbepaling niet toe. Een browser vraagt daarvoor een beveiligde verbinding (https) of localhost. Open AutoCAN op de telefoon via een beveiligde verbinding, of gebruik een toestel dat de plaats al doorgeeft.": "This device or this connection does not allow location. A browser needs a secure connection (https) or localhost for this. Open AutoCAN on the phone over a secure connection, or use a device that already passes on its location.",
  "Dit toestel stuurt zijn plaats mee, zodat de route van deze rit bewaard wordt.": "This device sends its location along, so the route of this trip is saved.",
  "Dit valt op": "This stands out",
+ "Om na te vragen": "To ask about",
+ "Andere modules (ABS, airbag, ...)": "Other modules (ABS, airbag, ...)",
  "Dit was ik": "This was me",
  "Dit wordt geweigerd": "This is refused",
  "Dit zet de functie aan": "This switches the function on",

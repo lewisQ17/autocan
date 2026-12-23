@@ -26,7 +26,8 @@ Contribute: [CONTRIBUTING.md](CONTRIBUTING.md) · [Code of Conduct](CODE_OF_COND
 
 | | |
 |---|---|
-| ![Fault codes](docs/screenshots/fault-codes.png) Fault codes, with an answer to the question: can I drive? | ![X-ray view of the 3D car](docs/screenshots/x-ray.png) X-ray view: tap a part to see what is wrong with it |
+| ![Inside the 3D car](docs/screenshots/inside.png) Take a seat in the car and look around | ![X-ray view of the 3D car](docs/screenshots/x-ray.png) X-ray view: tap a part to see what is wrong with it |
+| ![Fault codes](docs/screenshots/fault-codes.png) Fault codes, with an answer to the question: can I drive? | ![Pre-purchase check](docs/screenshots/purchase.png) Buying a used car? See what the car itself reveals |
 | ![Overview of all modules](docs/screenshots/modules.png) Every module in the car, with its own fault codes | ![Service functions](docs/screenshots/service.png) Service functions, each marked with how certain it is |
 | ![Live values](docs/screenshots/live.png) Live values with graphs | ![Tuning](docs/screenshots/tuning.png) Reading and comparing maps |
 

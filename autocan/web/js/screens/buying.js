@@ -45,6 +45,13 @@ export function splitSummary(line) {
   return items.length > 1 ? { label: m[1], items } : null;
 }
 
+/** One point of the split sentence in the viewer's language: the sentence was built from the titles of the findings, without their "?". */
+export function pointText(x) {
+  const c = x.charAt(0).toUpperCase() + x.slice(1);
+  const asked = t(`${c}?`);
+  return asked !== `${c}?` ? asked.replace(/\?$/, '') : t(c);
+}
+
 function Verdict({ r, expert }) {
   const lvl = r.level || 'off';
   return html`<section class=${`card bc-verdict lv-${lvl}`} role="status">
@@ -54,8 +61,8 @@ function Verdict({ r, expert }) {
         <h2 style="margin:0;font-size:19px;line-height:1.3;font-weight:600">${plainText(r.headline_nl, expert)}</h2>
         ${(r.summary_nl || []).map((s, i) => {
           const sp = splitSummary(plainText(s, expert));
-          return sp ? html`<div key=${i}><p class="muted" style="margin:0">${sp.label}:</p>
-              <ul class="bc-points">${sp.items.map((x, j) => html`<li key=${j}>${x.charAt(0).toUpperCase() + x.slice(1)}</li>`)}</ul></div>`
+          return sp ? html`<div key=${i}><p class="muted" style="margin:0">${t(sp.label)}:</p>
+              <ul class="bc-points">${sp.items.map((x, j) => html`<li key=${j}>${pointText(x)}</li>`)}</ul></div>`
             : html`<p class="muted" style="margin:0" key=${i}>${plainText(s, expert)}</p>`;
         })}
       </div>

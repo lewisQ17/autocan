@@ -7,7 +7,7 @@
 import { createRequire } from 'module';
 import { existsSync, mkdirSync, writeFileSync, readFileSync } from 'fs';
 import { join } from 'path';
-import { until } from './until.mjs';
+import { until, scanDone } from './until.mjs';
 
 function loadPlaywright() {
   const roots = [process.env.PLAYWRIGHT_ROOT, process.cwd() + '/node_modules/', process.env.HOME + '/node_modules/'].filter(Boolean);
@@ -64,7 +64,7 @@ try {
   if (mode === 'packs') {
     // let the app read the car, so the packs can say what fits (the scan fills the car's own list of answers)
     await page.evaluate(() => fetch('/api/scan', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: '{}' }));
-    await until(page, async () => (await (await fetch('/api/state')).json()).jobs.some((j) => j.kind === 'scan' && j.state === 'done'), 180000);
+    await scanDone(page, 180000);
     await page.reload();
     await page.waitForSelector('[data-pack]', { timeout: 20000 });
     await showAllPacks();

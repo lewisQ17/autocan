@@ -5,7 +5,7 @@
 import { createRequire } from 'module';
 import { existsSync, mkdirSync } from 'fs';
 import { join } from 'path';
-import { until } from './until.mjs';
+import { until, scanDone } from './until.mjs';
 
 function loadPlaywright() {
   const roots = [process.env.PLAYWRIGHT_ROOT, process.cwd() + '/node_modules/', process.env.HOME + '/node_modules/'].filter(Boolean);
@@ -54,7 +54,7 @@ try {
 
   // read the car so the app knows the fuel (from the car's own answer, PID 51)
   await api('/api/scan', 'POST', {});
-  await until(page, async () => (await (await fetch('/api/state')).json()).jobs.some((j) => j.kind === 'scan' && j.state === 'done'), 150000);
+  await scanDone(page, 150000);
   for (let i = 0; i < 40; i += 1) {
     const p = await api('/api/vehicle/profile');
     if (p && p.fuel) break;
