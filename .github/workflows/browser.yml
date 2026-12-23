@@ -51,6 +51,9 @@ jobs:
           pip install ./native
           mkdir -p "$RUNNER_TEMP/pw" && npm install --prefix "$RUNNER_TEMP/pw" --no-audit --no-fund --ignore-scripts playwright-core@1.66.1
       - name: Browser tests
+        env:
+          LANGUAGE: nl            # AutoCAN follows the language of the browser; these tests look for the Dutch texts
+          TZ: Europe/Brussels
         run: |
           export CHROME_PATH="$(command -v google-chrome)" PLAYWRIGHT_ROOT="$RUNNER_TEMP/pw/"
           python -m pytest -q -rs --tb=short ${{ matrix.part.args }}
