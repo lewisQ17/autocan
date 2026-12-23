@@ -1,7 +1,7 @@
 // ZonePanel: what is going on in one part of the car (a zone of the digital car, carviz.js), in plain words.
 // Wide screen: a panel beside the car. Phone: a bottom sheet with a drag handle and a close button; Escape closes, focus goes back to the zone.
 // Everything shown comes from useZoneStates().details; a part that is unknown says so. Nothing here changes the car: the buttons are links.
-import { html, useState, useEffect, useRef } from '../lib.js';
+import { html, useState, useEffect, useLayoutEffect, useRef } from '../lib.js';
 import { StatusMark } from '../shell/marks.js';
 import { Icon } from '../icons.js';
 import { Status } from '../ui.js';
@@ -91,8 +91,8 @@ export function ZonePanel({ zoneId, details, onClose, state = null, count = null
   const primary = pickPrimary(links, d);
   const codeCount = count != null ? count : d.codes.length;
 
-  // Escape closes; focus returns to the zone on the car.
-  useEffect(() => {
+  // Escape closes; focus returns to the zone on the car. A layout effect: it listens from the moment the panel is there, not a paint later.
+  useLayoutEffect(() => {
     const onKey = (e) => { if (e.key === 'Escape') { e.preventDefault(); onClose(); } };
     document.addEventListener('keydown', onKey);
     return () => document.removeEventListener('keydown', onKey);
