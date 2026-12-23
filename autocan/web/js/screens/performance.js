@@ -380,6 +380,13 @@ function LapCompare({ version }) {
   <//>`;
 }
 
+// The running clock ticks on its own: the rest of the tab (sessions, routes, comparison) is not drawn five times a second.
+function LapClock({ base, at }) {
+  const [now, setNow] = useState(Date.now());
+  useEffect(() => { const id = setInterval(() => setNow(Date.now()), 200); return () => clearInterval(id); }, []);
+  return lapText(base + Math.max(0, now - at) / 1000);
+}
+
 function LapsTab() {
   const [laps, setLaps] = useState(null);
   const [gps, setGps] = useState(null);
@@ -388,7 +395,6 @@ function LapsTab() {
   const [lineName, setLineName] = useState('');
   const [open, setOpen] = useState(null);
   const [detail, setDetail] = useState(null);
-  const [now, setNow] = useState(Date.now());
   const polled = useRef(Date.now());
   const [ask, dlg] = useConfirm();
   const events = useStore(lapEvents);
@@ -401,7 +407,6 @@ function LapsTab() {
     } catch (e) { setError(e); }
   };
   useEffect(() => { load(); const id = setInterval(load, 1500); return () => clearInterval(id); }, []);
-  useEffect(() => { const id = setInterval(() => setNow(Date.now()), 200); return () => clearInterval(id); }, []);
   useEffect(() => { if (events.length) load(); }, [events.length]);
   useEffect(() => {
     if (!open) { setDetail(null); return; }
@@ -411,7 +416,7 @@ function LapsTab() {
   const secure = typeof window !== 'undefined' && window.isSecureContext && 'geolocation' in navigator;
   if (error && !laps) return html`<${ErrorNote} error=${error} onRetry=${load} />`;
   if (!laps) return html`<${Card}><div class="prog ind"><i></i></div><//>`;
-  const cur = laps.running && laps.current_lap_s != null ? laps.current_lap_s + (now - polled.current) / 1000 : null;
+  const started = laps.running && laps.current_lap_s != null;
   const sess = laps.session;
   const list = sess ? [...sess.laps] : [];
   const best = list.filter((l) => !l.uncertain).reduce((m, l) => (m == null || l.time_s < m ? l.time_s : m), null);
@@ -450,9 +455,9 @@ function LapsTab() {
       </div>
     <//>
     ${laps.running && html`<${Card} title=${t('Nu')} icon="timer"><div class="col" style="gap:10px">
-      <div class="row" style="gap:24px;align-items:flex-end"><div class="col" style="gap:0"><span class="small muted">${t('Huidige ronde')}</span><span class="num" style="font:300 44px var(--display)">${cur != null ? lapText(cur) : DASH}</span></div>
+      <div class="row" style="gap:24px;align-items:flex-end"><div class="col" style="gap:0"><span class="small muted">${t('Huidige ronde')}</span><span class="num" style="font:300 44px var(--display)">${started ? html`<${LapClock} base=${laps.current_lap_s} at=${polled.current} />` : DASH}</span></div>
         <div class="col" style="gap:0"><span class="small muted">${t('Beste ronde')}</span><span class="num" style="font:300 26px var(--display)">${lapText(best)}</span></div></div>
-      ${cur == null && html`<p class="small muted" style="margin:0">${t('De klok start zodra je voor het eerst over de lijn rijdt.')}</p>`}
+      ${!started && html`<p class="small muted" style="margin:0">${t('De klok start zodra je voor het eerst over de lijn rijdt.')}</p>`}
       ${list.length > 0 && html`<div class="list">${[...list].reverse().map((l) => html`<div class="li" key=${l.n} style="padding-left:0;padding-right:0">
         <span class="faint num" style="width:2.5em">${l.n}</span><b class="num grow">${lapText(l.time_s)}</b>
         <span class=${`small num ${l.delta_best_s == null ? 'faint' : l.delta_best_s <= 0 ? 'c-ok' : 'muted'}`}>${l.delta_best_s == null ? 'eerste' : `${l.delta_best_s > 0 ? '+' : '−'}${num(Math.abs(l.delta_best_s), 2)} s`}</span>
