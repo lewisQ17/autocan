@@ -13,7 +13,7 @@
 }
 @media (min-width: 720px) { .c3--full .c3-stage { aspect-ratio: 16 / 9; } }
 .c3--compact .c3-stage { aspect-ratio: 4 / 3; max-height: none; border-radius: var(--radius); }
-.c3-canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block; touch-action: none; outline: none; user-select: none; -webkit-user-select: none; }
+.c3-canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block; touch-action: none; outline: none; user-select: none; -webkit-user-select: none; transition: opacity .17s; }
 .c3-overlay { position: absolute; inset: 0; pointer-events: none; z-index: 2; }
 .c3-loading { position: absolute; inset: 0; display: grid; place-items: center; color: var(--text-3); font-size: 13px; letter-spacing: .02em; z-index: 1; }
 

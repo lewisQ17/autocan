@@ -194,7 +194,7 @@ def test_feature_screens_are_routed_and_export_what_the_shell_imports(name: str,
 
 def test_service_worker_cache_was_bumped_for_the_tab_merge():
     src = (WEB / "sw.js").read_text(encoding="utf-8")
-    assert "const CACHE = 'autocan-shell-v5'" in src, "old phones must not mix cached old screens with the new app.js"
+    assert "const CACHE = 'autocan-shell-v6'" in src, "old phones must not mix cached old screens with the new app.js"
 
 
 @pytest.mark.skipif(not NODE, reason="node not installed")

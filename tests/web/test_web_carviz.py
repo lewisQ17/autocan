@@ -21,7 +21,7 @@ def test_carviz_files_are_wired_into_the_shell():
     assert 'href="css/carviz.css"' in (WEB / "index.html").read_text(encoding="utf-8")
     sw = (WEB / "sw.js").read_text(encoding="utf-8")
     assert "'css/carviz.css'" in sw and "'js/carviz.js'" in sw
-    assert "const CACHE = 'autocan-shell-v5'" in sw
+    assert "const CACHE = 'autocan-shell-v6'" in sw
 
 
 def test_carviz_uses_tokens_only_and_respects_reduced_motion():

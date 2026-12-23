@@ -2,8 +2,8 @@
 // (side / top / front / rear), painted once on a canvas in car coordinates and read by the body shader (car3d-materials.js).
 // Texture rows are in canvas order (top first); the shader reads v = 1 - y / ymax.
 // Channels (all four masks):  R glass or lens   G black trim   B seam line   A hole (doors, arches, boot) or lamp detail (front / rear)
-import * as THREE from '../vendor/three/three.module.min.js';
-import { DIM, MASK, yTop, ySh, planW } from './car3d-body.js';
+import * as THREE from '../../autocan/web/vendor/three/three.module.min.js';
+import { DIM, MASK, yTop, ySh, planW } from './body.js';
 
 const lerp = (a, b, t) => a + (b - a) * t;
 const smooth = (a, b, v) => { const t = Math.min(1, Math.max(0, (v - a) / (b - a))); return t * t * (3 - 2 * t); };
@@ -83,7 +83,7 @@ const grow = (pts, d) => { const cx = pts.reduce((s, p) => s + p[0], 0) / pts.le
   return pts.map((p) => { const dx = p[0] - cx, dy = p[1] - cy, l = Math.hypot(dx, dy) || 1; return [p[0] + dx / l * d, p[1] + dy / l * d]; }); };
 
 function paintSide() {
-  const w = 3072, h = 1046, sx = w / (MASK.sx1 - MASK.sx0);
+  const w = 3072, h = 1048, sx = w / (MASK.sx1 - MASK.sx0);
   const m = (x, y) => [(x - MASK.sx0) * sx, (1 - y / MASK.sy1) * h]; m.s = sx;
   const [R, G, B, A] = [plane(w, h), plane(w, h), plane(w, h), plane(w, h)];
   const fd = outline(DOORS.front), rd = outline(DOORS.rear);
@@ -111,7 +111,7 @@ function paintSide() {
 
 const mirrored = (half) => [...half, ...half.slice().reverse().map(([x, z]) => [x, -z])];
 function paintTop() {
-  const w = 2048, h = 959, sx = w / (MASK.sx1 - MASK.sx0);
+  const w = 2048, h = 960, sx = w / (MASK.sx1 - MASK.sx0);
   const m = (x, z) => [(x - MASK.sx0) * sx, (1 - (z + MASK.tz) / (2 * MASK.tz)) * h]; m.s = sx;
   const [R, G, B, A] = [plane(w, h), plane(w, h), plane(w, h), plane(w, h)];
   // windscreen and rear window as plan-view outlines (the surface slopes under them)
@@ -130,7 +130,7 @@ function paintTop() {
 }
 
 function paintFront() {
-  const w = 1536, h = 1229, sx = w / (2 * MASK.fz);
+  const w = 1536, h = 1232, sx = w / (2 * MASK.fz);
   const m = (z, y) => [(z + MASK.fz) * sx, (1 - y / MASK.fy1) * h]; m.s = sx;
   const [R, G, B, A] = [plane(w, h), plane(w, h), plane(w, h), plane(w, h)];
   const both = (ctx, half, o) => poly(ctx, m, mirrored(half.map(([z, y]) => [y, z])).map(([y, z]) => [z, y]), o);
@@ -155,7 +155,7 @@ function paintFront() {
 }
 
 function paintRear() {
-  const w = 1536, h = 1229, sx = w / (2 * MASK.fz);
+  const w = 1536, h = 1232, sx = w / (2 * MASK.fz);
   const m = (z, y) => [(z + MASK.fz) * sx, (1 - y / MASK.fy1) * h]; m.s = sx;
   const [R, G, B, A] = [plane(w, h), plane(w, h), plane(w, h), plane(w, h)];
   const both = (ctx, half, o) => poly(ctx, m, mirrored(half.map(([z, y]) => [y, z])).map(([y, z]) => [z, y]), o);

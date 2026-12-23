@@ -98,6 +98,27 @@ async function litShare(page) {
   await ctx.close();
 }
 
+// ---- the cabin view: sit in the car, look around, step out; two cars from one download
+{
+  const { ctx, page } = await open(1366, { only: 'mixed', reduced: true });
+  await page.click('.c3-btn:has-text("Binnen")');
+  ok('Binnen puts the camera in the cabin', (await until(page, '(a) => a.inside()', (v) => v === true)) === true && (await page.getAttribute('.c3', 'data-mode')) === 'inside' && (await api(page, '(a) => a.fov()')) > 50);
+  await settle(page, 2500);
+  ok('the cabin fills the picture', (await litShare(page)) > 0.5);
+  const a0 = await api(page, '(a) => a.azimuth()'), box = await page.locator('.c3-stage').boundingBox();
+  await page.mouse.move(box.x + 300, box.y + 150); await page.mouse.down(); await page.mouse.move(box.x + 500, box.y + 150, { steps: 5 }); await page.mouse.up();
+  ok('dragging turns your head, nothing is selected', Math.abs((await until(page, '(a) => a.azimuth()', (v) => Math.abs(v - a0) > 3)) - a0) > 3 && (await page.evaluate(() => window.__calls.length)) === 0);
+  await page.click('.c3-btn:has-text("Binnen")');
+  ok('and out again', (await until(page, '(a) => a.inside()', (v) => v === false)) === false && (await page.getAttribute('.c3', 'data-mode')) === 'solid' && (await api(page, '(a) => a.fov()')) === 30);
+  const same = await page.evaluate(async () => {
+    const [D, M, T] = await Promise.all([import('/autocan/web/js/car3d-data.js'), import('/autocan/web/js/car3d-model.js'), import('/autocan/web/js/car3d-materials.js')]);
+    const f = D.loadCarData(), m = await f.model, x = M.maskTextures(await f.masks), sum = (c) => { let s = 0; c.root.traverse((o) => { if (o.geometry && o.geometry.index) { const i = o.geometry.index.array; s = (s * 31 + i[i.length - 1] + i[i.length >> 1]) % 1e9; } }); return s; };
+    return sum(M.buildCar(T.makeUniforms(), x, m)) === sum(M.buildCar(T.makeUniforms(), x, m));
+  });
+  ok('a second car from the same download is the same car', same);
+  await ctx.close();
+}
+
 // ---- a click at the projected engine selects 'motor' (solid and x-ray)
 {
   const { ctx, page } = await open(1366, { only: 'mixed', sel: 'none' });

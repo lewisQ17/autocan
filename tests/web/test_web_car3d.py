@@ -4,7 +4,11 @@ button list, a click on the projected engine selects 'motor', a selection turns 
 no sideways scroll at 390 px, and the fallback without WebGL."""
 from __future__ import annotations
 
+import gzip
+import hashlib
+import json
 import re
+import struct
 import subprocess
 import sys
 
@@ -14,8 +18,40 @@ from test_web import HERE, NODE, WEB, free_port, wait_http
 
 ROOT = WEB.parent.parent
 JS = WEB / "js"
-MODULES = ["car3d.js", "car3d-scene.js", "car3d-model.js", "car3d-body.js", "car3d-decals.js", "car3d-materials.js", "car3d-env.js"]
+MODULES = ["car3d.js", "car3d-scene.js", "car3d-data.js", "car3d-model.js", "car3d-screens.js", "car3d-materials.js", "car3d-env.js"]
+BAKE = ROOT / "scripts" / "car3d"
+ASSETS = WEB / "assets"
 VENDOR = WEB / "vendor" / "three"
+
+
+def baked(name):
+    raw = gzip.decompress((ASSETS / name).read_bytes())
+    n = struct.unpack("<I", raw[:4])[0]
+    return json.loads(raw[4:4 + n]), len(raw) - 4 - n
+
+
+def test_the_baked_car_matches_its_sources():
+    """The app only gets finished data: a change in scripts/car3d must be followed by `node scripts/car3d/bake.mjs`."""
+    src = re.search(r"SOURCES = \[(.*?)\]", (BAKE / "bake.mjs").read_text(encoding="utf-8")).group(1)
+    h = hashlib.sha256()
+    for f in re.findall(r"'([^']+)'", src):
+        h.update((BAKE / f).read_bytes().replace(b"\r\n", b"\n"))
+    head, size = baked("car3d-model.bin")
+    assert head["src"] == h.hexdigest(), "run: node scripts/car3d/bake.mjs"
+    assert head["rays"] >= 400, "this was a quick bake (coarse light): run node scripts/car3d/bake.mjs without options"
+    for m in head["meshes"]:
+        wide = 4 if m["wide"] else 2
+        assert m["p"] + m["n"] * 8 <= size and m["q"] + m["n"] * 8 <= size and m["x"] + m["i"] * wide <= size, m["kind"]
+    cabin = sum(m["i"] // 3 for m in head["meshes"] if m["zone"] in ("interieur", "stuur", "klimaat"))
+    assert cabin > 100_000, f"the cabin is there in full detail ({cabin} triangles)"
+    masks, msize = baked("car3d-masks.bin")
+    assert [m["k"] for m in masks["masks"]] == ["side", "top", "front", "rear"] and sum(m["w"] * m["h"] * 4 for m in masks["masks"]) == msize
+    assert (ASSETS / "car3d-model.bin").stat().st_size + (ASSETS / "car3d-masks.bin").stat().st_size < 3_000_000, "small enough for a phone on the wifi"
+
+
+def test_shader_and_mask_painter_use_the_same_frames():
+    pick = lambda p: re.search(r"export const MASK = \{(.*?)\}", p.read_text(encoding="utf-8")).group(1).replace(" ", "")
+    assert pick(JS / "car3d-materials.js") == pick(BAKE / "body.js")
 
 
 def test_car3d_files_are_wired_into_the_shell():
@@ -23,8 +59,8 @@ def test_car3d_files_are_wired_into_the_shell():
     html = (WEB / "index.html").read_text(encoding="utf-8")
     assert html.index('href="css/carviz.css"') < html.index('href="css/car3d.css"')
     sw = (WEB / "sw.js").read_text(encoding="utf-8")
-    assert "const CACHE = 'autocan-shell-v5'" in sw
-    for f in ["css/car3d.css", "js/car3d.js", "vendor/three/three.module.min.js", "vendor/three/OrbitControls.js"]:
+    assert "const CACHE = 'autocan-shell-v6'" in sw
+    for f in ["css/car3d.css", "js/car3d.js", "js/car3d-data.js", "assets/car3d-model.bin", "assets/car3d-masks.bin", "vendor/three/three.module.min.js", "vendor/three/OrbitControls.js"]:
         assert f"'{f}'" in sw, f
 
 
@@ -58,7 +94,7 @@ def test_car3d_has_every_zone_of_the_2d_car():
     ml = re.search(r"export const ZONE_IDS = \[(.*?)\]", model, re.S).group(1)
     assert re.findall(r"'(\w+)'", ml) == ids
     for zid in ids:
-        assert f"'{zid}'" in model and len(re.findall(rf"add\('{zid}'", model)) >= 1, f"no mesh for {zid}"
+        assert any(m["zone"] == zid for m in baked("car3d-model.bin")[0]["meshes"]), f"no mesh for {zid}"
 
 
 @pytest.mark.skipif(not NODE, reason="node not installed")

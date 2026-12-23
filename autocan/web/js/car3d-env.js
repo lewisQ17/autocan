@@ -1,4 +1,4 @@
-// Car3D, part 5: the studio. A dark, neutral room with a soft horizon glow and a few long soft boxes, baked to a PMREM environment (no HDR
+// Car3D, part 4: the studio. A dark, neutral room with a soft horizon glow and a few long soft boxes, baked to a PMREM environment (no HDR
 // file, offline). Long strips above and beside the car draw long, clean highlights along the bonnet, roof, shoulder and doors; a dark
 // ceiling keeps the glass dark and the paint rich instead of milky.
 import * as THREE from '../vendor/three/three.module.min.js';
@@ -7,6 +7,11 @@ import * as THREE from '../vendor/three/three.module.min.js';
 function softwareGl(gl) {
   const x = gl.getExtension('WEBGL_debug_renderer_info');
   return /swiftshader|llvmpipe|softpipe|software|basic render/i.test(String(gl.getParameter(x ? x.UNMASKED_RENDERER_WEBGL : gl.RENDERER)));
+}
+
+/** A stand-in with the measures of the studio light: shaders depend on those, not on the picture, so they can be compiled before the light is made. */
+export function envStandIn(renderer) {
+  const s = softwareGl(renderer.getContext()) ? 256 : 512, t = new THREE.Texture(); t.isRenderTargetTexture = true; t.mapping = THREE.CubeUVReflectionMapping; t.image = { width: 3 * s, height: 4 * s }; return t;
 }
 
 export function studioEnv(renderer, { dark = true } = {}) {

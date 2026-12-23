@@ -4,7 +4,7 @@
 // painted by the shader from four small mask textures (side / top / front / rear), see car3d-materials.js. Doors and the boot lid are
 // separate patches cut from the SAME surface (surfaceZ / surfaceY), so they close flush and can swing on their hinges.
 // A generic modern sports saloon with a fast tail: 4.30 x 1.82 x 1.43 m, wheelbase 2.68 m. No brand shapes.
-import * as THREE from '../vendor/three/three.module.min.js';
+import * as THREE from '../../autocan/web/vendor/three/three.module.min.js';
 
 // ------------------------------------------------------------------ dimensions (metres)
 // length 4.30 (nose 2.22, tail -2.08), width 1.82 without mirrors, height 1.43, wheelbase 2.68 (front axle 1.34), overhangs 0.88 / 0.74,
@@ -163,7 +163,9 @@ export function surfaceY(x, z) {
 }
 
 // ------------------------------------------------------------------ the body loft
-let skin = null;   // { stations, m, n }: the smooth normals of the loft, shared by the doors and the boot lid
+let skin = null;
+/** A coarser copy of the body for the inner shell. */
+export const coarseBody = () => { const keep = skin, g = buildBodyGeometry(80); skin = keep; return g; };   // { stations, m, n }: the smooth normals of the loft, shared by the doors and the boot lid
 export function buildBodyGeometry(N = 190) {
   const stations = [];
   for (let i = 0; i <= N; i++) stations.push(DIM.X0 + (DIM.X1 - DIM.X0) * (0.5 - 0.5 * Math.cos(Math.PI * i / N)));
@@ -286,7 +288,7 @@ function skinNormals(g, at, inward = false) {
 export function buildDoor(shape, side) {
   // the rows of the grid run along the lines of the loft (constant ring index), so the shoulder crease stays one clean line; at the bottom
   // and top they are cut off by the outline of the door
-  const nu = 30, thick = 0.045, cols = [];
+  const nu = 30, thick = 0.036, cols = [];
   const ringY = (x, u) => { const r = ringHalf(x), i = Math.min(r.length - 2, Math.floor(u)); return lerp(r[i][1], r[i + 1][1], u - i); };
   let lo = Infinity, hi = 0;
   for (let i = 0; i <= nu; i++) { const x = lerp(shape.xr(0.5), shape.xf(0.5), i / nu); lo = Math.min(lo, ringParam(x, shape.y0)); hi = Math.max(hi, ringParam(x, shape.top(x))); }

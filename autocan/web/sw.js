@@ -1,11 +1,11 @@
 // AutoCAN service worker: keeps the app shell available offline, so the app still opens when the server (or the wifi to it) is gone.
 // It NEVER touches /api/ (live data, commands, the pairing cookie) and never stores the per-process UI token (see offlineCopy).
 // Same-origin GET only; everything else goes straight to the network. Network-first, because the server is local and updates must show.
-const CACHE = 'autocan-shell-v5';  // bumped for every change in the shell file list (v4: the digital car, css/carviz.css + js/carviz.js; v5: the 3D car, css/car3d.css + js/car3d*.js + vendor/three)
+const CACHE = 'autocan-shell-v6';  // bumped for every change in the shell file list (v4: the digital car, css/carviz.css + js/carviz.js; v5: the 3D car, css/car3d.css + js/car3d*.js + vendor/three; v6: the car as data, assets/car3d-*.bin)
 const CORE = ['index.html', 'css/app.css', 'css/screens-a.css', 'css/screens-b.css', 'css/laps.css', 'css/carviz.css', 'css/car3d.css', 'manifest.webmanifest', 'icons/icon-192.png', 'js/boot.js', 'js/main.js', 'js/app.js', 'js/lib.js', 'js/carviz.js', 'js/car3d.js', 'js/carauto.js', 'js/webgl.js',
   // the 3D car loads on first use; the files are listed here so it also works offline from the first visit
-  'js/car3d-scene.js', 'js/car3d-model.js', 'js/car3d-body.js', 'js/car3d-decals.js', 'js/car3d-materials.js', 'js/car3d-env.js',
-  'vendor/three/three.module.min.js', 'vendor/three/OrbitControls.js', 'vendor/three/RoundedBoxGeometry.js', 'vendor/three/BufferGeometryUtils.js', 'vendor/three/LICENSE'];
+  'js/car3d-scene.js', 'js/car3d-data.js', 'js/car3d-model.js', 'js/car3d-materials.js', 'js/car3d-screens.js', 'js/car3d-env.js', 'assets/car3d-model.bin', 'assets/car3d-masks.bin',
+  'vendor/three/three.module.min.js', 'vendor/three/OrbitControls.js', 'vendor/three/LICENSE'];
 const TIMEOUT_MS = 4000;              // a server on a dropped LAN can hang; the shell must not
 const NEVER = (p) => p.startsWith('/api/') || p.startsWith('/__');
 

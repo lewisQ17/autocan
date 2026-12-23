@@ -1,14 +1,17 @@
-// Car3D, part 6: the scene controller. One instance per mounted Car3D: renderer, camera, orbit controls, picking, x-ray styling, live
+// Car3D, part 5: the scene controller. One instance per mounted Car3D: renderer, camera, orbit controls, picking, x-ray styling, live
 // animation and the HTML badges. Render on demand: a frame is drawn only while something moves (camera, fly-to, doors, wheels,
 // light fade, auto-rotate), and never while the tab is hidden or the canvas is off screen. dispose() frees everything.
 import * as THREE from '../vendor/three/three.module.min.js';
 import { OrbitControls } from '../vendor/three/OrbitControls.js';
-import { buildCar, ZONE_IDS } from './car3d-model.js';
-import { makeDecals } from './car3d-decals.js';
+import { buildCar, maskTextures, standIns, ZONE_IDS } from './car3d-model.js';
+import { makeScreens } from './car3d-screens.js';
 import { makeUniforms, floorMaterial, shadowTexture, SHADOW } from './car3d-materials.js';
-import { studioEnv } from './car3d-env.js';
+import { studioEnv, envStandIn } from './car3d-env.js';
 import { t } from './i18n.js';
 
+/** The seat of the viewer in the cabin view: between the front seats, looking at the dashboard. */
+const INSIDE = { eye: [-0.4, 1.15, 0], look: [0.6, 0.86, -0.02], fov: 66 };
+const CABIN_ZONES = ['interieur', 'stuur', 'klimaat'];
 const STATES = ['ok', 'warn', 'crit', 'info', 'none'];
 const D2R = Math.PI / 180;
 const AUTO_MS = 24000, RESUME_MS = 8000, FLY_MS = 700;
@@ -59,7 +62,7 @@ function bodyZone(p) {
 }
 
 export class Car3DScene {
-  /** host: { stage, overlay, onSelect, onHover, compact, names } */
+  /** host: { stage, overlay, onSelect, onHover, compact, names }. Builds everything that does not need the car's data; prepare() does the rest. */
   constructor(host) {
     this.host = host;
     this.stage = host.stage; this.overlay = host.overlay;
@@ -81,9 +84,7 @@ export class Car3DScene {
     this.scene = new THREE.Scene();
     this.camera = new THREE.PerspectiveCamera(30, 4 / 3, 0.2, 90);
     this.U = makeUniforms();
-    this.decals = makeDecals();
-    this.car = buildCar(this.U, this.decals);
-    this.scene.add(this.car.root);
+    this.car = null; this.inside = false; this.hold = true;
 
     // light: the studio environment does the work, one soft key adds shape
     this.key = new THREE.DirectionalLight(0xffffff, 0.55); this.key.position.set(4, 9, -5); this.scene.add(this.key);
@@ -93,7 +94,6 @@ export class Car3DScene {
     this.shadowTex = shadowTexture();
     this.shadow = new THREE.Mesh(new THREE.PlaneGeometry(SHADOW.w, SHADOW.d).rotateX(-Math.PI / 2), new THREE.MeshBasicMaterial({ map: this.shadowTex, transparent: true, depthWrite: false, opacity: 0.8 }));
     this.shadow.position.set(SHADOW.cx, 0.004, 0); this.shadow.renderOrder = -5; this.scene.add(this.shadow);
-    this.buildBeams();
 
     // controls
     const c = new OrbitControls(this.camera, canvas);
@@ -106,13 +106,28 @@ export class Car3DScene {
     c.addEventListener('change', () => this.invalidate(1));
 
     this.badgeEls = new Map(); this.tagEl = null; this.offEl = null;
+    // the shaders need neither the car nor the finished light: compile them now, on stand-ins of one empty triangle, side by side with all that follows
+    this.warm = standIns(this.U); this.scene.add(this.warm); this.scene.environment = envStandIn(r);
+    this.compiled = r.compileAsync(this.scene, this.camera);
     this.theme(); this.fit();
     this.applyView(this.compact ? VIEW_COMPACT : VIEW_HOME);
     this.autoRotate = !this.reduced; this.arUntil = performance.now() + AUTO_MS;
     c.autoRotate = this.autoRotate;
     this.setupListeners();
-    this.restyle();
-    this.invalidate(3);
+  }
+
+  /** Get everything onto the graphics card without holding up the page: the driver compiles the shaders side by side while the masks upload. Then draw. */
+  async prepare(files, live) {
+    const warm = this.warm, ready = this.compiled.then(() => { if (!this.disposed) this.renderer.render(this.scene, this.camera); });
+    const [model, masks] = await Promise.all([files.model, files.masks]);
+    if (this.disposed) return;
+    this.decals = maskTextures(masks); this.car = buildCar(this.U, this.decals, model); this.screens = makeScreens(this.car);
+    this.screens.draw(live); this.restyle();
+    for (const t of [...Object.values(this.decals), this.car.grain]) this.renderer.initTexture(t);
+    await ready;
+    if (this.disposed) return;
+    this.scene.remove(warm); this.scene.add(this.car.root); this.draw(); warm.userData.free();
+    this.hold = false; this.arUntil = performance.now() + AUTO_MS; this.invalidate(3);
   }
 
   // ------------------------------------------------------------------ theme
@@ -137,20 +152,25 @@ export class Car3DScene {
     if (this.envRT) this.envRT.dispose();
     this.envRT = studioEnv(this.renderer, { dark: this.dark });
     this.scene.environment = this.envRT.texture;
+    this.U.uCabin.value = this.cabinLight();
     this.key.intensity = this.dark ? 0.5 : 0.7;
     this.renderer.toneMappingExposure = this.dark ? 1.08 : 1.0;
     this.restyle();
     this.invalidate(2);
   }
 
+  /** How bright the cabin is lit: from outside a little, from the seats as eyes get used to it. */
+  cabinLight() { return (this.dark ? 2.1 : 1.4) * (this.inside ? 1.25 : 1); }
+
   // ------------------------------------------------------------------ props
-  apply({ zones, selected, live, xray, interactive, names }) {
+  apply({ zones, selected, live, xray, interactive, names, inside = false }) {
     const selChanged = selected !== this.selected;
     this.zonesIn = zones || {}; this.live = live || null; this.interactive = interactive; this.names = names || this.names;
     this.selected = ZONE_IDS.includes(selected) ? selected : null;
-    this.xrayTarget = !!xray;
-    this.restyle(); this.syncLive(); this.syncBadges();
-    if (selChanged && this.selected && !this.compact) this.flyTo(VIEWS[this.selected]);
+    this.xrayTarget = !!xray && !inside;
+    this.restyle(); this.syncLive(); this.syncBadges(); this.screens.draw(live);
+    if (!!inside !== this.inside) this.setInside(!!inside);
+    if (selChanged && this.selected && !this.compact && !this.inside) this.flyTo(VIEWS[this.selected]);
     this.canvas.style.cursor = interactive ? 'grab' : 'default';
     this.invalidate(2);
   }
@@ -159,32 +179,40 @@ export class Car3DScene {
 
   // ------------------------------------------------------------------ styling of the zones (solid / x-ray / hover / selected)
   restyle() {
+    if (!this.car) return;
     const x = this.xrayTarget;
     this.U.uX.target = x ? 1 : 0;
     this.car.tub.visible = !x;
     // markers and wires are for the x-ray view: behind the glass of the closed car they only look like loose balls
+    this.screens.show(!x || CABIN_ZONES.includes(this.selected));
     for (const id of ['airbags', 'netwerk']) for (const m of this.car.zones[id].meshes) m.visible = x;
     for (const id of ZONE_IDS) {
       const z = this.car.zones[id], st = this.stateOf(id), col = this.col[st], sel = this.selected === id, hov = this.hover === id;
       for (const m of z.mats) {
         const b = m.userData.base;
         m.transparent = false; m.opacity = 1; m.depthWrite = true; m.depthTest = true; m.emissiveIntensity = 1; m.envMapIntensity = 1;
-        if (x && sel) {
+        const cabin = b.cabin && this.selected === 'interieur';       // the cabin keeps its own materials when it is the chosen part
+        if (x && cabin) {
+          m.color.copy(b.color); m.metalness = b.metalness; m.roughness = b.roughness; m.emissive.copy(b.emissive).lerp(col, 0.008);
+          if (['suede', 'liner2', 'lampc'].includes(b.kind)) { m.transparent = true; m.opacity = 0; m.depthWrite = false; }   // the roof parts would hang in front
+        } else if (x && b.cabin && !sel && ['thread', 'white', 'glow', 'gap', 'mesh'].includes(b.kind)) {
+          m.transparent = true; m.opacity = 0; m.depthWrite = false;  // small detail only clutters the ghost
+        } else if (x && sel) {
           m.color.copy(b.color).lerp(col, 0.78); m.metalness = Math.min(b.metalness, 0.35); m.roughness = Math.max(b.roughness, 0.45);
           m.emissive.copy(col); m.emissiveIntensity = this.dark ? 0.55 : 0.4;
         } else if (x) {
           const tint = st === 'warn' || st === 'crit';
           m.color.copy(b.color).lerp(tint ? col : this.col.none, tint ? 0.5 : 0.55); if (!tint && this.dark) m.color.multiplyScalar(0.6); m.metalness = 0.2; m.roughness = 0.7; m.emissive.set(0x000000);
-          m.transparent = true; m.opacity = tint ? 0.24 : (this.dark ? 0.11 : 0.18); m.depthWrite = false; m.envMapIntensity = 0.4;
+          m.transparent = true; m.opacity = (tint ? 0.24 : (this.dark ? 0.2 : 0.18)) * (b.cabin ? 0.6 : 1); m.depthWrite = false; m.envMapIntensity = 0.4;
         } else {
           m.color.copy(b.color); m.metalness = b.metalness; m.roughness = b.roughness; m.emissive.copy(b.emissive);
         }
-        if (hov && !sel) { m.emissive.copy(this.col.accent); m.emissiveIntensity = 0.5; m.transparent = true; m.opacity = Math.max(m.opacity, 0.78); m.depthTest = false; m.depthWrite = false; }
+        if (hov && !sel && b.cabin && !x) { m.emissive.lerp(this.col.accent, 0.12); } else if (hov && !sel) { m.emissive.copy(this.col.accent); m.emissiveIntensity = 0.5; m.transparent = true; m.opacity = Math.max(m.opacity, 0.78); m.depthTest = false; m.depthWrite = false; }
         m.needsUpdate = false;
       }
       for (const p of z.paints) { p.userData.u.uSel.value = x && sel ? 1 : 0; p.userData.u.uSelCol.value.copy(col); }
       z.group.renderOrder = hov ? 20 : 0;
-      for (const mesh of z.meshes) mesh.renderOrder = hov && !sel ? 20 : (mesh.userData.shell ? 10 : 0);
+      for (const mesh of z.meshes) mesh.renderOrder = hov && !sel && !(mesh.material.userData.base && mesh.material.userData.base.cabin && !x) ? 20 : (mesh.userData.shell ? 10 : 0);
     }
     // the paint shell: depth is written in solid mode only, so the parts inside stay visible when ghosted
     this.car.paint.depthWrite = !x;
@@ -203,7 +231,7 @@ export class Car3DScene {
     for (const k of Object.keys(map)) { const h = this.car.hinges[k]; h.target = d[k] ? h.open : 0; if (this.reduced) h.angle = h.target; }
     this.tgt = { head: conn && this.live && L.lights ? 1 : 0, tail: conn && this.live && L.lights ? 0.5 : 0, rev: conn && this.live && L.reverse ? 1 : 0, off: conn ? 0 : 1 };
     if (this.reduced) { this.U.uHead.value = this.tgt.head; this.U.uTail.value = this.tgt.tail; this.U.uRev.value = this.tgt.rev; this.U.uOff.value = this.tgt.off; }
-    this.beamHead.visible = this.tgt.head > 0 || this.U.uHead.value > 0.01;
+    if (this.tgt.head && !this.beamHead) this.buildBeams();                 // made when the lights first go on
     this.invalidate(2);
   }
 
@@ -257,7 +285,24 @@ export class Car3DScene {
     this.fly = { t0: performance.now(), from: this.sph(), to };
     this.invalidate(2);
   }
-  resetView() { this.flyTo(this.compact ? VIEW_COMPACT : VIEW_HOME); this.scheduleResume(); }
+  /** Step into the cabin or out of it: a short fade instead of a flight through the roof. Inside, dragging turns your head. */
+  setInside(on) {
+    this.inside = on; this.interrupt(); this.fly = null; clearTimeout(this.fadeT);
+    const go = () => {
+      if (this.disposed) return;
+      const c = this.controls, cam = this.camera;
+      this.U.uCabin.value = this.cabinLight(); this.scene.background = on ? this.envRT.texture : null; this.scene.backgroundBlurriness = 0.4; this.scene.backgroundIntensity = 0.7;
+      cam.fov = on ? INSIDE.fov : 30; cam.near = on ? 0.03 : 0.2;
+      c.minDistance = on ? 0.01 : 1.7; c.maxDistance = on ? 0.01 : 15; c.rotateSpeed = on ? -0.32 : 0.7; c.enableZoom = !on;
+      c.minPolarAngle = on ? 0.75 : 0.1; c.maxPolarAngle = on ? 2.35 : Math.PI / 2 - 0.03;
+      this.fit();
+      if (on) { const e = new THREE.Vector3(...INSIDE.eye), d = new THREE.Vector3(...INSIDE.look).sub(e).normalize(); c.target.copy(e).addScaledVector(d, 0.01); cam.position.copy(e); cam.lookAt(c.target); c.update(); }
+      else { this.applyView(this.selected && !this.compact ? VIEWS[this.selected] : this.compact ? VIEW_COMPACT : VIEW_HOME); this.scheduleResume(); }
+      this.canvas.style.opacity = ''; this.invalidate(3);
+    };
+    if (this.reduced) go(); else { this.canvas.style.opacity = '0'; this.fadeT = setTimeout(go, 170); }
+  }
+  resetView() { if (this.inside) { this.setInside(true); return; } this.flyTo(this.compact ? VIEW_COMPACT : VIEW_HOME); this.scheduleResume(); }
 
   interrupt() {
     this.autoRotate = false; this.controls.autoRotate = false;
@@ -265,7 +310,7 @@ export class Car3DScene {
   }
   scheduleResume() {
     clearTimeout(this.resumeT);
-    if (this.reduced || this.disposed) return;
+    if (this.inside || this.reduced || this.disposed) return;
     this.resumeT = setTimeout(() => { if (this.disposed || this.reduced) return; this.autoRotate = true; this.controls.autoRotate = true; this.arUntil = performance.now() + AUTO_MS; this.invalidate(2); }, RESUME_MS);
   }
   stopAutoRotate() { this.interrupt(); this.invalidate(1); }
@@ -275,7 +320,7 @@ export class Car3DScene {
     this.need = Math.max(this.need, n);
     if (!this.raf && !this.disposed && this.running()) this.raf = requestAnimationFrame((t) => this.tick(t));
   }
-  running() { return this.visible && !document.hidden; }
+  running() { return !this.hold && this.visible && !document.hidden; }
 
   tick(now) {
     this.raf = 0;
@@ -295,8 +340,7 @@ export class Car3DScene {
         const t = this.tgt[k], n = this.reduced ? t : dampTo(u.value, t, dt, 7);
         if (Math.abs(n - t) < 0.01) u.value = t; else { u.value = n; busy = true; }
       }
-      this.beamHead.visible = U.uHead.value > 0.02;
-      this.beamMat.uniforms.uOp.value = (this.dark ? 0.55 : 0.6) * U.uHead.value;
+      if (this.beamHead) { this.beamHead.visible = U.uHead.value > 0.02; this.beamMat.uniforms.uOp.value = (this.dark ? 0.55 : 0.6) * U.uHead.value; }
       this.updateOffBadge();
     }
     // doors
@@ -330,6 +374,8 @@ export class Car3DScene {
 
     const continuous = this.moving || this.autoRotate;
     const draw = this.need > 0 || busy;
+    if (busy && this.crisp && this.workRatio) { this.setRatio(this.workRatio); this.workRatio = 0; }   // moving again: back to the quick resolution
+    if (draw) this.crisp = false;
     // never draw faster than the GPU can finish (a slow or software GPU would queue frames and freeze the page); 30 fps for continuous motion
     const gap = Math.max(this.cost > 30 ? Math.min(700, this.cost * 1.15) : 0, continuous && !this.fly ? 30 : 0);
     if (draw && now - this.lastRender >= gap) {
@@ -341,6 +387,11 @@ export class Car3DScene {
       this.sample(t0);
     }
     // moving the camera fires 'change', which may already have asked for the next frame: never start a second chain next to it
+    // at rest: if the resolution was lowered to keep the motion smooth, draw one last picture at full sharpness
+    if (!busy && this.need <= 0 && !this.crisp) {
+      this.crisp = true; const max = Math.min(window.devicePixelRatio || 1, 2), pr = this.renderer.getPixelRatio();
+      if (pr < max - 0.01 && this.cost < 400) { this.setRatio(max); this.draw(); this.frames++; this.workRatio = pr; }
+    }
     if (busy || this.need > 0) { if (!this.raf) this.raf = requestAnimationFrame((t) => this.tick(t)); }
     else this.last = 0;
   }
@@ -350,8 +401,8 @@ export class Car3DScene {
     const r = this.renderer, root = this.car.root;
     r.getDrawingBufferSize(this.floor.material.uniforms.uRes.value);
     r.autoClear = false; r.clear();
-    if (this.mirror && this.U.uX.value < 0.5 && this.camera.position.y > 0.05) {
-      const rest = [this.floor, this.shadow, this.beamHead], was = rest.map((o) => o.visible);
+    if (this.mirror && !this.inside && this.U.uX.value < 0.5 && this.camera.position.y > 0.05) {
+      const rest = [this.floor, this.shadow, this.beamHead].filter(Boolean), was = rest.map((o) => o.visible);
       for (const o of rest) o.visible = false;
       root.scale.y = -1; r.render(this.scene, this.camera);
       root.scale.y = 1; rest.forEach((o, i) => { o.visible = was[i]; }); r.clearDepth();
@@ -359,6 +410,8 @@ export class Car3DScene {
     r.render(this.scene, this.camera);
     r.autoClear = true;
   }
+
+  setRatio(n) { this.renderer.setPixelRatio(n); this.renderer.setSize(this.size.w, this.size.h, false); }
 
   /** Measure what a frame really costs (now and then, with a finish) and trade resolution for speed on slow GPUs. */
   sample(t0) {
@@ -374,7 +427,7 @@ export class Car3DScene {
     let n = pr;
     if (this.cost > 60 && pr > 0.55) n = Math.max(0.5, pr * 0.72);
     else if (this.cost < 14 && pr < max) n = Math.min(max, pr * 1.25);
-    if (Math.abs(n - pr) > 0.01) { this.renderer.setPixelRatio(n); this.renderer.setSize(this.size.w, this.size.h, false); this.cost = 0; this.samples = 0; this.need = Math.max(this.need, 1); }
+    if (Math.abs(n - pr) > 0.01) { this.setRatio(n); this.cost = 0; this.samples = 0; this.need = Math.max(this.need, 1); }
   }
 
   // ------------------------------------------------------------------ badges (HTML anchored to 3D points)
@@ -415,7 +468,7 @@ export class Car3DScene {
       const a = this.car.anchors[id]; if (!a || !el) return;
       const q = this.project(a, tmp);
       el.style.transform = `translate(${(q.x + dx).toFixed(1)}px, ${(q.y + dy).toFixed(1)}px) translate(-50%, -50%)`;
-      el.style.visibility = q.behind ? 'hidden' : 'visible';
+      el.style.visibility = q.behind || (this.inside && !CABIN_ZONES.includes(id)) ? 'hidden' : 'visible';
     };
     for (const [id, el] of this.badgeEls) place(el, id);
     if (this.tagEl && this.selected) place(this.tagEl, this.selected, 0, -26);
@@ -423,6 +476,7 @@ export class Car3DScene {
 
   // ------------------------------------------------------------------ picking and hover
   pickable() {
+    if (!this.car) return [];
     const out = [], x = this.xrayTarget;
     for (const id of ZONE_IDS) {
       for (const m of this.car.zones[id].meshes) {
@@ -431,7 +485,7 @@ export class Car3DScene {
         out.push(m);
       }
     }
-    if (!x) out.push(this.car.body);
+    if (!x && !this.inside) out.push(this.car.body);
     return out;
   }
   zoneAt(clientX, clientY) {
@@ -440,7 +494,7 @@ export class Car3DScene {
     const ndc = new THREE.Vector2(((clientX - rect.left) / rect.width) * 2 - 1, -((clientY - rect.top) / rect.height) * 2 + 1);
     const ray = this.raycaster || (this.raycaster = new THREE.Raycaster());
     ray.setFromCamera(ndc, this.camera);
-    this.car.root.updateMatrixWorld(true);
+    if (this.car) this.car.root.updateMatrixWorld(true);
     const hits = ray.intersectObjects(this.pickable(), false);
     for (const h of hits) {
       if (h.object === this.car.body) return bodyZone(h.point);
@@ -482,7 +536,7 @@ export class Car3DScene {
     this.ro = new ResizeObserver(() => {
       const old = this.size, ratioD = this.camera.position.distanceTo(this.controls.target) / (this.refDist || 1);
       this.fit();
-      if (old && (old.w !== this.size.w || old.h !== this.size.h)) {
+      if (!this.inside && old && (old.w !== this.size.w || old.h !== this.size.h)) {
         const s = this.sph(); s.d = Math.max(this.controls.minDistance, ratioD * this.refDist); this.setSph(s);
       }
       this.invalidate(2);
@@ -517,7 +571,7 @@ export class Car3DScene {
   dispose() {
     if (this.disposed) return;
     this.disposed = true;
-    cancelAnimationFrame(this.raf); clearTimeout(this.resumeT);
+    cancelAnimationFrame(this.raf); clearTimeout(this.resumeT); clearTimeout(this.fadeT);
     for (const f of this.offs || []) { try { f(); } catch { /* gone already */ } }
     if (this.ro) this.ro.disconnect(); if (this.io) this.io.disconnect(); if (this.mo) this.mo.disconnect();
     this.controls.dispose();
@@ -527,8 +581,8 @@ export class Car3DScene {
       const ms = Array.isArray(o.material) ? o.material : (o.material ? [o.material] : []);
       for (const m of ms) if (!seen.has(m)) { seen.add(m); m.dispose(); }
     });
-    for (const t of Object.values(this.decals)) t.dispose();
-    this.shadowTex.dispose();
+    for (const t of Object.values(this.decals || {})) t.dispose();
+    this.shadowTex.dispose(); if (this.car) this.car.grain.dispose(); if (this.screens) this.screens.dispose();
     if (this.envRT) this.envRT.dispose();
     this.renderer.dispose();
     try { this.renderer.forceContextLoss(); } catch { /* already lost */ }

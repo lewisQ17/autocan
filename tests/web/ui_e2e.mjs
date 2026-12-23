@@ -457,12 +457,12 @@ if (mode === 'mock') {
   await page.reload();   // now controlled by the worker: fills the cache on this load
   await settleTab();
   ok('real: shell is cached', await waitFor(async () => {
-    const keys = await (await caches.open('autocan-shell-v5')).keys();
+    const keys = await (await caches.open('autocan-shell-v6')).keys();
     return keys.some((k) => k.url.endsWith('/js/app.js')) && keys.some((k) => k.url.endsWith('/js/screens/home.js')) && keys.some((k) => k.url.endsWith('/index.html'));
   }, 20000));
-  const cached = await page.evaluate(async () => (await (await caches.open('autocan-shell-v5')).keys()).map((k) => k.url));
+  const cached = await page.evaluate(async () => (await (await caches.open('autocan-shell-v6')).keys()).map((k) => k.url));
   ok('real: no /api/ response in the cache', !cached.some((u) => u.includes('/api/')), cached.filter((u) => u.includes('/api/')).join(','));
-  const shell = await page.evaluate(async () => (await (await (await caches.open('autocan-shell-v5')).match(new URL('index.html', location.href).href)).text()));
+  const shell = await page.evaluate(async () => (await (await (await caches.open('autocan-shell-v6')).match(new URL('index.html', location.href).href)).text()));
   ok('real: cached shell carries no UI token', !/autocan-ui-token/.test(shell) && /autocan-offline-shell/.test(shell));
   await ctx.setOffline(true);
   await page.reload();

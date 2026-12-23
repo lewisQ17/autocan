@@ -17,11 +17,11 @@ export function useGl() {
   const gl = useStore(glKnown);
   useEffect(() => {
     if (glKnown.get() !== null) return undefined;
-    // Making a WebGL context blocks the page for ~80 ms, and the 3D car builds for a few hundred more: both wait until the screen's own data
-    // has been drawn (the 2D car is shown in the meantime), and then run when the browser is idle.
+    // Making a WebGL context holds up the page for a moment, so it waits until the screen's own data has been drawn (the 2D car is shown in the
+    // meantime) and the browser is idle. The files of the 3D car are fetched and unpacked during that wait.
     const run = () => { if (glKnown.get() === null) glKnown.set(webglAvailable()); };
     let h = 0, idle = 0;
-    h = setTimeout(() => { idle = typeof requestIdleCallback === 'function' ? requestIdleCallback(run, { timeout: 900 }) : setTimeout(run, 100); }, 600);
+    h = setTimeout(() => { idle = typeof requestIdleCallback === 'function' ? requestIdleCallback(run, { timeout: 500 }) : setTimeout(run, 60); }, 150);
     return () => { clearTimeout(h); if (idle && typeof cancelIdleCallback === 'function') cancelIdleCallback(idle); };
   }, []);
   return gl;
@@ -36,7 +36,7 @@ let loading = null;
 /** The car3d.js module once it is loaded (null before), and the promise that loads it (a failed load is remembered as null). */
 let loaded = null;
 function loadCar3d() {
-  if (!loading) loading = import('./car3d.js').then((m) => { loaded = m; return m; }).catch((e) => { console.warn('3D-auto laden mislukt, de tekening blijft', e); loaded = false; return null; });
+  if (!loading) loading = import('./car3d.js').then((m) => { loaded = m; m.preloadCar3d(); return m; }).catch((e) => { console.warn('3D-auto laden mislukt, de tekening blijft', e); loaded = false; return null; });
   return loading;
 }
 
@@ -44,7 +44,7 @@ export function CarAuto(props = {}) {
   const want = useWant3d();
   const gl = useStore(glKnown);                    // true / false / null (not tested yet)
   const [mod, setMod] = useState(loaded || null);
-  // the module itself is small and loads at once; three.js and the scene only load when the car is built, after the WebGL test said yes
+  // the module itself is small and loads at once, and starts the download of three.js and the car; building waits for the WebGL test
   useEffect(() => {
     if (!want || mod) return undefined;
     let alive = true;
