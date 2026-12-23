@@ -43,6 +43,7 @@ async function open(hash, mode = 'eenvoudig', clear = false) {
   await page.reload();
   await page.waitForSelector('main > .page', { timeout: 20000 });
 }
+const api2 = (method, path) => fetch(base + path, { method, headers: { 'Content-Type': 'application/json' } });   // from node: no page needed
 const api = (method, path, body) => page.evaluate(async ([m, p, b]) => {
   const r = await fetch(p, { method: m, headers: { 'Content-Type': 'application/json' }, body: b === undefined ? undefined : JSON.stringify(b) });
   let j = null; try { j = await r.json(); } catch { /* empty */ }
@@ -369,10 +370,16 @@ await flow('T7 Gemeten verversing: in Eenvoudig bij de uitleg van een waarde (Al
   must(tiles.some((t) => Number(t.hz) > 0 && /\d+([,.]\d)?\/s$/.test(t.text)), `geen gemeten verversing in de tegels: ${JSON.stringify(tiles)}`);
   await shot('t7-tegels-expert');
   // Live in Eenvoudig: open a value, its detail says in plain words how often it really arrives
+  // Alle waarden starts by itself, also when its first start gets lost (here: on purpose)
+  await page.goto('about:blank');
+  await api2('DELETE', '/api/live');
+  let starts = 0;
+  const loseFirst = (r) => (r.request().method() === 'POST' && ++starts === 1 ? r.abort() : r.continue());
+  await page.route('**/api/live', loseFirst);
   await open('live', 'eenvoudig');
-  const startBtn = page.locator('.ph .actions button:has-text("Start")');          // Alle waarden starts by itself; Start only shows after a Stop
-  if (await startBtn.count()) await startBtn.first().click();
-  await page.waitForSelector('.lv-row', { timeout: 30000 });
+  await page.waitForSelector('.lv-row', { timeout: 60000 });
+  await page.unroute('**/api/live', loseFirst);
+  must(starts >= 2, `Alle waarden startte niet opnieuw na een verloren start (${starts})`);
   const speedRow = page.locator('button.lv-row', { hasText: /snelheid/i }).first();
   await speedRow.click();
   await page.locator('button.lv-row').filter({ hasNotText: /snelheid/i }).first().click();

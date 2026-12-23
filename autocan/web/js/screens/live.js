@@ -1,7 +1,7 @@
 // Alle waarden (tab of Mijn scherm; formerly the screen Live): every value the car gives right now, a rolling chart of a few of them and
 // the list with an explanation per value. WHICH values are measured is chosen on Mijn scherm (Aanpassen): this tab polls the PIDs of
 // the tiles of that layout and starts by itself; here the person only chooses what is in the chart. Start/Stop is a pause button.
-import { html, useState, useEffect, useMemo } from '../lib.js';
+import { html, useState, useEffect, useMemo, useRef } from '../lib.js';
 import { Icon } from '../icons.js';
 import { useStore, loadPref, savePref } from '../store.js';
 import { appState, vehicle, pidsStore, refreshPids, liveTick, liveSeries, LIVE_WINDOW_S, get, post, put, del, api, toast, errText, attempt, refreshState, clearLive, ensureMfrPolling, freshSignal, applyState } from '../api.js';
@@ -339,6 +339,7 @@ export function layoutPids(layout, list) {
   return out;
 }
 
+const START_TRIES = 5, START_AGAIN_MS = 2000;
 let paused = false;   // the person pressed Stop here: do not start again by ourselves until Start is pressed
 
 export function LiveScreen() {
@@ -379,9 +380,13 @@ export function LiveScreen() {
   const start = () => { paused = false; setPausedTick((n) => n + 1); return restart(wanted, intervalMs); };
   async function stop() { paused = true; setPausedTick((n) => n + 1); const r = await attempt(() => del('/api/live')); if (r) refreshState(); }
   // This tab starts the measurements itself (Mijn scherm and Rijden fill themselves too); it never takes over a measurement that already runs.
+  // A start that got lost, or that a late stop of the previous screen undid, is tried again a few times: otherwise the list stays empty.
+  const [again, setAgain] = useState(0);
+  const tries = useRef(0);
+  useEffect(() => { if (live.running || !connected) tries.current = 0; }, [live.running, connected]);
   useEffect(() => {
     if (!connected || paused || live.running || !meta.list || !wanted.length) return undefined;
-    let cancelled = false;
+    let cancelled = false, timer = 0;
     // The state in the browser can lag a moment behind (a measurement was started a second ago from somewhere else): ask the server first,
     // and never replace a measurement that already runs.
     (async () => {
@@ -389,10 +394,12 @@ export function LiveScreen() {
       const cur = appState.get();
       if (cancelled || (cur && cur.live && cur.live.running)) return;
       await post('/api/live', { pids: wanted, interval_ms: settingsMs }, { timeout: 12000 });
-      if (!cancelled) refreshState();
-    })().catch((e) => console.debug('alle waarden starten', e.message));
-    return () => { cancelled = true; };
-  }, [connected, !!meta.list, live.running, wantedKey]);
+      if (!cancelled) await refreshState();
+    })().catch((e) => console.debug('alle waarden starten', e.message)).then(() => {
+      if (!cancelled && ++tries.current < START_TRIES) timer = setTimeout(() => setAgain((n) => n + 1), START_AGAIN_MS);
+    });
+    return () => { cancelled = true; clearTimeout(timer); };
+  }, [connected, !!meta.list, live.running, wantedKey, again]);
   const changeInterval = async (ms) => {
     try {
       const next = await put('/api/settings', { live_interval_ms: ms });
