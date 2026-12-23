@@ -909,6 +909,7 @@ details.disc-native summary { cursor: pointer; color: var(--text-2); }
 .tabsbar + .page { padding-top: 0; }
 /* Four tabs ("Meldingen, Bibliotheek, Eigen scripts, Uitgevoerd") must fit a phone without cutting a label. */
 @media (max-width: 420px) { .tabsbar { gap: var(--sp-3); } }
+@media (max-width: 360px) { .tabsbar { gap: var(--sp-2); } }   /* a wider system font (Android, Linux) still fits */
 .shell.focus .tabsbar { display: none; }
 
 /* ---------- v3.6: charts (charts.js) ---------- */

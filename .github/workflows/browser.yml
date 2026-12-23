@@ -17,7 +17,6 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        ref: ['', 'v0.7.5']
         part:
           - { name: car3d, args: "tests/web/test_web_car3d.py" }
           - { name: car, args: "tests/web/test_web_car_home.py tests/web/test_web_carviz.py" }
@@ -26,13 +25,16 @@ jobs:
           - { name: routes, args: "tests/web/test_web.py -k 'old_route or rijden_functies'" }
           - { name: web, args: "tests/web/test_web.py -k 'not (e2e or old_route or rijden_functies)'" }
           - { name: other, args: "tests/web --ignore=tests/web/test_web_car3d.py --ignore=tests/web/test_web_car_home.py --ignore=tests/web/test_web_carviz.py --ignore=tests/web/test_web_thuis.py --ignore=tests/web/test_web.py" }
-          - { name: real, args: "tests/web_real tests/web_features tests/web_v31c" }
-    name: ${{ matrix.part.name }} ${{ matrix.ref }}
+          - { name: real-app, args: "tests/web_real/test_real_app.py tests/web_real/test_real_clone.py" }
+          - { name: real-cars, args: "tests/web_real/test_real_diesel.py tests/web_real/test_real_other_cars.py" }
+          - { name: real-discover, args: "tests/web_real/test_real_discover.py tests/web_real/test_real_turnon.py" }
+          - { name: real-scripts, args: "tests/web_real/test_real_scripts.py tests/web_real/test_real_track.py tests/web_real/test_real_tune_pro.py" }
+          - { name: features, args: "tests/web_features tests/web_v31c" }
+    name: ${{ matrix.part.name }}
     steps:
       - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
         with:
           persist-credentials: false
-          ref: ${{ matrix.ref }}
       - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
           node-version: '22'
