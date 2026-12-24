@@ -1,6 +1,6 @@
 [project]
 name = "autocan"
-version = "0.7.6"
+version = "0.7.7"
 description = "AutoCAN — lees, decodeer en verklaar alles op de CAN-bus en OBD-poort van je auto. Werkt met ELM327/STN/vLinker/OBDLink (USB, Bluetooth, BLE, WiFi), GVRET (Flipper CAN3, ESP32RET, Macchina), slcan en elke python-can-adapter."
 readme = "README.md"
 license = "GPL-3.0-or-later"

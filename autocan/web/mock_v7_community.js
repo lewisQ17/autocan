@@ -29,14 +29,14 @@ export function install(ctx) {
     const b = body || {};
     if (seg[2] === 'contribute') {
       const view = () => ({ ...help });
-      const item = () => ({ id: Math.random().toString(16).slice(2).padEnd(32, '0'), kind: b.kind, day: '2026-01-01', app: { version: '0.7.6', os: 'Demo OS' }, car: { make: 'Alfa Romeo', model: 'Giulia', year: '2018', engine: '' }, data: b.data });
+      const item = () => ({ id: Math.random().toString(16).slice(2).padEnd(32, '0'), kind: b.kind, day: '2026-01-01', app: { version: '0.7.7', os: 'Demo OS' }, car: { make: 'Alfa Romeo', model: 'Giulia', year: '2018', engine: '' }, data: b.data });
       if (!seg[3] && method === 'GET') return view();
       if (!seg[3] && method === 'PUT') { help.enabled = b.enabled === true; help.asked = true; return view(); }
       if (seg[3] === 'parts') return { parts: [{ what: 'script', name: 'warme-stoelen', text: 'when temp < 5\n' }] };
       if (seg[3] === 'preview') { const counts = {}; return { item: JSON.parse(strip(JSON.stringify(item()), counts)), redactions: counts }; }
       if (seg[3] === 'add') { help.waiting.push({ ...item(), auto: false }); return view(); }
       if (seg[3] === 'post') {
-        const text = JSON.stringify({ autocan_contribution: 2, app: { version: '0.7.6', os: 'Demo OS' }, items: help.waiting.map(({ kind, day, car, data }) => ({ kind, day, car, data })) }, null, 1);
+        const text = JSON.stringify({ autocan_contribution: 2, app: { version: '0.7.7', os: 'Demo OS' }, items: help.waiting.map(({ kind, day, car, data }) => ({ kind, day, car, data })) }, null, 1);
         const q = new URLSearchParams({ template: 'contribution.yml', title: '[Learned] Alfa Romeo Giulia 2018' });
         const complete = text.length < 1500;
         if (complete) q.set('data', text);
@@ -50,13 +50,13 @@ export function install(ctx) {
       if (seg[3] === 'part') { const x = know.parts.find((q) => q.path === b.path); return { what: x.what, name: x.name, filename: x.path.split('/')[1], text: 'when temp < 5\n' }; }
       return know;
     }
-    if (seg[2] === 'info') return { community_updates: optin, app_version: '0.7.6', os: 'Demo OS', repo: 'lewisQ17/autocan', issue_base: 'https://github.com/lewisQ17/autocan/issues/new' };
+    if (seg[2] === 'info') return { community_updates: optin, app_version: '0.7.7', os: 'Demo OS', repo: 'lewisQ17/autocan', issue_base: 'https://github.com/lewisQ17/autocan/issues/new' };
     if (seg[2] === 'settings' && method === 'PUT') { optin = b.community_updates === true; return { community_updates: optin }; }
     if (seg[2] === 'report' && method === 'POST') {
       const counts = {};
       const car = [b.make, b.model, b.year, b.engine].map((x) => strip(String(x || ''), counts)).filter(Boolean).join(' ');
       const lines = ['## AutoCAN test report', '', `**Vehicle:** ${car || '-'}`, `**Adapter:** ${strip(`${b.adapter_type || ''} ${b.adapter || ''}`.trim(), counts) || '-'}`,
-        '**AutoCAN:** 0.7.6  |  **OS:** Demo OS', `**Recipe:** ${strip(String(b.recipe || ''), counts) || '-'}`, `**Result:** ${RES[b.result] || '-'}${b.nrc ? `  |  **NRC:** ${strip(String(b.nrc), counts)}` : ''}`];
+        '**AutoCAN:** 0.7.7  |  **OS:** Demo OS', `**Recipe:** ${strip(String(b.recipe || ''), counts) || '-'}`, `**Result:** ${RES[b.result] || '-'}${b.nrc ? `  |  **NRC:** ${strip(String(b.nrc), counts)}` : ''}`];
       const mods = Array.isArray(b.modules) ? b.modules : [];
       if (mods.length) {
         lines.push('', '### Modules');
