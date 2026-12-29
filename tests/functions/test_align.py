@@ -242,6 +242,48 @@ async def test_failed_rollback_is_reported_not_hidden(env):
     assert "eps" in [x["key"] for x in r["rollback"] if not x["ok"]] and "Niet rijden" in r["explain"]
 
 
+class _SilentOnce(set):
+    """A module that misses exactly one request."""
+
+    def __contains__(self, key):
+        hit = super().__contains__(key)
+        self.discard(key)
+        return hit
+
+
+def _refuses_and_is_not_read_back(env, takes_it, silent):
+    """EPS answers with an NRC and the read-back right after it gets no answer: nobody knows whether it was written."""
+    env.car.silent = silent
+
+    def refuse(key, b):
+        if key != "eps" or b == OLD:
+            return None
+        if takes_it:
+            env.car.blocks[key] = b
+        env.car.silent.add(key)
+        return 0x31
+    env.car.refuse = refuse
+
+
+async def test_refusal_with_a_module_that_stays_unreadable_is_not_called_all_put_back(env):
+    await env.code_bcm()
+    _refuses_and_is_not_read_back(env, takes_it=False, silent=set())
+    r = await env.run()
+    assert r["failed"]["written"] is None and r["rolled_back"] is False
+    assert "eps" in [x["key"] for x in r["rollback"] if not x["ok"]] and "Niet rijden" in r["explain"]
+
+
+@pytest.mark.parametrize("takes_it", [False, True])
+async def test_refusal_with_one_missed_read_back_looks_again(env, takes_it):
+    await env.code_bcm()
+    _refuses_and_is_not_read_back(env, takes_it, _SilentOnce())
+    env.car.requests.clear()
+    r = await env.run()
+    assert r["failed"]["written"] is None and r["rolled_back"] is True
+    assert "eps" in [x["key"] for x in r["rollback"]] and env.car.blocks["eps"] == OLD
+    assert env.car.writes().count("eps") == (2 if takes_it else 1)      # only written back when it really changed
+
+
 async def test_silence_stops_without_a_blind_rollback(env):
     await env.code_bcm()
     st = await env.al.survey()

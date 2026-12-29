@@ -140,7 +140,7 @@ async def serve(args: argparse.Namespace, ring) -> int:
     finally:
         log.info("Afsluiten…")
         try:
-            await asyncio.wait_for(runner.cleanup(), 15.0)
+            await asyncio.wait_for(runner.cleanup(), 100.0)      # longer than the 90 s a running write gets (Session.shutdown)
         except asyncio.TimeoutError:
             log.warning("Afsluiten duurde te lang; geforceerd gestopt.")
     return 0

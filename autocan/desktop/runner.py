@@ -25,6 +25,11 @@ def pick_free_port(host: str = HOST) -> int:
         return s.getsockname()[1]
 
 
+# Closing may not cut off a write: settle() waits up to 90 s for it, so the cleanup gets longer, and the caller longer still.
+CLEANUP_TIMEOUT = 100.0
+STOP_TIMEOUT = 110.0
+
+
 class ServerThread:
     def __init__(self, *, port: int = 0, sim_args=None, ring=None):
         self.requested_port = port
@@ -47,7 +52,7 @@ class ServerThread:
             raise RuntimeError(f"De server kon niet starten: {self.error}") from self.error
         return self.url
 
-    def stop(self, timeout: float = 20.0) -> None:
+    def stop(self, timeout: float = STOP_TIMEOUT) -> None:
         loop, stop = self._loop, self._stop
         if loop is not None and stop is not None and not loop.is_closed():
             try:
@@ -117,7 +122,7 @@ class ServerThread:
             await self._stop.wait()
         finally:
             try:
-                await asyncio.wait_for(runner.cleanup(), 15.0)
+                await asyncio.wait_for(runner.cleanup(), CLEANUP_TIMEOUT)
             except asyncio.TimeoutError:
                 log.warning("Afsluiten duurde te lang; geforceerd gestopt.")
 

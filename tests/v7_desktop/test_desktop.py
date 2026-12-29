@@ -2,6 +2,8 @@
 from __future__ import annotations
 
 import ast
+import asyncio
+import inspect
 import re
 import socket
 import struct
@@ -14,8 +16,10 @@ from types import SimpleNamespace
 import pytest
 
 from autocan.desktop import __main__ as dm
+from autocan.desktop import runner
 from autocan.desktop.instance import AlreadyRunning, InstanceLock
 from autocan.desktop.runner import ServerThread, pick_free_port, smoke_check
+from autocan.session.coding import CodingManager
 
 ROOT = Path(__file__).resolve().parents[2]
 
@@ -150,6 +154,34 @@ def test_api_with_token_is_human_but_without_is_not():
     finally:
         st.stop()
     assert not st.running
+
+
+def test_closing_lets_a_running_write_finish(monkeypatch):
+    """A slow or silent module: Session.shutdown waits for the write (up to 90 s). Closing the window may not cut that off."""
+    from autocan.session import Session
+    done = []
+    real = Session.shutdown
+
+    async def writing(self):
+        await asyncio.sleep(17.0)            # longer than the 15 s the cleanup used to get
+        done.append(True)
+        await real(self)
+
+    monkeypatch.setattr(Session, "shutdown", writing)
+    st = ServerThread()
+    st.start()
+    st.stop()
+    assert done and not st.running
+
+
+def test_shutdown_times_fit_inside_each_other():
+    """settle() < cleanup (window and --no-browser) < stop() and the service's TimeoutStopSec."""
+    settle = inspect.signature(CodingManager.settle).parameters["timeout"].default
+    stop = inspect.signature(ServerThread.stop).parameters["timeout"].default
+    browser = float(re.search(r"wait_for\(runner\.cleanup\(\), ([\d.]+)\)", (ROOT / "autocan" / "__main__.py").read_text()).group(1))
+    unit = int(re.search(r"^TimeoutStopSec=(\d+)$", (ROOT / "deploy" / "raspberrypi.sh").read_text(), re.M).group(1))
+    assert settle < runner.CLEANUP_TIMEOUT < stop
+    assert settle < browser < unit
 
 
 def test_explicit_busy_port_is_an_error_not_silently_replaced():

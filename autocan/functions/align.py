@@ -364,9 +364,19 @@ class AlignManager:
         old, bcm = home
         failed = run["failed"]
         steps = [(d["key"], d["name"], d["backup"], self._blocks[d["key"]]) for d in reversed(run["done"]) if d["backup"]]
-        if failed["written"] is True:
-            mine = self._coding.find_backup(failed["key"], s["did"], reason="voor afstemmen", block=self._blocks[failed["key"]])
-            steps.insert(0, (failed["key"], failed["name"], mine and mine["id"], self._blocks[failed["key"]]))
+        written, before = failed["written"], self._blocks[failed["key"]]
+        if written is None:                                    # nobody knows: look. It has to be seen as it was, or it is not "all put back"
+            try:
+                held = await self._coding.read_only(failed["key"], s["did"])
+            except AdapterError:
+                run["rollback"].append({"key": failed["key"], "name": failed["name"], "ok": False, "explain": failed["explain"], "want": before.hex()})
+            else:
+                written = held != before
+                if not written:
+                    run["rollback"].append({"key": failed["key"], "name": failed["name"], "ok": True, "explain": "", "want": before.hex()})
+        if written is True:
+            mine = self._coding.find_backup(failed["key"], s["did"], reason="voor afstemmen", block=before)
+            steps.insert(0, (failed["key"], failed["name"], mine and mine["id"], before))
         for m in s["modules"]:
             if m["state"] == "gelijk":                         # written by an earlier run of ours, or by something else: then there is no backup
                 b = self._coding.find_backup(m["key"], s["did"], reason="voor afstemmen", block=old, since=bcm["created"] or 0)

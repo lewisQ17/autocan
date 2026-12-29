@@ -103,7 +103,7 @@ Environment=AUTOCAN_HOME=$DATA_DIR
 ExecStart=$APP_DIR/.venv/bin/python -m autocan --lan --no-browser --port $PORT
 Restart=on-failure
 RestartSec=5
-TimeoutStopSec=25
+TimeoutStopSec=120
 NoNewPrivileges=true
 PrivateTmp=true
 ProtectSystem=strict
