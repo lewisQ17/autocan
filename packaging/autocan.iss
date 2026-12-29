@@ -1,7 +1,7 @@
 ; Inno Setup script: wraps dist\AutoCAN (built by build_windows.ps1) in AutoCAN-Setup.exe. Per-user install, no admin rights.
 [Setup]
 AppName=AutoCAN
-AppVersion=0.7.8
+AppVersion=0.7.9
 DefaultDirName={autopf}\AutoCAN
 DefaultGroupName=AutoCAN
 PrivilegesRequired=lowest
