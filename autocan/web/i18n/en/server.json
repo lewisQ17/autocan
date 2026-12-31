@@ -864,7 +864,6 @@
  "Kies de beelden die je wilt delen (lijst van beeld-id's).": "Choose the images you want to share (list of image IDs).",
  "Kies de kaartdefinitie waarmee dit beeld bewerkt is; zonder definitie kan AutoCAN de wijzigingen niet controleren.": "Choose the map definition this image was edited with; without a definition AutoCAN cannot verify the changes.",
  "Kies een .autocan-tune-bestand.": "Choose a .autocan-tune file.",
- "Kies een .dbc-bestand.": "Choose a .dbc file.",
  "Kies een CSV-bestand.": "Choose a CSV file.",
  "Kies een J2534-stuurprogramma (.dll, .so of .dylib).": "Choose a J2534 driver (.dll, .so or .dylib).",
  "Kies een beeld (ongeldige beeld-id).": "Choose an image (invalid image ID).",
@@ -1349,5 +1348,8 @@
  "De modules zijn geschreven, maar de bodycomputer toont nu iets anders of antwoordt niet. Kijk de modules opnieuw na. Niet rijden zolang modules verschillen.": "The modules are written, but the body computer now shows something else or does not answer. Check the modules again. Do not drive while modules differ.",
  "Niet meegenomen: {names}. Daar schrijft AutoCAN niet; blijft de auto klagen, lees dan de foutcodes en noteer ze. Een garage kan die module bijwerken.": "Not included: {names}. AutoCAN does not write there; if the car keeps complaining, read the fault codes and note them. A garage can update that module.",
  "AutoCAN kan deze computer met deze methode nog niet lezen. Heb je al een back-up als bestand, importeer die dan.": "AutoCAN cannot read this computer with this method yet. If you already have a backup as a file, import that one.",
- "AutoCAN heeft geen back-up van de bodycomputer die past bij wat de modules nu hebben, dus weigert er één, dan is er geen weg terug. Dat gebeurt als de wijziging niet met AutoCAN gemaakt is. Laat het afstemmen dan aan een garage over.": "AutoCAN has no backup of the body computer that matches what the modules have now, so if one refuses, there is no way back. That happens when the change was not made with AutoCAN. Then leave the alignment to a garage."
+ "AutoCAN heeft geen back-up van de bodycomputer die past bij wat de modules nu hebben, dus weigert er één, dan is er geen weg terug. Dat gebeurt als de wijziging niet met AutoCAN gemaakt is. Laat het afstemmen dan aan een garage over.": "AutoCAN has no backup of the body computer that matches what the modules have now, so if one refuses, there is no way back. That happens when the change was not made with AutoCAN. Then leave the alignment to a garage.",
+ "Kies een bestand met signalen: .dbc, .arxml, .kcd of .sym.": "Choose a file with signals: .dbc, .arxml, .kcd or .sym.",
+ "Dit bestand bevat verwijzingen naar andere inhoud. Om veiligheidsredenen leest AutoCAN het niet.": "This file refers to other content. For safety, AutoCAN does not read it.",
+ "In dit bestand staat geen enkel bericht dat AutoCAN kan gebruiken.": "This file does not contain a single message that AutoCAN can use."
 }

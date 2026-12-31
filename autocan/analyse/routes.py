@@ -155,6 +155,7 @@ class Analyse:
         task = asyncio.create_task(self._build(name, p), name="analyse-open")
         self.tasks.add(task)
         task.add_done_callback(self.tasks.discard)
+        await asyncio.wait({task}, timeout=0.5)      # a short recording is ready at once: no progress bar, no second question
         return self.jobs[name]
 
     # ---- conversations in a recording ----------------------------------------------------------

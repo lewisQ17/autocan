@@ -596,7 +596,6 @@
  "Eerdere sessies": "Earlier sessions",
  "Eerlijk: AutoCAN leest alleen en zet standaard niets aan je auto om. Kijk bij twijfel altijd naar de lampjes op je dashboard.": "To be honest: AutoCAN only reads and by default changes nothing on your car. When in doubt, always look at the warning lights on your dashboard.",
  "Eerst je auto lezen": "Read your car first",
- "Eigen .dbc laden": "Load own .dbc",
  "Eigen adapter": "Own adapter",
  "Eigen adapter — Flipper CAN3 (GVRET)": "Own adapter — Flipper CAN3 (GVRET)",
  "Eigen meldingen aan": "Own alerts on",
@@ -949,7 +948,6 @@
  "Keuring": "Inspection",
  "Kies": "Choose",
  "Kies de nummering…": "Choose the numbering…",
- "Kies een .dbc-bestand.": "Choose a .dbc file.",
  "Kies een adapter die ruwe CAN ondersteunt (STN/vLinker, GVRET-adapter of een CAN-adapter).": "Choose an adapter that supports raw CAN (STN/vLinker, GVRET adapter or a CAN adapter).",
  "Kies een andere soort of ander woord.": "Choose a different kind or a different word.",
  "Kies een auto…": "Choose a car…",
@@ -2324,5 +2322,8 @@
  "Dan moet er een Security Gateway-bypass tussen. Die moet ook de tweede bus (pinnen 12 en 13) doorgeven. Voor de Tonale is er voor zover bekend geen bypass.": "Then a Security Gateway bypass has to go in between. It must also pass through the second bus (pins 12 and 13). As far as known there is no bypass for the Tonale.",
  "Wat je veranderde, en waar": "What you changed, and where",
  "Volgens de maker van een ander programma kan de vLinker MS als enige ELM327-achtige op elke CAN-bus van deze auto's, zonder gekleurde verloopkabel. Anders heb je voor Giulia en Stelvio de grijze verloopkabel nodig; voor Giulietta en MiTo de gele. Goedkope kabels zijn vaak slecht.": "According to the maker of another program, the vLinker MS is the only ELM327-like adapter that reaches every CAN bus of these cars without a coloured adapter cable. Otherwise you need the grey adapter cable for Giulia and Stelvio; the yellow one for Giulietta and MiTo. Cheap cables are often poor.",
- "{countText} met bron en uitleg. AutoCAN kan dit merk nog niet uitlezen of aanpassen.": "{countText} with source and explanation. AutoCAN cannot read or change this make yet."
+ "{countText} met bron en uitleg. AutoCAN kan dit merk nog niet uitlezen of aanpassen.": "{countText} with source and explanation. AutoCAN cannot read or change this make yet.",
+ "Kies een bestand met signalen: .dbc, .arxml, .kcd of .sym.": "Choose a file with signals: .dbc, .arxml, .kcd or .sym.",
+ "Eigen bestand laden": "Load your own file",
+ "Deze berichten konden niet mee: {names}.": "These messages could not be taken along: {names}."
 }

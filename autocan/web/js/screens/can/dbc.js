@@ -19,11 +19,12 @@ export function DbcManager() {
     const f = e.currentTarget.files && e.currentTarget.files[0];
     e.currentTarget.value = '';
     if (!f) return;
-    if (!/\.dbc$/i.test(f.name)) { toast('error', t('Kies een .dbc-bestand.')); return; }
+    if (!/\.(dbc|arxml|kcd|sym)$/i.test(f.name)) { toast('error', t('Kies een bestand met signalen: .dbc, .arxml, .kcd of .sym.')); return; }
     if (f.size > 20 * 1024 * 1024) { toast('error', t('Dit bestand is groter dan 20 MB.')); return; }
     const fd = new FormData();
     fd.append('file', f, f.name);
     const r = await attempt(() => api('/api/dbc/load', { method: 'POST', form: fd, timeout: 60000 }), t('{name} geladen.', { name: f.name }));
+    if (r && r.left_out && r.left_out.length) toast('warn', t('Deze berichten konden niet mee: {names}.', { names: r.left_out.slice(0, 8).join(', ') + (r.left_out.length > 8 ? ', …' : '') }), 12000);
     if (r) load();
   };
   const d = st.data;
@@ -44,7 +45,7 @@ export function DbcManager() {
           ${loadedNames.has(x.name) ? html`<span class="st ok small"><${Icon} name="check" size=${15} />${t('Geladen')}</span>` : html`<${AsyncBtn} sm onClick=${() => loadBundled(x.name)}>${t('Laad')}<//>`}</div>`)}</div>`
         : html`<div class="small muted" style="padding:0 16px 16px">${t('Geen meegeleverde DBC-bestanden.')}</div>`}
     <//>`}
-    <div class="row"><input type="file" accept=".dbc" class="sr" ref=${fileRef} onChange=${upload} aria-label=${t('DBC-bestand kiezen')} />
-      <${Btn} icon="upload" onClick=${() => fileRef.current && fileRef.current.click()}>${t('Eigen .dbc laden')}<//></div>
+    <div class="row"><input type="file" accept=".dbc,.arxml,.kcd,.sym" class="sr" ref=${fileRef} onChange=${upload} aria-label=${t('DBC-bestand kiezen')} />
+      <${Btn} icon="upload" onClick=${() => fileRef.current && fileRef.current.click()}>${t('Eigen bestand laden')}<//></div>
   </div>`;
 }

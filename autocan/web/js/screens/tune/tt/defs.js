@@ -8,7 +8,7 @@ import { setSel, refreshTune, imageLabel } from '../common.js';
 import { categoryName, CATEGORY_NL, fmt, decimalsFor, heatT, heatMix, minMax } from '../pure.js';
 import { t, tc } from '../../../i18n.js';
 
-const VIEWS = [{ value: 'u8', label: 'u8' }, { value: 's8', label: 'i8' }, { value: 'u16', label: 'u16' }, { value: 's16', label: 'i16' }, { value: 'u32', label: 'u32' }, { value: 'f32', label: 'float' }];
+const VIEWS = [{ value: 'hex', label: 'hex' }, { value: 'u8', label: 'u8' }, { value: 's8', label: 'i8' }, { value: 'u16', label: 'u16' }, { value: 's16', label: 'i16' }, { value: 'u32', label: 'u32' }, { value: 'f32', label: 'float' }];
 const PAGE_ROWS = 16;
 
 /** The whole file (or a part) as lowest-highest bars; a marked column differs from the other file. Click to jump. */
@@ -47,7 +47,8 @@ function Overview({ data, at, onJump }) {
 export function HexView({ sel }) {
   const { base, image } = sel;
   const [other, setOther] = useState('');
-  const [view, setView] = useState('u8');
+  const [shown, setView] = useState('hex');
+  const view = shown === 'hex' ? 'u8' : shown;           // hex is a way to write bytes, the server only knows number types
   const [endian, setEndian] = useState('big');
   const [offset, setOffset] = useState(0);
   const [picked, setPicked] = useState(null);
@@ -89,9 +90,10 @@ export function HexView({ sel }) {
       rows.push(html`<tr key=${at}><th scope="row" class="tn-ax mono">${hexAddr(at)}</th>${page.values.slice(i, i + perCells).map((v, k) => {
         const a = at + k * page.step, from = a - page.offset;
         const changed = Array.from({ length: page.step }, (_, b) => diff.has(from + b)).some(Boolean);
-        return html`<td key=${a}><button type="button" class=${`tn-c ${changed ? 'chg' : ''} ${picked === a ? 'on' : ''}`} style="min-width:0;height:30px;padding:0 6px"
-          aria-label=${changed ? t('Adres {a}, waarde {v}, anders in het andere bestand', { a: hexAddr(a), v }) : t('Adres {a}, waarde {v}', { a: hexAddr(a), v })}
-          onClick=${() => { setPicked(a); setMake(false); }}>${v == null ? '—' : view === 'f32' ? Number(v.toPrecision(5)) : v}</button></td>`;
+        const text = v == null ? '—' : shown === 'hex' ? v.toString(16).toUpperCase().padStart(2, '0') : view === 'f32' ? Number(v.toPrecision(5)) : v;
+        return html`<td key=${a}><button type="button" class=${`tn-c ${shown === 'hex' ? 'mono' : ''} ${changed ? 'chg' : ''} ${picked === a ? 'on' : ''}`} style="min-width:0;height:30px;padding:0 6px"
+          aria-label=${changed ? t('Adres {a}, waarde {v}, anders in het andere bestand', { a: hexAddr(a), v: text }) : t('Adres {a}, waarde {v}', { a: hexAddr(a), v: text })}
+          onClick=${() => { setPicked(a); setMake(false); }}>${text}</button></td>`;
       })}</tr>`);
     }
   }
@@ -103,7 +105,7 @@ export function HexView({ sel }) {
         onInput=${(e) => setAddr(e.currentTarget.value)} onKeyDown=${(e) => { if (e.key === 'Enter') go(); }} /><//>
       <${Btn} sm onClick=${go}>${t('Ga')}<//>
     </div>
-    <div class="row wrap" style="gap:8px"><${Seg} label=${t('Getaltype')} value=${view} onChange=${setView} options=${VIEWS} />
+    <div class="row wrap" style="gap:8px"><${Seg} label=${t('Getaltype')} value=${shown} onChange=${setView} options=${VIEWS} />
       <${Seg} label=${t('Bytevolgorde')} value=${endian} onChange=${setEndian} options=${[{ value: 'big', label: t('Grote eerst') }, { value: 'little', label: t('Kleine eerst') }]} /></div>
     ${err && html`<${Note} level="warn">${errText(err)}<//>`}
     <${Overview} data=${graph} at=${picked != null ? picked : offset} onJump=${jump} />

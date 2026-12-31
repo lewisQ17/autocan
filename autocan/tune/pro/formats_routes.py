@@ -12,6 +12,7 @@ H = human only (UI token + Origin), like the rest of tune/routes.py. Nothing her
 """
 from __future__ import annotations
 
+import asyncio
 from ...i18n import t as _t
 from typing import Any
 
@@ -121,11 +122,16 @@ def add_routes(app: web.Application, session: Any, mgr: TuneManager) -> None:
     def stored(data: bytes, label: str) -> dict:
         return mgr.import_image(data, label)
 
+    async def quiet(fn, *a, **k):
+        """File work off the event loop, and not at all while a computer is being written: looking at a file can wait, the transfer
+        can not. Asked here, after the upload arrived, because a write may have started during a slow upload."""
+        mgr._refuse_while_writing()
+        return await asyncio.to_thread(fn, *a, **k)
+
     async def h_formats(_r):
         return ok({"formats": FORMATS_NL, "notes": NOTES_NL})
 
     async def h_sniff(r):
-        mgr._refuse_while_writing()              # looking at a file can wait; the transfer of a running write can not
         if not (r.content_type or "").startswith("multipart/"):
             raise BadRequest(_t("Stuur het bestand als multipart (veld 'file')."))
         files, _f = await _multipart(r, MAX_UPLOAD, 1)
@@ -133,11 +139,11 @@ def add_routes(app: web.Application, session: Any, mgr: TuneManager) -> None:
             raise BadRequest(_t("Er is geen bestand meegestuurd."))
         name, data = files[0]
         try:
-            fmt = fm.sniff_image_format(data, name)
+            fmt = await quiet(fm.sniff_image_format, data, name)
             if fmt == "bin":
                 return ok({"format": "bin", "bytes": len(data), "notes": []})
-            seg = fm.parse_records(data, name)
-            _img, info = fm.to_image(seg)
+            seg = await quiet(fm.parse_records, data, name)
+            _img, info = await quiet(fm.to_image, seg)
         except fm.FormatError as e:
             raise bad(e) from None
         return ok({"format": fmt, "bytes": seg.total_bytes(), "runs": len(seg.runs), "low": seg.low, "high": seg.high,
@@ -154,8 +160,8 @@ def add_routes(app: web.Application, session: Any, mgr: TuneManager) -> None:
         name, data = files[0]
         try:
             fill = _int(f.get("fill"), "De opvulwaarde", 0xFF)
-            img, info = fm.import_image_file(data, name, base=_int(f.get("base_address"), "Het basisadres"), fill=fill,
-                                             size=_int(f.get("size"), "De grootte"))
+            img, info = await quiet(fm.import_image_file, data, name, base=_int(f.get("base_address"), "Het basisadres"), fill=fill,
+                                    size=_int(f.get("size"), "De grootte"))
         except fm.FormatError as e:
             raise bad(e) from None
         out = stored(img, f.get("label") or name)
@@ -178,7 +184,7 @@ def add_routes(app: web.Application, session: Any, mgr: TuneManager) -> None:
         body = await body_json(r)
         img, data = image_bytes(body.get("image"))
         try:
-            parts = fm.split_regions(data, body.get("regions"))
+            parts = await quiet(fm.split_regions, data, body.get("regions"))
         except fm.FormatError as e:
             raise bad(e) from None
         store = body.get("store") is True
@@ -205,7 +211,7 @@ def add_routes(app: web.Application, session: Any, mgr: TuneManager) -> None:
             _img, data = image_bytes(p.get("image"))
             parts.append({"name": p.get("name"), "start": p.get("start"), "data": data})
         try:
-            merged, regs = fm.merge_regions(parts, body.get("size"), body.get("fill", 0xFF))
+            merged, regs = await quiet(fm.merge_regions, parts, body.get("size"), body.get("fill", 0xFF))
         except fm.FormatError as e:
             raise bad(e) from None
         out = stored(merged, str(body.get("label") or "samengevoegd beeld")[:200])
@@ -220,7 +226,7 @@ def add_routes(app: web.Application, session: Any, mgr: TuneManager) -> None:
         if not files or any(not d for _n, d in files):
             raise BadRequest(_t("Er is geen (of een leeg) bestand meegestuurd."))
         try:
-            blob, d, notes = fm.merged_def_json(files, f.get("rom_id") or None)
+            blob, d, notes = await quiet(fm.merged_def_json, files, f.get("rom_id") or None)
             meta = mgr.import_def(blob, (f.get("name") or d.name or "samengevoegd") + ".json")
         except (fm.FormatError, DefError) as e:
             raise bad(e) from None

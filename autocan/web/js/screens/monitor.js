@@ -47,6 +47,7 @@ export function MonitorScreen() {
   const figures = useBusFigures(!!mon.running);
   const known = figures.filter((b) => b.load_pct != null);
   const unknown = figures.filter((b) => b.load_pct == null && b.why);
+  const missed = mon.running ? monitorStats.dropped || mon.dropped || 0 : 0;
   const errors = figures.reduce((n, b) => n + (b.errors || 0), 0);
 
   useEffect(() => {
@@ -83,15 +84,15 @@ export function MonitorScreen() {
     ${paused && html`<${Note} level="warn" icon="pause" title=${t('Gepauzeerd')}>${t('De tabel staat stil; de monitor loopt verder op de achtergrond.')}<//>`}
 
     <div class="tiles">
-      <div class="tile" style="height:96px"><span class="lbl"><${Icon} name="wave" size=${16} />${t('Berichten/s')}</span><span class="big num">${mon.running ? num(monitorStats.fps || mon.fps, 0) : DASH}</span></div>
-      <div class="tile" style="height:96px"><span class="lbl"><${Icon} name="list" size=${16} />${t('Soorten berichten')}</span><span class="big num">${num(messageKinds(null) ?? 0)}</span></div>
+      <div class="tile" style="min-height:96px;height:auto"><span class="lbl"><${Icon} name="wave" size=${16} />${t('Berichten/s')}</span><span class="big num">${mon.running ? num(monitorStats.fps || mon.fps, 0) : DASH}</span></div>
+      <div class="tile" style="min-height:96px;height:auto"><span class="lbl"><${Icon} name="list" size=${16} />${t('Soorten berichten')}</span><span class="big num">${num(messageKinds(null) ?? 0)}</span></div>
       <div class="tile" style="min-height:96px;height:auto" id="can-load"><span class="lbl"><${Icon} name="can" size=${16} />${t('Busbelasting')}</span>
         ${known.length === 1 && !unknown.length ? html`<span class="big num">${num(known[0].load_pct, 0)}<small>%</small></span>`
-          : known.length || unknown.length ? html`<span class="col small" style="gap:2px">${known.map((b) => html`<span class="row" style="gap:8px" key=${b.index}><span class="grow ellipsis muted">${b.name}</span><span class="num">${num(b.load_pct, 0)} %</span></span>`)}
+          : known.length || unknown.length ? html`<span class="col small" style="gap:2px;margin-top:6px">${known.map((b) => html`<span class="row" style="gap:8px" key=${b.index}><span class="grow ellipsis muted">${b.name}</span><span class="num">${num(b.load_pct, 0)} %</span></span>`)}
             ${unknown.map((b) => html`<span class="faint tiny" key=${b.index} title=${LOAD_WHY()[b.why]}>${b.name}: ${t('niet gekend')}</span>`)}</span>`
           : html`<span class="big num">${DASH}</span>`}</div>
-      <div class="tile" style="height:96px"><span class="lbl"><${Icon} name="xCircle" size=${16} />${t('Foutframes')}</span><span class=${`big num ${errors ? 'c-warn' : ''}`}>${mon.running && figures.length ? num(errors) : DASH}</span></div>
-      <div class="tile" style="height:96px"><span class="lbl"><${Icon} name="alert" size=${16} />${t('Gemist')}</span><span class=${`big num ${(monitorStats.dropped || mon.dropped) ? 'c-warn' : ''}`}>${mon.running ? num(monitorStats.dropped || mon.dropped || 0) : DASH}</span></div>
+      <div class="tile" style="min-height:96px;height:auto"><span class="lbl"><${Icon} name="alert" size=${16} />${t('Fouten op de bus')}</span><span class=${`big num ${errors ? 'c-warn' : ''}`}>${mon.running && figures.length ? num(errors) : DASH}</span>
+        ${missed > 0 && html`<span class="small c-warn">${t('{n} berichten gemist', { n: num(missed) })}</span>`}</div>
     </div>
 
     ${!mon.running && html`<${Card} title=${t('Instellingen voor de monitor')} icon="filter" sub=${t('Optioneel: laat leeg om alles te zien')}>

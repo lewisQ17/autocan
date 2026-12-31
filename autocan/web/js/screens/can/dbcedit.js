@@ -131,8 +131,8 @@ function Editor({ start, fileName, onClose }) {
       ${check && check.errors.length > 0 && html`<${Note} level="crit" title=${t('Nog niet te bewaren')}><ul>${check.errors.slice(0, 8).map((e) => html`<li>${e}</li>`)}</ul><//>`}
       ${check && check.warnings.length > 0 && html`<${Note} level="warn"><ul>${check.warnings.slice(0, 5).map((e) => html`<li>${e}</li>`)}</ul><//>`}
       <div class="row wrap" style="gap:8px;align-items:flex-end">
-        <${Field} label=${t('Bericht')} cls="grow"><select class="inp" value=${mi} onChange=${(e) => { setMi(Number(e.currentTarget.value)); setSi(0); }}>
-          ${model.messages.map((m, i) => html`<option value=${i}>${idText(m.id, m.x)} ${m.name}</option>`)}</select><//>
+        ${model.messages.length > 0 && html`<${Field} label=${t('Bericht')} cls="grow"><select class="inp" value=${mi} onChange=${(e) => { setMi(Number(e.currentTarget.value)); setSi(0); }}>
+          ${model.messages.map((m, i) => html`<option value=${i}>${idText(m.id, m.x)} ${m.name}</option>`)}</select><//>`}
         <${Btn} sm onClick=${addMessage}>${t('Nieuw bericht')}<//>
         ${msg && html`<${Btn} sm kind="ghost" icon="trash" onClick=${() => { change({ ...model, messages: model.messages.filter((_, i) => i !== mi) }); setMi(0); setSi(0); }}>${t('Verwijder bericht')}<//>`}
       </div>

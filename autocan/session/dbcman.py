@@ -17,6 +17,7 @@ from pathlib import Path
 from urllib.parse import unquote
 
 from .. import dbc as bundled
+from . import dbcconvert
 from .errors import BadRequest, NotFound
 from .paths import dbc_dir
 
@@ -70,6 +71,7 @@ class DbcManager:
         self._loaded: list[_Loaded] = []
         self._index: dict[tuple[int, bool], object] = {}
         self._state_file = dbc_dir() / "loaded.json"
+        self.left_out: list[str] = []          # messages of the last upload that a DBC can not hold
         self.version = 0          # bumps on every change (monitor re-decodes rows)
 
     # ---- persistence ------------------------------------------------------------------------
@@ -170,12 +172,27 @@ class DbcManager:
         return self.loaded()
 
     async def load_upload(self, filename: str, data: bytes) -> list[dict]:
-        if not filename or not filename.lower().endswith(".dbc"):
-            raise BadRequest(_t("Kies een .dbc-bestand."))
+        """Store and load a file of the user. ARXML, KCD and SYM become a DBC here; `left_out` names what did not fit."""
+        self.left_out = []
+        suffix = Path(unquote(filename or "")).suffix.lower()
+        if suffix != ".dbc" and suffix not in dbcconvert.KINDS:
+            raise BadRequest(_t("Kies een bestand met signalen: .dbc, .arxml, .kcd of .sym."))
         if len(data) > MAX_UPLOAD:
             raise BadRequest(_t("Dit DBC-bestand is groter dan 20 MB."))
         if not data.strip():
             raise BadRequest(_t("Dit DBC-bestand is leeg."))
+        left_out: list[str] = []
+        if suffix != ".dbc":
+            label = unquote(filename)
+            try:
+                data, left_out = await asyncio.wait_for(asyncio.to_thread(dbcconvert.to_dbc, data, suffix), PARSE_TIMEOUT)
+            except asyncio.TimeoutError as e:
+                raise BadRequest(_t("DBC '{label}' inlezen duurt te lang.", label=label)) from e
+            except BadRequest:
+                raise
+            except Exception as e:  # noqa: BLE001 - cantools raises many types; show a Dutch message
+                log.warning("'%s' niet leesbaar: %s", label, e)
+                raise BadRequest(_t("DBC '{label}' kan niet gelezen worden: {v}", label=label, v=str(e)[:200])) from e
         stem = _NAME_RE.sub("_", Path(unquote(filename)).stem).strip("._")[:80] or "eigen"
         if stem in bundled.BUNDLED:
             stem = f"{stem}_eigen"
@@ -192,6 +209,7 @@ class DbcManager:
                 except OSError as e:
                     log.warning("tijdelijk DBC-bestand niet verwijderd: %s", e)
         self._add(_Loaded(stem, "upload", db), True)
+        self.left_out = left_out
         return self.loaded()
 
     def unload(self, name: str) -> list[dict]:

@@ -95,7 +95,7 @@ function Preview({ d, onData }) {
     }, 300);
     return () => { off = true; clearTimeout(timer); };
   }, [key, made.error]);
-  if (!res) return null;
+  if (!res || (!d.dbc && !d.idText.trim() && !d.data.trim())) return null;      // nothing typed yet is not a mistake
   if (res.error) return html`<${Note} level="warn">${res.error}<//>`;
   const rows = [...new Set(res.data)];
   return html`<div class="col" style="gap:6px">

@@ -209,7 +209,6 @@
  "De snelheid van het CAN FD-deel is niet gekend.": "The speed of the CAN FD part is not known.",
  "Busbelasting": "Bus load",
  "niet gekend": "not known",
- "Foutframes": "Error frames",
  "AutoCAN stopt.": "AutoCAN is stopping.",
  "Er loopt al iets: stop eerst het afspelen, de willekeurige berichten of het uitzoeken.": "Something is already running: first stop the playback, the random messages or the search.",
  "willekeurige berichten": "random messages",
@@ -290,5 +289,7 @@
  "Byte van de checksum": "Byte of the checksum",
  "Dit is te groot om te bewaren.": "This is too large to save.",
  "Willekeurige berichten gaan alleen naar de simulator, nooit naar een echte auto.": "Random messages only go to the simulator, never to a real car.",
- "De verbinding is intussen veranderd. Begin opnieuw.": "The connection has changed in the meantime. Start again."
+ "De verbinding is intussen veranderd. Begin opnieuw.": "The connection has changed in the meantime. Start again.",
+ "Fouten op de bus": "Errors on the bus",
+ "{n} berichten gemist": "{n} messages missed"
 }

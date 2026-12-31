@@ -22,6 +22,7 @@ async def client(tmp_path):
     app = web.Application(middlewares=[error_mw])
     app[UI_TOKEN_KEY] = "tok"
     mgr = TuneManager(None, home=tmp_path)
+    app["mgr"] = mgr
     add_routes(app, None, mgr)
     async with TestClient(TestServer(app, host="127.0.0.1")) as c:
         yield c
@@ -115,3 +116,23 @@ async def test_import_without_a_filename_is_sniffed_by_content(client):
     if s19 is not None:
         j = await data(await client.post("/api/tune/formats/sniff", data=form([("", s19)]), headers=ui(client)))
         assert j["format"].startswith("s")
+
+
+async def test_a_file_that_arrives_while_a_write_started_is_not_parsed(client, monkeypatch):
+    """The write may begin during a slow upload: the question is asked after the upload, right before the work."""
+    from autocan.tune.pro import formats_routes as fr
+    mgr, real = client.app["mgr"], fr._multipart
+    held = []
+
+    async def slow_upload(*a):
+        got = await real(*a)
+        await mgr._write_lock().acquire()                 # a write starts while the file is still coming in
+        held.append(1)
+        return got
+    monkeypatch.setattr(fr, "_multipart", slow_upload)
+    monkeypatch.setattr(fm, "sniff_image_format", lambda *a: pytest.fail("parsed during a write"))
+    try:
+        r = await client.post("/api/tune/formats/sniff", data=form([("a.bin", b"x" * 64)]), headers=ui(client))
+        assert held and r.status == 409, await r.text()
+    finally:
+        mgr._write_lock().release()

@@ -20,6 +20,9 @@ copied into this repository. Note for the desktop build: the PyInstaller bundle 
 `PyInstaller` is GPL-2.0-or-later with a bootloader exception, `pywebview` is BSD-3-Clause, `bleak` MIT, `aiohttp` Apache-2.0 and
 `pyserial` BSD-3-Clause. All are usable in a GPL-3.0 program. The Rust module in `native/` uses `pyo3` (Apache-2.0 OR MIT).
 
+Only for the tests, never shipped in the app: `can-isotp`, `udsoncan`, `doipclient` and `can-j1939` (all MIT). AutoCAN's own protocol
+code is compared with them in `tests/crosscheck/`. `tests/v8_can/data/cantools-system-4.2.arxml.gz` is a test file of cantools (MIT).
+
 ## Data
 
 | Data | Where | Licence | Notes |

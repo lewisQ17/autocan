@@ -151,9 +151,10 @@ export function Viewer({ name, onClose }) {
   const job = useOpen(name);
   const head = useView(job.state === 'ready' ? rec(name, 'table?offset=0') : null);
   const [tab, setTab] = useState('messages');
-  const [moment, setMoment] = useState(0);
+  const [picked, setMoment] = useState(null);
   const [specs, setSpecs] = useState([]);
   const info = head.data;
+  const moment = picked ?? (info ? info.duration : 0);            // opens at the end: there every message has been seen
   const onGraph = (spec) => { setSpecs((s) => (s.length >= 8 ? s.slice(1) : s).concat([spec])); setTab('graphs'); };
   return html`<${Card} title=${name} icon="doc" sub=${info ? `${info.started ? `${dateTime(info.started)} · ` : ''}${info.no_times ? t('zonder tijden') : durText(info.duration)} · ${t('{n} berichten', { n: num(info.frames) })}` : null}
       actions=${html`<${Btn} sm kind="ghost" icon="x" onClick=${onClose}>${t('Sluiten')}<//>`}>

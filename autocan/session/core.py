@@ -1552,6 +1552,9 @@ class Session:
     async def dbc_load(self, name: str | None = None, filename: str | None = None, data: bytes | None = None) -> dict:
         if data is not None:
             loaded = await self.dbc.load_upload(filename or "", data)
+            left_out = list(self.dbc.left_out)
+            self.agg.redecode()
+            return {"loaded": loaded, "left_out": left_out}
         else:
             if not isinstance(name, str) or not name:
                 raise BadRequest(_t("Geef de naam van een DBC of laad een bestand op."))

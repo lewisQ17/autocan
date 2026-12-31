@@ -94,8 +94,10 @@ def test_no_raw_html_injection_of_data():
 
 @pytest.mark.skipif(not NODE, reason="node not installed")
 @pytest.mark.parametrize("path", OWN_JS, ids=lambda p: str(p.relative_to(WEB)))
-def test_js_syntax(path: Path):
-    r = subprocess.run([NODE, "--experimental-default-type=module", "--check", str(path)],
+def test_js_syntax(path: Path, tmp_path):
+    module = tmp_path / f"{path.stem}.mjs"              # .mjs = checked as a module in every version of node
+    module.write_bytes(path.read_bytes())
+    r = subprocess.run([NODE, "--check", str(module)],
                        capture_output=True, text=True, timeout=30)
     assert r.returncode == 0, r.stderr
 

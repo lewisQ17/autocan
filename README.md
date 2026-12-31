@@ -57,6 +57,8 @@ Alfa Romeo is **one example** of what make-specific support looks like (see *Exa
 - **Live values**: engine speed, speed, temperatures, fuel trims… with graphs.
 - **CAN monitor**: all traffic on the bus, per message with frequency, changed bits and decoded signals via DBC files (bundled or your own file).
 - **Record and play back**: record a trip (JSONL, Vector ASC or CSV) and play it back later as if it were the car.
+- **CAN workbench**: a filter and "ignore what moves now" to find one button, conversations between modules (ISO-TP, KWP, UDS, J1939) put back together, a search for unknown signals, your own DBC files made and edited in the app, a send list, playing back a part of a recording and halving it until one message is left. Sending is off until you switch it on; random messages exist only on the simulated car. Other programs can connect over the GVRET network protocol.
+- **Look into recordings**: open and compare recordings of millions of messages (including BLF, TRC, candump and CSV files), jump to any moment, graph any range of bits.
 - **UDS console** for advanced users.
 - **Driving**: dashboard with gear (only where the car itself reports the gear; the estimate from engine speed and speed works only for a car whose gear ratios are known, and is not verified), engine speed, boost pressure, knock indicator (indirect, from the ignition), temperatures, fuel consumption (estimate), 0-100 and more.
 - **Trips**: start automatically as soon as the car moves. Timeline of events (hard braking, cold engine under load…), a score out of 100 with an explanation per part, and tips. All of these are estimates from the OBD values.
@@ -226,6 +228,8 @@ The *Tuning* screen shows the maps (tables) of your engine computer, explains wh
 - AutoCAN itself only writes a computer for which a method plug-in exists. One is included: the simulator's. Security keys and signatures of real engine computers are not in AutoCAN. Checksums are, but only for families with an open source and a free licence (VW_Flash, motronic-checksum, medc17-checksum-tool; see `docs/V5.md`); not for the MM10JA.
 - Forbidden and always refused: emissions (EGR, particulate filter, catalytic converter, lambda sensors...), mileage, start blocking and VIN. Changes are limited relative to your own stock image; raising torque or boost is only possible once you type in the torque limit of your gearbox. Agents can read, log and make a proposal, but never apply, export or write.
 - More power: report it to your insurer. A modified car can fail the inspection.
+
+New in v8 (`docs/V8.md`): a hex view with graph, making your own map definition, taking over tables from a comparable file, VBF and ODX/PDX containers, a backup button that reads the whole computer, choosing which part to write, and recovery after an interrupted write. Writing still only works on the simulated computer until a method for a real one exists.
 
 For pros (v5, `docs/V5.md`): a *first test on your car* (read only), a *map finder* for images without a definition, a *pro editor* (selections, interpolating, smoothing, 3D, comparing), *checksums* from open sources, Intel HEX and S-record, wideband lambda/EGT sensors, a *dyno* estimate with measurement sheets, *Signals* (decoding unknown values) and a *Workshop* with customers and vehicles. Each tab honestly says what it cannot do; the table is in `docs/V5.md`.
 
