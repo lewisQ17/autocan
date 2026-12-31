@@ -40,9 +40,10 @@ export function plainText(t, expert) {
 /** "Dit valt op: a; b?; c." -> a label and its separate points, without the stray "?;" the joined sentence had. */
 export function splitSummary(line) {
   const m = /^([^:]{3,40}):\s+(.+)$/.exec(String(line || ''));
-  if (!m || !m[2].includes(';')) return null;
+  const list = m && (m[1] === 'Dit valt op' || m[1] === 'Om na te vragen');       // built from titles of findings, also when there is one
+  if (!m || (!list && !m[2].includes(';'))) return null;
   const items = m[2].replace(/\.\s*$/, '').split(/;\s*/).map((x) => x.trim().replace(/[?.\s]+$/, '')).filter(Boolean);
-  return items.length > 1 ? { label: m[1], items } : null;
+  return items.length > 1 || (list && items.length) ? { label: m[1], items } : null;
 }
 
 /** One point of the split sentence in the viewer's language: the sentence was built from the titles of the findings, without their "?". */
