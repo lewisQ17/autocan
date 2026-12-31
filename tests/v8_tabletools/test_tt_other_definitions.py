@@ -31,7 +31,7 @@ def test_another_definition_that_knows_better_stops_it(edited):
     other = m.defs.import_def(definition("origineel", "EGR doel"), "origineel.json")["id"]
     with pytest.raises(TuneBlocked, match="origineel.json.*EGR doel"):
         m.export(img, own, human=True)
-    m.defs._path(other, "forbidden.json").unlink()            # as imported by an older version: found again by itself
+    m.defs._path(other, "forbidden.json").write_text('{"rules": "oud", "spans": []}')      # made with older rules: worked out again
     with pytest.raises(TuneBlocked, match="EGR doel"):
         m.export(img, own, human=True)
     m.defs.delete(other)

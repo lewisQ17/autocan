@@ -164,6 +164,30 @@ def fresh_memory(monkeypatch):
     """What this process put in listen-only is remembered per device; not from one test to the next."""
     from autocan.adapters import gvret
     monkeypatch.setattr(gvret, "_RESTORED", set())
+    monkeypatch.setattr(gvret, "_DEVICE_AT", {})
+
+
+async def test_gvret_a_choice_of_a_person_or_another_device_ends_what_we_remember(fresh_memory):
+    async def reconnect(**opts):
+        dev = FakeGvretDevice(nbuses=2, fd_capable=False)
+        dev.bus_params = [(0x11, 500000), (0x11, 500000)]
+        a, _ = await connect(dev, activity_wait=0.05, **opts)
+        passive = set(a._auto_passive)
+        return a, passive
+    _dev, a = await gvret_active_device()
+    await a.close()
+    a, passive = await reconnect()
+    assert passive == {0, 1}
+    await a.configure_bus(1, listen_only=True)          # a person says: bus 1 only listens
+    await a.close()
+    a, passive = await reconnect()
+    assert passive == {0}
+    await a.close()
+    from autocan.adapters import gvret
+    gvret._DEVICE_AT["/dev/cu.fake"] = b"another device"
+    a, passive = await reconnect()
+    assert passive == set()
+    await a.close()
 
 
 async def test_gvret_listen_only_chosen_by_the_owner_is_never_lifted_after_a_reconnect(fresh_memory):

@@ -40,12 +40,16 @@ from .ident import identify, ident_json
 from .image import ImageError, ImageStore, apply_editset, diff_images
 from .logimport import parse_csv, save_import
 from .model import ROLES, AxisEdit, CalDef, CalImage, Edit, EcuIdent, EditSet, LimitIssue
+from . import policy
 from .policy import Limits, OIL_ADVICE, blocking, check_editset, classify
 from .requests import TuneRequests
 from .sessions import SessionStore
 from .tables import TableError, axis_span, is_editable, read_table, table_span
 
 log = logging.getLogger("autocan.tune.manager")
+# The rules for forbidden tables as they are now: what was worked out with other rules is worked out again.
+FORBIDDEN_RULES = hashlib.sha256(json.dumps(["places-2", policy.FORBIDDEN, policy.LAMBDA_WORDS, policy.LAMBDA_CONTEXT, policy.MONITOR_WORDS,
+                                             policy.SWITCH_WORDS], sort_keys=True).encode()).hexdigest()[:16]
 
 _HEX64 = re.compile(r"^[0-9a-f]{64}$")
 MAX_EDITS = 5000
@@ -243,18 +247,18 @@ class DefStore:
                 continue
             places = [table_span(t)] + [axis_span(ax) for ax in (t.x_axis, t.y_axis) if ax is not None]
             spans += [[a, b, t.name] for a, b in (p for p in places if p is not None)]
-        write_text_durable(self._path(d.id, "forbidden.json"), json.dumps(spans))
+        write_text_durable(self._path(d.id, "forbidden.json"), json.dumps({"rules": FORBIDDEN_RULES, "spans": spans}))
         return spans
 
     def forbidden_places(self, def_id: str) -> list[list]:
         """[[from, to, table name]] in the image, the axes of the table included."""
         try:
-            spans = json.loads(self._path(def_id, "forbidden.json").read_text(encoding="utf-8"))
-            if isinstance(spans, list) and all(isinstance(x, list) and len(x) == 3 for x in spans):
-                return spans
+            kept = json.loads(self._path(def_id, "forbidden.json").read_text(encoding="utf-8"))
+            if isinstance(kept, dict) and kept.get("rules") == FORBIDDEN_RULES and isinstance(kept.get("spans"), list):
+                return kept["spans"]
         except (OSError, ValueError):
             pass
-        return self._forbidden_file(self.get(def_id))             # imported by an older version
+        return self._forbidden_file(self.get(def_id))             # never made, or made with other rules
 
     def meta(self, def_id: str) -> dict:
         try:

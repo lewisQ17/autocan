@@ -68,6 +68,7 @@ RESTORE_TIMEOUT = 1.0          # best-effort "back to listen-only" write on clos
 OWN_BUILDS = range(0xCA30, 0xCA40)   # GVRET build numbers of our own firmware (Flipper CAN3 family; CAN3-lite = 0xCA31)
 # (address, bus) pairs that this process itself put in listen-only (at connect or on close): on a reconnect those are ours to lift again.
 _RESTORED: set[tuple[str, int]] = set()
+_DEVICE_AT: dict[str, bytes | None] = {}      # address -> what the device there said about itself; another device = nothing remembered
 
 
 # ---- encoding -----------------------------------------------------------------------------------
@@ -428,6 +429,9 @@ class GvretAdapter(RawCanAdapter):
 
         build0 = int.from_bytes(devinfo[0:2], "little") if devinfo and len(devinfo) >= 2 else None
         own_fw = self.options.get("profile") == "flipper_can3" or build0 in OWN_BUILDS
+        if _DEVICE_AT.setdefault(self.address, devinfo) != devinfo:
+            _DEVICE_AT[self.address] = devinfo
+            _RESTORED.difference_update({x for x in _RESTORED if x[0] == self.address})
         buses = await self._configure(nbus, dev_cfg, fd_info, own_fw)
         self._keeper = asyncio.create_task(self._keepalive_loop(), name="gvret-keepalive")
 
@@ -474,6 +478,7 @@ class GvretAdapter(RawCanAdapter):
             want_rate = int(rates[i]) if rates[i] else (speed if speed else 500_000)
             if los[i] is not None:
                 want_lo = bool(los[i])
+                _RESTORED.discard((self.address, i))      # from now on it is the choice of a person
             elif enable:
                 # Always passive at connect. A bus the device reports as listen-only is only ours to lift when we put it
                 # there (in this process) or when it is our own firmware, whose power-up default is
@@ -580,6 +585,7 @@ class GvretAdapter(RawCanAdapter):
         if listen_only is not None:
             info.listen_only = bool(listen_only)
             self._auto_passive.discard(bus)
+            _RESTORED.discard((self.address, bus))
         rate, _en, lo = self._cfg[bus]
         self._cfg[bus] = (info.bitrate or rate or 500_000, True, info.listen_only)
         await self._write_bus_config()
