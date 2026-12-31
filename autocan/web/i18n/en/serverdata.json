@@ -3535,5 +3535,9 @@
  "De laatste snelheid of het laatste toerental dat de auto meldde was niet nul. Staat de auto echt stil met de motor uit? Verbreek dan de verbinding en verbind opnieuw.": "The last speed or engine speed the car reported was not zero. Is the car really standing still with the engine off? Then disconnect and connect again.",
  "Een andere meting zegt dat de auto beweegt of dat de motor draait ({label}). Wacht tot dat een minuut voorbij is.": "Another measurement says that the car is moving or that the engine is running ({label}). Wait until that has been over for a minute.",
  "AutoCAN kan de auto nu niet goed bevragen. Controleer de kabel en het contact.": "AutoCAN cannot ask the car properly right now. Check the cable and the ignition.",
- "AutoCAN luistert een minuut of de auto nog iets meldt: nog {left} seconden.": "AutoCAN is listening for a minute whether the car still reports anything: {left} seconds to go."
+ "AutoCAN luistert een minuut of de auto nog iets meldt: nog {left} seconden.": "AutoCAN is listening for a minute whether the car still reports anything: {left} seconds to go.",
+ "De as {letter} van '{name}' is niet overgenomen: AutoCAN kan de getallen van die as niet zeker lezen.": "The {letter} axis of '{name}' was not taken over: AutoCAN cannot read the numbers of that axis with certainty.",
+ "een weergave als verschil": "a display as a difference",
+ "een losse waarde met meer dan één getal": "a single value with more than one number",
+ "een plaats buiten het beeld": "a place outside the image"
 }

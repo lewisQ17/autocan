@@ -1367,5 +1367,7 @@
  "Teruglezen klopt niet": "Read-back does not match",
  "De ECU is teruggelezen en komt overeen met het beeld.": "The ECU was read back and matches the image.",
  "Wat in de ECU staat komt niet overeen met het beeld.": "What is in the ECU does not match the image.",
- "ecu|Beeld": "Image"
+ "ecu|Beeld": "Image",
+ "Project geladen: {b} beelden en {n} tabellen.": "Project loaded: {b} images and {n} tables.",
+ "Tabellenpakket geladen: {n} tabellen.": "Map pack loaded: {n} tables."
 }

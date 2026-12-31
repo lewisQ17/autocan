@@ -78,11 +78,22 @@ function Files({ base, defId }) {
   const [label, setLabel] = useState('');
   const [ecuIn, setEcuIn] = useState({ family: '', serial: '', hardware: '', software: '' });
   const ident = identOf(base);
+  /** A tuning project (.ols) or map pack (.kp) brings images and tables at once, whichever button it came in by. */
+  const tookProject = async (r) => {
+    if (!Array.isArray(r.images)) return false;
+    const d = r.definition;
+    forgetMatches();
+    toast('ok', r.images.length ? t('Project geladen: {b} beelden en {n} tabellen.', { b: r.images.length, n: d ? d.tables : 0 }) : t('Tabellenpakket geladen: {n} tabellen.', { n: d ? d.tables : 0 }));
+    if (d && d.warnings && d.warnings.length) toast('warn', d.warnings[0]);
+    await refreshTune();
+    return true;
+  };
   const importImage = async (f) => {
     setBusy('image');
     try {
       // With a recognised computer the image is tied to it, so it can become stock and be checked. Without: tie it when marking stock.
       const img = await T.importImage(f, label.trim(), !!ident);
+      if (await tookProject(img)) return;
       toast('ok', `Beeld geïmporteerd: ${img.label || f.name}.`);
       setLabel('');
       await refreshTune();
@@ -92,6 +103,7 @@ function Files({ base, defId }) {
     setBusy('def');
     try {
       const d = await T.importDef(f);
+      if (await tookProject(d)) return;
       forgetMatches();
       toast('ok', `Definitie geladen: ${d.name}.`);
       if (d.warnings && d.warnings.length) toast('warn', d.warnings[0]);
@@ -120,7 +132,7 @@ function Files({ base, defId }) {
         <label class="tn-lab"><span class="small muted">${t('Naam voor een nieuw beeld (mag leeg)')}</span>
           <input class="inp" value=${label} onInput=${(e) => setLabel(e.currentTarget.value)} placeholder=${t('bijvoorbeeld: stock gelezen met Autotuner')} aria-label=${t('Naam voor een nieuw beeld')} /></label>
         <${PickFile} onFile=${importImage} busy=${busy === 'image'} kind="primary">${t('Beeld importeren')}<//>
-        <${PickFile} onFile=${importDef} busy=${busy === 'def'} accept=".xdf,.a2l,.xml,.json,.csv" icon="doc">${t('Definitie importeren')}<//>
+        <${PickFile} onFile=${importDef} busy=${busy === 'def'} accept=".xdf,.a2l,.xml,.json,.csv,.kp,.ols" icon="doc">${t('Definitie importeren')}<//>
       </div>
       <p class="small muted" style="margin:0">${t('Het eerste beeld dat je voor deze motorcomputer leest of importeert, wordt automatisch je')} <b>${t('stock-beeld')}</b>${t(': alle grenzen meten tegen dat beeld. Importeer dus eerst het originele bestand, nooit een al aangepast bestand. Een ander origineel beeld kan je later zelf als stock markeren.')}</p>
       ${!base.images.length ? html`<p class="small muted" style="margin:0">${t('Nog geen beeld geïmporteerd.')}</p>` : html`<div class="list tn-list">${base.images.map((i) => html`<div class="li" key=${i.id}>

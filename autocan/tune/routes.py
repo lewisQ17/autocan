@@ -41,10 +41,12 @@ POST   /api/tune/checks/dry_run {image, def?}    dry-run without bus traffic; ne
 from __future__ import annotations
 
 from ..i18n import t as _t
+import asyncio
 from typing import Any
 
 from aiohttp import web
 
+from .defs.project import MAX_PROJECT_BYTES, is_project
 from .manager import TuneManager
 from .requests import agent_label
 
@@ -67,7 +69,7 @@ async def _read_multipart(r: web.Request, limit: int) -> tuple[bytes | None, str
                 if not chunk:
                     break
                 buf += chunk
-                if len(buf) > limit:
+                if len(buf) > limit and not (is_project(buf) and len(buf) <= MAX_PROJECT_BYTES):     # a project holds many images
                     raise web.HTTPRequestEntityTooLarge(max_size=limit, actual_size=len(buf))
             data, filename = bytes(buf), part.filename or ""
         elif part.name in _FIELD_LIMITS:
@@ -133,6 +135,8 @@ def add_routes(app: web.Application, session: Any, manager: TuneManager | None =
         data, _name, fields = await _read_multipart(r, MAX_IMAGE_UPLOAD)
         if not data:
             raise BadRequest(_t("Er is geen bestand meegestuurd."))
+        if is_project(data):
+            return ok(await asyncio.to_thread(mgr.import_project, data, _name))
         return ok(mgr.import_image(data, fields.get("label", ""),
                                    attach_ident=fields.get("attach_ident") in ("1", "true") and is_human(r)))
 
@@ -151,6 +155,8 @@ def add_routes(app: web.Application, session: Any, manager: TuneManager | None =
         data, name, fields = await _read_multipart(r, MAX_DEF_UPLOAD)
         if not data:
             raise BadRequest(_t("Er is geen bestand meegestuurd."))
+        if is_project(data):
+            return ok(await asyncio.to_thread(mgr.import_project, data, name))
         return ok(mgr.import_def(data, name, fields.get("base_address")))
 
     async def h_def_roles(r):

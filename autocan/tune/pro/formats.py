@@ -23,6 +23,7 @@ from typing import Sequence
 
 from ..defs import DefError
 from ..defs._common import Node, clip, parse_xml_safe
+from ..defs.project import is_project
 from ..defs import romraider
 from ..defs.json_def import to_json_def
 from ..model import CalDef
@@ -207,6 +208,8 @@ def sniff_image_format(data: bytes, filename: str = "") -> str:
     ext = os.path.splitext(filename or "")[1].lower()
     if ext in PROPRIETARY_EXT:
         raise FormatError(PROPRIETARY_NL)
+    if is_project(data):
+        raise FormatError(_t("Dit is een projectbestand met tabellen en beelden. Laad het bij Tunen > Overzicht > Mijn bestanden."))
     if data[:4] == b"PK\x03\x04":
         return "pdx"
     if b"<ODX" in data[:65536] and data[:64].lstrip(b"\xef\xbb\xbf \t\r\n")[:1] == b"<":

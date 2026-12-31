@@ -35,6 +35,7 @@ from . import profiles as prof
 from .datalog import (COLUMN_KEYS, COLUMN_LABELS, COLUMN_UNITS, EXTRA_COL_RE, HZ_MAX, HZ_MIN, LOG_ID_RE, DatalogError,
                       TuneLogger, analyse, compare_logs, health_json, load_log, logs_dir, query_log, wot_json)
 from .defs import DefError, load_def
+from .defs.project import open_project, to_definition
 from .flash import (PHASES, FlashAborted, FlashError, FlashJob, blocks_of, dismiss_interrupted_flash, inside,
                     interrupted_flash)
 from .ident import identify, ident_json
@@ -731,6 +732,22 @@ class TuneManager:
         if base_address not in (None, ""):
             base = _parse_addr(base_address) if not isinstance(base_address, int) else base_address
         return self.defs.import_def(data, filename, base)
+
+    def import_project(self, data: bytes, filename: str) -> dict:
+        """A tuning project (.ols) or map pack (.kp): every memory image in it, and its maps as a definition. The images belong to no
+        computer until the person says so: the file may be about another car."""
+        stem = (filename or "").rsplit(".", 1)[0][:80] or "Project"
+        try:
+            p = open_project(data)
+            doc, warnings = to_definition(p, stem) if p.maps else (None, [])
+            images = [self.store.import_image(b, source="import", label=stem if len(p.images) == 1 else f"{stem} · versie {i + 1}")
+                      for i, b in enumerate(p.images)]
+            meta = self.defs.import_def(doc, filename) if doc is not None else None
+        except (DefError, ImageError) as e:
+            raise _wrap(e) from None
+        if meta is not None:
+            meta = {**meta, "warnings": [*warnings, *meta["warnings"]]}
+        return {"images": [image_json(i) for i in images], "definition": meta}
 
     def list_defs(self) -> dict:
         return {"items": self.defs.list()}

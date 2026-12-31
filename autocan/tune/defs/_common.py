@@ -58,17 +58,60 @@ class Node:
 def parse_xml_safe(data: bytes, max_bytes: int = MAX_DEF_BYTES) -> Node:
     if len(data) > max_bytes:
         raise DefError(_t("Het bestand is te groot (maximaal {v} MB).", v=max_bytes // (1024 * 1024)))
+    encoding = None
     try:
-        return _parse(data, None)
-    except ExpatError as e:
-        if "unknown encoding" in str(e).lower():                  # e.g. windows-1252 declared: retry as latin-1
+        for _ in range(3):                                        # each repair at most once
             try:
-                return _parse(data, "iso-8859-1")
-            except ExpatError as e2:
-                e = e2
+                return _parse(data, encoding)
+            except ExpatError as e:
+                err = str(e).lower()
+                if "duplicate attribute" in err:                  # written by a real exporter: the same attribute twice, same number
+                    fixed = _TAG.sub(_drop_same_attributes, data)
+                    if fixed != data:
+                        data = fixed
+                        continue
+                elif encoding is None and ("unknown encoding" in err or not _is_utf8(data)):
+                    encoding = "iso-8859-1"                       # windows-1252 declared, or Latin text without saying so
+                    continue
+                raise
+        raise DefError(_t("Het XML-bestand is ongeldig ({v}).", v="?"))
+    except ExpatError as e:
         raise DefError(_t("Het XML-bestand is ongeldig ({v}).", v=_short(e))) from None
     except RecursionError:
         raise DefError(_t("Het XML-bestand is te diep genest.")) from None
+
+
+_TAG = re.compile(rb"<[A-Za-z][^<>]*>")
+_ATTR = re.compile(rb"\s([\w:.-]+)=(\"[^\"]*\"|'[^']*')")
+
+
+def _drop_same_attributes(tag: re.Match) -> bytes:
+    """A second attribute of the same name goes only when it says the same; two different values stay an error."""
+    seen: dict[bytes, object] = {}
+
+    def value(raw: bytes) -> object:
+        try:
+            return int(raw[1:-1], 0)
+        except ValueError:
+            return raw[1:-1]
+
+    def one(m: re.Match) -> bytes:
+        v = value(m[2])
+        if m[1] in seen and seen[m[1]] == v:
+            return b""
+        seen.setdefault(m[1], v)
+        return m[0]
+    return _ATTR.sub(one, tag[0])
+
+
+def _is_utf8(data: bytes) -> bool:
+    if data[:2] in (b"\xff\xfe", b"\xfe\xff"):
+        return True
+    try:
+        data.decode("utf-8")
+    except UnicodeDecodeError:
+        return False
+    return True
 
 
 def _short(e: Exception) -> str:

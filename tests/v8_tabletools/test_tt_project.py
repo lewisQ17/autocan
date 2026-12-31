@@ -1,0 +1,148 @@
+"""Map packs and tuning projects (tune/defs/project.py). The files are made here, record by record; the reader itself was checked against
+public files that may not be shipped (docs/research/projectbestanden.md)."""
+import io
+import struct
+import zipfile
+
+import pytest
+
+from autocan.tune.defs import DefError, load_def
+from autocan.tune.defs import project as pr
+from autocan.tune.defs.json_def import parse_json_def
+from autocan.tune.tables import read_table
+from autocan.tune.model import CalImage
+
+I, D = (lambda *v: struct.pack(f"<{len(v)}i", *v)), (lambda *v: struct.pack(f"<{len(v)}d", *v))
+
+
+def text(s, v):
+    raw = s.encode("iso-8859-15")
+    return I(len(raw)) + raw + (b"\0" if raw and v < 439 else b"")
+
+
+def titled(s, v):
+    return text(s, v) + (I(0, 0) if v >= 345 else b"") + (I(0) if v >= 330 else b"")
+
+
+def axis(v, name="-", unit="-", factor=1.0, offset=0.0, source=0, address=0, org=1, width=1, signed=0, reciprocal=0):
+    out = titled(name, v) + text(unit, v) + D(factor, offset) + I(source, address, org, width, 10) + bytes([0, reciprocal])
+    out += (b"\0" * 8 if v >= 264 else b"") + (b"\0" * 4 if v >= 241 else b"") + I(3) + bytes([signed]) + I(0) + I(0) + I(-1)
+    return out + (text("", v) if v >= 354 else b"") + (I(0) if v >= 372 else b"") + (b"\0" * 4 if v >= 440 else b"")
+
+
+def record(v, name, idn, kind, cols, rows, start, *, org=1, width=1, signed=0, factor=1.0, offset=0.0, unit="-", note="-", size=0x4000,
+           x=None, y=None, flags=(0, 0, 0)):
+    out = titled(name, v) + I(kind, 2, org, width, 10) + I(7) + text(idn, v)
+    out += b"\0" * (4 * (v >= 298) + 4 * (v >= 299) + 4 + 1 + 4 * (v >= 123)) + b"\0" * (96 if v >= 300 else 48)
+    out += bytes([flags[0], signed, flags[1], flags[2]]) + I(cols, rows, 0, 0, 3) + text(note, v) + text(unit, v) + D(factor, offset)
+    out += I(start, start + cols * rows * width, size) + (b"\0" * 8 if v >= 264 else b"") + b"\0" * (4 + 16)
+    out += axis(v, **(x or {})) + axis(v, **(y or {}))
+    # what follows a record is the state of the view: a byte that is 1 three times and a few numbers
+    return out + I(0) + b"\0\0" + I(cols, rows, 2) + b"\1\1" + D(1.0, 1.0) + I(-1) + b"\1" + D(300.0, 1.0, 0.0) + I(-1) + D(0.0) + b"\1\1"
+
+
+def maps(v, size=0x4000):
+    x = {"name": "Toerental", "unit": "1/min", "factor": 0.25, "source": 1, "address": 0x200, "org": 3, "width": 2}
+    y = {"name": "Last", "unit": "%", "factor": 0.5, "source": 1, "address": 0x220, "org": 1, "width": 1}
+    return [record(v, "Basistabel ontsteking", "KFZW", 5, 4, 3, 0x100, org=1, width=1, signed=1, factor=0.75, unit="°KW", x=x, y=y, size=size),
+            record(v, "Laaddruk grens", "LDRXN", 3, 4, 1, 0x140, org=2, width=2, factor=0.01, offset=-1.0, x={**x, "source": 3}, size=size),
+            record(v, "Vaste waarde", "K_A", 2, 1, 1, 0x150, org=7, width=4, size=size)]
+
+
+def head(v):
+    return struct.pack("<I", 11) + b"WinOLS File\0" + I(v, 0) + b"\0" * 0x60
+
+
+def pack(v, records, stated=None):
+    n = len(records) if stated is None else stated
+    if v < 200:
+        return head(v) + b"\0" * 400 + I(n) + b"\0" + b"".join(b"\0" + r if i else r for i, r in enumerate(records)) + b"\0" * 80
+    out = io.BytesIO()
+    with zipfile.ZipFile(out, "w", zipfile.ZIP_DEFLATED) as z:
+        z.writestr("intern", b"\0" + I(n) + b"".join(b"\0" + I(-1) + b"\0" * 5 + r for r in records) + b"\0" * 80)
+    return head(v) + b"\0" * 60 + out.getvalue() + b"\0" * 40
+
+
+def image(seed=0, size=0x4000):
+    im = bytearray((i * 7 + seed) & 0xFF for i in range(size))
+    im[0x100:0x10C] = struct.pack("12b", *range(-6, 6))
+    im[0x200:0x208] = struct.pack("<4H", 4000, 8000, 12000, 16000)
+    im[0x220:0x223] = bytes([20, 100, 200])
+    im[0x140:0x148] = struct.pack(">4H", 100, 200, 300, 400)
+    im[0x150:0x154] = struct.pack("<f", 1.5)
+    return bytes(im)
+
+
+def project(v, records, images):
+    start_at = 0x40 + 60
+    body = b"".join(b"\0" * 27 + r for r in records)
+    front = head(v)[:0x40] + b"\0" * 48
+    front += I(len(images) - 1) + b"SSSS" + I(len(images[0])) + pr._IMAGE_DIR
+    front += body + b"\0" * 60 + pr._MAPS_END + b"\0" * 90
+    assert start_at < len(front)
+    front = front.replace(b"SSSS", I(len(front)))
+    return front + pr._IMAGE_MARK + b"".join(images) + b"\0" * 12
+
+
+@pytest.mark.parametrize("v", [113, 116, 292, 329, 503, 597])
+def test_a_pack_becomes_tables_that_read_the_right_numbers(v):
+    p = pr.open_project(pack(v, maps(v)))
+    assert p.kind == "pack" and len(p.maps) == 3 and p.images == []
+    doc, warnings = pr.to_definition(p, "Pakket")
+    d = load_def(doc, "x.json")
+    img = CalImage("x", 0x4000, "import", data=image())
+    a, b, c = d.tables
+    t = read_table(img, a)
+    assert (a.name, a.unit, a.rows, a.cols, a.source_id, d.image_size) == ("Basistabel ontsteking", "°KW", 3, 4, "KFZW", 0x4000)
+    assert t.values[0] == [-4.5, -3.75, -3.0, -2.25] and t.values[2][3] == 3.75        # "inverse" is only how it is shown: row by row
+    assert t.x == [1000, 2000, 3000, 4000] and t.y == [10, 50, 100]
+    assert read_table(img, b).values == [[0.0, 1.0, 2.0, 3.0]] and b.x_axis is None
+    assert read_table(img, c).values == [[1.5]]
+    assert len(warnings) == 1 and "as X van 'Laaddruk grens'" in warnings[0]
+
+
+def test_a_project_brings_every_version_of_the_image():
+    one, two = image(), image(3)
+    p = pr.open_project(project(597, maps(597), [one, two]))
+    assert p.kind == "project" and p.images == [one, two] and [m["id"] for m in p.maps] == ["KFZW", "LDRXN", "K_A"]
+
+
+def test_nothing_is_taken_over_when_the_file_does_not_prove_itself():
+    v = 292
+    for bad in (pack(v, maps(v), stated=4), pack(v, maps(v), stated=0), pack(116, maps(116), stated=2), pack(v, maps(v))[:-200],
+                head(597), head(859) + b"\0" * 200, head(40) + b"\0" * 200, head(v) + b"PK\3\4" + b"x" * 90,
+                head(v) + struct.pack("<II", 0xFADECAFE, 0xCAFEAFFE) + b"\0" * 90, project(597, maps(597, size=0x5000), [image()])):
+        with pytest.raises(DefError):
+            pr.open_project(bad)
+    whole = project(597, maps(597), [image()])
+    at = whole.find(pr._IMAGE_MARK)
+    with pytest.raises(DefError):                                          # the marker before the first image is gone
+        pr.open_project(whole[:at] + b"\0\0\0\0" + whole[at + 4:])
+    broken = bytearray(pack(597, maps(597)))
+    for i in range(0x60, len(broken), 37):                                 # damaged input ends in a sentence, never in a crash
+        broken[i] ^= 0x5A
+        try:
+            pr.open_project(bytes(broken))
+        except DefError:
+            pass
+
+
+def test_tables_that_cannot_be_read_safely_are_named_and_left_out():
+    v = 503
+    recs = [record(v, "Omgekeerd", "A", 2, 1, 1, 0x10, flags=(1, 0, 0)), record(v, "Verschil", "B", 2, 1, 1, 0x10, flags=(0, 1, 0)),
+            record(v, "Buiten", "C", 3, 8, 1, 0x3FFC), record(v, "Goed", "D", 2, 1, 1, 0x10)]
+    doc, warnings = pr.to_definition(pr.open_project(pack(v, recs)), "x")
+    assert [t.name for t in parse_json_def(doc).tables] == ["Goed"]
+    assert [w.split(":")[0] for w in warnings] == [f"Kaart '{n}' is weggelaten" for n in ("Omgekeerd", "Verschil", "Buiten")]
+
+
+XDF = """<XDFFORMAT version="1.60"><XDFHEADER><deftitle>Ü</deftitle></XDFHEADER><XDFTABLE uniqueid="0x1" flags="0x0"><title>Ü-druk</title>
+<XDFAXIS id="z"><EMBEDDEDDATA mmedtypeflags="0x1" mmedtypeflags="%s" mmedaddress="0x10" mmedelementsizebits="8" mmedrowcount="1" mmedcolcount="1"/>
+<units>°C</units><MATH equation="X"><VAR id="X"/></MATH></XDFAXIS></XDFTABLE></XDFFORMAT>"""
+
+
+def test_a_real_exporter_writes_an_attribute_twice_and_latin_text():
+    t = load_def((XDF % "0x01").encode("latin-1"), "a.xdf").tables[0]
+    assert (t.name, t.unit, t.address, t.dtype.value) == ("Ü-druk", "°C", 0x10, "s8")
+    with pytest.raises(DefError):                                          # two different values: which one is meant is not known
+        load_def((XDF % "0x02").encode("latin-1"), "a.xdf")

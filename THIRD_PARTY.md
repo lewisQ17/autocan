@@ -22,6 +22,9 @@ copied into this repository. Note for the desktop build: the PyInstaller bundle 
 
 The reader for shared JSON map lists (`autocan/tune/defs/mappack.py`) is our own code; the names of the fields were learned from the
 GPL-3.0 projects [romHEX14](https://github.com/ctabuyo/romHEX14-community) and ZedSuite.
+The layout of `.kp` and `.ols` project files (`autocan/tune/defs/project.py`, own code) was learned from the descriptions in
+[xdfkit](https://github.com/nyetlabs/xdfkit) (LGPL-3.0-or-later) and [ols-parser](https://github.com/jinglinsen/ols-parser) (0BSD);
+how it was checked is in `docs/research/projectbestanden.md`. No file of those projects is included.
 
 Only for the tests, never shipped in the app: `can-isotp`, `udsoncan`, `doipclient` and `can-j1939` (all MIT). AutoCAN's own protocol
 code is compared with them in `tests/crosscheck/`. `tests/v8_can/data/cantools-system-4.2.arxml.gz` is a test file of cantools (MIT).
