@@ -8,6 +8,7 @@ from typing import Any
 
 from ..decode.bits import byte_bit, make_run, swapped, to_signed
 from ..i18n import t as _t
+from ..session import recorder
 from ..session.errors import BadRequest
 from .index import TX, Index, Track
 
@@ -60,7 +61,7 @@ def at(idx: Index, dbc: Any, t: float, *, offset: int = 0, limit: int = 100, q: 
     for n in page[offset:offset + limit]:
         e = idx.ids[n]
         tr = idx.track(n)
-        i = tr.after(moment + 1e-6) - 1
+        i = tr.after(moment + recorder.SAME_MOMENT) - 1
         if i < 0:
             continue
         ts, flags, data = tr.frame(i)
@@ -298,7 +299,7 @@ def search(idx: Index, dbc: Any, *, widths: list[int], orders: list[str], criter
         tr = idx.track(n)
         if criterion == "marker":
             a, b = tr.span(idx.start + mark - window, idx.start + mark + window)
-            split = tr.after(idx.start + mark - 1e-6)      # a frame at the mark belongs to "after"
+            split = tr.after(idx.start + mark - recorder.SAME_MOMENT)      # a frame at the mark belongs to "after"
         else:
             a, b = tr.span(None if t0 is None else idx.start + t0, None if t1 is None else idx.start + t1)
             split = a
@@ -316,7 +317,7 @@ def search(idx: Index, dbc: Any, *, widths: list[int], orders: list[str], criter
             times.append(when - idx.start)
             bigs.append(int.from_bytes(data[:dlc], "big"))
         littles = [swapped(v, dlc) for v in bigs]
-        cut = sum(1 for x in times if x < mark - 1e-6) if criterion == "marker" else 0
+        cut = sum(1 for x in times if x < mark - recorder.SAME_MOMENT) if criterion == "marker" else 0
         n_bits = dlc * 8
         for w in widths:
             if w > n_bits:

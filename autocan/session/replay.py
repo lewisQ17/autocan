@@ -200,9 +200,9 @@ class ReplayAdapter(RawCanAdapter):
                     off = f.ts - base
                     if self._jump is not None:
                         return count, total
-                    if off < start - 1e-6:
+                    if off < start - recorder.SAME_MOMENT:
                         continue
-                    if self.t_to is not None and off > self.t_to + 1e-6:
+                    if self.t_to is not None and off > self.t_to + recorder.SAME_MOMENT:
                         return count, total
                     if rec_prev is not None:
                         wall += min(MAX_GAP, max(0.0, f.ts - rec_prev)) / self.speed

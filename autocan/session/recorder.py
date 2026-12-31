@@ -28,6 +28,8 @@ from .errors import BadRequest, NotFound
 from .paths import recording_path, recordings_dir
 
 log = logging.getLogger("autocan.session.recorder")
+# Recordings round every time to a microsecond, so the difference of two times is up to 1 µs off; a CAN frame lasts at least 47 µs.
+SAME_MOMENT = 5e-6
 
 FORMATS = ("jsonl", "asc", "csv")
 FLUSH_EVERY = 0.5

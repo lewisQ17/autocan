@@ -1,6 +1,7 @@
 """HTTP routes of the formats area on a minimal app (the integrator wires them into the real one)."""
 from __future__ import annotations
 
+import asyncio
 import json
 
 import aiohttp
@@ -14,6 +15,7 @@ from autocan.tune.pro import formats as fm
 from autocan.tune.pro.formats_routes import add_routes
 from tests.tune.pro.formats.test_formats import BASE, CAR, IMG
 
+MGR = web.AppKey("mgr", TuneManager)
 AGENT = {"Authorization": "Bearer x"}
 
 
@@ -22,7 +24,7 @@ async def client(tmp_path):
     app = web.Application(middlewares=[error_mw])
     app[UI_TOKEN_KEY] = "tok"
     mgr = TuneManager(None, home=tmp_path)
-    app["mgr"] = mgr
+    app[MGR] = mgr
     add_routes(app, None, mgr)
     async with TestClient(TestServer(app, host="127.0.0.1")) as c:
         yield c
@@ -121,12 +123,13 @@ async def test_import_without_a_filename_is_sniffed_by_content(client):
 async def test_a_file_that_arrives_while_a_write_started_is_not_parsed(client, monkeypatch):
     """The write may begin during a slow upload: the question is asked after the upload, right before the work."""
     from autocan.tune.pro import formats_routes as fr
-    mgr, real = client.app["mgr"], fr._multipart
+    mgr, real, lock = client.app[MGR], fr._multipart, asyncio.Lock()
+    monkeypatch.setattr(mgr, "_write_lock", lambda: lock)          # without a session every call gives a new lock
     held = []
 
     async def slow_upload(*a):
         got = await real(*a)
-        await mgr._write_lock().acquire()                 # a write starts while the file is still coming in
+        await lock.acquire()                 # a write starts while the file is still coming in
         held.append(1)
         return got
     monkeypatch.setattr(fr, "_multipart", slow_upload)
@@ -135,4 +138,4 @@ async def test_a_file_that_arrives_while_a_write_started_is_not_parsed(client, m
         r = await client.post("/api/tune/formats/sniff", data=form([("a.bin", b"x" * 64)]), headers=ui(client))
         assert held and r.status == 409, await r.text()
     finally:
-        mgr._write_lock().release()
+        lock.release()

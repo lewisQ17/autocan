@@ -92,8 +92,8 @@ class Track:
 
     def span(self, t0: float | None, t1: float | None) -> tuple[int, int]:
         """Frame indexes [a, b) with t0 <= time <= t1."""
-        a = 0 if t0 is None else self.after(t0 - 1e-6)      # an epoch time has about 2e-7 s of float precision
-        b = self.n if t1 is None else self.after(t1 + 1e-6)
+        a = 0 if t0 is None else self.after(t0 - recorder.SAME_MOMENT)
+        b = self.n if t1 is None else self.after(t1 + recorder.SAME_MOMENT)
         return a, max(a, b)
 
     def column(self, byte: int, a: int, b: int, step: int = 1) -> bytes:

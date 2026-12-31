@@ -25,6 +25,8 @@ async def until(cond, seconds=3.0):
 async def test_controls(home):
     r = Recorder()
     name = await r.start("jsonl")
+    r.started = next(s for s in (r.started - k * 3e-7 for k in range(100000))       # a start for which rounding makes the last
+                     if round(s + 84 * 0.05, 6) - round(s, 6) - 4.2 > 1e-6)          # frame of the range seem just too late
     for i in range(100):
         r.add(CanFrame(0x100, bytes([i]), r.started + i * 0.05))
     await r.stop()
