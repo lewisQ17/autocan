@@ -39,7 +39,7 @@ jobs:
           pip install -c constraints.txt -e '.[dev]'
           pip install ./native   # Rust-onderdeel (autocan-native)
       - name: Tests
-        run: python -m pytest -q
+        run: python -m pytest -q -n auto --dist loadfile        # every file on one worker: the same tests, side by side
   gitleaks:
     runs-on: ubuntu-latest
     timeout-minutes: 10

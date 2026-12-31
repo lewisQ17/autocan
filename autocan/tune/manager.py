@@ -231,7 +231,25 @@ class DefStore:
         self._path(def_id, "def").write_bytes(bytes(data))
         write_text_durable(self._path(def_id, "json"), json.dumps(meta, indent=1, default=str))
         self._cache.pop(def_id, None)
+        self._forbidden_file(d)
         return meta
+
+    def _forbidden_file(self, d: CalDef) -> list[list]:
+        """The places of the forbidden tables of a definition, kept next to it: the check of an image that is about to be written
+        looks at every stored definition and must not parse them all again."""
+        spans = [[t.address, t.address + t.rows * t.cols * t.dtype.size, t.name] for t in d.tables if classify(t)[1] is not None]
+        write_text_durable(self._path(d.id, "forbidden.json"), json.dumps(spans))
+        return spans
+
+    def forbidden_places(self, def_id: str) -> list[list]:
+        """[[from, to, table name]] in the image."""
+        try:
+            spans = json.loads(self._path(def_id, "forbidden.json").read_text(encoding="utf-8"))
+            if isinstance(spans, list) and all(isinstance(x, list) and len(x) == 3 for x in spans):
+                return spans
+        except (OSError, ValueError):
+            pass
+        return self._forbidden_file(self.get(def_id))             # imported by an older version
 
     def meta(self, def_id: str) -> dict:
         try:
@@ -314,7 +332,7 @@ class DefStore:
         return d
 
     def delete(self, def_id: str) -> None:
-        for ext in ("def", "json", "roles.json"):
+        for ext in ("def", "json", "roles.json", "forbidden.json"):
             try:
                 self._path(def_id, ext).unlink()
             except FileNotFoundError:
@@ -721,18 +739,27 @@ class TuneManager:
                 raise BadRequest(_t("Deze kaartdefinitie is voor een beeld van {image_size} bytes; het gekozen beeld heeft er {size}. Kies de definitie die bij deze software hoort.", image_size=d.image_size, size=img.size))
 
     @staticmethod
-    def _match_issue(d: CalDef, img: CalImage) -> LimitIssue | None:
-        """let_op when the definition names a software/hardware version that differs from the image's computer."""
-        if not d.ecu_match or not img.ecu_key:
+    def _other_computer(match: dict | None, img: CalImage) -> tuple[str, Any, str] | None:
+        """(field, what the definition says, what the image says) when a definition names another hardware or software version."""
+        if not match or not img.ecu_key:
             return None
         parts = img.ecu_key.split(":", 3) + ["?"] * 4
         have = {"hardware": parts[1], "software": parts[2]}
-        for k, v in d.ecu_match.items():
+        for k, v in match.items():
             h = have.get(k)
             if h and h != "?" and str(v).strip() and str(v).strip().lower() != h.strip().lower():
-                return LimitIssue("let_op", "", f"De definitie is voor {k} '{v}', maar dit beeld hoort bij {k} '{h}'. "
-                                                "Controleer dat de definitie klopt, anders staan de kaarten op de verkeerde plek.",
-                                  [], "def-versie")
+                return k, v, h
+        return None
+
+    @staticmethod
+    def _match_issue(d: CalDef, img: CalImage) -> LimitIssue | None:
+        """let_op when the definition names a software/hardware version that differs from the image's computer."""
+        other = TuneManager._other_computer(d.ecu_match, img)
+        if other:
+            k, v, h = other
+            return LimitIssue("let_op", "", f"De definitie is voor {k} '{v}', maar dit beeld hoort bij {k} '{h}'. "
+                                            "Controleer dat de definitie klopt, anders staan de kaarten op de verkeerde plek.",
+                              [], "def-versie")
         return None
 
     def _pair(self, image_id: Any, def_id: Any) -> tuple[CalImage, CalDef]:
@@ -1083,6 +1110,7 @@ class TuneManager:
         bad = [it for it in diff if it.get("kind") == "tabel" and it.get("forbidden")]
         if bad:
             raise TuneBlocked(_t("Dit beeld wijzigt een verboden tabel ('{v}'): {v2}", v=bad[0]['table'], v2=bad[0]['forbidden']))
+        self._other_definitions_agree(img, stock, d)
         # Everything that differs from stock must be a table the definition covers (checked below) or the bytes the
         # checksum plug-in itself rewrites. A changed byte AutoCAN cannot see in a table (another definition, a third-party
         # file with an extra patch, a different size) can hide a forbidden change, so it is refused (T2, fail closed).
@@ -1123,6 +1151,23 @@ class TuneManager:
             first = next(i for i in issues if i.severity == "blok")
             raise TuneBlocked(_t("Dit beeld overschrijdt de grenzen: {message}", message=first.message), issues_j)
         return stock, diff, issues_j
+
+    def _other_definitions_agree(self, img: CalImage, stock: CalImage, chosen: CalDef) -> None:
+        """A neutral name in the chosen definition does not make a table allowed: every other stored definition for this kind of
+        image is asked whether a changed byte belongs to a forbidden table (T2, fail closed)."""
+        for meta in self.defs.list():
+            if meta["id"] == chosen.id or (meta.get("image_size") and meta["image_size"] != img.size):
+                continue
+            if self._other_computer(meta.get("ecu_match"), img):
+                continue
+            try:
+                places = self.defs.forbidden_places(meta["id"])
+            except (BadRequest, NotFound) as e:
+                log.warning("definitie %s niet meegenomen in de controle: %s", meta["id"][:12], e)
+                continue
+            for a, b, name in places:
+                if stock.data[a:b] != img.data[a:b]:
+                    raise TuneBlocked(_t("Dit beeld wijzigt bytes die volgens je definitie '{file}' bij een verboden tabel horen ('{table}'). Hoort die definitie bij een andere computer, verwijder ze dan eerst.", file=str(meta.get("name"))[:80], table=str(name)[:80]))
 
     def _axis_confirmed(self, img: CalImage) -> bool:
         """True when a human confirmed the axis shift of this image or of an image in its edit chain (manager.json is

@@ -1352,5 +1352,6 @@
  "Kies een bestand met signalen: .dbc, .arxml, .kcd of .sym.": "Choose a file with signals: .dbc, .arxml, .kcd or .sym.",
  "Dit bestand bevat verwijzingen naar andere inhoud. Om veiligheidsredenen leest AutoCAN het niet.": "This file refers to other content. For safety, AutoCAN does not read it.",
  "In dit bestand staat geen enkel bericht dat AutoCAN kan gebruiken.": "This file does not contain a single message that AutoCAN can use.",
- "In dit bestand staat geen enkele tabel die volledig beschreven is.": "This file does not contain a single table that is described completely."
+ "In dit bestand staat geen enkele tabel die volledig beschreven is.": "This file does not contain a single table that is described completely.",
+ "Dit beeld wijzigt bytes die volgens je definitie '{file}' bij een verboden tabel horen ('{table}'). Hoort die definitie bij een andere computer, verwijder ze dan eerst.": "This image changes bytes that, according to your definition '{file}', belong to a forbidden map ('{table}'). If that definition belongs to another computer, delete it first."
 }
