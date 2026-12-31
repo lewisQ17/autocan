@@ -67,6 +67,8 @@ _UI_ONLY_WORKSHOP = re.compile(r"^/api/tune/workshop(/(?!vehicles/[^/]+/history$
 # v7 (docs/V7.md §4): the owner's own method plug-ins, key files and checksum definitions, and the checksum finder. Every
 # method, reads included, is the human's: loading one of these runs his code or changes what verify/fix/flash use.
 _UI_ONLY_V7 = re.compile(r"^/api/(v7/owner(/.*)?|v7/community/(?!info$).+|tune/checksums/(find|owner))$")
+# v8 (docs/V8.md): every changing request of the v8 areas is the human's; reads stay open to agents.
+_UI_ONLY_V8 = re.compile(r"^/api/v8/.+$")
 _UI_ONLY_AGENT = re.compile(r"^/api/agent/(level|tokens(/[^/]+)?)$")
 # Changing these settings unlocks sending/writing: only the UI itself may do that.
 _SENSITIVE_SETTINGS = re.compile(r"^/api/settings$")
@@ -145,6 +147,19 @@ def _split_host(hostport: str) -> tuple[str, int | None]:
         return name, -1
 
 
+# v8 areas (docs/V8.md): module name -> add_routes(app, session, tune_mgr). One failing area must not take the app down.
+V8_AREAS = ("can", "analyse", "tabletools", "flashtools", "obdx", "scripttools")
+
+
+def _add_v8_routes(app: web.Application, sess: Any, tune_mgr: Any) -> None:
+    import importlib
+    for area in V8_AREAS:
+        try:
+            importlib.import_module(f"autocan.{area}.routes").add_routes(app, sess, tune_mgr)
+        except Exception:  # noqa: BLE001 - its screens show the 404
+            log.exception("v8-onderdeel %s kon niet starten", area)
+
+
 @web.middleware
 async def guard_mw(request: web.Request, handler):
     """Local-only protection against a web page driving the car through AutoCAN.
@@ -203,6 +218,9 @@ async def guard_mw(request: web.Request, handler):
                 return jerr(403, "blocked", _UI_ONLY_MSG)
         if _UI_ONLY_V7.match(request.path):
             if not ui_ok or (request.method not in ("GET", "HEAD") and origin is None):
+                return jerr(403, "blocked", _UI_ONLY_MSG)
+        if request.method not in ("GET", "HEAD") and _UI_ONLY_V8.match(request.path):
+            if not ui_ok or origin is None:
                 return jerr(403, "blocked", _UI_ONLY_MSG)
         if _UI_ONLY_WORKSHOP.match(request.path):
             if not ui_ok or (request.method not in ("GET", "HEAD") and origin is None):
@@ -964,6 +982,7 @@ def make_app(session: Session | None = None, host: str = "127.0.0.1", port: int 
         add_v6_routes(app, sess)             # v6 werkplaatstablet (docs/V6.md); each H route checks the human itself as well
     except Exception:  # noqa: BLE001 - v6 failing must not take the rest of the app down; its screens show the 404
         log.exception("v6 (werkplaatstablet) kon niet starten")
+    _add_v8_routes(app, sess, tune_mgr)
     a.add_route("*", "/api/{tail:.*}", h_api_404)
     a.add_get("/", h_index)
     a.add_get("/index.html", h_index)
