@@ -353,6 +353,14 @@ class Obd:
             raise NoData(f"Geen ECU gaf PID {pid:02X}.")
         return out
 
+    async def read_uds_pid(self, pid: int) -> dict[int | None, bytes]:
+        """The same value as its standard UDS number (22 F4xx), whether or not this car is known to do OBD that way."""
+        n = pid_length(pid)
+        out = {rx: d for rx, d in (await self._dids(0xF400 + pid)).items() if len(d) == n}
+        if not out:
+            raise NoData(f"Geen ECU gaf {0xF400 + pid:04X}.")
+        return out
+
     async def _read_many(self, pids: list[int], mode: int, frame: int = 0) -> dict[int | None, dict[int, bytes]]:
         out: dict[int | None, dict[int, bytes]] = {}
         size = 1 if self.on_uds else self.batch_size if mode == 1 else min(3, self.batch_size)   # mode 02: PID+FRAME pairs, 7-byte SF

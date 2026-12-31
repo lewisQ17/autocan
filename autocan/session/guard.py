@@ -38,7 +38,14 @@ SPEED_MAX_AGE = 2.0             # s; older than this counts as unknown
 RPM_KEY = "rpm"
 ENGINE_RUNNING_RPM = 50         # above this the engine runs: no coding write, whoever asks (recipe, catalog or restore)
 RPM_MAX_AGE = 5.0
+QUIET_S = 60.0                  # s; how long a car must stay silent before its silence means anything (silence_problem)
+QUIET_GAP_S = 45.0              # s; asked less often than this is not "again and again"
 RESERVATION_S = 1.0             # s; a checked send must leave within this time to count as the same send
+
+# Other measurements that show a moving car (DBC wheel speeds, GPS). They can only refuse, never vouch.
+_ROAD_SPEED = re.compile(r"WH(EE)?L_?SP(EE)?D|VEH(ICLE)?_?SP(EE)?D|^gps\.snelheid$", re.I)
+_ENGINE_SPEED = re.compile(r"(^|[._])(ENG(INE)?_?)?(RPM|SPEED_RPM|ENG(INE)?_?SP(EE)?D)($|[._])", re.I)
+ROAD_SPEED_NOISE = 4.0          # km/h: a GPS that stands still wanders a little
 
 # Flags (set by session/learn.py) that make replay wrong or unsafe. Rule 4.
 BLOCKING_FLAGS = frozenset({"teller", "checksum", "checksum_verdacht", "onvoldoende_data", "doorlopende_waarde"})
@@ -143,6 +150,7 @@ class Guard:
         self._fail_closed: str | None = None
         for p in {*bundled_dbc_paths(), *(Path(x) for x in dbc_paths)}:
             self._load_dbc(p)
+        self._linked_at, self._silent_since, self._silent_last = 0.0, None, None
         self._estop = False
         self._estop_reason: str | None = None
         self._estop_since: float | None = None
@@ -297,6 +305,73 @@ class Guard:
         if isinstance(v, bool) or not isinstance(v, (int, float)) or not math.isfinite(v) or v < 0:
             return None
         return float(v)
+
+    # ---- finishing an interrupted write: is a silent car really a car that stands still? (tune_write_problems) ----
+    def new_link(self) -> None:
+        """A (re)connection: what was heard before says nothing about the car on the cable now."""
+        self._linked_at, self._silent_since, self._silent_last = self._clock(), None, None
+
+    @property
+    def link(self) -> float:
+        """Changes with every connection: what a person said about the car before it does not count after it."""
+        return self._linked_at
+
+    def motion_round(self, silent: bool) -> None:
+        """One round of asking for speed and engine speed. `silent`: the car was asked properly and gave no answer; an adapter error or a
+        time-out of our own is not that, and starts the count again."""
+        now = self._clock()
+        if not silent:
+            self._silent_since = self._silent_last = None
+            return
+        if self._silent_last is None or now - self._silent_last > QUIET_GAP_S:
+            self._silent_since = now
+        self._silent_last = now
+
+    def contradiction(self) -> str | None:
+        """A measurement that says the car moves or its engine runs, whoever measured it. Can only refuse, never vouch."""
+        now = self._clock()
+        speed, rpm = self._known_speed(), self._fresh_rpm()
+        if speed:
+            return f"Schrijven kan alleen bij stilstand; de auto rijdt nu {speed:.0f} km/u."
+        if rpm is not None and rpm > ENGINE_RUNNING_RPM:
+            return f"Zet eerst de motor uit (contact aan laten): hij draait nu ({rpm:.0f} toeren)."
+        for key, limit, known in ((SPEED_KEY, 0, speed), (RPM_KEY, ENGINE_RUNNING_RPM, rpm)):
+            sig = self._bus.get(key)
+            if known is None and sig is not None and sig.source != "geleerd" and sig.t >= self._linked_at and self._number(sig.value) > limit:
+                return ("De laatste snelheid of het laatste toerental dat de auto meldde was niet nul. Staat de auto echt stil met de motor "
+                        "uit? Verbreek dan de verbinding en verbind opnieuw.")
+        for key, sig in self._bus.items():
+            if sig.source not in ("dbc", "gps", "mfr") or now - sig.t > QUIET_S:
+                continue
+            v = self._number(sig.value)
+            kmh = v * 3.6 if sig.unit in ("m/s", "") else v       # without a unit: the reading that refuses sooner
+            if (_ROAD_SPEED.search(key) and kmh > ROAD_SPEED_NOISE) or (_ENGINE_SPEED.search(key) and v > ENGINE_RUNNING_RPM):
+                return f"Een andere meting zegt dat de auto beweegt of dat de motor draait ({sig.label or key}). Wacht tot dat een minuut voorbij is."
+        return None
+
+    @staticmethod
+    def _number(v: Any) -> float:
+        """Size of a measured value; what is not a usable number counts as large, so it refuses."""
+        if isinstance(v, bool) or not isinstance(v, (int, float)) or not math.isfinite(v):
+            return math.inf
+        return abs(float(v))
+
+    def silence_problem(self) -> str | None:
+        """None only when the car was asked again and again for QUIET_S on this connection, never answered, and nothing contradicts it."""
+        why = self.contradiction()
+        if why:
+            return why
+        now = self._clock()
+        if self._silent_since is None or self._silent_last is None or now - self._silent_last > QUIET_GAP_S:
+            return "AutoCAN kan de auto nu niet goed bevragen. Controleer de kabel en het contact."
+        left = QUIET_S - (now - self._silent_since)
+        if left > 0:
+            return f"AutoCAN luistert een minuut of de auto nog iets meldt: nog {math.ceil(left)} seconden."
+        return None
+
+    def voltage_seen(self) -> bool:
+        """Did anything measure the battery in the last minute? Then a typed voltage does not replace it."""
+        return any(sig is not None and self._clock() - sig.t < QUIET_S for sig in map(self._bus.get, ("ecu_voltage", "systeem.accu")))
 
     def _check_action_speed(self, action: dict, name: str) -> None:
         limit = action.get("max_speed_kmh")
@@ -562,8 +637,12 @@ class Guard:
 
     # ---- docs/V4.md T4/T5: writing an engine/gearbox computer (tune flasher only) ----------------
     def tune_write_problems(self, ecu: dict, battery_v: float | None, charger_confirmed: bool, wired: bool,
-                            backup_ok: bool) -> list[str]:
-        """Every T4 condition the guard itself can judge, as Dutch problems (empty = allowed). Only the tune flasher
+                            backup_ok: bool, *, engine_cut_off: bool = False) -> list[str]:
+        """`engine_cut_off`: the flasher found its own sealed journal of an unfinished write to this engine computer, and the person said
+        that the car stands still with the engine off. That computer is the one that reports speed and engine speed, so only their
+        absence is then accepted; a value that is there counts as always, and see silence_problem.
+
+        Every T4 condition the guard itself can judge, as Dutch problems (empty = allowed). Only the tune flasher
         (autocan/tune/flash.py) calls this; nothing here widens check_coding/check_module_allowed, and the conditions the
         flasher checks itself (method plug-in, checksum, dry-run, typed serial, human) come on top. Fail closed:
         anything unknown is a problem."""
@@ -580,17 +659,22 @@ class Guard:
             out.append("Onbekende computer: er is geen eigen diagnose-adres, dus schrijven wordt geweigerd.")
         elif tx == 0x7DF or 0x18DB0000 <= tx <= 0x18DBFFFF:
             out.append("Schrijven naar een functioneel adres (alle computers tegelijk) wordt altijd geweigerd.")
-        speed = self._known_speed()
+        speed, rpm = self._known_speed(), self._fresh_rpm()
+        silent = engine_cut_off is True and (speed is None or rpm is None)
         if speed is None:
-            out.append("De snelheid is niet gekend. Lees de snelheid live uit terwijl de auto stilstaat.")
+            if not silent:
+                out.append("De snelheid is niet gekend. Lees de snelheid live uit terwijl de auto stilstaat.")
         elif speed != 0:
             out.append(f"Schrijven kan alleen bij stilstand; de auto rijdt nu {speed:.0f} km/u.")
-        rpm = self._fresh_rpm()
         if rpm is None:
-            out.append("Het toerental is niet gekend, dus AutoCAN weet niet of de motor uit staat. Zet het contact aan "
-                       "(motor uit) en lees het toerental uit.")
+            if not silent:
+                out.append("Het toerental is niet gekend, dus AutoCAN weet niet of de motor uit staat. Zet het contact aan "
+                           "(motor uit) en lees het toerental uit.")
         elif rpm > ENGINE_RUNNING_RPM:
             out.append(f"Zet eerst de motor uit (contact aan laten): hij draait nu ({rpm:.0f} toeren).")
+        why = self.silence_problem() if silent else None
+        if why and why not in out:
+            out.append(why)
         measured = not isinstance(battery_v, bool) and isinstance(battery_v, (int, float)) and math.isfinite(battery_v)
         if not measured:
             out.append("De spanning van de accu is niet gekend. Lees ze eerst uit; ze moet minstens "
@@ -606,10 +690,10 @@ class Guard:
         return out
 
     def check_tune_write(self, ecu: dict, battery_v: float | None, charger_confirmed: bool, wired: bool,
-                         backup_ok: bool) -> None:
+                         backup_ok: bool, *, engine_cut_off: bool = False) -> None:
         """Raises Blocked (first problem as message, all of them in `.problems`) unless every guard-side T4 condition
         holds. The ONLY way an ECM/TCM write can pass the guard, and only for the tune flasher (docs/V4.md T5)."""
-        problems = self.tune_write_problems(ecu, battery_v, charger_confirmed, wired, backup_ok)
+        problems = self.tune_write_problems(ecu, battery_v, charger_confirmed, wired, backup_ok, engine_cut_off=engine_cut_off)
         if problems:
             exc = Blocked(problems[0])
             exc.problems = problems     # type: ignore[attr-defined]

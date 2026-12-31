@@ -11,9 +11,9 @@ import { ProSlot } from './pro/slots.js';
 import { PHASES, checklistState, startBlockers, shortId } from './pure.js';
 import { F } from '../flash/api.js';
 import { BackupCard } from '../flash/backup.js';
-import { RecoverPanel } from '../flash/recover.js';
+import { RecoverPanel, SilentCar } from '../flash/recover.js';
 import { MemoryCard, ConfigCard, LogsCard } from '../flash/tools.js';
-import { blockChoice, dryRunCounts, voltage } from '../flash/pure.js';
+import { blockChoice, dryRunCounts, typedVolts, voltage } from '../flash/pure.js';
 import { t } from '../../i18n.js';
 import { localeTag } from '../../i18n-data.js';
 
@@ -65,6 +65,8 @@ export function TuneWrite() {
   const { base, image, def, imageObj } = sel;
   const [charger, setCharger] = useState(false);
   const [serialTyped, setSerialTyped] = useState('');
+  const [still, setStill] = useState(false);      // only asked while finishing an interrupted write (SilentCar)
+  const [volts, setVolts] = useState('');
   const [pre, setPre] = useState(null);
   const [preErr, setPreErr] = useState(null);
   const [preBusy, setPreBusy] = useState(false);
@@ -89,7 +91,8 @@ export function TuneWrite() {
   const wholeOnly = !!req || !!(fl && fl.recovering);      // a request is about the whole image; a recovery decides itself what to skip
   const blocks = fs && !wholeOnly ? blockChoice(fs.blocks, picked) : null;
   const serialOk = !!(ident && ident.serial) && serialTyped.trim() === String(ident.serial);
-  const writeBody = () => ({ image, def, charger_connected: charger, ...(blocks ? { blocks } : {}) });
+  const silentAsk = (fl && fl.recovering && pre && pre.ask) || {};
+  const writeBody = () => ({ image, def, charger_connected: charger, ...(blocks ? { blocks } : {}), ...(silentAsk.standstill && still ? { standstill: true } : {}), ...(silentAsk.battery && typedVolts(volts) !== null ? { battery_measured: typedVolts(volts) } : {}) });
 
   const loadFs = async () => { try { setFs(await F.status()); } catch (e) { setFs(null); } };     // an older server: the rest of the page still works
   const flState = fl && fl.state;
@@ -113,7 +116,9 @@ export function TuneWrite() {
     if (!ready || statePoll.current) return;
     setPreBusy(true);
     try { setPre(await T.preflight({ ...writeBody(), ...(serialTyped.trim() ? { serial: serialTyped.trim() } : {}) })); setPreErr(null); } catch (e) { setPreErr(e); } finally { setPreBusy(false); }
-  }, 3000, [image, def, charger, serialOk, JSON.stringify(blocks), fl && fl.dry_run_done_for, fl && fl.recovering]);
+  }, 3000, [image, def, charger, serialOk, JSON.stringify(blocks), fl && fl.dry_run_done_for, fl && fl.recovering, still, volts]);
+  // said about this car, this connection and this attempt: never carried over to the next
+  useEffect(() => { setStill(false); setVolts(''); }, [fl && fl.recovering, silentAsk.link, !!silentAsk.standstill, !!silentAsk.battery]);
 
   if (!base.loaded) return html`<div class="page"><div class="prog ind"><i></i></div></div>`;
   const checks = pre && pre.checks;
@@ -128,6 +133,7 @@ export function TuneWrite() {
         pendingFlash.set(null);
       } else {
         await T.flashStart({ ...writeBody(), serial: serialTyped.trim(), dry_run: dry });
+        if (!dry) { setStill(false); setVolts(''); }
       }
       setFl(await T.flashStatus());
       setAsk(false);
@@ -175,6 +181,7 @@ export function TuneWrite() {
           <div class="row wrap" style="gap:4px 20px"><label class="check"><input type="checkbox" checked=${!blocks} disabled=${running || !blocks} onChange=${() => setPicked([])} /> ${t('Alles')}</label>
           ${fs.blocks.map((b) => html`<label key=${b.id} class="check"><input type="checkbox" checked=${!!blocks && blocks.includes(b.id)} disabled=${running} onChange=${(e) => setPicked(e.currentTarget.checked ? [...(blocks || []), b.id] : (blocks || []).filter((x) => x !== b.id))} /> ${b.name}</label>`)}</div></fieldset>`}
         ${preErr && html`<${LoadError} error=${preErr} />`}
+        <${SilentCar} ask=${silentAsk} still=${still} setStill=${setStill} volts=${volts} setVolts=${setVolts} busy=${running} />
         <${Checklist} checks=${checks} loading=${preBusy} />
         ${pre && pre.problems && pre.problems.length > 0 && html`<${Note} level="warn" title=${t('Nog te doen')}><ul style="margin:4px 0 0;padding-left:18px">${pre.problems.map((p, i) => html`<li key=${i}>${p}</li>`)}</ul><//>`}
         <p class="small muted" style="margin:0">${t('{schrijven} moet aanstaan, de adapter moet met een kabel aangesloten zijn (geen wifi of bluetooth) en de noodstop mag niet actief zijn. Er moet een volledige, gecontroleerde back-up van precies deze ECU zijn.', { schrijven: t(NAMES.schrijven) })}</p>

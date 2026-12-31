@@ -182,5 +182,10 @@
  "Deze adapter kan de accu tijdens het schrijven niet meten. Kijk op de lader.": "This adapter cannot measure the battery voltage while writing. Look at the charger.",
  "softwarenummer": "software number",
  "De accu zakte naar {v} V voordat er iets gewist was. AutoCAN begint niet: controleer de lader.": "The battery dropped to {v} V before anything was erased. AutoCAN does not start: check the charger.",
- "Nakijken of dit nog dezelfde computer is": "Checking that this is still the same computer"
+ "Nakijken of dit nog dezelfde computer is": "Checking that this is still the same computer",
+ "De motorcomputer is maar half beschreven en meldt daarom niet alles meer. Kijk en meet dit zelf.": "The engine computer is only half written, so it no longer reports everything. Look and measure this yourself.",
+ "Ik zie dat de auto stilstaat, met de handrem vast en de motor uit, en dat niemand hem duwt of sleept": "I can see that the car stands still, with the parking brake on and the engine off, and that nobody is pushing or towing it",
+ "Spanning van de accu, met een multimeter gemeten (volt)": "Battery voltage, measured with a multimeter (volts)",
+ "Vul een spanning tussen 9 en 16 volt in.": "Enter a voltage between 9 and 16 volts.",
+ "Je adapter kan dit niet meten. Meet op de polen van de accu terwijl de lader aanstaat.": "Your adapter cannot measure this. Measure at the battery terminals while the charger is on."
 }

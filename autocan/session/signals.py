@@ -63,6 +63,9 @@ class SignalBus:
     def get(self, key: str) -> Signal | None:
         return self._values.get(ALIASES.get(key, key))
 
+    def items(self) -> list[tuple[str, Signal]]:
+        return list(self._values.items())
+
     def set_ttl(self, key: str, seconds: float) -> None:
         """A value that is only read every so often (an OBDb odometer: every 30 s or 10 min) stays current for at least this long."""
         self._ttl[ALIASES.get(key, key)] = float(seconds)

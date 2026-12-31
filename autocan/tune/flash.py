@@ -40,6 +40,7 @@ from typing import Any, Awaitable, Callable, Protocol
 from ..core.model import AdapterError, Blocked
 from ..flashtools.buslog import JobLog, JobUds
 from ..protocols.uds import UdsNegative
+from .families import get_family
 from .model import EcuIdent
 
 log = logging.getLogger("autocan.tune.flash")
@@ -681,6 +682,7 @@ class FlashJob:
         self.recovery: list[str] = []
         self._listeners: list[Callable[[dict], None]] = []
         self._journal: dict | None = None
+        self._cut_off = False              # this write leans on the person's word that the car stands still (engine_cut_off)
         self._erasing = False              # True from the moment the first erase may have been sent
         self._battery = battery            # async () -> volts from the adapter itself, or None when it cannot measure
         self.battery: dict | None = None   # {"v", "lowest", "low", "at"} during a transfer
@@ -722,6 +724,10 @@ class FlashJob:
             # comparing can take minutes: last moment to stop without harm; after the first erase only going on is safe
             raise FlashError(_t("De accu zakte naar {v} V voordat er iets gewist was. AutoCAN begint niet: controleer de lader.",
                                 v=str(self.battery["v"]).replace(".", ",")))
+        if phase == "wissen" and not self._erasing and self._cut_off:      # the person's word is minutes old by now: did anything move?
+            why = self.guard.contradiction()
+            if why:
+                raise FlashError(why)
         if self._journal is not None and self._journal.get("phase") != phase:
             self._journal["phase"] = phase
             self._journal_note()
@@ -894,11 +900,22 @@ class FlashJob:
                 out.append("De checksum-plug-in keurt het beeld af. Laat de checksums eerst corrigeren.")
         return out
 
-    def _guard_problems(self, battery_v: Any, charger_confirmed: Any, backup_ok: bool) -> list[str]:
+    def engine_cut_off(self) -> bool:
+        """Is this the engine computer that AutoCAN itself left half-written? It normally reports speed, engine speed and voltage to every
+        tool, and may no longer do so. Judged here on the sealed journal, never on what a caller says."""
+        j = interrupted_flash(self.home)
+        if j is None or not j["trusted"] or not j["incomplete"]:
+            return False
+        fam, i = get_family(self.ident.family), self.ident
+        engine = fam.kind == "motor" if fam is not None else i.address in ((0x18DA10F1,) if i.extended else (0x7E0,))
+        return engine and bool(i.serial) and j.get("serial") == i.serial and j.get("address") == i.address and j.get("ecu_key") == i.key
+
+    def _guard_problems(self, battery_v: Any, charger_confirmed: Any, backup_ok: bool, standstill: Any = False) -> list[str]:
         if self.guard is None:
             return ["De veiligheidscontrole (guard) ontbreekt; schrijven wordt geweigerd."]
         return list(self.guard.tune_write_problems(self._ecu_dict(), battery_v, charger_confirmed is True,
-                                                   self.wired, backup_ok))
+                                                   self.wired, backup_ok,
+                                                   engine_cut_off=standstill is True and self.engine_cut_off()))
 
     def _backup_problem(self, backup_id: Any) -> str | None:
         if not backup_id:
@@ -906,13 +923,14 @@ class FlashJob:
         return self.backups.problem(backup_id, self.ident, getattr(self.plugin, "image_size", None))
 
     def preflight(self, image: Any, *, battery_v: Any, charger_confirmed: Any, typed_serial: Any, backup_id: Any,
-                  human: Any, blocks: Any = None) -> list[str]:
-        """Every T4 condition; [] means allowed. Dutch, one sentence per problem, in checklist order."""
+                  human: Any, blocks: Any = None, standstill: Any = False) -> list[str]:
+        """Every T4 condition; [] means allowed. Dutch, one sentence per problem, in checklist order. `standstill`: the person saw that
+        the car stands still with the engine off; it only counts while finishing an interrupted write (engine_cut_off)."""
         out: list[str] = []
         if human is not True:
             out.append("Een motorcomputer schrijven kan alleen een mens, in de app. Agents, scripts en AI mogen dit nooit.")
         backup_problem = self._backup_problem(backup_id)
-        out += self._guard_problems(battery_v, charger_confirmed, backup_problem is None)
+        out += self._guard_problems(battery_v, charger_confirmed, backup_problem is None, standstill)
         if backup_problem and backup_problem not in out:
             out.append(backup_problem)
         p = self._plugin_problem()
@@ -1037,15 +1055,16 @@ class FlashJob:
 
     async def run(self, image: Any, *, battery_v: Any, charger_confirmed: Any, typed_serial: Any, backup_id: Any,
                   human: Any, blocks: Any = None, resume: bool = False, def_id: str | None = None,
-                  same: Callable[[], Awaitable[None]] | None = None) -> dict:
-        problems = self.preflight(image, battery_v=battery_v, charger_confirmed=charger_confirmed,
+                  same: Callable[[], Awaitable[None]] | None = None, standstill: Any = False, by_hand: bool = False) -> dict:
+        problems = self.preflight(image, battery_v=battery_v, charger_confirmed=charger_confirmed, standstill=standstill,
                                   typed_serial=typed_serial, backup_id=backup_id, human=human, blocks=blocks)
         if problems:
             exc = Blocked(problems[0])
             exc.problems = problems      # type: ignore[attr-defined]
             raise exc
         # The guard once more, as its own call, right before anything leaves (T5: the only door for an ECM write).
-        self.guard.check_tune_write(self._ecu_dict(), battery_v, charger_confirmed is True, self.wired, True)
+        cut_off = self._cut_off = standstill is True and self.engine_cut_off()
+        self.guard.check_tune_write(self._ecu_dict(), battery_v, charger_confirmed is True, self.wired, True, engine_cut_off=cut_off)
         img = bytes(image)
         chosen = self._selection(blocks)
         resume = resume is True and accepts(self.plugin.write, "resume")
@@ -1072,7 +1091,9 @@ class FlashJob:
             raise
         log.warning("tune-flash gestart: computer %s, beeld %s", self.ident.serial, sha256(img)[:12])
         uds, joblog = self._open_uds("schrijven", {"beeld": sha256(img), "back-up": backup_id, "blokken": blocks or "alles",
-                                                   "vervolg": "ja" if resume else "nee"}, battery_v)
+                                                   "vervolg": "ja" if resume else "nee",
+                                                   **({"stilstand": "bevestigd door de gebruiker"} if cut_off else {}),
+                                                   **({"accu": "gemeten door de gebruiker"} if by_hand else {})}, battery_v)
         self._journal["log"] = joblog.id
         extra: dict = {}
         if accepts(self.plugin.write, "report"):

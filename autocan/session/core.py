@@ -20,7 +20,7 @@ from typing import Any, Callable
 
 from autocan_native import is_diag_id  # Rust (native/, the autocan-native package); re-exported, other modules import it from here
 from ..core.adapter import Adapter
-from ..core.model import (AdapterError, AdapterTimeout, Blocked, Busy, CanFrame, Capability, ConnState, DiagRequest, NoData,
+from ..core.model import (AdapterError, AdapterTimeout, Blocked, Busy, CanFrame, Capability, ConnState, DiagRequest, NoData, StillPending,
                           NotConnected, Unsupported)
 from ..kb import dtc as kb_dtc
 from ..kb import obd_info, pids as kb_pids, uds_info
@@ -61,6 +61,7 @@ SIGNALS_EVERY = 0.25               # s between WS `signals` batches (docs/V2.md)
 SIGNAL_REFRESH = 1.0               # s: an unchanged value is resent this often, so the UI does not see it as stale
 ACCU_EVERY = 5.0                   # s between adapter battery readings (ATRV) while polling
 SAFETY_READ_TIMEOUT = 3.0          # s: one-shot read of speed + voltage right before a human-triggered write
+MOTION_READ_TIMEOUT = 9.0          # s per question, more than the time a module may ask for (0x78), while finishing an interrupted write (ask_if_moving)
 SAFETY_MAX_AGE = 5.0               # s: a voltage older than this is unknown
 DRY_RUN_MAX_EVENTS = 50_000        # recording -> timeline entries kept for a dry run
 WIRELESS_TRANSPORTS = frozenset({"bluetooth", "ble", "tcp"})     # tcp = WiFi adapters (WiCAN, ELM WiFi)
@@ -577,6 +578,7 @@ class Session:
         self.mark_state()
 
     async def _after_connect(self, ad: Adapter, reconnect: bool) -> None:
+        self.guard.new_link()
         self._polling_allowed = True
         if not reconnect:
             self._auto_mode, self._last_active = "normaal", time.time()
@@ -862,12 +864,49 @@ class Session:
         ad = self.conn.connected_adapter()
         if ad is None or not ad.has(Capability.DIAG):
             return
+        answers: dict = {}
         try:
             async with asyncio.timeout(SAFETY_READ_TIMEOUT):
                 answers = await Obd(ad).read_pids([0x0D, 0x0C, 0x42])
         except (AdapterError, TimeoutError) as e:
             log.info("Snelheid/spanning niet gelezen: %s", e)
-            answers = {}
+        got = self._publish_safety(answers)
+        if 0x42 not in got and ad.has(Capability.BATTERY):
+            await self._read_accu(ad)
+
+    async def ask_if_moving(self) -> bool:
+        """Speed and engine speed asked one by one, in the classic way and as the standard UDS numbers F40D/F40C (another module may know them
+        that way), each with its own time, so an answer to one is never lost with the other. True only when the car was asked properly
+        and at least one of the two got no answer; any adapter error or time-out is False (unknown)."""
+        ad = self.conn.connected_adapter()
+        if ad is None or not ad.has(Capability.DIAG):
+            return False
+        obd, got, sure = Obd(ad), set(), True
+        for pid in (0x0D, 0x0C):
+            for ask in (lambda: obd.read_pid(pid), lambda: obd.read_uds_pid(pid)):
+                try:
+                    async with asyncio.timeout(MOTION_READ_TIMEOUT):
+                        answers = await ask()
+                except (NoData, StillPending):
+                    continue
+                except (AdapterError, TimeoutError) as e:
+                    log.info("PID %02X niet te vragen: %s", pid, str(e) or type(e).__name__)
+                    sure = False
+                    continue
+                if self._publish_safety({rx: {pid: d} for rx, d in answers.items()}):
+                    got.add(pid)
+                    break
+        if ad.has(Capability.BATTERY):
+            await self._read_accu(ad)
+        else:
+            try:
+                async with asyncio.timeout(MOTION_READ_TIMEOUT):
+                    self._publish_safety({rx: {0x42: d} for rx, d in (await obd.read_pid(0x42)).items()})
+            except (AdapterError, TimeoutError):
+                pass
+        return sure and len(got) < 2
+
+    def _publish_safety(self, answers: dict) -> dict[int, bytes]:
         now = time.time()
         got: dict[int, bytes] = {}
         for rx in sorted(answers, key=lambda x: (x is None, x or 0)):
@@ -877,8 +916,7 @@ class Session:
             for v in kb_pids.decode(pid, data):
                 if v.ok and v.value is not None:
                     self.bus.publish(v.key, v.value, v.unit, "obd", v.label_nl, now)
-        if 0x42 not in got and ad.has(Capability.BATTERY):
-            await self._read_accu(ad)
+        return got
 
     def _observe_sgw_frame(self, f: CanFrame) -> None:
         if self._monitor_on_obd_bus:

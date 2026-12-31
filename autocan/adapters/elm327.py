@@ -31,7 +31,7 @@ from typing import Any
 
 from ..core.adapter import Adapter, FrameCallback, register, wait_for
 from ..core.model import (AdapterError, AdapterInfo, AdapterTimeout, Blocked, BusError, BusInfo, CanFrame,
-                          Capability, DiagRequest, DiagResponse, NoData, NotConnected, OBD_FUNCTIONAL_11, OBD_FUNCTIONAL_29,
+                          Capability, DiagRequest, DiagResponse, NoData, NotConnected, StillPending, OBD_FUNCTIONAL_11, OBD_FUNCTIONAL_29,
                           Unsupported, physical_response_id)
 from ..core.transport import AUTO_BAUDS, _looks_bluetooth, guess_transport, make_transport
 from ..core.transport_base import Transport
@@ -105,7 +105,7 @@ class _Garbled(AdapterError):
     """Internal: the byte stream is out of sync (garbage, runaway output, lost prompt)."""
 
 
-class _PendingTimeout(AdapterTimeout):
+class _PendingTimeout(StillPending):
     """An ECU kept answering 0x78 (responsePending) without a final answer. Not retried."""
 
 

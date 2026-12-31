@@ -6,7 +6,20 @@ import { bytesText, dateTime } from '../../format.js';
 import { toast, errText } from '../../api.js';
 import { t } from '../../i18n.js';
 import { F } from './api.js';
-import { serialMatches } from './pure.js';
+import { serialMatches, typedVolts } from './pure.js';
+
+/** The half-written engine computer is the one that reports speed, engine speed and often the voltage. `ask` (preflight): what the person
+ *  has to see or measure instead. Nothing is shown when the car still says it. */
+export function SilentCar({ ask, still, setStill, volts, setVolts, busy }) {
+  if (!ask || (!ask.standstill && !ask.battery)) return null;
+  const bad = volts.trim() !== '' && typedVolts(volts) === null;
+  return html`<div class="stack" style="gap:10px" data-tune-silent>
+    <p style="margin:0">${t('De motorcomputer is maar half beschreven en meldt daarom niet alles meer. Kijk en meet dit zelf.')}</p>
+    ${ask.standstill && html`<label class="check"><input type="checkbox" checked=${still} disabled=${busy} onChange=${(e) => setStill(e.currentTarget.checked)} /> ${t('Ik zie dat de auto stilstaat, met de handrem vast en de motor uit, en dat niemand hem duwt of sleept')}</label>`}
+    ${ask.battery && html`<${Field} label=${t('Spanning van de accu, met een multimeter gemeten (volt)')} help=${bad ? t('Vul een spanning tussen 9 en 16 volt in.') : t('Je adapter kan dit niet meten. Meet op de polen van de accu terwijl de lader aanstaat.')}>
+      <input class="inp mono" inputmode="decimal" value=${volts} disabled=${busy} onInput=${(e) => setVolts(e.currentTarget.value)} autocomplete="off" aria-invalid=${bad ? 'true' : undefined} /><//>`}
+  </div>`;
+}
 
 /** `rec`: recovery of GET status. `onStart({image, def, serial})`: chosen and checked by the server. */
 export function RecoverPanel({ rec, onStart, busy }) {

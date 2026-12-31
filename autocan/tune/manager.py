@@ -24,6 +24,7 @@ from pathlib import Path
 from typing import Any
 
 from ..core.model import AdapterError, Blocked, Busy, Capability, NotConnected, Unsupported
+from ..protocols.uds import Uds, UdsNegative
 from ..session import paths
 from ..session.durable import write_text_durable
 from ..session.errors import BadRequest, NotFound
@@ -60,6 +61,7 @@ _BUS_KEY_RE = re.compile(r"^[a-z][a-z0-9_.]{0,119}$")
 _DID_RE = re.compile(r"^(0[xX])?[0-9a-fA-F]{4}$")
 MAX_SERIES = 1500
 ENGINE_TX_DEFAULT = 0x7E0                  # OBD engine request id (11-bit); the human can pick another computer
+HAND_MIN_V, HAND_MAX_V = 9.0, 16.0         # a typed battery voltage outside this is a typing error for a 12 V car
 DRIVETRAIN_MAX_NM = 5000.0                 # sanity bound for a typed value, not a fact about any gearbox
 
 LOG_ACTIVE_NL = "Er loopt een log of extra uitlezing; stop die eerst (bij het schrijven stopt AutoCAN ze zelf)."
@@ -1661,6 +1663,43 @@ class TuneManager:
         bat = getattr(self.session, "_battery_v", None)
         return bat() if callable(bat) else None
 
+    def _silent_recovery(self, job: FlashJob, img: CalImage) -> bool:
+        """Finishing the interrupted write to the engine computer, with the very image that recovery is about."""
+        ctx = self.recovering()
+        return ctx is not None and ctx["image"] == img.id and job.engine_cut_off()
+
+    async def _look(self, job: FlashJob, img: CalImage) -> float | None:
+        """_refresh, and during such a recovery also one round of "does the car still say that it moves?" for the guard. It only counts when
+        the half-written computer itself answers in the same round: then the cable, the bus and the ignition are fine."""
+        ask = getattr(self.session, "ask_if_moving", None)
+        if not callable(ask) or job.guard is None or not self._silent_recovery(job, img):
+            return await self._refresh()
+        silent = await ask()
+        if silent:
+            try:
+                await Uds(self._adapter(), job.ident.address, extended=job.ident.extended).tester_present()
+            except UdsNegative:
+                pass
+            except AdapterError as e:
+                log.info("de half beschreven computer antwoordt niet: %s", e)
+                silent = False
+        job.guard.motion_round(silent)
+        bat = getattr(self.session, "_battery_v", None)
+        return bat() if callable(bat) else None
+
+    def _typed_voltage_allowed(self, job: FlashJob) -> bool:
+        return job.guard is not None and self._adapter_voltage(self._adapter()) is None and not job.guard.voltage_seen()
+
+    def _by_hand(self, job: FlashJob, img: CalImage, body: dict, battery: float | None) -> tuple[bool, float | None, bool]:
+        """What the person may answer instead of the car, only while finishing an interrupted write to the engine computer: that the car
+        stands still, and the voltage they measured when nothing else can. -> (standstill, voltage, voltage came from the person)"""
+        if not self._silent_recovery(job, img):
+            return False, battery, False
+        v = body.get("battery_measured")
+        if battery is None and not isinstance(v, bool) and isinstance(v, (int, float)) and HAND_MIN_V <= v <= HAND_MAX_V and self._typed_voltage_allowed(job):
+            return body.get("standstill") is True, float(v), True
+        return body.get("standstill") is True, battery, False
+
     def _write_lock(self) -> Any:
         lock = getattr(getattr(self.session, "coding", None), "write_lock", None)
         return lock if lock is not None else asyncio.Lock()
@@ -1751,7 +1790,7 @@ class TuneManager:
 
     def _checks(self, job: FlashJob, img: CalImage | None, battery: float | None, charger: bool, human: bool,
                 backup_id: str | None, policy_problem: str | None, *, typed: Any = None,
-                blocks: list[str] | None = None) -> list[dict]:
+                blocks: list[str] | None = None, standstill: bool = False, by_hand: bool = False) -> list[dict]:
         guard = job.guard
         speed = guard._known_speed() if guard is not None else None
         rpm = guard._fresh_rpm() if guard is not None else None
@@ -1767,18 +1806,25 @@ class TuneManager:
 
         def c(cid, label, ok, detail="", human_only=False):
             return {"id": cid, "label": label, "ok": ok, "detail": detail, "human": human_only}
+
+        def moving(cid, label, value, ok, unknown, shown):
+            if value is not None or img is None or not self._silent_recovery(job, img):
+                return c(cid, label, ok, unknown if value is None else shown)
+            why = guard.silence_problem() if guard is not None else unknown
+            return c(cid, label, False if why else True if standstill else None,
+                     why or ("Niet gemeten: jij bevestigde het." if standstill else "De motorcomputer meldt dit nu niet. Bevestig het zelf."), not why)
         return [
             c("human", "Een mens bedient de app", human, "" if human else HUMAN_ONLY_NL, True),
             c("estop", "Noodstop staat uit", None if guard is None else not guard.estop),
             c("allow_write", "Schrijven staat aan (Instellingen)", allow),
             c("wired", "Adapter met kabel", job.wired),
-            c("speed", "Auto staat stil", None if speed is None else speed == 0,
-              "Snelheid onbekend" if speed is None else f"{speed:.0f} km/u"),
-            c("rpm", "Motor staat uit (contact aan)", None if rpm is None else rpm <= ENGINE_RUNNING_RPM,
-              "Toerental onbekend" if rpm is None else f"{rpm:.0f} tpm"),
+            moving("speed", "Auto staat stil", speed, None if speed is None else speed == 0, "Snelheid onbekend",
+                   "" if speed is None else f"{speed:.0f} km/u"),
+            moving("rpm", "Motor staat uit (contact aan)", rpm, None if rpm is None else rpm <= ENGINE_RUNNING_RPM, "Toerental onbekend",
+                   "" if rpm is None else f"{rpm:.0f} tpm"),
             c("battery", f"Accu minstens {TUNE_MIN_BATTERY_V:.1f} V".replace(".", ","),
               None if battery is None else battery >= TUNE_MIN_BATTERY_V,
-              "Spanning onbekend" if battery is None else f"{battery:.1f} V".replace(".", ",")),
+              "Spanning onbekend" if battery is None else f"{battery:.1f} V".replace(".", ",") + (" (jouw meting)" if by_hand else ""), by_hand),
             c("charger", "Acculader hangt aan (jouw bevestiging)", charger, "", True),
             c("backup", "Gecontroleerde volledige back-up van precies deze computer", backup_problem is None,
               backup_problem or ""),
@@ -1819,7 +1865,8 @@ class TuneManager:
         _require_human(human, "De schrijfcontrole")
         job = self._flash_job()
         img = self._image(body.get("image"))
-        battery = await self._refresh()
+        measured = await self._look(job, img)
+        standstill, battery, by_hand = self._by_hand(job, img, body, measured)
         charger = body.get("charger_connected") is True
         backup_id = self._backup_id(job)
         policy_problem, issues = self._policy_problem(img, body.get("def"))
@@ -1827,7 +1874,7 @@ class TuneManager:
         serial = body.get("serial")
         problems = job.preflight(img.data, battery_v=battery, charger_confirmed=charger,
                                  typed_serial=serial if isinstance(serial, str) else job.ident.serial,
-                                 backup_id=backup_id, human=True, blocks=blocks)
+                                 backup_id=backup_id, human=True, blocks=blocks, standstill=standstill)
         if img.ecu_key != job.ident.key:
             problems.append("Het gekozen beeld is niet aan deze computer gekoppeld.")
         if policy_problem:
@@ -1836,10 +1883,16 @@ class TuneManager:
             problems.append(LOG_ACTIVE_NL)
         return {"ok": not problems, "problems": problems, "issues": issues, "backup_id": backup_id,
                 "checks": self._checks(job, img, battery, charger, True, backup_id, policy_problem, typed=serial,
-                                       blocks=blocks)
+                                       blocks=blocks, standstill=standstill, by_hand=by_hand)
                 + [{"id": "no_log", "label": "Er loopt geen log of extra uitlezing", "ok": not self._reading_active(),
                     "detail": LOG_ACTIVE_NL if self._reading_active() else "", "human": False}],
-                "honesty": NOT_TESTED_NL}
+                "ask": self._ask(job, img, measured), "honesty": NOT_TESTED_NL}
+
+    def _ask(self, job: FlashJob, img: CalImage, measured: float | None) -> dict:
+        """What the write screen must ask the person because the half-written engine computer cannot say it any more."""
+        cut, g = self._silent_recovery(job, img), job.guard
+        return {"standstill": cut and g is not None and (g.known_speed() is None or g.fresh_rpm() is None),
+                "battery": cut and measured is None and self._typed_voltage_allowed(job), "link": g.link if g is not None else None}
 
     async def flash_start(self, body: dict, *, human: Any) -> dict:
         _require_human(human, "Een motorcomputer schrijven")
@@ -1860,11 +1913,11 @@ class TuneManager:
         if not self._dry_done(img, blocks):
             raise TuneBlocked(_t("Doe eerst een proefrun (dry-run) met precies dit beeld."),
                               problems=["Doe eerst een proefrun (dry-run) met precies dit beeld."])
-        battery = await self._refresh()
+        standstill, battery, by_hand = self._by_hand(job, img, body, await self._look(job, img))
         charger = body.get("charger_connected") is True
         backup_id = self._backup_id(job)
         policy_problem, issues = self._policy_problem(img, body.get("def"))
-        problems = job.preflight(img.data, battery_v=battery, charger_confirmed=charger,
+        problems = job.preflight(img.data, battery_v=battery, charger_confirmed=charger, standstill=standstill,
                                  typed_serial=body.get("serial"), backup_id=backup_id, human=True, blocks=blocks)
         if img.ecu_key != job.ident.key:
             problems.append("Het gekozen beeld is niet aan deze computer gekoppeld.")
@@ -1884,7 +1937,7 @@ class TuneManager:
                 async with self._write_lock():
                     await job.run(data, battery_v=battery, charger_confirmed=charger, typed_serial=serial,
                                   backup_id=backup_id, human=True, blocks=blocks, resume=resume, def_id=d_id,
-                                  same=self._same_check(job, ctx is not None))
+                                  same=self._same_check(job, ctx is not None), standstill=standstill, by_hand=by_hand)
             except Blocked as e:
                 job.state, job.result = "mislukt", {"ok": False, "message": str(e), "phase": "sessie"}
             except (FlashError, AdapterError) as e:

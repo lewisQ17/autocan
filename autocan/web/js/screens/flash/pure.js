@@ -36,6 +36,13 @@ export function parseCount(text) {
   return Number.isSafeInteger(n) ? n : null;
 }
 
+/** A voltage a person typed: "13,4" or "13.4" -> 13.4; anything a 12 V car cannot have -> null. */
+export function typedVolts(text) {
+  const s = String(text || '').trim().replace(',', '.');
+  const v = /^\d{1,2}(\.\d{1,2})?$/.test(s) ? Number(s) : NaN;
+  return v >= 9 && v <= 16 ? v : null;
+}
+
 /** Voltage line during a transfer: null when the adapter cannot measure, else {level, v, low}. */
 export function voltage(b) {
   if (!b || typeof b.v !== 'number') return null;

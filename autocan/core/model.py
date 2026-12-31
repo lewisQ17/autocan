@@ -136,6 +136,10 @@ class AdapterTimeout(AdapterError):
     pass
 
 
+class StillPending(AdapterTimeout):
+    """A module asked for patience (0x78) and never came back; everybody else had all that time to answer and did not."""
+
+
 class NoData(AdapterError):
     """The vehicle did not answer (ELM 'NO DATA', ISO-TP timeout with zero responses)."""
 

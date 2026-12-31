@@ -266,9 +266,10 @@ async def test_guard_is_called_again_right_before_writing(env):
     calls = []
     real = env.guard.check_tune_write
 
-    def spy(*a):
+    def spy(*a, **kw):
         calls.append(a)
-        return real(*a)
+        assert kw == {"engine_cut_off": False}
+        return real(*a, **kw)
     env.guard.check_tune_write = spy
     st = await job.run(img, typed_serial=SERIAL, backup_id=rec["id"], **GOOD)
     assert st["state"] == "gelukt" and len(calls) == 1

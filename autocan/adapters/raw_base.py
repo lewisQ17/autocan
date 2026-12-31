@@ -20,7 +20,7 @@ from dataclasses import replace
 from ..core.adapter import Adapter, FrameCallback
 from ..core.model import (OBD_FUNCTIONAL_11, OBD_FUNCTIONAL_29, AdapterError, AdapterInfo, AdapterTimeout,
                           Blocked, BusError, BusInfo, Busy, CanFrame, Capability, DiagRequest, DiagResponse,
-                          NoData, NotConnected, physical_response_id)
+                          NoData, NotConnected, StillPending, physical_response_id)
 from ..protocols import isotp
 
 log = logging.getLogger("autocan.adapters.raw")
@@ -567,7 +567,7 @@ class RawCanAdapter(Adapter):
             return results
         if pending:
             ids = ", ".join(f"{i:X}" for i in pending)
-            raise AdapterTimeout(_t("ECU {ids} vroeg om geduld (0x78) maar antwoordde niet binnen {P2_STAR} s.", ids=ids, P2_STAR=format(P2_STAR, ".0f")))
+            raise StillPending(_t("ECU {ids} vroeg om geduld (0x78) maar antwoordde niet binnen {P2_STAR} s.", ids=ids, P2_STAR=format(P2_STAR, ".0f")))
         if functional:
             raise NoData(_t("Geen antwoord van de auto op deze OBD-aanvraag."))
         raise NoData(_t("Geen antwoord van ECU {tx_id}.", tx_id=format(tx_id, "X")))

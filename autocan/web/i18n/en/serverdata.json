@@ -3528,5 +3528,12 @@
  "een getal dat niet te lezen is": "a number that cannot be read",
  "De as van '{name}' is niet overgenomen: het bestand zegt niet duidelijk hoe de getallen staan.": "The axis of '{name}' was not taken over: the file does not say clearly how the numbers are stored.",
  "Dit bestand is beschadigd. Verwijder het en importeer de definitie opnieuw.": "This file is damaged. Delete it and import the definition again.",
- "Onleesbare definitie {id}": "Unreadable definition {id}"
+ "Onleesbare definitie {id}": "Unreadable definition {id}",
+ "Niet gemeten: jij bevestigde het.": "Not measured: you confirmed it.",
+ "De motorcomputer meldt dit nu niet. Bevestig het zelf.": "The engine computer does not report this now. Confirm it yourself.",
+ "{battery} V (jouw meting)": "{battery} V (your measurement)",
+ "De laatste snelheid of het laatste toerental dat de auto meldde was niet nul. Staat de auto echt stil met de motor uit? Verbreek dan de verbinding en verbind opnieuw.": "The last speed or engine speed the car reported was not zero. Is the car really standing still with the engine off? Then disconnect and connect again.",
+ "Een andere meting zegt dat de auto beweegt of dat de motor draait ({label}). Wacht tot dat een minuut voorbij is.": "Another measurement says that the car is moving or that the engine is running ({label}). Wait until that has been over for a minute.",
+ "AutoCAN kan de auto nu niet goed bevragen. Controleer de kabel en het contact.": "AutoCAN cannot ask the car properly right now. Check the cable and the ignition.",
+ "AutoCAN luistert een minuut of de auto nog iets meldt: nog {left} seconden.": "AutoCAN is listening for a minute whether the car still reports anything: {left} seconds to go."
 }
