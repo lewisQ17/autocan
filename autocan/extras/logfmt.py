@@ -5,7 +5,7 @@ Streaming (generators, no whole file in memory) and tolerant of damaged lines (s
 never on the event loop. Nothing here touches a car.
 
 Formats and where they come from (checked 2026-11):
-* ASC, candump -L and BLF go through python-can (can.io.asc / can.io.canutils / can.io.blf, python-can >= 4.4), which is what
+* ASC, candump -L and BLF go through python-can (can.io.asc / can.io.canutils / can.io.blf, python-can >= 4.7), which is what
   the other tools read. Our ASC writer only repairs one thing: the `date` header carries the time of the FIRST frame (python-can
   writes "now"), so an absolute timestamp survives a round trip.
 * SavvyCAN "native" CSV: header `Time Stamp,ID,Extended,Dir,Bus,LEN,D1..D8`, microseconds, ID as 8 hex digits, `true`/`false`,
