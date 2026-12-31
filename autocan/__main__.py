@@ -61,7 +61,8 @@ LOOPBACK_HOSTS = ("127.0.0.1", "localhost", "::1")
 def sim_connect_body(args: argparse.Namespace) -> dict:
     """The connect request of --sim / --sim-auto: the demo Giulia unless a simulated car was named."""
     car = args.sim_auto or "giulia"
-    options = {"alles": True, "v3": True, "sgw": args.sim_sgw, "parked": args.sim_parked}
+    options = {"alles": True, "v3": True, "sgw": args.sim_sgw, "parked": args.sim_parked,
+               "tune_ecu": args.sim_parked, "charger": args.sim_parked}
     if car != "giulia":
         options["car"] = car
     return {"kind": "simulator", "transport": "virtual", "address": car, "options": options}

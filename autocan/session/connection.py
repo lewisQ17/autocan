@@ -21,7 +21,7 @@ from .settings import Settings
 
 log = logging.getLogger("autocan.session.connection")
 
-KINDS = ("auto", "elm327", "gvret", "pythoncan", "simulator", "replay", "j2534")
+KINDS = ("auto", "elm327", "gvret", "pythoncan", "simulator", "replay", "j2534", "doip")
 TRANSPORTS = ("serial", "bluetooth", "ble", "tcp", "python-can", "virtual", "j2534")
 CONNECT_TIMEOUT = 100.0     # ELM327 protocol search on K-line can take ~45 s
 AUTO_ELM_TIMEOUT = 25.0     # 'auto': time we give the ELM attempt before trying GVRET

@@ -180,6 +180,7 @@ class DriveCycle:
     style: str = "standaard"        # standaard | hard | eco | mix (mix: normal, eco, hard laps in turn)
     knock: bool = False             # timing retard episodes under load
     manual_mode: int | None = None  # DNA knob forced by the user (None = follows the driving style)
+    charger: bool = False           # a battery charger is attached (to try writing on the simulator)
     parked: bool = False            # stay standing with the ignition on and the engine off (to try coding on the simulator)
     tune: Tune = DEFAULT_TUNE       # per-car differences (autocan/sim/cars.py); the default is the Giulia
 
@@ -566,7 +567,7 @@ class DriveCycle:
             volts = 14.25 if st.engine_running else 13.9
             st.battery_v = volts - 0.15 * warm + self._rng.uniform(-0.04, 0.04)
         else:
-            st.battery_v = 12.4 + self._rng.uniform(-0.02, 0.02)
+            st.battery_v = (13.5 if self.charger else 12.4) + self._rng.uniform(-0.02, 0.02)
 
     # ---- lateral ------------------------------------------------------------------------------
     def _chassis(self, dt: float) -> None:

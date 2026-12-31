@@ -5,6 +5,7 @@ import { Card, Btn, AsyncBtn, Status, Empty, ErrorNote, Field, Dialog, useConfir
 import { num, DASH } from '../format.js';
 import { listOf } from './export.js';
 import { t } from '../i18n.js';
+import { FuelCard } from './obdx/fuel.js';
 import { localeTag } from '../i18n-data.js';
 
 const dateOnly = (v) => {
@@ -170,6 +171,7 @@ export function GarageScreen() {
       action=${html`<${Btn} kind="primary" icon="car" onClick=${() => setEditing({})}>${t('Je eerste auto toevoegen')}<//>`}>
       ${t('Bewaar je auto met de kilometerstand. Dan houdt AutoCAN bij wanneer olie, banden of keuring weer aan de beurt zijn.')}<//><//>`}
     ${cars && cars.map((c) => html`<${CarCard} key=${c.id} car=${c} items=${maint} cars=${cars} onEdit=${setEditing} onDelete=${remove} onChanged=${load} />`)}
+    <${FuelCard} />
     ${editing && html`<${CarDialog} car=${editing} onClose=${() => setEditing(null)} onSaved=${load} />`}
     ${dlg}
   </div>`;

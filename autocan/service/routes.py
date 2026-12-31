@@ -88,8 +88,10 @@ def status(session: Any) -> dict:
         ad = None
     if ad is not None and getattr(ad, "info", None) is not None:
         fps = round(float(session.agg.fps), 1) if getattr(session, "monitor_running", False) else None
+        can = getattr(session, "can_area", None)
         for b in ad.info.buses:
-            buses.append({"index": b.index, "name": b.name, "bitrate": b.bitrate, "load_pct": None,
+            buses.append({"index": b.index, "name": b.name, "bitrate": b.bitrate,
+                          "load_pct": can.stats.load_pct(session, b.index) if can is not None else None,
                           "fps": fps if getattr(session, "monitor_bus", None) in (None, b.index) else None})
         adapter = {"name": ad.info.name, "wired": pc.adapter_wired(session)}
     eff, _setting = pc.sgw_state(session)

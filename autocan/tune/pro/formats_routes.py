@@ -31,6 +31,8 @@ FORMATS_NL = [
     {"id": "s19", "label": "Motorola S-record, 16-bit adres (.s19)", "import": True, "export": True},
     {"id": "s28", "label": "Motorola S-record, 24-bit adres (.s28)", "import": True, "export": True},
     {"id": "s37", "label": "Motorola S-record, 32-bit adres (.s37)", "import": True, "export": True},
+    {"id": "vbf", "label": "VBF (.vbf), niet versleuteld of ondertekend", "import": True, "export": False},
+    {"id": "pdx", "label": "ODX/PDX met geheugeninhoud, niet versleuteld", "import": True, "export": False},
 ]
 NOTES_NL = [
     "HEX- en S-record-bestanden bevatten processoradressen. Kies het basisadres (het adres van byte 0 van het beeld); zonder "

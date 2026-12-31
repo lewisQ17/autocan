@@ -12,7 +12,7 @@ const DISPLAY = new Set(['label', 'name', 'title', 'text', 'summary', 'descripti
   'first_checks', 'causes', 'checks', 'category_label', 'severity_label', 'confidence_label', 'status_label', 'state_label', 'kind_label', 'level_name', 'subtitle', 'message',
   'warning', 'warnings', 'error', 'step', 'stop_reason', 'needs', 'missing', 'prerequisites', 'hardware_needed', 'how_known', 'rationale', 'honesty', 'refusal', 'explain',
   'explanation', 'evidence', 'disclaimer', 'oil_advice', 'design_note', 'usage', 'readiness_text', 'naam', 'uitleg', 'log', 'reported_for', 'question', 'answer',
-  'bluetooth', 'ble', 'tcp', 'serial', 'python_can', 'mqtt', 'http', 'influx', 'value_text', 'display', 'bron', 'then', 'confidence']);
+  'bluetooth', 'ble', 'tcp', 'serial', 'python_can', 'mqtt', 'http', 'influx', 'value_text', 'display', 'bron', 'then', 'confidence', 'recovery', 'problems']);
 const isDisplay = (k) => typeof k === 'string' && (DISPLAY.has(k) || k.endsWith('_nl'));
 
 let index = null;       // {byPrefix: Map(4 letters -> [tpl]), loose: [tpl]}

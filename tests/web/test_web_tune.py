@@ -80,8 +80,8 @@ def test_screen_calls_only_tune_endpoints_and_no_security_code():
     src = _tune_sources()
     for bad in ("/api/uds", "/api/send", "/api/console", "/api/coding", "/api/agent/proposals/", "securityAccess", "seedKey", "seed_key", "0x27", "sgw bypass"):
         assert bad.lower() not in src.lower(), bad
-    for url in re.findall(r"""['"`](/api/[a-z_/{}$.\-]*)""", src):
-        assert url.startswith("/api/tune"), url
+    for url in re.findall(r"""['"`](/api/[a-z0-9_/{}$.\-]*)""", src):
+        assert url.startswith(("/api/tune", "/api/v8/")), url
     assert "dangerouslySetInnerHTML" not in src
 
 

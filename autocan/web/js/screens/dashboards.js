@@ -17,6 +17,7 @@ import { NAMES } from '../names.js';
 import { PickFile } from './export.js';
 import { fitKeys, useCar } from '../car.js';
 import { t } from '../i18n.js';
+import { ControlTiles } from './script/tiles.js';
 
 export const dashFocus = createStore(false, 'dashFocus');
 export const dashHud = createStore(!!loadPref('dashHud', false), 'dashHud');
@@ -454,6 +455,7 @@ export function DashboardsScreen() {
       <select id="dash-copy" class="inp" style="width:auto;height:34px" value="" onChange=${(e) => { const k = e.currentTarget.value; e.currentTarget.value = ''; if (k) copyFrom(k); }}>
         <option value="">${t('Kies een auto…')}</option>${others.map(([k, c]) => html`<option value=${k}>${c.name || (k === GENERAL_CAR ? t('Zonder auto') : k)}</option>`)}</select></div>`}`}
     <${RecordBar} connected=${connected} />
+    <${ControlTiles} />
     ${page.tiles.length ? tiles : html`<${Card}><${Empty} icon="activity" title=${t('Nog geen waarden op deze pagina')} action=${html`<${Btn} kind="primary" onClick=${() => { setEdit(true); setAdding(true); }}>${t('Waarde toevoegen')}<//>`}>${t('Voeg toe wat jij belangrijk vindt, of kies hieronder een kant-en-klaar scherm.')}<//><//>`}
     ${page.tiles.filter((x) => x.kind === 'multi' || x.kind === 'grafiek').map((x) => html`<${Card} key=${x.id}>
       <${Disclosure} summary=${t('Grafiek groot: {label}', { label: seriesOf(x).map((s) => s.label).join(' + ') })}><${ValueGraph} series=${seriesOf(x)} /><//><//>`)}

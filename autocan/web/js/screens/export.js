@@ -183,7 +183,7 @@ function Converter() {
           <select class="inp" style="width:auto" value=${to} onChange=${(e) => setTo(e.currentTarget.value)}>
             ${['csv', 'asc', 'candump', 'crtd'].map((f) => html`<option value=${f}>${f.toUpperCase()}</option>`)}
           </select><//>
-        <${PickFile} sm=${false} accept=".asc,.log,.csv,.crtd,.blf,.txt" busy=${busy} onFile=${convert}>${t('Kies een bestand')}<//>
+        <${PickFile} sm=${false} accept=".asc,.log,.csv,.crtd,.blf,.txt,.jsonl,.trc,.pcap,.pcapng" busy=${busy} onFile=${convert}>${t('Kies een bestand')}<//>
       </div>
       ${res && html`<${Note} level="ok" title=${t('Omgezet')}>
         ${res.frames != null ? t('{frames} berichten. ', { frames: res.frames }) : ''}${res.note || ''}

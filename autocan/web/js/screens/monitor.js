@@ -14,6 +14,7 @@ import { Stream } from './can/stream.js';
 import { DbcManager } from './can/dbc.js';
 import { DbcEditor } from './can/dbcedit.js';
 import { Talks } from './can/talks.js';
+import { ReplayBar } from './analyse/replaybar.js';
 import { FindSignal } from './can/find.js';
 import { SendTab } from './can/send.js';
 import { Door } from './can/door.js';
@@ -75,6 +76,7 @@ export function MonitorScreen() {
         ${mon.running && (tab === 'table' || paused) && html`<${Btn} icon=${paused ? 'play' : 'pause'} onClick=${togglePause}>${paused ? t('Verder') : t('Pauze')}<//>`}
         ${mon.running ? html`<${AsyncBtn} icon="stop" onClick=${stop}>${t('Stop')}<//>` : html`<${AsyncBtn} kind="primary" icon="play" onClick=${start} disabled=${!connected || !canSniff}>${t('Start')}<//>`}
       </div></div>
+    ${ad && ad.kind === 'replay' && html`<${ReplayBar} duration=${() => null} />`}
     ${!connected && html`<${Note} level="info" title=${t('Geen adapter verbonden')}>${t('De monitor leest ruwe CAN-berichten.')} <a href="#connect">${t('Naar Verbinden ›')}</a><//>`}
     ${connected && !canSniff && html`<${Note} level="warn" title=${t('Deze adapter kan niet meelezen')}>${t('Kies een adapter die ruwe CAN ondersteunt (STN/vLinker, GVRET-adapter of een CAN-adapter).')}<//>`}
     ${connected && canSniff && (ad.capabilities || []).includes('exclusive_monitor') && html`<${Note} level="info">${t('Bij deze adapter pauzeert het meelezen kort wanneer AutoCAN diagnose doet (scan, waarden meten).')}<//>`}

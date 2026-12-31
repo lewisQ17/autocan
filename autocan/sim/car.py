@@ -92,7 +92,7 @@ class VirtualCar:
                  reverse: bool = False, style: str = "standaard", knock: bool = False, gear_pid: bool = False,
                  torque_pids: bool = False, sgw: str = "absent", sgw_block: str = "nrc", proxi: bool = False,
                  bcm_lock: bool = False, proxi_did: int | None = None, proxi_len: int | None = None,
-                 obdb: bool = False, variety: bool = False, parked: bool = False, diesel: bool = False,
+                 obdb: bool = False, variety: bool = False, parked: bool = False, charger: bool = False, diesel: bool = False,
                  car: str = DEFAULT_CAR, tune_ecu: bool = False, service: bool = False, j1979_2: bool = False,
                  kwp: bool = False, j1939: bool = False):
         self.j1979_2 = bool(j1979_2)
@@ -147,7 +147,7 @@ class VirtualCar:
         self.proxi_copies = {k: bytearray(self.proxi) for k in ("ECM", "TCM", "ABS", "EPS", "IPC", "RADAR", "CAMERA")}
         self.proxi_writes: list[tuple[float, bytes]] = []      # (sim time, data) of every accepted 0x2E
         self.drive = DriveCycle(seed=self.seed, reverse=self.reverse_enabled, style=self.style,
-                                knock=self.knock_enabled, parked=parked, tune=self.profile.tune)
+                                knock=self.knock_enabled, parked=parked, charger=charger, tune=self.profile.tune)
         self.body = BodyState(self)
         self.ecus: list[SimEcu] = build_ecus(self, self.extended)
         self.truck = None
@@ -179,7 +179,7 @@ class VirtualCar:
         if "seed" in o:
             kw["seed"] = int(o["seed"])
         for key in ("extended", "broadcast", "reverse", "knock", "gear_pid", "torque_pids", "proxi", "bcm_lock",
-                    "obdb", "variety", "parked", "diesel", "tune_ecu", "service",
+                    "obdb", "variety", "parked", "charger", "diesel", "tune_ecu", "service",
                     "j1979_2", "kwp", "j1939"):
             if key in o:
                 kw[key] = bool(o[key])

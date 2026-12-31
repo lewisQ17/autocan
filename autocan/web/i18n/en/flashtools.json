@@ -177,5 +177,7 @@
  "serienummer": "serial number",
  "hardwarenummer": "hardware number",
  "hardwarenummer van de leverancier": "supplier's hardware number",
- "foutopslag en gewone berichten": "fault storage and normal messages"
+ "foutopslag en gewone berichten": "fault storage and normal messages",
+ "VBF (.vbf), niet versleuteld of ondertekend": "VBF (.vbf), not encrypted or signed",
+ "ODX/PDX met geheugeninhoud, niet versleuteld": "ODX/PDX with memory contents, not encrypted"
 }
