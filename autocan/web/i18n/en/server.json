@@ -1351,5 +1351,6 @@
  "AutoCAN heeft geen back-up van de bodycomputer die past bij wat de modules nu hebben, dus weigert er één, dan is er geen weg terug. Dat gebeurt als de wijziging niet met AutoCAN gemaakt is. Laat het afstemmen dan aan een garage over.": "AutoCAN has no backup of the body computer that matches what the modules have now, so if one refuses, there is no way back. That happens when the change was not made with AutoCAN. Then leave the alignment to a garage.",
  "Kies een bestand met signalen: .dbc, .arxml, .kcd of .sym.": "Choose a file with signals: .dbc, .arxml, .kcd or .sym.",
  "Dit bestand bevat verwijzingen naar andere inhoud. Om veiligheidsredenen leest AutoCAN het niet.": "This file refers to other content. For safety, AutoCAN does not read it.",
- "In dit bestand staat geen enkel bericht dat AutoCAN kan gebruiken.": "This file does not contain a single message that AutoCAN can use."
+ "In dit bestand staat geen enkel bericht dat AutoCAN kan gebruiken.": "This file does not contain a single message that AutoCAN can use.",
+ "In dit bestand staat geen enkele tabel die volledig beschreven is.": "This file does not contain a single table that is described completely."
 }

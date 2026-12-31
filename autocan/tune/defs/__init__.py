@@ -8,11 +8,12 @@ from __future__ import annotations
 
 from ...i18n import t as _t
 import hashlib
+import json
 import os
 import re
 
 from ..model import CalDef
-from . import a2l, csvlist, json_def, romraider, xdf
+from . import a2l, csvlist, json_def, mappack, romraider, xdf
 from ._common import MAX_DEF_BYTES, DefError, Node, parse_xml_safe
 from .json_def import to_json_def
 
@@ -26,10 +27,22 @@ def _is_text_xml(head: bytes) -> bool:
     return h[:1] == b"<" or h[:2] in (b"\xff\xfe", b"\xfe\xff")
 
 
+def _mappack(data: bytes) -> list | None:
+    """The maps of a shared JSON map list, or None when the file is something else (an own definition, broken JSON)."""
+    if data[:4096].lstrip(b"\xef\xbb\xbf \t\r\n")[:1] not in (b"{", b"["):
+        return None
+    try:
+        return mappack.list_of(json.loads(data.decode("utf-8-sig")))
+    except (UnicodeDecodeError, ValueError, RecursionError):
+        return None
+
+
 def sniff_format(data: bytes, filename: str = "") -> str:
-    """"xdf" | "a2l" | "romraider" | "json" | "csv"; DefError when none matches. Content decides, the extension only breaks ties."""
+    """"xdf" | "a2l" | "romraider" | "json" | "mappack" | "csv"; DefError when none matches. Content decides, the extension only breaks ties."""
     head = data[:4096]
     stripped = head.lstrip(b"\xef\xbb\xbf \t\r\n")
+    if len(data) <= MAX_DEF_BYTES and _mappack(data) is not None:
+        return "mappack"
     if stripped[:1] == b"{":
         return "json"
     if _is_text_xml(head):
@@ -71,7 +84,10 @@ def load_def(data: bytes, filename: str = "", *, base_address: int | None = None
         raise DefError(_t("Het bestand is te groot (maximaal {v} MB).", v=MAX_DEF_BYTES // (1024 * 1024)))
     stem = os.path.splitext(os.path.basename(filename or ""))[0][:80]
     head = data[:4096].lstrip(b"\xef\xbb\xbf \t\r\n")
-    if head[:1] == b"{":
+    maps = _mappack(data)
+    if maps is not None:
+        d = mappack.parse_mappack(maps, data, stem)
+    elif head[:1] == b"{":
         d = json_def.parse_json_def(data, stem)
     elif _is_text_xml(data[:4096]):
         root = parse_xml_safe(data)

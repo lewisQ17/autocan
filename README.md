@@ -230,7 +230,7 @@ The *Tuning* screen shows the maps (tables) of your engine computer, explains wh
 - Forbidden and always refused: emissions (EGR, particulate filter, catalytic converter, lambda sensors...), mileage, start blocking and VIN. Changes are limited relative to your own stock image; raising torque or boost is only possible once you type in the torque limit of your gearbox. Agents can read, log and make a proposal, but never apply, export or write.
 - More power: report it to your insurer. A modified car can fail the inspection.
 
-New in v8 (`docs/V8.md`): a hex view with graph, making your own map definition, taking over tables from a comparable file, VBF and ODX/PDX containers, a backup button that reads the whole computer, choosing which part to write, and recovery after an interrupted write. Writing still only works on the simulated computer until a method for a real one exists.
+New in v8 (`docs/V8.md`): a hex view with graph, making your own map definition, taking over tables from a comparable file, shared JSON map lists, VBF and ODX/PDX containers, a backup button that reads the whole computer, choosing which part to write, and recovery after an interrupted write. Writing still only works on the simulated computer until a method for a real one exists.
 
 For pros (v5, `docs/V5.md`): a *first test on your car* (read only), a *map finder* for images without a definition, a *pro editor* (selections, interpolating, smoothing, 3D, comparing), *checksums* from open sources, Intel HEX and S-record, wideband lambda/EGT sensors, a *dyno* estimate with measurement sheets, *Signals* (decoding unknown values) and a *Workshop* with customers and vehicles. Each tab honestly says what it cannot do; the table is in `docs/V5.md`.
 

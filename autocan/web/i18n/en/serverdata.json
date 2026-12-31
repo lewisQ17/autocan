@@ -3520,5 +3520,11 @@
  "Dat cijfer komt van de accucomputer zelf; AutoCAN kan het niet nameten.": "That figure comes from the battery computer itself; AutoCAN cannot measure it.",
  "De accu heeft volgens de auto nog {pct} van de capaciteit van toen hij nieuw was.": "According to the car, the battery still has {pct} of the capacity it had when new.",
  "Dat is laag: je rijdt merkbaar minder ver.": "That is low: you will drive noticeably less far.",
- "De accu is al duidelijk versleten.": "The battery is already clearly worn."
+ "De accu is al duidelijk versleten.": "The battery is already clearly worn.",
+ "Kaart '{name}' is weggelaten: {reason}.": "Map '{name}' was left out: {reason}.",
+ "onbekend soort getallen": "unknown kind of numbers",
+ "een omgekeerde formule": "a reciprocal formula",
+ "een onmogelijke grootte": "an impossible size",
+ "een getal dat niet te lezen is": "a number that cannot be read",
+ "De as van '{name}' is niet overgenomen: het bestand zegt niet duidelijk hoe de getallen staan.": "The axis of '{name}' was not taken over: the file does not say clearly how the numbers are stored."
 }

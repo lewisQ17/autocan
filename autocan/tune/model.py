@@ -85,7 +85,7 @@ class TableDef:
 class CalDef:
     id: str                           # sha256 of the definition file
     name: str
-    fmt: str                          # "xdf" | "a2l" | "romraider" | "json"
+    fmt: str                          # "xdf" | "a2l" | "romraider" | "json" | "csv" | "mappack"
     tables: list[TableDef] = field(default_factory=list)
     base_address: int = 0
     image_size: int | None = None
