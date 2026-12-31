@@ -24,6 +24,12 @@ const LOADERS = {
   workshop: [() => import('./workshop.js'), 'Workshop'],
   extwrite: [() => import('./extwrite.js'), 'ExtWrite'],
   ownread: [() => import('./ownread.js'), 'OwnRead'],
+  hex: [() => import('../tt/defs.js'), 'HexView'],
+  defedit: [() => import('../tt/defs.js'), 'DefEditor'],
+  switches: [() => import('../tt/files.js'), 'Switches'],
+  takeover: [() => import('../tt/files.js'), 'TakeOver'],
+  versions: [() => import('../tt/files.js'), 'Versions'],
+  logview: [() => import('../tt/logs.js'), 'LogView'],
 };
 const cache = {};
 
@@ -100,16 +106,21 @@ function EditorChooser({ sel }) {
   </div>`;
 }
 
-/** Kaarten, under the table list: find maps without a definition, and the pro editor (with its compare view). */
+/** Kaarten, under the table list: find maps without a definition, the pro editor, and the file tools. */
 export function MapsPro({ sel }) {
   const [part, setPart] = useState(sel && sel.def ? 'editor' : 'mapfind');
-  const ready = sel && sel.image && sel.def;
-  return html`<${Card} title=${t('Pro-gereedschap')} icon="wrench" sub=${t('Kaarten zoeken zonder definitie, bewerken met selecties en vergelijken')} id="tune-kaarten-pro">
-    <${Seg} label=${t('Pro-gereedschap')} value=${part} onChange=${setPart} options=${[{ value: 'mapfind', label: t(PRO_NAMES.kaartzoeker) }, { value: 'editor', label: t(PRO_NAMES.proEditor) }]} />
+  const image = sel && sel.image;
+  const ready = image && sel.def;
+  const needsDef = part === 'editor' || part === 'switches' || part === 'takeover';
+  return html`<${Card} title=${t('Pro-gereedschap')} icon="wrench" sub=${t('Zoeken, bewerken, definities, hex en versies')} id="tune-kaarten-pro">
+    <${Seg} label=${t('Pro-gereedschap')} value=${part} onChange=${setPart} options=${[{ value: 'mapfind', label: t(PRO_NAMES.kaartzoeker) }, { value: 'editor', label: t(PRO_NAMES.proEditor) },
+      { value: 'defedit', label: t('Definities') }, { value: 'hex', label: t('Hex') }, { value: 'switches', label: t('Schakelaars') }, { value: 'takeover', label: t('Overnemen') }, { value: 'versions', label: t('Versies') }]} />
     <div style="margin-top:12px">
       ${part === 'mapfind' && html`<${ProSlot} part="mapfind" />`}
-      ${part === 'editor' && !ready && html`<${Note} level="info" title=${t('Eerst een beeld en een kaartdefinitie')}>${t('De {editor} werkt op de tabellen van een kaartdefinitie. Geen definitie? Gebruik de {zoeker}.', { editor: t(PRO_NAMES.proEditor), zoeker: t(PRO_NAMES.kaartzoeker) })}<//>`}
+      ${needsDef && !ready && html`<${Note} level="info" title=${t('Eerst een beeld en een kaartdefinitie')}>${t('Dit onderdeel werkt op de tabellen van een kaartdefinitie. Geen definitie? Gebruik de {zoeker} of begin er een bij Definities.', { zoeker: t(PRO_NAMES.kaartzoeker) })}<//>`}
       ${part === 'editor' && ready && html`<${EditorChooser} sel=${sel} />`}
+      ${image && (part === 'defedit' || part === 'hex' || part === 'versions') && html`<${ProSlot} part=${part} key=${part} sel=${sel} />`}
+      ${ready && (part === 'switches' || part === 'takeover') && html`<${ProSlot} part=${part} key=${part} sel=${sel} />`}
     </div>
   <//>`;
 }

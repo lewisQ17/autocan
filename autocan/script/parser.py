@@ -7,20 +7,26 @@ from __future__ import annotations
 import math
 import re
 
+from . import builtins as B
 from . import limits as L
 from .errors import Diagnostic, ScriptError
 from .lexer import Token, scan_line, tokenize
 from .names import (DOTTED_PREFIXES, DTC_LOCAL, EVENT_NAMES, FUNCTIONS, did_you_mean, resolve_pid, signal_names,
                     statement_words, trigger_words)
-from .nodes import (Binary, Bool, Call, Compare, Do, Every, If, LogLine, Logic, Mark, Name, Node, Notify, Num, OnDtc,
-                    OnTrip, ReadPid, RecStart, RecStop, Script, SetVar, Str, Template, Unary, WaitFor, WaitUntil, When,
-                    While, iter_exprs, iter_statements, walk_expr)
+from .nodes import (EVENT_LOCALS, Binary, Bool, Call, CallStmt, Compare, Do, Every, Expect, FuncDef, If, Index,
+                    ListLit, LogLine, Logic, Mark, Name, Node, Notify, Num, OnChange, OnControl, OnDtc, OnEngine,
+                    OnFrame, OnKey, OnLink, OnTime, OnTimer, OnTrip, Publish, ReadCar, ReadPid, RecStart, RecStop,
+                    Repeat, Return, Say, Script, SendFrame, SetVar, StartTimer, StopTimer, Str, Template, TestBlock,
+                    Unary, UserCall, WaitFor, WaitUntil, When, While, WriteCsv, iter_exprs, iter_statements,
+                    trigger_bodies, walk_block, walk_expr)
 
 _DTC = re.compile(r"[PCBUpcbu][0-9A-Fa-f]{4}")
 _ACTION = re.compile(r"[A-Za-z0-9_ \-]{1,64}")
 _LEVELS = {"info": "info", "ok": "ok", "waarschuwing": "warn", "alarm": "error"}
 _CMP = {"<": "<", "<=": "<=", ">": ">", ">=": ">=", "==": "==", "=": "==", "!=": "!=", "<>": "!="}
 _STMT_KW = frozenset({"doe", "melding", "log", "lees", "vraag", "start", "stop", "markeer", "wacht", "zet", "als"})
+_OWN_NAME = re.compile(r"[a-z][a-z0-9_]{0,31}")
+_LABEL = re.compile(r"[^\x00-\x1f]{1,40}")
 
 
 class _Abort(Exception):
@@ -45,6 +51,12 @@ class Parser:
         self.nodes = counter if counter is not None else [0]
         self.stmt_count = 0
         self.variables: set[str] = set()
+        self.persisted: dict[str, Node] = {}
+        self.functions: dict[str, FuncDef] = {}
+        self.in_function = False
+        self.in_test = False
+        self.func_names = {str(b.value).lower() for a, b in zip(toks, toks[1:])
+                           if a.kind == "name" and str(a.value).lower() == "functie" and b.kind == "name"}
 
     # ---- tokens -------------------------------------------------------------------------------------------------
     def peek(self) -> Token:
@@ -154,6 +166,12 @@ class Parser:
                     self.next()
                     per_min = int(n.value)
                     self.end_line()
+                elif t.kind == "name" and str(t.value).lower() == "onthoud":
+                    self.next()
+                    self.top_persisted(t)
+                elif t.kind == "name" and str(t.value).lower() == "functie":
+                    self.next()
+                    self.top_function(t)
                 elif t.kind == "indent":
                     raise self.fail(t, "Deze regel springt in, maar er staat geen als/zolang/elke/bij boven.")
                 elif t.kind == "dedent" or t.kind == "newline":
@@ -169,7 +187,71 @@ class Parser:
                 self.sync_line()
         if not triggers and not self.errors:
             self.errors.append(Diagnostic(1, 1, 'Dit script doet niets: er staat geen regel met "als", "zolang", "elke" of "bij" in.'))
-        return Script(name, triggers, cooldown, per_min, stale, frozenset(self.variables), text, has_header)
+        shared = frozenset(self.variables | set(self.persisted))
+        functions = {k: FuncDef(f.line, f.col, f.name, f.params, f.body,
+                                frozenset(f.locals - shared - set(f.params))) for k, f in self.functions.items()}
+        return Script(name, triggers, cooldown, per_min, stale, shared, text, has_header,
+                      tuple(self.persisted.items()), functions)
+
+    # ---- top level: onthoud, functie ----------------------------------------------------------------------------
+    def plain_name(self, what: str) -> Token:
+        n = self.peek()
+        if n.kind == "kw":
+            raise self.fail(n, f'"{n.raw}" is een vast woord en kan geen naam zijn.')
+        if n.kind != "name" or "." in str(n.value):
+            raise self.fail(n, f"Hier hoort de naam van {what}.")
+        self.next()
+        return n
+
+    def top_persisted(self, t: Token) -> None:
+        n = self.plain_name("een waarde, bijvoorbeeld: onthoud teller = 0")
+        if not self.at_op("=", "=="):
+            raise self.fail(self.peek(), "Schrijf: onthoud naam = beginwaarde")
+        self.next()
+        value = self.expr()
+        for x in walk_expr(value):
+            if not isinstance(x, (Num, Str, Bool, ListLit, Unary)):
+                raise self.fail(n, "De beginwaarde van 'onthoud' is een vaste waarde: getal, tekst, ja/nee of lijst.")
+        self.end_line()
+        name = str(n.value)
+        if name in self.persisted:
+            raise self.fail(n, f'"{name}" wordt al onthouden.')
+        if len(self.persisted) >= L.MAX_PERSISTED:
+            raise self.fail(n, f"Te veel onthouden waarden (maximum {L.MAX_PERSISTED}).")
+        self.persisted[name] = value
+
+    def top_function(self, t: Token) -> None:
+        n = self.plain_name("de functie, bijvoorbeeld: functie dubbel(x)")
+        name = str(n.value).lower()
+        if name in FUNCTIONS:
+            raise self.fail(n, f'"{name}" bestaat al als ingebouwde functie.')
+        if name in self.functions:
+            raise self.fail(n, f'Functie "{name}" staat er al.')
+        if len(self.functions) >= L.MAX_FUNCTIONS:
+            raise self.fail(n, f"Te veel functies (maximum {L.MAX_FUNCTIONS}).")
+        if not self.at_op("("):
+            raise self.fail(self.peek(), "Na de naam van een functie horen haakjes, bijvoorbeeld: functie dubbel(x)")
+        self.next()
+        params: list[str] = []
+        while not self.at_op(")"):
+            p = self.plain_name("een invoer van de functie")
+            if str(p.value) in params or len(params) >= L.MAX_PARAMS:
+                raise self.fail(p, f"Elke invoer heeft een eigen naam, hoogstens {L.MAX_PARAMS}.")
+            params.append(str(p.value))
+            if self.at_op(","):
+                self.next()
+            elif not self.at_op(")"):
+                raise self.fail(self.peek(), "Hier ontbreekt een sluithaakje.")
+        self.next()
+        self.end_header()
+        outer, self.variables = self.variables, set()
+        self.in_function = True
+        try:
+            body = self.block("functie")
+        finally:
+            self.in_function = False
+            inner, self.variables = self.variables, outer
+        self.functions[name] = FuncDef(t.line, t.col, name, tuple(params), body, frozenset(inner))
 
     def expect_word(self, word: str) -> None:
         t = self.peek()
@@ -232,6 +314,15 @@ class Parser:
             return Every(t.line, t.col, every, self.block("elke"))
         if t.kind == "kw" and t.value == "bij":
             return self.bij()
+        if t.kind == "name" and str(t.value).lower() == "test":
+            self.next()
+            name = self.label('Na "test" hoort een naam, bijvoorbeeld: test "Lampen"')
+            self.end_header()
+            self.in_test = True
+            try:
+                return TestBlock(t.line, t.col, name, self.block("test"))
+            finally:
+                self.in_test = False
         if t.kind == "kw" and t.value == "anders":
             raise self.fail(t, '"anders" hoort direct na het blok van een "als" te staan, even ver ingesprongen als die "als".')
         if t.kind == "kw" and t.value in _STMT_KW:
@@ -270,7 +361,105 @@ class Parser:
             self.expect_word("rit")
             self.end_header()
             return OnTrip(t.line, t.col, which, self.block(f"bij {which} rit"))
-        raise self.fail(w, 'Na "bij" hoort "foutcode", "start rit" of "einde rit".')
+        word = str(w.value).lower() if w.kind in ("name", "kw") else ""
+        if word == "bericht":
+            self.next()
+            ident = self.whole_in(0, 0x1FFFFFFF, 'Na "bij bericht" hoort het nummer, bijvoorbeeld 0x123.')
+            bus = None
+            if self.at_word("bus"):
+                self.next()
+                bus = self.whole_in(0, 15, 'Na "bus" hoort een busnummer.')
+            self.end_header()
+            return OnFrame(t.line, t.col, ident, bus, self.block("bij bericht"))
+        if word == "verandering":
+            self.next()
+            n = self.peek()
+            if n.kind != "name":
+                raise self.fail(n, 'Na "bij verandering" hoort een signaal, bijvoorbeeld: bij verandering versnelling')
+            self.next()
+            self.end_header()
+            return OnChange(t.line, t.col, str(n.value), self.block("bij verandering"))
+        if word in ("verbonden", "verbroken"):
+            self.next()
+            self.end_header()
+            return OnLink(t.line, t.col, word, self.block("bij " + word))
+        if word == "motor":
+            self.next()
+            x = self.peek()
+            which = str(x.value).lower() if x.kind in ("name", "kw") else ""
+            if which not in ("start", "stop"):
+                raise self.fail(x, 'Na "bij motor" hoort "start" of "stop".')
+            self.next()
+            self.end_header()
+            return OnEngine(t.line, t.col, which, self.block("bij motor " + which))
+        if word == "tijd":
+            self.next()
+            bad = 'Schrijf de tijd als 07:30.'
+            hour = self.whole_in(0, 23, bad)
+            if not self.at_op(":"):
+                raise self.fail(self.peek(), bad)
+            self.next()
+            minute = self.whole_in(0, 59, bad)
+            self.end_header()
+            return OnTime(t.line, t.col, hour, minute, self.block("bij tijd"))
+        if word == "toets":
+            self.next()
+            s = self.peek()
+            key = str(s.value).lower() if s.kind in ("string", "name") else ""
+            if not (len(key) == 1 and key.isprintable() and key != " "):
+                raise self.fail(s, 'Na "bij toets" hoort één toets, bijvoorbeeld: bij toets "m"')
+            self.next()
+            self.end_header()
+            return OnKey(t.line, t.col, key, self.block("bij toets"))
+        if word == "timer":
+            self.next()
+            name = str(self.plain_name("een timer, bijvoorbeeld: bij timer koelen").value)
+            self.end_header()
+            return OnTimer(t.line, t.col, name, self.block("bij timer"))
+        if word in ("knop", "schakelaar", "schuif"):
+            self.next()
+            name = self.label(f'Na "bij {word}" hoort een naam, bijvoorbeeld: bij {word} "Meten"')
+            low, high, step = 0.0, 100.0, 1.0
+            if word == "schuif":
+                if self.at_word("van"):
+                    self.next()
+                    low = self.signed_number()
+                    self.expect_word("tot")
+                    high = self.signed_number()
+                if self.at_word("stap"):
+                    self.next()
+                    step = self.signed_number()
+                if not (low < high and 0 < step <= high - low):
+                    raise self.fail(w, "Een schuif loopt van een laag naar een hoger getal, met een stap groter dan nul.")
+            self.end_header()
+            return OnControl(t.line, t.col, word, name, low, high, step, self.block("bij " + word))
+        raise self.fail(w, 'Na "bij" hoort "foutcode", "start rit", "einde rit", "bericht", "verandering", "verbonden", '
+                           '"verbroken", "motor", "tijd", "toets", "timer", "knop", "schakelaar" of "schuif".')
+
+    def label(self, msg: str) -> str:
+        s = self.peek()
+        if s.kind != "string" or not _LABEL.fullmatch(str(s.value).strip()):
+            raise self.fail(s, msg)
+        self.next()
+        return str(s.value).strip()
+
+    def whole_in(self, low: int, high: int, msg: str) -> int:
+        n = self.peek()
+        if n.kind != "number" or n.value != int(n.value) or not low <= n.value <= high:
+            raise self.fail(n, msg)
+        self.next()
+        return int(n.value)
+
+    def signed_number(self) -> float:
+        sign = 1.0
+        if self.at_op("-"):
+            self.next()
+            sign = -1.0
+        n = self.peek()
+        if n.kind != "number" or not math.isfinite(n.value):
+            raise self.fail(n, "Hier hoort een getal.")
+        self.next()
+        return sign * float(n.value)
 
     def block(self, what: str) -> tuple[Node, ...]:
         t = self.peek()
@@ -314,6 +503,9 @@ class Parser:
             if t.value == "anders":
                 raise self.fail(t, '"anders" zonder bijhorende "als" op dezelfde hoogte.')
             raise self.fail(t, f'"{t.raw}" kan niet aan het begin van een opdracht staan.')
+        if t.kind == "name" and str(t.value).lower() in _WORD_STATEMENTS:
+            self.next()
+            return _WORD_STATEMENTS[str(t.value).lower()](self, t)
         if t.kind == "name":
             hint, found = did_you_mean(str(t.value).lower(), statement_words())
             raise self.fail(t, f'Opdracht "{t.raw}" ken ik niet.{hint}', found)
@@ -380,7 +572,151 @@ class Parser:
         self.next()
         return self.template(s)
 
+    def read_car(self, t: Token) -> Node | None:
+        """`lees uds 0x7E0 "22 F1 90" [van 0x7E8] als x`, `lees obd snelheid als x`, `lees foutcodes als x`."""
+        a = self.peek()
+        word = str(a.value).lower() if a.kind == "name" else ""
+        after = self.toks[min(self.i + 1, len(self.toks) - 1)]
+        if word not in ("uds", "obd", "foutcodes") or after.kind == "newline" or after.kind == "eof":
+            return None
+        self.next()
+        tx, rx, data, name = 0, None, None, ""
+        if word == "uds":
+            tx = self.whole_in(0, 0x1FFFFFFF, 'Na "lees uds" hoort het zend-ID, bijvoorbeeld 0x7E0.')
+            data = self.expr()
+            if isinstance(data, Str):
+                self.check_read_service(data)
+            if self.at_word("van"):
+                self.next()
+                rx = self.whole_in(0, 0x1FFFFFFF, 'Na "van" hoort het antwoord-ID.')
+        elif word == "obd":
+            n = self.peek()
+            if n.kind != "name":
+                raise self.fail(n, 'Na "lees obd" hoort een signaal, bijvoorbeeld: lees obd koelvloeistof als temp')
+            self.next()
+            name = str(n.value)
+        if not self.at_word("als"):
+            if not self.at_kw("als"):
+                raise self.fail(self.peek(), 'Zeg waar het antwoord komt: ... als naam')
+        self.next()
+        var = self.new_variable(self.plain_name("een variabele"))
+        self.end_line()
+        return ReadCar(t.line, t.col, word, var, tx, rx, data, name)
+
+    def check_read_service(self, node: Str) -> None:
+        text = node.value.replace(" ", "")
+        if not re.fullmatch(r"(?:[0-9A-Fa-f]{2}){1,64}", text):
+            raise self.fail(Token("op", "", node.line, node.col), 'Een verzoek is hex-tekst, bijvoorbeeld "22 F1 90".')
+        if int(text[:2], 16) not in READ_SERVICES:
+            raise self.fail(Token("op", "", node.line, node.col),
+                            f"Dienst {text[:2].upper()} kan iets veranderen. Een script leest alleen.")
+
+    def new_variable(self, n: Token) -> str:
+        name = str(n.value)
+        if name not in self.variables and len(self.variables) >= L.MAX_VARIABLES:
+            raise self.fail(n, f"Te veel variabelen (maximum {L.MAX_VARIABLES}).")
+        self.variables.add(name)
+        return name
+
+    def w_herhaal(self, t: Token) -> Node:
+        count = self.expr()
+        self.expect_word("keer")
+        var = None
+        if self.at_word("met"):
+            self.next()
+            var = str(self.plain_name("de teller").value)
+        if isinstance(count, Num) and not (0 <= count.value <= L.MAX_REPEAT):
+            raise self.fail(t, f"Herhalen kan hoogstens {L.MAX_REPEAT} keer.")
+        self.end_header()
+        return Repeat(t.line, t.col, count, var, self.block("herhaal"))
+
+    def w_roep(self, t: Token) -> Node:
+        n = self.plain_name("een functie, bijvoorbeeld: roep waarschuw(5)")
+        name = str(n.value).lower()
+        if not self.at_op("("):
+            raise self.fail(self.peek(), "Na de naam van een functie horen haakjes.")
+        self.next()
+        args = self.arguments(n)
+        self.end_line()
+        return CallStmt(t.line, t.col, name, args)
+
+    def w_geef(self, t: Token) -> Node:
+        if not self.in_function:
+            raise self.fail(t, '"geef" hoort alleen in een functie.')
+        value = self.expr()
+        self.end_line()
+        return Return(t.line, t.col, value)
+
+    def w_stuur(self, t: Token, answer: bool = False) -> Node:
+        if not answer:
+            self.expect_word("bericht")
+        ident = self.e_atom()          # no [..] here: `0x123 [1, 2]` is a number and a list
+        data = self.expr()
+        bus, ext = 0, False
+        while self.at_word("bus", "uitgebreid"):
+            if str(self.next().value).lower() == "bus":
+                bus = self.whole_in(0, 15, 'Na "bus" hoort een busnummer.')
+            else:
+                ext = True
+        self.end_line()
+        return SendFrame(t.line, t.col, ident, data, bus, ext, answer)
+
+    def w_antwoord(self, t: Token) -> Node:
+        return self.w_stuur(t, answer=True)
+
+    def w_verwacht(self, t: Token) -> Node:
+        if not self.in_test:
+            raise self.fail(t, '"verwacht" hoort alleen onder een regel "test".')
+        cond, frame = None, None
+        after = self.toks[min(self.i + 1, len(self.toks) - 1)]
+        if self.at_word("bericht") and after.kind == "number":
+            self.next()
+            frame = self.whole_in(0, 0x1FFFFFFF, "Na \"verwacht bericht\" hoort het nummer.")
+        else:
+            cond = self.expr()
+        self.expect_word("binnen")
+        timeout = self.duration_in("binnen", 0.1, L.MAX_WAIT)
+        label = ""
+        if self.peek().kind == "string":
+            label = str(self.next().value)
+        self.end_line()
+        return Expect(t.line, t.col, cond, frame, timeout, label)
+
+    def w_schrijf(self, t: Token) -> Node:
+        s = self.peek()
+        if s.kind != "string" or not _OWN_NAME.fullmatch(str(s.value)):
+            raise self.fail(s, 'Na "schrijf" hoort de naam van het bestand (kleine letters, cijfers, _), bijvoorbeeld: schrijf "rit" snelheid, toerental')
+        self.next()
+        values = [self.expr()]
+        while self.at_op(","):
+            self.next()
+            values.append(self.expr())
+        if len(values) > L.MAX_CSV_COLUMNS:
+            raise self.fail(s, f"Te veel kolommen (maximum {L.MAX_CSV_COLUMNS}).")
+        self.end_line()
+        return WriteCsv(t.line, t.col, str(s.value), tuple(values))
+
+    def w_publiceer(self, t: Token) -> Node:
+        n = self.plain_name("de waarde, bijvoorbeeld: publiceer verbruik = 5.2")
+        if not _OWN_NAME.fullmatch(str(n.value)):
+            raise self.fail(n, "Een gepubliceerde naam heeft kleine letters, cijfers en _ (hoogstens 32).")
+        if not self.at_op("=", "=="):
+            raise self.fail(self.peek(), "Schrijf: publiceer naam = waarde")
+        self.next()
+        value = self.expr()
+        unit = str(self.next().value)[:12] if self.peek().kind == "string" else ""
+        self.end_line()
+        return Publish(t.line, t.col, str(n.value), value, unit)
+
+    def w_zeg(self, t: Token) -> Node:
+        tpl = self.expect_text("zeg")
+        self.end_line()
+        return Say(t.line, t.col, tpl)
+
     def s_read(self, t: Token) -> Node:
+        car = self.read_car(t)
+        if car is not None:
+            return car
         a = self.peek()
         if a.kind == "number":
             self.next()
@@ -395,6 +731,12 @@ class Parser:
         raise self.fail(a, f'Na "{t.value}" hoort een signaal of PID-nummer, bijvoorbeeld: {t.value} toerental')
 
     def s_start(self, t: Token) -> Node:
+        if self.at_word("timer"):
+            self.next()
+            name = str(self.plain_name("de timer").value)
+            secs = self.duration_in("timer", 0.1, L.MAX_INTERVAL)
+            self.end_line()
+            return StartTimer(t.line, t.col, name, secs)
         self.expect_word("opname")
         note = None
         if self.peek().kind == "string":
@@ -403,6 +745,11 @@ class Parser:
         return RecStart(t.line, t.col, note)
 
     def s_stop(self, t: Token) -> Node:
+        if self.at_word("timer"):
+            self.next()
+            name = str(self.plain_name("de timer").value)
+            self.end_line()
+            return StopTimer(t.line, t.col, name)
         self.expect_word("opname")
         self.end_line()
         return RecStop(t.line, t.col)
@@ -436,11 +783,7 @@ class Parser:
             raise self.fail(self.peek(), 'Schrijf: zet naam = waarde')
         value = self.expr()
         self.end_line()
-        name = str(n.value)
-        if name not in self.variables and len(self.variables) >= L.MAX_VARIABLES:
-            raise self.fail(n, f"Te veel variabelen (maximum {L.MAX_VARIABLES}).")
-        self.variables.add(name)
-        return SetVar(t.line, t.col, name, value)
+        return SetVar(t.line, t.col, self.new_variable(n), value)
 
     # ---- expressions --------------------------------------------------------------------------------------------
     def mk(self, cls, t: Token, *fields, children: tuple[Node, ...] = (), **kw):
@@ -540,10 +883,43 @@ class Parser:
             finally:
                 self.expr_depth -= 1
             return self.mk(Unary, t, "-", operand, children=(operand,))
-        return self.e_atom()
+        return self.e_post()
+
+    def e_post(self) -> Node:
+        node = self.e_atom()
+        while self.at_op("["):
+            t = self.next()
+            self.enter(t)
+            try:
+                index = self.e_or()
+            finally:
+                self.expr_depth -= 1
+            if not self.at_op("]"):
+                raise self.fail(self.peek(), "Hier ontbreekt een ].")
+            self.next()
+            node = self.mk(Index, t, node, index, children=(node, index))
+        return node
 
     def e_atom(self) -> Node:
         t = self.peek()
+        if t.kind == "op" and t.value == "[":
+            self.next()
+            items: list[Node] = []
+            self.enter(t)
+            try:
+                while not self.at_op("]"):
+                    items.append(self.e_or())
+                    if len(items) > L.MAX_LIST:
+                        raise self.fail(t, f"Deze lijst is te lang (maximum {L.MAX_LIST}).")
+                    if not self.at_op(","):
+                        break
+                    self.next()
+            finally:
+                self.expr_depth -= 1
+            if not self.at_op("]"):
+                raise self.fail(self.peek(), "Hier ontbreekt een ].")
+            self.next()
+            return self.mk(ListLit, t, tuple(items), children=tuple(items))
         if t.kind == "number":
             self.next()
             if not math.isfinite(t.value):
@@ -583,12 +959,7 @@ class Parser:
             raise self.fail(t, f'"{t.raw}" kan hier niet: er hoort een waarde of signaal te staan.')
         raise self.fail(t, f"Hier hoort een waarde of signaal, ik vond {t.show()}.")
 
-    def call(self, name: Token) -> Node:
-        fn = str(name.value).lower()
-        self.next()     # (
-        if fn not in FUNCTIONS:
-            hint, found = did_you_mean(fn, FUNCTIONS)
-            raise self.fail(name, f'Functie "{name.raw}" ken ik niet.{hint}', found)
+    def arguments(self, name: Token) -> tuple[Node, ...]:
         args: list[Node] = []
         self.enter(name)
         try:
@@ -602,6 +973,26 @@ class Parser:
         if not self.at_op(")"):
             raise self.fail(self.peek(), "Hier ontbreekt een sluithaakje.")
         self.next()
+        return tuple(args)
+
+    def call(self, name: Token) -> Node:
+        fn = str(name.value).lower()
+        self.next()     # (
+        if fn not in FUNCTIONS and fn not in self.func_names:
+            hint, found = did_you_mean(fn, set(FUNCTIONS) | self.func_names)
+            raise self.fail(name, f'Functie "{name.raw}" ken ik niet.{hint}', found)
+        args = list(self.arguments(name))
+        if fn not in FUNCTIONS:
+            return self.mk(UserCall, name, fn, tuple(args), children=tuple(args))
+        if fn in B.TABLE:
+            low, high = B.TABLE[fn][:2]
+            if not low <= len(args) <= high:
+                raise self.fail(name, f"{fn}: schrijf {B.TABLE[fn][3]}.")
+            return self.mk(Call, name, fn, tuple(args), None, children=tuple(args))
+        if fn in ("schakelaar", "schuif"):
+            if len(args) != 1 or not isinstance(args[0], Str):
+                raise self.fail(name, f'{fn} heeft de naam van de bediening nodig, bijvoorbeeld {FUNCTIONS[fn][0]}.')
+            return self.mk(Call, name, fn, tuple(args), None, children=tuple(args))
         window = None
         if fn in ("gem", "verschil") or (fn in ("min", "max") and len(args) == 2 and isinstance(args[1], Num) and args[1].is_duration):
             if len(args) != 2 or not isinstance(args[0], Name) or not (isinstance(args[1], Num) and args[1].is_duration):
@@ -670,6 +1061,7 @@ class Parser:
         fixed.append(Token("eof", "", tok.line, col + len(src)))
         sub = Parser(fixed, self.errors, self.nodes)
         sub.expr_depth = self.expr_depth
+        sub.func_names = self.func_names
         node = sub.expr()
         if sub.peek().kind != "eof":
             raise sub.fail(sub.peek(), f"Ik begrijp {sub.peek().show()} tussen de {{ en }} niet.")
@@ -681,6 +1073,15 @@ _STATEMENTS = {
     "lees": Parser.s_read, "vraag": Parser.s_read, "start": Parser.s_start, "stop": Parser.s_stop, "wacht": Parser.s_wait,
     "zet": Parser.s_set,
 }
+
+_WORD_STATEMENTS = {
+    "herhaal": Parser.w_herhaal, "roep": Parser.w_roep, "geef": Parser.w_geef, "stuur": Parser.w_stuur,
+    "antwoord": Parser.w_antwoord, "verwacht": Parser.w_verwacht, "schrijf": Parser.w_schrijf,
+    "publiceer": Parser.w_publiceer, "zeg": Parser.w_zeg,
+}
+
+# Services a script may ask a module for: they only read.
+READ_SERVICES = frozenset({0x01, 0x02, 0x03, 0x06, 0x07, 0x09, 0x0A, 0x19, 0x1A, 0x21, 0x22})
 
 
 def parse_syntax(text: str) -> tuple[Script | None, list[Diagnostic]]:
@@ -698,6 +1099,7 @@ def parse_syntax(text: str) -> tuple[Script | None, list[Diagnostic]]:
 def check_names(script: Script, extra: "set[str] | None" = None) -> list[Diagnostic]:
     """Errors for names that cannot exist: typos in bare signal names, wrong scope for event names, shadowing."""
     known = signal_names(extra or ())
+    persisted = {k for k, _ in script.persisted}
     candidates = known | set(script.variables) | set(EVENT_NAMES)
     errors: list[Diagnostic] = []
 
@@ -711,6 +1113,15 @@ def check_names(script: Script, extra: "set[str] | None" = None) -> list[Diagnos
                 if isinstance(s, SetVar) and s.name == v:
                     problem(s.line, s.col, f'"{v}" is al een signaal. Kies een andere naam voor je variabele.')
                     break
+
+    scopes: dict[int, set[str]] = {}
+    for t in script.blocks():
+        local = set(EVENT_LOCALS.get(type(t), ()))
+        if isinstance(t, FuncDef):
+            local |= set(t.params) | set(t.locals)
+        for body in trigger_bodies(t):
+            local |= {s.var for s in walk_block(body) if isinstance(s, Repeat) and s.var}
+        scopes[id(t)] = local
 
     for trig, root in iter_exprs(script):
         stack: list[tuple[Node, bool]] = [(root, False)]
@@ -727,12 +1138,24 @@ def check_names(script: Script, extra: "set[str] | None" = None) -> list[Diagnos
             if isinstance(n, Unary):
                 stack.append((n.operand, False))
                 continue
+            if isinstance(n, UserCall):
+                stack.extend((a, False) for a in n.args)
+                continue
+            if isinstance(n, ListLit):
+                stack.extend((a, False) for a in n.items)
+                continue
+            if isinstance(n, Index):
+                stack.append((n.base, False))
+                stack.append((n.index, False))
+                continue
             if not isinstance(n, Name):
                 continue
             name = n.name
             if name in EVENT_NAMES:
                 if not under_since:
                     problem(n.line, n.col, f'"{name}" kan alleen binnen tijd_sinds(...) staan.')
+                continue
+            if name in scopes.get(id(trig), ()):
                 continue
             if name == DTC_LOCAL:
                 if not isinstance(trig, OnDtc):
@@ -747,12 +1170,70 @@ def check_names(script: Script, extra: "set[str] | None" = None) -> list[Diagnos
             hint, found = did_you_mean(name, candidates)
             problem(n.line, n.col, f'Signaal "{name}" ken ik niet.{hint}', found)
 
+    _check_functions(script, problem)
+    for t in script.triggers:
+        if isinstance(t, OnChange) and "." not in t.signal and t.signal not in known and t.signal.lower() not in known \
+                and t.signal not in persisted:
+            hint, found = did_you_mean(t.signal, known)
+            problem(t.line, t.col, f'Signaal "{t.signal}" ken ik niet.{hint}', found)
     for s in iter_statements(script):
+        if isinstance(s, ReadCar) and s.what == "obd" and resolve_pid(s.name) is None:
+            hint, found = did_you_mean(s.name, signal_names())
+            problem(s.line, s.col, f'"{s.name}" is geen OBD-PID die ik kan opvragen.{hint}', found)
         if isinstance(s, ReadPid) and s.name is not None and resolve_pid(s.name) is None:
             hint, found = did_you_mean(s.name, signal_names())
             problem(s.line, s.col, f'"{s.name}" is geen OBD-PID die ik kan opvragen.{hint}', found)
 
     return sorted(errors, key=lambda d: (d.line, d.col))
+
+
+def _check_functions(script: Script, problem) -> None:
+    """Calls exist with the right number of values, no recursion, bounded depth, and a function used in a calculation
+    only calculates (no effects, no waiting, no writing of shared values)."""
+    funcs = script.functions
+    calls: dict[str, set[str]] = {k: set() for k in funcs}
+    in_expr: list[tuple[str, int, int]] = []
+    for block, root in iter_exprs(script):
+        for n in walk_expr(root):
+            if isinstance(n, UserCall):
+                in_expr.append((n.fn, n.line, n.col))
+                if n.fn in funcs and len(n.args) != len(funcs[n.fn].params):
+                    problem(n.line, n.col, f'Functie "{n.fn}" verwacht {len(funcs[n.fn].params)} waarde(n).')
+                if isinstance(block, FuncDef):
+                    calls[block.name].add(n.fn)
+    for block in script.blocks():
+        for body in trigger_bodies(block):
+            for s in walk_block(body):
+                if not isinstance(s, CallStmt):
+                    continue
+                if s.fn not in funcs:
+                    hint, found = did_you_mean(s.fn, funcs)
+                    problem(s.line, s.col, f'Functie "{s.fn}" ken ik niet.{hint}', found)
+                elif len(s.args) != len(funcs[s.fn].params):
+                    problem(s.line, s.col, f'Functie "{s.fn}" verwacht {len(funcs[s.fn].params)} waarde(n).')
+                if isinstance(block, FuncDef):
+                    calls[block.name].add(s.fn)
+
+    def depth(name: str, seen: tuple[str, ...]) -> int:
+        if name in seen or len(seen) >= L.MAX_CALL_DEPTH:
+            return L.MAX_CALL_DEPTH + 1
+        return 1 + max((depth(c, (*seen, name)) for c in calls.get(name, ()) if c in funcs), default=0)
+
+    for name, f in funcs.items():
+        if depth(name, ()) > L.MAX_CALL_DEPTH:
+            problem(f.line, f.col, f'Functie "{name}" roept zichzelf aan of nest te diep (maximum {L.MAX_CALL_DEPTH}).')
+            return
+
+    def pure(name: str) -> bool:
+        f = funcs.get(name)
+        if f is None:
+            return True
+        return all(isinstance(s, (If, Repeat, Return)) or (isinstance(s, SetVar) and (s.name in f.locals or s.name in f.params))
+                   for s in walk_block(f.body)) and all(pure(c) for c in calls[name])
+
+    for name, line, col in in_expr:
+        if not pure(name):
+            problem(line, col, f'Functie "{name}" doet meer dan rekenen. Gebruik ze als opdracht: roep {name}(...)')
 
 
 def parse(text: str, *, names: "set[str] | None" = None, strict: bool = True) -> Script:

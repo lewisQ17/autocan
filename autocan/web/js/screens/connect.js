@@ -278,17 +278,18 @@ function ManualForm({ busy }) {
   const [f, setF] = useState(() => loadPref('manual', { kind: 'auto', transport: 'serial', address: '', baud: 'auto', bitrate: '500000', iface: 'slcan', extra: '', libpath: '' }));
   const [err, setErr] = useState(null);
   const set = (k) => (e) => setF({ ...f, [k]: e.currentTarget.value });
-  const ph = { serial: t('/dev/cu.usbserial-1410 of COM3'), ble: t('BLE-adres of naam (bv. vLinker MC-IOS)'), tcp: '192.168.0.10:35000', 'python-can': t('kanaal, bv. can0 of PCAN_USBBUS1'), j2534: t('naam van het stuurprogramma, zoals de lijst hierboven'), virtual: dev ? t('giulia of naam van een opname') : t('naam van een opname') }[f.transport];
+  const ph = { serial: t('/dev/cu.usbserial-1410 of COM3'), ble: t('BLE-adres of naam (bv. vLinker MC-IOS)'), tcp: f.kind === 'doip' ? t('IP-adres van de auto, leeg = zelf zoeken') : '192.168.0.10:35000', 'python-can': t('kanaal, bv. can0 of PCAN_USBBUS1'), j2534: t('naam van het stuurprogramma, zoals de lijst hierboven'), virtual: dev ? t('giulia of naam van een opname') : t('naam van een opname') }[f.transport];
   const submit = async (e) => {
     e.preventDefault();
     setErr(null);
     if (f.kind === 'j2534' && f.transport !== 'j2534') { setErr(t('J2534 gebruikt de verbinding "J2534-stuurprogramma".')); return; }
-    if (!f.address.trim()) { setErr(t('Vul een adres in (poort, BLE-naam, IP:poort of kanaal).')); return; }
+    if (!f.address.trim() && f.kind !== 'doip') { setErr(t('Vul een adres in (poort, BLE-naam, IP:poort of kanaal).')); return; }
     let options = {};
     if (f.transport === 'serial') options.baud = f.baud === 'auto' ? 'auto' : Number(f.baud);
     if (f.kind === 'pythoncan' || f.transport === 'python-can') { options.interface = f.iface; options.bitrate = Number(f.bitrate); }
     if (f.kind === 'gvret') options.bitrate = Number(f.bitrate);
     if (f.kind === 'j2534') { options.bitrate = Number(f.bitrate); if ((f.libpath || '').trim()) { options.library = f.libpath.trim(); options.manual_library = true; } }
+    if (f.kind === 'j2534' && f.carproto) options.protocol = f.carproto;
     if (f.extra.trim()) {
       try {
         const x = JSON.parse(f.extra);
@@ -302,8 +303,8 @@ function ManualForm({ busy }) {
   const bitrate = s && s.settings ? String(s.settings.default_bus_bitrate) : '500000';
   return html`<form onSubmit=${submit} class="col" style="gap:12px">
     <div class="form-grid">
-      <${Field} label=${t('Soort adapter')}><select class="inp" value=${f.kind} onChange=${(e) => { const k = e.currentTarget.value; setF({ ...f, kind: k, ...(k === 'j2534' ? { transport: 'j2534' } : f.transport === 'j2534' ? { transport: 'serial' } : {}) }); }}>
-        ${['auto', 'elm327', 'gvret', 'pythoncan', 'j2534', ...(dev ? ['simulator'] : []), 'replay'].map((k) => html`<option value=${k}>${KIND_LABEL[k]}</option>`)}
+      <${Field} label=${t('Soort adapter')}><select class="inp" value=${f.kind} onChange=${(e) => { const k = e.currentTarget.value; setF({ ...f, kind: k, ...(k === 'j2534' ? { transport: 'j2534' } : f.transport === 'j2534' ? { transport: 'serial' } : {}), ...(k === 'doip' ? { transport: 'tcp' } : {}) }); }}>
+        ${['auto', 'elm327', 'gvret', 'pythoncan', 'j2534', 'doip', ...(dev ? ['simulator'] : []), 'replay'].map((k) => html`<option value=${k}>${k === 'doip' ? t('DoIP (netwerkkabel)') : KIND_LABEL[k]}</option>`)}
       </select><//>
       <${Field} label=${t('Verbinding')}><select class="inp" value=${f.transport} onChange=${set('transport')}>
         ${['serial', 'ble', 'tcp', 'python-can', ...(f.kind === 'j2534' || f.transport === 'j2534' ? ['j2534'] : []), ...(dev || f.kind === 'replay' || f.transport === 'virtual' ? ['virtual'] : [])].map((tr) => html`<option value=${tr}>${tr === 'serial' ? t('USB-kabel / Bluetooth-poort') : TRANSPORT_LABEL[tr]}</option>`)}
@@ -323,6 +324,8 @@ function ManualForm({ busy }) {
         </select><//>`}
       ${f.kind === 'j2534' && html`<${Field} label=${t('Pad naar het stuurprogramma (alleen als het niet in de lijst staat)')} cls="span2" help=${t('Een J2534-bestand (.dll of .so) is programmacode die AutoCAN laadt. Vul dit alleen in voor een bestand dat je zelf vertrouwt, en alleen jij als mens kan dit gebruiken.')}>
         <input class="inp mono" value=${f.libpath || ''} placeholder="C:\\Program Files\\...\\passthru.dll" onInput=${set('libpath')} spellcheck="false" /><//>`}
+      ${f.kind === 'j2534' && html`<${Field} label=${t('Bus van de auto')}><select class="inp" value=${f.carproto || ''} onChange=${set('carproto')}>
+        <option value="">CAN</option><option value="iso9141">ISO 9141-2</option><option value="iso14230">KWP2000 (K-line)</option><option value="j1850vpw">J1850 VPW</option><option value="j1850pwm">J1850 PWM</option></select><//>`}
       <${Field} label=${t('Extra opties (JSON, optioneel)')} cls="span2" help=${t('Voor gevorderden: bv. eigen BLE-kenmerken of tcp-timeout.')}>
         <input class="inp mono" value=${f.extra} placeholder='{"ble_service": "fff0"}' onInput=${set('extra')} spellcheck="false" /><//>
     </div>

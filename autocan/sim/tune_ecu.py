@@ -16,7 +16,12 @@ Services (ISO 14229-1 message shapes; the content is the simulation's own choice
     0x36 seq [data]     transfer data (seq starts at 1, wraps 0xFF -> 0x00)
     0x37                transfer exit
     0x11 01             hard reset (session 01, security locked)
-    0x22                identification DIDs (F187 F188 F18A F18C F190 F191 F192 F194 F195 F197)
+    0x22                identification DIDs (F187 F188 F18A F18C F190 F191 F192 F194 F195 F197); while the program is erased
+                        or invalid only what the boot part knows (F18A F18C F191), as half-written computers do
+    0x85 01/02          fault storage on / off, not in session 01        -> C5 01/02
+    0x28 00..03 t       normal messages on / off, not in session 01      -> 68 xx
+    0x2E F15A data      fingerprint (session 02, unlocked)               -> 6E F1 5A
+    0x34 10 44 a s      the same download, data packed with zlib (the simulation's own stand-in for "packed by the maker")
 Memory: SIM_FLASH_SIZE bytes at address SIM_FLASH_BASE; image offset 0 = address SIM_FLASH_BASE.
 
 Checksum contract with tune/checksum.py ("sim" plug-in, CAL owner): SIM_CHECKSUM_REGIONS is a tuple of dicts
@@ -73,6 +78,15 @@ SIM_IDENT = {
 NRC_REQUEST_SEQUENCE_ERROR = 0x24
 NRC_UPLOAD_DOWNLOAD_NOT_ACCEPTED = 0x70
 NRC_WRONG_BLOCK_SEQUENCE_COUNTER = 0x73
+NRC_GENERAL_PROGRAMMING_FAILURE = 0x72
+SIM_FINGERPRINT_DID = 0xF15A
+SIM_FORMAT_PACKED = 0x10
+SIM_BOOT_DIDS = (0xF18A, 0xF18C, 0xF191)
+# Two parts of the image that may be written on their own: the tables with the checksum at the end, and everything between them.
+SIM_BLOCKS: tuple[dict, ...] = (
+    {"id": "kalibratie", "regions": ((0x0000, 0x1000), (0x3F00, SIM_FLASH_SIZE))},
+    {"id": "programma", "regions": ((0x1000, 0x3F00),)},
+)
 
 
 def sim_security_key(seed: bytes) -> bytes:
@@ -131,6 +145,13 @@ class TuneSimEcu(SimEcu):
         self.downloads = 0
         self.stall_after_blocks: int | None = None   # test hook: stop answering 0x36 after this many accepted blocks
         self._blocks = 0
+        self.faults_off = False                      # 85 02 / 28 01..03 received and not undone
+        self.messages_off = False
+        self.quiet_seen: list[str] = []              # test hook: every 28 and 85 in order
+        self.tester_present = 0
+        self.fingerprints: dict[int, bytes] = {}
+        self.need_fingerprint = False                # test hook: refuse to erase before a fingerprint is written
+        self.check_params: bytes | None = None       # test hook: the check routine wants exactly these bytes
 
     # ---- helpers ---------------------------------------------------------------------------------
     def _drop_security(self) -> None:
@@ -156,9 +177,17 @@ class TuneSimEcu(SimEcu):
     async def handle_uds(self, p: bytes, functional: bool) -> bytes | None:
         if self.session != 2 and (self.unlocked or self._transfer is not None):
             self._drop_security()                     # S3 time-out or session change: everything locks again
+        if self.session == 1:
+            self.faults_off = self.messages_off = False
         sid = p[0]
         if sid == 0x10:
             return self._session_ctl(p)
+        if sid == 0x3E:
+            self.tester_present += 1
+        if sid in (0x28, 0x85, 0x2E):
+            return None if functional else getattr(self, f"_sid_{sid:02x}")(p)
+        if sid == 0x22 and not self.app_valid and (len(p) != 3 or int.from_bytes(p[1:3], "big") not in SIM_BOOT_DIDS):
+            return None if functional else neg(0x22, NRC_REQUEST_OUT_OF_RANGE)
         if sid in (0x23, 0x27, 0x31, 0x34, 0x35, 0x36, 0x37, 0x11):
             if functional:
                 return None
@@ -175,9 +204,45 @@ class TuneSimEcu(SimEcu):
             return neg(0x10, NRC_CONDITIONS_NOT_CORRECT)
         self._drop_security()                         # (re)entering any session restarts security and transfers
         self.session = sub
+        if sub == 0x01:
+            self.faults_off = self.messages_off = False
         if p[1] & 0x80:
             return None
         return bytes([0x50, sub]) + P2_MS.to_bytes(2, "big") + P2_STAR_10MS.to_bytes(2, "big")
+
+    def _sid_85(self, p: bytes) -> bytes:
+        if len(p) != 2:
+            return neg(0x85, NRC_INCORRECT_LENGTH)
+        if self.session == 1:
+            return neg(0x85, NRC_SERVICE_NOT_IN_SESSION)
+        if p[1] not in (0x01, 0x02):
+            return neg(0x85, NRC_SUBFUNCTION_NOT_SUPPORTED)
+        self.faults_off = p[1] == 0x02
+        self.quiet_seen.append(p.hex())
+        return bytes([0xC5, p[1]])
+
+    def _sid_28(self, p: bytes) -> bytes:
+        if len(p) != 3:
+            return neg(0x28, NRC_INCORRECT_LENGTH)
+        if self.session == 1:
+            return neg(0x28, NRC_SERVICE_NOT_IN_SESSION)
+        if p[1] > 0x03:
+            return neg(0x28, NRC_SUBFUNCTION_NOT_SUPPORTED)
+        self.messages_off = p[1] != 0x00
+        self.quiet_seen.append(p.hex())
+        return bytes([0x68, p[1]])
+
+    def _sid_2e(self, p: bytes) -> bytes:
+        if len(p) < 4:
+            return neg(0x2E, NRC_INCORRECT_LENGTH)
+        bad = self._gate(0x2E)
+        if bad:
+            return bad
+        did = int.from_bytes(p[1:3], "big")
+        if did != SIM_FINGERPRINT_DID:
+            return neg(0x2E, NRC_REQUEST_OUT_OF_RANGE)
+        self.fingerprints[did] = bytes(p[3:])
+        return b"\x6e" + p[1:3]
 
     async def _sid_27(self, p: bytes) -> bytes:
         if len(p) < 2:
@@ -242,7 +307,7 @@ class TuneSimEcu(SimEcu):
             rng = self._range(p, 4)
             if rng is None:
                 return neg(0x31, NRC_REQUEST_OUT_OF_RANGE)
-            if not self._standing():
+            if not self._standing() or (self.need_fingerprint and not self.fingerprints):
                 return neg(0x31, NRC_CONDITIONS_NOT_CORRECT)
             await self._pending(0x31, 0.05)
             self.flash[rng[0]:rng[1]] = b"\xff" * (rng[1] - rng[0])
@@ -251,8 +316,8 @@ class TuneSimEcu(SimEcu):
             log.info("simulatie: tune-ECU wist %X..%X", rng[0], rng[1])
             return b"\x71\x01" + p[2:4] + b"\x00"
         if rid == SIM_ROUTINE_CHECK:
-            if len(p) != 4:
-                return neg(0x31, NRC_INCORRECT_LENGTH)
+            if bytes(p[4:]) != (self.check_params or b""):
+                return neg(0x31, NRC_INCORRECT_LENGTH if self.check_params is None else NRC_REQUEST_OUT_OF_RANGE)
             ok = sim_checksum_ok(bytes(self.flash))
             self.app_valid = ok
             return b"\x71\x01" + p[2:4] + (b"\x00" if ok else b"\x01")
@@ -274,7 +339,8 @@ class TuneSimEcu(SimEcu):
         bad = self._gate(sid)
         if bad:
             return bad
-        if p[1] != 0x00 or p[2] != SIM_ALFID:
+        packed = direction == "down" and p[1] == SIM_FORMAT_PACKED
+        if not (p[1] == 0x00 or packed) or p[2] != SIM_ALFID:
             return neg(sid, NRC_REQUEST_OUT_OF_RANGE)
         rng = self._range(p, 3)
         if rng is None:
@@ -283,7 +349,8 @@ class TuneSimEcu(SimEcu):
             return neg(sid, NRC_CONDITIONS_NOT_CORRECT)
         if direction == "down" and not self._erased(*rng):
             return neg(sid, NRC_UPLOAD_DOWNLOAD_NOT_ACCEPTED)
-        self._transfer = {"dir": direction, "start": rng[0], "end": rng[1], "pos": rng[0], "seq": 1}
+        self._transfer = {"dir": direction, "start": rng[0], "end": rng[1], "pos": rng[0], "seq": 1,
+                          "packed": bytearray() if packed else None}
         if direction == "down":
             self.downloads += 1
         return bytes([sid + 0x40, 0x20]) + SIM_MAX_BLOCK.to_bytes(2, "big")
@@ -302,12 +369,17 @@ class TuneSimEcu(SimEcu):
         chunk = SIM_MAX_BLOCK - 2
         if t["dir"] == "down":
             data = bytes(p[2:])
-            if not data or len(data) > chunk or t["pos"] + len(data) > t["end"]:
+            if not data or len(data) > chunk or (t["packed"] is None and t["pos"] + len(data) > t["end"]):
+                return neg(0x36, NRC_REQUEST_OUT_OF_RANGE)
+            if t["packed"] is not None and len(t["packed"]) + len(data) > 2 * SIM_FLASH_SIZE:
                 return neg(0x36, NRC_REQUEST_OUT_OF_RANGE)
             if self.stall_after_blocks is not None and self._blocks >= self.stall_after_blocks:
                 return None                          # the simulated ECU "hangs": no answer at all
-            self.flash[t["pos"]:t["pos"] + len(data)] = data
-            t["pos"] += len(data)
+            if t["packed"] is not None:
+                t["packed"] += data
+            else:
+                self.flash[t["pos"]:t["pos"] + len(data)] = data
+                t["pos"] += len(data)
             self._blocks += 1
             t["seq"] = (t["seq"] + 1) & 0xFF
             return bytes([0x76, p[1]])
@@ -325,6 +397,17 @@ class TuneSimEcu(SimEcu):
         if bad:
             return bad
         t = self._transfer
+        if t is not None and t["packed"] is not None:
+            size = t["end"] - t["start"]
+            try:
+                plain = zlib.decompressobj().decompress(bytes(t["packed"]), size + 1)
+            except zlib.error:
+                plain = b""
+            if len(plain) != size:
+                self._transfer = None
+                return neg(0x37, NRC_GENERAL_PROGRAMMING_FAILURE)
+            self.flash[t["start"]:t["end"]] = plain
+            t["pos"] = t["end"]
         if t is None or t["pos"] != t["end"]:
             return neg(0x37, NRC_REQUEST_SEQUENCE_ERROR)
         self._transfer = None
@@ -338,6 +421,7 @@ class TuneSimEcu(SimEcu):
         if p[1] & 0x7F != 0x01:
             return neg(0x11, NRC_SUBFUNCTION_NOT_SUPPORTED)
         self.session = 1
+        self.faults_off = self.messages_off = False
         self._drop_security()
         self.resets += 1
         self.app_valid = sim_checksum_ok(bytes(self.flash))

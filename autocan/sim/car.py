@@ -35,6 +35,9 @@ Options (all keyword-only and off unless noted; none changes the default behavio
     service      (v6) 0x2F IO control, 0x31 routines, service 0x2E, 0x19 06 and two extra modules (EPB, RF hub): see
                  sim/service_sim.py. Without it those services are refused like all write services. Tests drive it
                  with car.service (io_active, routine_state, set_env, time_scale).
+    j1979_2      the engine computer(s) ignore OBD modes 01-0A and answer OBD on UDS instead (sim/j1979_2.py)
+    kwp          an extra, older module that only speaks KWP2000 on CAN ids 0x740/0x760 (sim/kwp_module.py)
+    j1939        a simulated truck (engine, address 0x00) that sends J1939 frames on bus 0 (sim/j1939_truck.py)
     tune_ecu     (v4) an extra, clearly fake engine computer (family "sim", 29-bit address 0x5A, sim/tune_ecu.py) with
                  flash memory and the reprogramming services, for the Tunen module's end-to-end flash. Giulia only.
     "v3": true in from_options / --v3 on the command line switches on obdb and variety together
@@ -90,7 +93,9 @@ class VirtualCar:
                  torque_pids: bool = False, sgw: str = "absent", sgw_block: str = "nrc", proxi: bool = False,
                  bcm_lock: bool = False, proxi_did: int | None = None, proxi_len: int | None = None,
                  obdb: bool = False, variety: bool = False, parked: bool = False, diesel: bool = False,
-                 car: str = DEFAULT_CAR, tune_ecu: bool = False, service: bool = False):
+                 car: str = DEFAULT_CAR, tune_ecu: bool = False, service: bool = False, j1979_2: bool = False,
+                 kwp: bool = False, j1939: bool = False):
+        self.j1979_2 = bool(j1979_2)
         self.profile = get_profile(car)
         if self.profile.name != DEFAULT_CAR:
             # another car: the profile decides what the Alfa options would otherwise (see the module docstring)
@@ -145,6 +150,13 @@ class VirtualCar:
                                 knock=self.knock_enabled, parked=parked, tune=self.profile.tune)
         self.body = BodyState(self)
         self.ecus: list[SimEcu] = build_ecus(self, self.extended)
+        self.truck = None
+        if j1939:
+            from .j1939_truck import Truck
+            self.truck = Truck(self)
+        if kwp:
+            from .kwp_module import build_kwp_module
+            self.ecus.append(build_kwp_module(self))
         self._physical: dict[tuple[int, bool], SimEcu] = {(e.rx_id, e.extended): e for e in self.ecus}
         self._send: Callable[[CanFrame], None] | None = None
         self._tasks: list[asyncio.Task] = []
@@ -167,7 +179,8 @@ class VirtualCar:
         if "seed" in o:
             kw["seed"] = int(o["seed"])
         for key in ("extended", "broadcast", "reverse", "knock", "gear_pid", "torque_pids", "proxi", "bcm_lock",
-                    "obdb", "variety", "parked", "diesel", "tune_ecu", "service"):
+                    "obdb", "variety", "parked", "diesel", "tune_ecu", "service",
+                    "j1979_2", "kwp", "j1939"):
             if key in o:
                 kw[key] = bool(o[key])
         if "buses" in o:
@@ -238,6 +251,8 @@ class VirtualCar:
             return
         if frame.bus != 0:
             return
+        if self.truck is not None and frame.extended:
+            self.truck.receive(frame)
         if frame.extended:
             if frame.arb_id == OBD_FUNCTIONAL_29:
                 for ecu in self.ecus:
@@ -267,6 +282,8 @@ class VirtualCar:
                 from .broadcast import Broadcast   # cantools import only when needed
                 self._broadcast = Broadcast(self, seed=self.seed)
             self._tasks.append(loop.create_task(self._broadcast_loop(), name="sim-broadcast"))
+        if self.truck is not None:
+            self._tasks.append(loop.create_task(self.truck.run(), name="sim-truck"))
         self._started = True
         log.info("simulatie gestart: %s, %s-bit OBD, %d bussen", self.name, "29" if self.extended else "11",
                  self.buses)

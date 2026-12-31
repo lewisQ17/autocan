@@ -5,6 +5,10 @@ Options: --port 8742, --host 127.0.0.1, --lan (also reachable from your own netw
 x29; implies --sim), --sim-sgw (simulated Security Gateway), --debug (verbose log).
 Ctrl+C stops cleanly (the adapter is closed properly).
 
+--script NAAM (may be repeated) switches that saved script on after every new connection.
+
+`python -m autocan opnames|omzetten|controleer|droogtest|dump|lees` are command line tools (autocan/scripttools/cli.py).
+
 `python -m autocan mcp [--port 8742] [--token T]` runs the MCP bridge to an already running app instead (see autocan/agent/mcp.py).
 """
 from __future__ import annotations
@@ -45,6 +49,8 @@ def parse_args(argv: list[str] | None = None) -> argparse.Namespace:
     p.add_argument("--sim-sgw", choices=("absent", "present", "bypass"), default="absent",
                    help="gedraging van de gesimuleerde Security Gateway (alleen met --sim)")
     p.add_argument("--sim-parked", action="store_true", help="de simulator-auto blijft stilstaan met contact aan en motor uit (om functies aanzetten te proberen; alleen met --sim)")
+    p.add_argument("--script", action="append", default=[], metavar="NAAM",
+                   help="dit bewaarde script aanzetten na het verbinden (mag meermaals)")
     p.add_argument("--debug", action="store_true", help="uitgebreide logging")
     return p.parse_args(argv)
 
@@ -97,6 +103,7 @@ async def serve(args: argparse.Namespace, ring) -> int:
 
     session = Session()
     session.logring = ring
+    session.autostart_scripts = list(args.script)
     host, lan = listen_plan(args)
     app = make_app(session, host=host, port=args.port, lan=lan, lan_names=tuple(args.lan_name),
                    announce_code=show_pairing_code if lan else None)
@@ -151,6 +158,9 @@ def main(argv: list[str] | None = None) -> int:
     if rest[:1] == ["mcp"]:
         from .agent.mcp import main as mcp_main   # imports only what the bridge needs, not the whole app
         return mcp_main(rest[1:])
+    from .scripttools.cli import COMMANDS, main as cli_main
+    if rest[:1] and rest[0] in COMMANDS:
+        return cli_main(rest)
     args = parse_args(argv)
     ring = setup_logging(args.debug)
     try:

@@ -68,7 +68,24 @@ class Call(Node):
     window: float | None = None
 
 
-Expr = Union[Num, Str, Bool, Name, Unary, Binary, Logic, Compare, Call]
+@dataclass(frozen=True, slots=True)
+class ListLit(Node):
+    items: tuple[Node, ...]
+
+
+@dataclass(frozen=True, slots=True)
+class Index(Node):
+    base: Node
+    index: Node
+
+
+@dataclass(frozen=True, slots=True)
+class UserCall(Node):
+    fn: str
+    args: tuple[Node, ...]
+
+
+Expr = Union[Num, Str, Bool, Name, Unary, Binary, Logic, Compare, Call, ListLit, Index, UserCall]
 
 
 @dataclass(frozen=True, slots=True)
@@ -143,6 +160,81 @@ class If(Node):
     orelse: tuple[Node, ...]
 
 
+@dataclass(frozen=True, slots=True)
+class Repeat(Node):
+    count: Node
+    var: str | None
+    body: tuple[Node, ...]
+
+
+@dataclass(frozen=True, slots=True)
+class CallStmt(Node):
+    fn: str
+    args: tuple[Node, ...]
+
+
+@dataclass(frozen=True, slots=True)
+class Return(Node):
+    value: Node
+
+
+@dataclass(frozen=True, slots=True)
+class ReadCar(Node):
+    """`lees uds|obd|foutcodes ... als var`: a value from the car into a variable."""
+    what: str                       # "uds" | "obd" | "foutcodes"
+    var: str
+    tx: int = 0
+    rx: int | None = None
+    data: Node | None = None        # uds: hex text or list of bytes
+    name: str = ""                  # obd: signal name
+
+
+@dataclass(frozen=True, slots=True)
+class SendFrame(Node):
+    ident: Node
+    data: Node
+    bus: int
+    extended: bool
+    answer: bool                    # `antwoord`: simulator only
+
+
+@dataclass(frozen=True, slots=True)
+class StartTimer(Node):
+    name: str
+    seconds: float
+
+
+@dataclass(frozen=True, slots=True)
+class StopTimer(Node):
+    name: str
+
+
+@dataclass(frozen=True, slots=True)
+class WriteCsv(Node):
+    file: str
+    values: tuple[Node, ...]
+
+
+@dataclass(frozen=True, slots=True)
+class Publish(Node):
+    name: str
+    value: Node
+    unit: str
+
+
+@dataclass(frozen=True, slots=True)
+class Say(Node):
+    text: Template
+
+
+@dataclass(frozen=True, slots=True)
+class Expect(Node):
+    cond: Node | None
+    frame: int | None
+    timeout: float
+    label: str
+
+
 # ---- triggers --------------------------------------------------------------------------------------------------------
 @dataclass(frozen=True, slots=True)
 class When(Node):
@@ -181,7 +273,80 @@ class OnTrip(Node):
     body: tuple[Node, ...]
 
 
-Trigger = Union[When, While, Every, OnDtc, OnTrip]
+@dataclass(frozen=True, slots=True)
+class OnFrame(Node):
+    ident: int
+    bus: int | None
+    body: tuple[Node, ...]
+
+
+@dataclass(frozen=True, slots=True)
+class OnChange(Node):
+    signal: str
+    body: tuple[Node, ...]
+
+
+@dataclass(frozen=True, slots=True)
+class OnLink(Node):
+    which: str          # "verbonden" | "verbroken"
+    body: tuple[Node, ...]
+
+
+@dataclass(frozen=True, slots=True)
+class OnEngine(Node):
+    which: str          # "start" | "stop"
+    body: tuple[Node, ...]
+
+
+@dataclass(frozen=True, slots=True)
+class OnTime(Node):
+    hour: int
+    minute: int
+    body: tuple[Node, ...]
+
+
+@dataclass(frozen=True, slots=True)
+class OnKey(Node):
+    key: str
+    body: tuple[Node, ...]
+
+
+@dataclass(frozen=True, slots=True)
+class OnTimer(Node):
+    name: str
+    body: tuple[Node, ...]
+
+
+@dataclass(frozen=True, slots=True)
+class OnControl(Node):
+    kind: str           # "knop" | "schakelaar" | "schuif"
+    name: str
+    low: float
+    high: float
+    step: float
+    body: tuple[Node, ...]
+
+
+@dataclass(frozen=True, slots=True)
+class TestBlock(Node):
+    name: str
+    body: tuple[Node, ...]
+
+
+@dataclass(frozen=True, slots=True)
+class FuncDef(Node):
+    name: str
+    params: tuple[str, ...]
+    body: tuple[Node, ...]
+    locals: frozenset[str] = frozenset()
+
+
+Trigger = Union[When, While, Every, OnDtc, OnTrip, OnFrame, OnChange, OnLink, OnEngine, OnTime, OnKey, OnTimer,
+                OnControl, TestBlock]
+_BODY_ONLY = (While, Every, OnDtc, OnTrip, OnFrame, OnChange, OnLink, OnEngine, OnTime, OnKey, OnTimer, OnControl,
+              TestBlock, FuncDef)
+EVENT_LOCALS = {OnDtc: ("foutcode",), OnFrame: ("data", "lengte", "bericht", "busnummer"),
+                OnChange: ("waarde", "vorige"), OnControl: ("waarde",)}
 
 
 @dataclass(slots=True)
@@ -194,6 +359,18 @@ class Script:
     variables: frozenset[str]
     text: str = ""
     has_header: bool = False
+    persisted: tuple[tuple[str, Node], ...] = ()                  # `onthoud naam = waarde`
+    functions: dict[str, FuncDef] = field(default_factory=dict)
+
+    def blocks(self) -> list[Node]:
+        """Triggers and functions: everything that owns statements."""
+        return [*self.triggers, *self.functions.values()]
+
+    def tests(self) -> list[str]:
+        return [t.name for t in self.triggers if isinstance(t, TestBlock)]
+
+    def sends_frames(self) -> bool:
+        return any(isinstance(s, SendFrame) for s in iter_statements(self))
 
     def actions_used(self) -> list[str]:
         seen: list[str] = []
@@ -214,13 +391,18 @@ def walk_expr(root: Node) -> Iterator[Node]:
         elif isinstance(n, (Binary, Logic, Compare)):
             stack.append(n.right)
             stack.append(n.left)
-        elif isinstance(n, Call):
+        elif isinstance(n, (Call, UserCall)):
             stack.extend(reversed(n.args))
+        elif isinstance(n, ListLit):
+            stack.extend(reversed(n.items))
+        elif isinstance(n, Index):
+            stack.append(n.index)
+            stack.append(n.base)
 
 
 def stmt_exprs(s: Node) -> Iterator[Node]:
     """Expressions directly owned by one statement (not those of nested statements)."""
-    if isinstance(s, (Notify, LogLine, Mark)):
+    if isinstance(s, (Notify, LogLine, Mark, Say)):
         yield from s.text.exprs()
     elif isinstance(s, RecStart):
         if s.note is not None:
@@ -231,12 +413,29 @@ def stmt_exprs(s: Node) -> Iterator[Node]:
         yield s.value
     elif isinstance(s, If):
         yield s.cond
+    elif isinstance(s, Repeat):
+        yield s.count
+    elif isinstance(s, CallStmt):
+        yield from s.args
+    elif isinstance(s, (Return, Publish)):
+        yield s.value
+    elif isinstance(s, ReadCar):
+        if s.data is not None:
+            yield s.data
+    elif isinstance(s, SendFrame):
+        yield s.ident
+        yield s.data
+    elif isinstance(s, WriteCsv):
+        yield from s.values
+    elif isinstance(s, Expect):
+        if s.cond is not None:
+            yield s.cond
 
 
 def trigger_bodies(t: Node) -> list[tuple[Node, ...]]:
     if isinstance(t, When):
         return [t.body, t.orelse]
-    if isinstance(t, (While, Every, OnDtc, OnTrip)):
+    if isinstance(t, _BODY_ONLY):
         return [t.body]
     return []
 
@@ -249,10 +448,12 @@ def walk_block(block: tuple[Node, ...]) -> Iterator[Node]:
         if isinstance(s, If):
             stack.extend(reversed(s.orelse))
             stack.extend(reversed(s.then))
+        elif isinstance(s, Repeat):
+            stack.extend(reversed(s.body))
 
 
 def iter_statements(script: Script) -> Iterator[Node]:
-    for t in script.triggers:
+    for t in script.blocks():
         for body in trigger_bodies(t):
             yield from walk_block(body)
 
@@ -262,8 +463,8 @@ def trigger_cond(t: Node) -> Node | None:
 
 
 def iter_exprs(script: Script) -> Iterator[tuple[Node, Node]]:
-    """(trigger, expression root) for every expression in the script."""
-    for t in script.triggers:
+    """(trigger or function, expression root) for every expression in the script."""
+    for t in script.blocks():
         c = trigger_cond(t)
         if c is not None:
             yield t, c

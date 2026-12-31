@@ -5,6 +5,7 @@ GET  /api/tune/pro/editor/packs?image=&def=                    map packs (relate
 POST /api/tune/pro/editor/sessions {image,def,tables[]|pack}   start a session (forbidden/unreadable tables are refused)
 GET  /api/tune/pro/editor/sessions/{id}                        working values + counts
 POST /api/tune/pro/editor/sessions/{id}/op {table|tables,op,sel,params}
+     op "take" {table,image,def?,source_table?} takes the table's values over from another file
 POST /api/tune/pro/editor/sessions/{id}/undo | redo | reset
 POST /api/tune/pro/editor/sessions/{id}/copy {table,sel}       TSV text for the clipboard
 GET  /api/tune/pro/editor/sessions/{id}/editset                changed cells as edits
@@ -112,6 +113,8 @@ def add_routes(app: web.Application, session: Any, mgr: Any) -> None:
         op = b.get("op")
         if not isinstance(op, str):
             raise BadRequest(_t("'op' ontbreekt."))
+        if op == "take":
+            return ok(_take(s, b))
         try:
             if isinstance(b.get("tables"), list):
                 ch = s.apply_pack_op([str(n) for n in b["tables"]], op, b.get("sel"), b.get("params"))
@@ -120,6 +123,22 @@ def add_routes(app: web.Application, session: Any, mgr: Any) -> None:
         except ed.EditorError as e:
             raise _bad(e) from None
         return ok({**s.summary(), "changed_cells": _changed(ch)})
+
+    def _take(s, b: dict) -> dict:
+        """Take this table over from another file: {table, image (source), def? (the source's definition; needed when the
+        source is another software version), source_table?}. Only the values in memory change."""
+        src_img, src_def = mgr._pair(b.get("image"), b.get("def") or s.def_id)
+        name = str(b.get("table", ""))
+        src_name = str(b.get("source_table") or name)
+        t = next((t for t in src_def.tables if t.name == src_name), None)
+        if t is None:
+            raise NotFound(_t("Deze tabel staat niet in de definitie."))
+        try:
+            tv = read_table(src_img, t)
+            ch = s.apply_op(name, "replace", None, {"values": tv.values}, label="take")
+        except (TableError, ed.EditorError) as e:
+            raise _bad(e) from None
+        return {**s.summary(), "changed_cells": _changed(ch)}
 
     async def h_undo(r):
         s = _get(r)

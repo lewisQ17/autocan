@@ -10,6 +10,7 @@ import { openHelp } from '../help.js';
 import { DtcItem } from './dtc.js';
 import { hexId, hexBytes, cleanHex, isHex, parseIdHex, clock, needsWrite, isDiagId, isFunctionalId, UDS_QUICK, DASH, sgwMake } from '../format.js';
 import { t, tc } from '../i18n.js';
+import { KwpCard } from './obdx/kwp.js';
 
 export const udsTarget = { tx: '', rx: '', x: false, bus: 0 }; // shared between list and console (per page load)
 
@@ -258,6 +259,7 @@ export function EcuScreen() {
     <${CapabilityCard} ecus=${ecus} s=${s} v=${v} />
     ${ecus.length ? html`<div class="stack">${ecus.map((e) => html`<${EcuCard} key=${e.key} e=${e} onConsole=${openConsole} ctx=${ctx} expert=${expert} />`)}</div>`
       : html`<${Card}><${Empty} icon="layers" title=${t('Nog geen modules gevonden')} action=${!connected && html`<a class="btn primary" href="#connect">${t('Naar Verbinden')}</a>`}>${connected ? t('Druk op Zoek alle modules. Dat duurt 20 seconden tot enkele minuten.') : t('Modules zijn de kleine computers in je auto. Verbind eerst een adapter, dan zoekt AutoCAN ze voor je.')}<//><//>`}
+    <${KwpCard} />
     ${expert && html`<div id="uds-console" ref=${consoleEl}><${UdsConsole} s=${s} consoleRef=${consoleRef} /></div>`}
   </div>`;
 }

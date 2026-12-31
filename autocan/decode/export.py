@@ -50,9 +50,15 @@ def to_dbc(messages: list[dict]) -> str:
     """Every known or found message. A CAN id on two buses appears once: a DBC has no bus column."""
     lines = ['VERSION "AutoCAN automatisch ontcijferd"', "", "NS_ :", "", "BS_:", "", "BU_: AUTOCAN", ""]
     comments: list[str] = []
+    ranges: list[str] = []          # signals that apply at more than one selector value (SG_MUL_VAL_)
     done: set[tuple[int, bool]] = set()
     for m in sorted(messages, key=lambda m: (m["bus"], m["x"], m["id"])):
-        fields = [f for f in m["fields"] if f["kind"] in EXPORT_KINDS and not f.get("mux")]      # a flat list cannot say when they apply
+        # a multiplexed field is only written when we know when it applies: its selector field and the values
+        by_key = {(f["start"], f["len"], f["order"]): f for f in m["fields"]}
+        selector = next((tuple(f["mux_by"]) for f in m["fields"] if f.get("mux_ids") and tuple(f.get("mux_by") or ()) in by_key), None)
+        fields = [f for f in m["fields"]
+                  if (f["kind"] in EXPORT_KINDS or (f["start"], f["len"], f["order"]) == selector)
+                  and (not f.get("mux") or (f.get("mux_ids") and tuple(f.get("mux_by") or ()) == selector))]
         if not fields or (m["id"], m["x"]) in done:
             continue
         done.add((m["id"], m["x"]))
@@ -60,15 +66,20 @@ def to_dbc(messages: list[dict]) -> str:
         name = _clean(str(m.get("name") or ""), f"MSG_{m['id']:X}")
         lines.append(f"BO_ {raw_id} {name}: {m['dlc']} AUTOCAN")
         used: set[str] = set()
-        for f in fields:
-            sig = _signal_name(f, used)
+        names = [_signal_name(f, used) for f in fields]
+        switch = next((n for f, n in zip(fields, names) if (f["start"], f["len"], f["order"]) == selector), None)
+        for f, sig in zip(fields, names):
+            values = f.get("mux_ids") if f.get("mux") else None
+            mux = f" m{values[0]}" if values else " M" if sig == switch else ""
+            if values and len(values) > 1:
+                ranges.append(f"SG_MUL_VAL_ {raw_id} {sig} {switch} " + ", ".join(f"{v}-{v}" for v in values) + ";")
             lo, hi = _limits(f)
             unit = str(f.get("unit") or "").replace('"', "")
-            lines.append(f' SG_ {sig} : {f["start"]}|{f["len"]}@{"1" if f["order"] == "little" else "0"}{"-" if f["signed"] else "+"} '
+            lines.append(f' SG_ {sig}{mux} : {f["start"]}|{f["len"]}@{"1" if f["order"] == "little" else "0"}{"-" if f["signed"] else "+"} '
                          f'({_num(f["scale"])},{_num(f["offset"])}) [{_num(lo)}|{_num(hi)}] "{unit}" Vector__XXX')
             comments.append(f'CM_ SG_ {raw_id} {sig} "{_comment(f)}";')
         lines.append("")
-    return "\n".join(lines + comments) + "\n"
+    return "\n".join(lines + comments + ranges) + "\n"
 
 
 def _bix(f: dict) -> int:

@@ -1020,11 +1020,14 @@ class Elm327Adapter(Adapter):
             rx = None if functional else (req.rx_id if req.rx_id is not None else physical_response_id(tx, ext))
             await self._set_can_addressing(tx, rx, ext)
         else:
-            if req.tx_id is not None:
+            if req.tx_id is not None and not (self.kline and 0 <= req.tx_id <= 0xFF):
                 raise Unsupported(_t("Fysieke adressering werkt alleen op CAN-auto's; deze auto gebruikt {v}.", v=self._proto_text or 'een ouder protocol'))
             if len(payload) > 7:
                 raise Unsupported(_t("Verzoek te lang voor dit protocol (max. 7 bytes)."))
-            await self._set_legacy_header()
+            if req.tx_id is not None:
+                await self._set_kline_module(req.tx_id)
+            else:
+                await self._set_legacy_header()
             ext, rx = False, None
         await self._set_timeout(req.timeout)
         cmd = payload.hex().upper()
@@ -1232,6 +1235,27 @@ class Elm327Adapter(Adapter):
                     log.info("eigen flow control niet mogelijk; automatische flow control blijft actief")
                     await self._at("ATFCSM0", optional=True)
             self._cache["fc"] = fc
+
+    @property
+    def kline(self) -> bool:
+        """KWP2000 on the K-line (protocol 4 = 5-baud init, 5 = fast init): a single module can be addressed."""
+        return self._proto in (4, 5)
+
+    async def _set_kline_module(self, target: int) -> None:
+        """One module on the K-line (ELM327DS "Setting the Headers", "Initialising the K-line"): header 81 target F1
+        (physical addressing, the chip fills in the length), close the running link and initialise to that module:
+        AT FI (fast init) on protocol 5, AT IIA + AT SI (5-baud init) on protocol 4."""
+        hdr = f"81{target:02X}F1"
+        if self._cache.get("hdr") == ("l", hdr):
+            return
+        await self._at("ATPC", optional=True)
+        await self._at(f"ATSH{hdr}")
+        if self._proto == 5:
+            await self._at_retry("ATFI", timeout=5.0, optional=True)
+        else:
+            await self._at(f"ATIIA{target:02X}", optional=True)
+            await self._at_retry("ATSI", timeout=8.0, optional=True)
+        self._cache["hdr"] = ("l", hdr)
 
     async def _set_legacy_header(self) -> None:
         # SAE J1979 functional request headers per protocol (ELM327DS "Setting the Headers").

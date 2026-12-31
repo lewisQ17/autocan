@@ -279,6 +279,37 @@ def op_paste(m: Matrix, row: int, col: int, text: str) -> Matrix:
     return out
 
 
+PASTE_MODES = ("add", "multiply", "percent")
+
+
+def op_paste_special(m: Matrix, row: int, col: int, text: str, mode: str, sel=None) -> Matrix:
+    """Combine the pasted numbers with what is there: add them, multiply by them, or raise by that percentage. One pasted
+    number works on the whole selection."""
+    if mode not in PASTE_MODES:
+        raise EditorError(_t("Kies bij plakken speciaal optellen, vermenigvuldigen of procent."))
+    block = parse_tsv(text)
+    if len(block) == 1 and len(block[0]) == 1:
+        rect = make_rect(m, sel)
+        return {"add": op_add, "multiply": op_multiply, "percent": op_add_pct}[mode](m, rect, block[0][0])
+    pasted = op_paste(m, row, col, text)          # checks the fit
+    out = _clone(m)
+    for i, line in enumerate(block):
+        for j in range(len(line)):
+            a, b = m[row + i][col + j], pasted[row + i][col + j]
+            if mode == "percent" and b <= -100:
+                raise EditorError(_t("Een verlaging van 100 % of meer kan niet; kies een percentage boven -100."))
+            out[row + i][col + j] = a + b if mode == "add" else a * b if mode == "multiply" else a * (1 + b / 100.0)
+    return out
+
+
+def op_replace(m: Matrix, values) -> Matrix:
+    """All values of the table from somewhere else (taking a table over from another file). Same shape or refused."""
+    if not isinstance(values, list) or len(values) != len(m) or any(
+            not isinstance(r, list) or len(r) != len(m[0]) for r in values):
+        raise EditorError(_t("De tabel uit het andere bestand heeft een andere vorm."))
+    return [[_num(v) for v in row] for row in values]
+
+
 # ---------------------------------------------------------------- axes
 def axis_edit_allowed(t: TableDef, which: str) -> tuple[bool, str]:
     """An axis is editable when the definition loader marked it (Axis.editable: it lives in the image and its formula can
@@ -306,7 +337,8 @@ def validate_axis(values: list[float]) -> list[str]:
 
 
 # ---------------------------------------------------------------- operation dispatch
-OPS = ("set", "add", "multiply", "add_pct", "fill", "interp_rows", "interp_cols", "interp_bilinear", "smooth", "paste")
+OPS = ("set", "add", "multiply", "add_pct", "fill", "interp_rows", "interp_cols", "interp_bilinear", "smooth", "paste",
+       "paste_special", "replace")
 
 
 def run_op(m: Matrix, op: str, sel, params: dict | None, x=None, y=None) -> Matrix:
@@ -314,6 +346,11 @@ def run_op(m: Matrix, op: str, sel, params: dict | None, x=None, y=None) -> Matr
     if op == "paste":
         return op_paste(m, p.get("row", sel and sel.get("r0", 0) or 0), p.get("col", sel and sel.get("c0", 0) or 0),
                         p.get("text", ""))
+    if op == "paste_special":
+        return op_paste_special(m, p.get("row", sel and sel.get("r0", 0) or 0), p.get("col", sel and sel.get("c0", 0) or 0),
+                                p.get("text", ""), p.get("mode"), sel)
+    if op == "replace":
+        return op_replace(m, p.get("values"))
     rect = make_rect(m, sel)
     use_axis = bool(p.get("use_axis", False))
     if op == "set":

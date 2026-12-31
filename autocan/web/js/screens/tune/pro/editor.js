@@ -8,6 +8,7 @@ import { Card, Btn, AsyncBtn, Seg, Note, Empty, Field } from '../../../ui.js';
 import { get, post, errText, toast } from '../../../api.js';
 import { fmt, decimalsFor, heatT, heatMix, minMax, cellKey, nearlyEqual } from '../pure.js';
 import { Surface3D, Graph2D } from './surface3d.js';
+import { keyAction, stepSize } from '../tt/logic.js';
 
 import { PRO_EDITOR } from '../../../names.js';
 import { t, tn } from '../../../i18n.js';
@@ -48,18 +49,29 @@ export function lineOf(values, base, kind, idx) {
 const num = (s) => { const t = String(s).trim().replace(',', '.'); return t !== '' && Number.isFinite(Number(t)) ? Number(t) : null; };
 
 // ---------------------------------------------------------------- the grid
-function ProGrid({ tv, sel, onSelect, onPaste, onCopy, disabled }) {
+function ProGrid({ tv, sel, onSelect, onPaste, onCopy, disabled, onStep, onSet, onUndo, onRedo }) {
   const { values, base } = tv;
   const rows = values.length, cols = rows ? values[0].length : 0;
   const dec = useMemo(() => decimalsFor(values), [values]);
   const [lo, hi] = useMemo(() => minMax(values), [values]);
   const anchor = useRef(null);
+  const [typed, setTyped] = useState('');
   const down = useRef(false);
   const ax = (a, n) => (a && a.length === n ? a.map((v) => fmt(v, decimalsFor([a]))) : Array.from({ length: n }, (_, i) => String(i + 1)));
   const xl = ax(tv.x, cols), yl = ax(tv.y, rows);
   const pick = (r, c, extend) => { if (!extend || !anchor.current) anchor.current = { r, c }; onSelect(selRect(anchor.current, { r, c })); };
   const onKey = (e) => {
     if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'c') { e.preventDefault(); onCopy(); return; }
+    const a = keyAction(e, typed);
+    if (a && (a.type === 'undo' || a.type === 'redo')) { e.preventDefault(); (a.type === 'undo' ? onUndo : onRedo)(); return; }
+    if (a && sel && !disabled) {
+      e.preventDefault();
+      if (a.type === 'step') onStep(a.sign * stepSize(dec, a.coarse));
+      else if (a.type === 'type') setTyped(a.text);
+      else if (a.type === 'cancel') setTyped('');
+      else { const v = num(typed); if (v != null) onSet(v); setTyped(''); }
+      return;
+    }
     const d = { ArrowUp: [-1, 0], ArrowDown: [1, 0], ArrowLeft: [0, -1], ArrowRight: [0, 1] }[e.key];
     if (!d || !sel) return;
     e.preventDefault();
@@ -70,6 +82,7 @@ function ProGrid({ tv, sel, onSelect, onPaste, onCopy, disabled }) {
   return html`<div class="tn-grid-wrap" style="overflow:auto;max-height:420px" tabIndex="0" onKeyDown=${onKey} data-pro-grid
       onPaste=${(e) => { const t = e.clipboardData && e.clipboardData.getData('text'); if (t && !disabled) { e.preventDefault(); onPaste(t); } }}
       onMouseUp=${() => { down.current = false; }} aria-label=${t('Tabel. Pijltjes verplaatsen, shift selecteert, ctrl+c kopieert, ctrl+v plakt.')}>
+    ${typed && html`<p class="small" role="status" style="margin:0 0 4px">${t('Nieuwe waarde: {v} (Enter zet, Esc annuleert)', { v: typed })}</p>`}
     <table class="tn-grid" style="border-collapse:collapse;font-variant-numeric:tabular-nums">
       <thead><tr><th></th>${xl.map((l, c) => html`<th key=${c} class="small muted" style="padding:2px 6px;text-align:right">${l}</th>`)}</tr></thead>
       <tbody>${values.map((row, r) => html`<tr key=${r}><th class="small muted" style="padding:2px 6px;text-align:right">${yl[r]}</th>
@@ -164,6 +177,8 @@ export function ProEditor({ image, def, tables, pack, images = [], profile, onAp
   const [checkedOk, setCheckedOk] = useState(false);
   const [axisOk, setAxisOk] = useState(false);
   const [axisNeeds, setAxisNeeds] = useState(false);
+  const [pasteMode, setPasteMode] = useState('replace');
+  const [from, setFrom] = useState('');
   useEffect(() => {
     let alive = true;
     setSess(null); setErr(null);
@@ -242,7 +257,8 @@ export function ProEditor({ image, def, tables, pack, images = [], profile, onAp
       ${(tv.x_editable || tv.y_editable) && html`<p class="small muted" style="margin:0">${t(AXIS_RULES)}</p>`}
     </div>`}
     ${view === 'tabel' && html`<${ProGrid} tv=${tv} sel=${sel} onSelect=${setSel} onCopy=${doCopy} disabled=${!tv.editable}
-      onPaste=${(t) => run('paste', { text: t, row: sel ? sel.r0 : 0, col: sel ? sel.c0 : 0 })} />`}
+      onStep=${(v) => run('add', { value: v })} onSet=${(v) => run('set', { value: v })} onUndo=${() => act(() => PRO.undo(sess.id))} onRedo=${() => act(() => PRO.redo(sess.id))}
+      onPaste=${(t) => (pasteMode === 'replace' ? run('paste', { text: t, row: sel ? sel.r0 : 0, col: sel ? sel.c0 : 0 }) : run('paste_special', { text: t, mode: pasteMode, row: sel ? sel.r0 : 0, col: sel ? sel.c0 : 0 }))} />`}
     ${view === '3d' && html`<${Surface3D} values=${tv.values} unit=${tv.unit || ''} />`}
     ${view === 'grafiek' && html`<div class="stack"><${Seg} label=${t('Rij of kolom')} value=${lineKind} onChange=${setLineKind} options=${[{ value: 'row', label: t('Rij') }, { value: 'col', label: t('Kolom') }]} />
       <${Graph2D} series=${lineOf(tv.values, tv.base, lineKind, Math.min(lineIdx, (lineKind === 'row' ? tv.values.length : tv.values[0].length) - 1))}
@@ -262,6 +278,12 @@ export function ProEditor({ image, def, tables, pack, images = [], profile, onAp
         <${Btn} kind="primary" onClick=${submit} disabled=${!tv.editable}>${t('Toepassen')}<//>
       </div>
       ${names.length > 1 && html`<label class="check"><input type="checkbox" checked=${applyToPack} onChange=${(e) => setApplyToPack(e.currentTarget.checked)} /> ${t('Op alle {n} tabellen van dit pakket tegelijk', { n: names.length })}</label>`}
+      <div class="row wrap" style="gap:8px;margin-top:8px;align-items:center"><span class="small muted">${t('Plakken in de tabel')}</span>
+        <${Seg} label=${t('Plakken in de tabel')} value=${pasteMode} onChange=${setPasteMode} options=${[{ value: 'replace', label: t('Vervangen') }, { value: 'add', label: t('Optellen') }, { value: 'multiply', label: t('Vermenigvuldigen') }, { value: 'percent', label: t('Procent') }]} /></div>
+      ${images.length > 1 && html`<div class="row wrap" style="gap:8px;margin-top:8px;align-items:flex-end">
+        <${Field} label=${t('Neem over uit')}><select class="inp" value=${from} onChange=${(e) => setFrom(e.currentTarget.value)} aria-label=${t('Neem over uit')}><option value="">${t('Kies een beeld')}</option>
+          ${images.filter((i) => i.id !== image).map((i) => html`<option key=${i.id} value=${i.id}>${i.label || t('Beeld')}${i.stock ? ' (stock)' : ''}</option>`)}</select><//>
+        <${Btn} sm disabled=${!from || !tv.editable} onClick=${async () => { try { setSess(await PRO.op(sess.id, { op: 'take', table: name, image: from })); setIssues(null); setCheckedOk(false); } catch (e) { toast('error', errText(e)); } }}>${t('Neem deze tabel over')}<//></div>`}
       <div class="row wrap" style="gap:6px;margin-top:8px">
         <${Btn} sm kind="ghost" icon="undo" onClick=${() => act(() => PRO.undo(sess.id))} disabled=${!sess.can_undo}>${t('Ongedaan')}<//>
         <${Btn} sm kind="ghost" icon="redo" onClick=${() => act(() => PRO.redo(sess.id))} disabled=${!sess.can_redo}>${t('Opnieuw')}<//>

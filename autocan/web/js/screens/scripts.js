@@ -10,6 +10,10 @@ import { LearnBlock, compatOf, whyText } from './library.js';
 import { clock, dateTime } from '../format.js';
 import { Icon } from '../icons.js';
 import { alertLog } from './alerttap.js';
+import { ControlTiles } from './script/tiles.js';
+import { ScriptPanel } from './script/panel.js';
+import { ScriptConsole } from './script/console.js';
+import { highlight, toggleLine } from './script/logic.js';
 import { t } from '../i18n.js';
 
 // The example scripts that used to be a gallery here live in the Bibliotheek now (one place for ready-made scripts);
@@ -49,7 +53,9 @@ function normaliseErrors(errors) {
   return byLine;
 }
 
-function Editor({ value, onChange, errorLines, onCaret, taRef }) {
+const INK = { kw: 'var(--accent)', str: 'var(--ok)', num: 'var(--warn)', com: 'var(--text-3)', '': 'var(--text)' };
+
+function Editor({ value, onChange, errorLines, onCaret, taRef, words, breakpoints = [], paused, onBreakpoint }) {
   const gutter = useRef(null), back = useRef(null);
   const lines = value.split('\n');
   const sync = (e) => {
@@ -60,11 +66,13 @@ function Editor({ value, onChange, errorLines, onCaret, taRef }) {
   const update = (e) => { onChange(e.currentTarget.value); onCaret(e.currentTarget.selectionStart); };
   return html`<div class="ed">
     <div class="ed-gutter" ref=${gutter} aria-hidden="true">
-      ${lines.map((_, i) => html`<div key=${i} class=${errorLines.has(i + 1) ? 'e' : ''}>${i + 1}</div>`)}
+      ${lines.map((_, i) => html`<div key=${i} class=${errorLines.has(i + 1) ? 'e' : ''} onClick=${onBreakpoint ? () => onBreakpoint(i + 1) : undefined}
+        style=${breakpoints.includes(i + 1) ? 'box-shadow:inset 3px 0 0 var(--crit);color:var(--crit)' : onBreakpoint ? 'cursor:pointer' : ''}>${i + 1}</div>`)}
     </div>
     <div class="ed-wrap">
-      <div class="ed-back" ref=${back} aria-hidden="true">${lines.map((l, i) => html`<div key=${i} class=${errorLines.has(i + 1) ? 'err' : ''}>${l || ' '}</div>`)}</div>
-      <textarea ref=${taRef} class="ed-ta mono" value=${value} wrap="off" spellcheck="false" autocapitalize="off" autocomplete="off" autocorrect="off" aria-label=${t('Scripttekst')}
+      <div class="ed-back" ref=${back} aria-hidden="true">${lines.map((l, i) => html`<div key=${i} class=${errorLines.has(i + 1) ? 'err' : ''}
+        style=${paused === i + 1 ? 'outline:1px solid var(--accent);outline-offset:-1px' : ''}>${l ? highlight(l, words).map(([kind, text], j) => html`<span key=${j} style=${`color:${INK[kind]}`}>${text}</span>`) : ' '}</div>`)}</div>
+      <textarea ref=${taRef} class="ed-ta mono" style="color:transparent" value=${value} wrap="off" spellcheck="false" autocapitalize="off" autocomplete="off" autocorrect="off" aria-label=${t('Scripttekst')}
         onInput=${update} onScroll=${sync} onClick=${(e) => onCaret(e.currentTarget.selectionStart)} onKeyUp=${(e) => onCaret(e.currentTarget.selectionStart)}></textarea>
     </div>
   </div>`;
@@ -167,6 +175,8 @@ export function ScriptsScreen() {
   const [recs, setRecs] = useState([]);
   const [recording, setRecording] = useState('');
   const [ask, dlg] = useConfirm();
+  const [breakpoints, setBreakpoints] = useState([]);
+  const [paused, setPaused] = useState(null);
   const taRef = useRef(null);
 
   const load = async () => {
@@ -210,8 +220,8 @@ export function ScriptsScreen() {
   useEffect(() => { if (items) load(); }, [scriptsKey]);
   useEffect(() => { if (sel == null) savePref('scriptDraft', text); }, [text, sel]);
 
-  const open = (sc) => { setSel(sc.id); setText(sc.text || ''); setErrors(normaliseErrors(sc.errors)); setDry(null); };
-  const startNew = (t) => { setSel(null); setText(t); setErrors(new Map()); setDry(null); requestAnimationFrame(() => taRef.current && taRef.current.focus()); };
+  const open = (sc) => { setSel(sc.id); setText(sc.text || ''); setErrors(normaliseErrors(sc.errors)); setDry(null); setBreakpoints([]); setPaused(null); };
+  const startNew = (t) => { setBreakpoints([]); setPaused(null); setSel(null); setText(t); setErrors(new Map()); setDry(null); requestAnimationFrame(() => taRef.current && taRef.current.focus()); };
 
   const save = async () => {
     setSaving(true);
@@ -282,6 +292,8 @@ export function ScriptsScreen() {
     if (e.key === 'Tab' && suggestions.length && word) { e.preventDefault(); accept(suggestions[0]); }
   };
 
+  const info = sel && items ? items.find((x) => x.id === sel) : null;
+  const words = useMemo(() => new Set(keywords.map((k) => k.toLowerCase())), [keywords.length]);
   const allErrors = [...errors.entries()].sort((a, b) => a[0] - b[0]);
   const warnings = (s && s.scripts && s.scripts.warnings) || [];
   return html`<div class="page">
@@ -295,7 +307,8 @@ export function ScriptsScreen() {
       <//>
       <${Card} title=${sel ? t('Script bewerken') : t('Script schrijven')} icon="code" sub=${sel ? null : t('Nog niet bewaard')}>
         <div class="col" style="gap:10px" onKeyDown=${onTab}>
-          <${Editor} value=${text} onChange=${setText} errorLines=${errors} onCaret=${setCaret} taRef=${taRef} />
+          <${Editor} value=${text} onChange=${setText} errorLines=${errors} onCaret=${setCaret} taRef=${taRef} words=${words}
+            breakpoints=${breakpoints} paused=${paused} onBreakpoint=${sel ? (n) => setBreakpoints((l) => toggleLine(l, n)) : undefined} />
           <div class="chips" aria-label=${t('Aanvullen')}>
             ${suggestions.map((n) => html`<button type="button" class="chip" key=${n} onClick=${() => accept(n)}>${n}</button>`)}
             ${!suggestions.length && html`<span class="tiny faint">${t('Typ om namen aan te vullen. Tab vult het eerste voorstel in.')}</span>`}
@@ -319,6 +332,10 @@ export function ScriptsScreen() {
         </div>
       <//>
     </div>
+    ${info && html`<${ScriptPanel} info=${info} dirty=${text !== info.text} recording=${recording} breakpoints=${breakpoints}
+      onBreakpoints=${setBreakpoints} onPaused=${setPaused} onChange=${load} />`}
+    <${ControlTiles} />
+    <${ScriptConsole} />
     ${dlg}
   </div>`;
 }

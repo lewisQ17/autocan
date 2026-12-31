@@ -14,6 +14,9 @@ User plug-in file contract: the module defines `PLUGINS = [obj, ...]` (or a sing
     async write(uds, data: bytes, progress) -> None,
     optional: image_size, read_regions, async reset(uds), security_key(seed, level) (the user's own key provider),
     signature_required: bool + sign(data) -> bytes (the user's own signer; the plug-in's write uses it).
+A subclass of flash.UdsMethod can also declare named blocks, 28/85, a fingerprint, check parameters, keep-alive and its own packing
+(see the docstring of UdsMethod). A plug-in with its own read/write gets blocks and resuming only when those methods take the
+keywords `regions`, `resume` and `report`; without them it writes everything, as before.
 
 v7 (docs/V7.md §4): such an owner plug-in may target a REAL computer family (e.g. the owner's MM10JA), human-only. The
 flasher reports a computer that asks for a key or a signature the plug-in cannot give (flash.NEEDS_*), it never bypasses one.
@@ -37,7 +40,7 @@ import types
 from pathlib import Path
 from typing import Any, Protocol, runtime_checkable
 
-from .flash import FlashError, UdsMethod
+from .flash import FlashError, UdsMethod, blocks_of
 from .model import EcuIdent
 
 log = logging.getLogger("autocan.tune.plugins")
@@ -83,6 +86,14 @@ class SimMethod(UdsMethod):
         self.erase_routine = t.SIM_ROUTINE_ERASE
         self.check_routine = t.SIM_ROUTINE_CHECK
         self.alfid = t.SIM_ALFID
+        self.fault_storage_off = True
+        self.comm_control = (0x03, 0x01)
+        self.keep_alive_s = 2.0
+
+    @property
+    def blocks(self) -> tuple[dict, ...]:
+        names = {"kalibratie": _t("Kalibratie (tabellen en controlesom)"), "programma": _t("Programma")}
+        return tuple({**b, "name": names[b["id"]]} for b in self._t.SIM_BLOCKS)
 
     def declares(self, ident: EcuIdent, adapter_kind: str) -> bool:
         return ident.family == "sim" and adapter_kind == "simulator"
@@ -321,4 +332,5 @@ def for_ident(ident: EcuIdent, adapter_kind: str, plugins: list[Any] | None = No
 
 def plugin_json(p: Any) -> dict:
     return {"name": getattr(p, "name", "?"), "families": list(getattr(p, "families", ())),
-            "source": getattr(p, "source", "?"), "image_size": getattr(p, "image_size", None)}
+            "source": getattr(p, "source", "?"), "image_size": getattr(p, "image_size", None),
+            "blocks": [{"id": b["id"], "name": b["name"], "bytes": sum(e - s for s, e in b["regions"])} for b in blocks_of(p)]}

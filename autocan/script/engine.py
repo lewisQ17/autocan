@@ -23,11 +23,12 @@ from . import limits as L
 from .dryrun import dry_run as _dry_run
 from .errors import Diagnostic, ScriptError, ScriptNotFound
 from .fmt import format_script
-from .interp import Act, Pending, RateWindow, ScriptRuntime, SignalHistory
+from .interp import Act, Pending, RateWindow, ScriptRuntime, SignalHistory, value_text
 from .lint import lint
 from .names import canonical, known_names, resolve_pid
-from .nodes import Script
+from .nodes import OnControl, OnEngine, OnFrame, OnKey, ReadCar, ReadPid, Script, TestBlock, iter_exprs, iter_statements, walk_expr
 from .parser import parse, parse_syntax
+from .state import Approvals, Outputs, ValueStore, text_hash
 from .store import ScriptStore, list_examples
 
 log = logging.getLogger("autocan.script.engine")
@@ -43,6 +44,11 @@ class ActionPort:
     send: Callable[[dict], Awaitable[Any]]        # transmit once, after the engine passed guard
     names: Callable[[], Iterable[str]] = lambda: ()
     read_pid: Callable[[int], Awaitable[Any]] | None = None
+    uds: Callable[..., Awaitable[Any]] | None = None            # (tx, rx, request) -> answer bytes
+    obd: Callable[[str], Awaitable[Any]] | None = None          # signal name -> value
+    dtcs: Callable[[], Awaitable[Any]] | None = None            # -> fault codes
+    send_frame: Callable[..., Awaitable[Any]] | None = None     # (sid, hash, id, data, bus, extended, answer)
+    say: Callable[[str, str], Any] | None = None                # (text, script)
 
 
 class _BusView:
@@ -74,6 +80,12 @@ class _LivePort:
             return p
         if k == "lees":
             return self._lees(rt, act, now)
+        if k in ("lees_uds", "lees_obd", "lees_foutcodes"):
+            return self._read_car(rt, act, now)
+        if k == "stuur":
+            return self._send_frame(rt, act, now)
+        if k in ("zeg", "csv", "publiceer"):
+            return self._output(rt, act, now)
         op = {"markeer": "mark", "start_opname": "start", "stop_opname": "stop"}[k]
         return self._record(rt, act, op, now)
 
@@ -132,6 +144,75 @@ class _LivePort:
             p.finish(False, str(e))
             return p
         return self.e._spawn(rt, p, f"lees PID 0x{pid:02x}", res, act.line, abort=False)
+
+    def _read_car(self, rt: ScriptRuntime, act: Act, now: float) -> Pending:
+        p = Pending()
+        port = self.e.actions
+        fn = None if port is None else {"lees_uds": port.uds, "lees_obd": port.obd, "lees_foutcodes": port.dtcs}[act.kind]
+        if fn is None or self.e.estop_active:
+            rt.warn(f"lees:{act.line}", "Lezen uit de auto is nu niet beschikbaar.", act.line)
+            p.finish(False, "lees niet mogelijk")
+            return p
+        if act.kind == "lees_uds":
+            tx, rx, req = act.arg
+            label, coro, limit = f"lees uds {tx:X}", fn(tx, rx, req), L.UDS_TIMEOUT
+        elif act.kind == "lees_obd":
+            label, coro, limit = f"lees obd {act.arg}", fn(str(act.arg)), None
+        else:
+            label, coro, limit = "lees foutcodes", fn(), L.DTC_TIMEOUT
+        return self.e._spawn(rt, p, label, coro, act.line, abort=False, timeout=limit)
+
+    def _send_frame(self, rt: ScriptRuntime, act: Act, now: float) -> Pending:
+        ident, data, bus, ext, answer = act.arg
+        e = self.e
+        name = f"bericht {ident}" if not isinstance(ident, float) else f"bericht {int(ident):X}"
+        if e.estop_active:
+            return self._refuse(rt, name, "de noodstop is actief.", act.line, now)
+        if e.actions is None or e.actions.send_frame is None:
+            return self._refuse(rt, name, "zenden is niet beschikbaar.", act.line, now)
+        digest = text_hash(rt.script.text)
+        if e.approvals.get(rt.script_id) != digest:
+            return self._refuse(rt, name, "jij hebt het versturen door deze scripttekst nog niet goedgekeurd.", act.line, now)
+        try:
+            if not isinstance(ident, float) or ident != int(ident) or not 0 <= ident <= (0x1FFFFFFF if ext else 0x7FF):
+                raise ValueError
+            if isinstance(data, str):
+                payload = bytes.fromhex(data.replace(" ", ""))
+            else:
+                if any(x != int(x) or not 0 <= x <= 255 for x in data):
+                    raise ValueError
+                payload = bytes(int(x) for x in data)
+            if len(payload) > 8:
+                raise ValueError
+        except (ValueError, TypeError):
+            return self._refuse(rt, name, "het nummer of de inhoud is geen geldig CAN-bericht (hoogstens 8 bytes).", act.line, now)
+        coro = e.actions.send_frame(rt.script_id, digest, int(ident), payload, bus, ext, answer)
+        return e._spawn(rt, Pending(), f"{'antwoord' if answer else 'stuur'} {int(ident):X} {payload.hex(' ')}".strip(), coro,
+                        act.line, abort=True)
+
+    def _output(self, rt: ScriptRuntime, act: Act, now: float) -> Pending:
+        p = Pending()
+        e = self.e
+        try:
+            if act.kind == "zeg":
+                if e.actions is not None and e.actions.say is not None:
+                    e.actions.say(str(act.arg), rt.label)
+                e._log(now, rt, "zeg", str(act.arg), act.line)
+            elif act.kind == "csv":
+                name, values = act.arg
+                e.outputs.append(rt.script_id, name, tuple("" if not isinstance(v, (bool, int, float, str, tuple)) else v
+                                                           for v in values), now)
+            else:
+                e.publish(*act.arg, now=now)
+            p.finish(True)
+        except BadRequest as err:
+            rt.warn(f"{act.kind}:{act.line}", str(err), act.line)
+            p.finish(False, str(err))
+        except Exception as err:  # noqa: BLE001 - an output failing must not stop the script engine
+            log.exception("Uitvoer van script %r mislukt", rt.label)
+            e._log(now, rt, "fout", f"{act.kind} mislukt ({type(err).__name__}).", act.line)
+            p.finish(False, str(err))
+        return p
 
     def _refuse(self, rt: ScriptRuntime, name: str, why: str, line: int, now: float) -> Pending:
         p = Pending()
@@ -202,6 +283,17 @@ class ScriptEngine:
         self.guard = guard
         self.clock = clock
         self.store = store if store is not None else ScriptStore(None)
+        self.values = ValueStore(self.store.dir)
+        self.approvals = Approvals(self.store.dir)
+        self.outputs = Outputs(self.store.dir)
+        self._tests: dict[str, ScriptRuntime] = {}
+        self.changed: Callable[[], None] | None = None          # a test ended (the session stops fetching for it)
+        self._reports: dict[str, dict] = {}
+        self._paused: set[str] = set()
+        self._frame_ids: frozenset[int] = frozenset()
+        self._frames: deque = deque(maxlen=L.MAX_FRAME_QUEUE)
+        self._published: set[str] = set()
+        self._saved_at = 0.0
         self.on_log = on_log
         self.tick_s = tick_s
         self._runtimes: dict[str, ScriptRuntime] = {}
@@ -242,6 +334,8 @@ class ScriptEngine:
         if task is not None:
             task.cancel()
             await asyncio.wait({task}, timeout=2.0)
+        self._save_values(force=True)
+        self._tests.clear()
         for sid in list(self._runtimes):
             self._uninstall(sid)
         self._loaded = False
@@ -286,9 +380,197 @@ class ScriptEngine:
 
     def _rebuild_watch(self) -> None:
         keys: set[str] = set()
-        for rt in self._runtimes.values():
+        ids: set[int] = set()
+        for rt in [*self._runtimes.values(), *self._tests.values()]:
             keys |= rt.window_keys
+            ids |= rt.frame_ids
         self._history.watch(keys)
+        self._frame_ids = frozenset(ids)
+
+    def on_frame(self, f) -> None:
+        """Monitor observer: O(1), only keeps the ids a script waits for."""
+        if f.arb_id in self._frame_ids:
+            self._frames.append((f.arb_id, f.bus, bytes(f.data)))
+
+    def link(self, which: str) -> None:
+        """"verbonden" or "verbroken" (the connection with the car)."""
+        for rt in self._runtimes.values():
+            rt.event_link(which)
+
+    def key(self, key: str) -> int:
+        if self.estop_active:
+            return 0
+        key = key.lower()
+        for rt in self._runtimes.values():
+            rt.event_key(key)
+        return sum(1 for rt in self._runtimes.values() if any(type(t) is OnKey and t.key == key for t in rt.script.triggers))
+
+    def controls(self) -> list[dict]:
+        out: list[dict] = []
+        for sid, rt in self._runtimes.items():
+            seen: set[tuple[str, str]] = set()
+            for t in rt.script.triggers:
+                if type(t) is not OnControl or (t.kind, t.name) in seen or len(out) >= L.MAX_CONTROLS:
+                    continue
+                seen.add((t.kind, t.name))
+                default = None if t.kind == "knop" else False if t.kind == "schakelaar" else t.low
+                out.append({"id": sid, "script": rt.label, "kind": t.kind, "name": t.name, "low": t.low, "high": t.high,
+                            "step": t.step, "value": rt.tiles.get(f"{t.kind}:{t.name}", default)})
+        return out
+
+    def control(self, sid: str, kind: str, name: str, value: Any = None) -> dict:
+        if self.estop_active:
+            raise Blocked("De noodstop is actief.")
+        rt = self._runtimes.get(sid)
+        decl = next((c for c in self.controls() if c["id"] == sid and c["kind"] == kind and c["name"] == name), None)
+        if rt is None or decl is None:
+            raise ScriptNotFound("Deze bediening bestaat niet (meer). Staat het script aan?")
+        if kind == "schakelaar":
+            if not isinstance(value, bool):
+                raise BadRequest("Een schakelaar staat aan of uit.")
+        elif kind == "schuif":
+            if isinstance(value, bool) or not isinstance(value, (int, float)) or value != value:
+                raise BadRequest("Een schuif heeft een getal nodig.")
+            value = float(min(max(value, decl["low"]), decl["high"]))
+        rt.event_control(kind, name, value)
+        if kind != "knop":
+            self.values.put(sid, "tiles", rt.tiles)
+        return {**decl, "value": None if kind == "knop" else value}
+
+    def publish(self, name: str, value: Any, unit: str, now: float) -> None:
+        if name not in self._published and len(self._published) >= L.MAX_PUBLISHED:
+            raise BadRequest(f"Te veel gepubliceerde waarden (maximum {L.MAX_PUBLISHED}).")
+        self._published.add(name)
+        if isinstance(value, tuple):
+            value = value_text(value)
+        self.bus.publish(f"script.{name}", value, unit, "script", name.replace("_", " "), now)
+
+    # ---- kept values, approval, pause ---------------------------------------------------------------------------
+    def _save_values(self, force: bool = False) -> None:
+        dirty = [(sid, rt) for sid, rt in self._runtimes.items() if rt.dirty]     # a test run keeps nothing
+        now = time.monotonic()
+        if not dirty or (not force and now - self._saved_at < 1.0):
+            return                                      # a car loses power without warning, so at most a second behind
+        self._saved_at = now
+        for sid, rt in dirty:
+            rt.dirty = False
+            try:
+                self.values.put(sid, "v", {k: rt.vars[k] for k in rt.persisted if k in rt.vars})
+            except BadRequest as e:
+                rt.warn("bewaren", str(e), 0)
+
+    def values_of(self, sid: str) -> dict:
+        """Kept values and, for a running script, all variables as they are now."""
+        script = self._parse(self.store.get(sid).text)
+        rt = self._runtimes.get(sid)
+        if rt is None:
+            rt = ScriptRuntime(script, self._view, self._port, self._budget, sid, values=self.values.values(sid))
+        kept = {k: value_text(rt.vars[k]) for k in rt.persisted if k in rt.vars}
+        return {"kept": kept, "variables": rt.debug_state() if sid in self._runtimes else {}, "paused": sid in self._paused}
+
+    def reset_values(self, sid: str) -> dict:
+        stored = self.store.get(sid)
+        self.values.drop(sid)
+        self._tests.pop(sid, None)
+        if sid in self._runtimes:
+            self._runtimes[sid].dirty = False
+            self._uninstall(sid)
+            self._install(sid, stored.text)
+        return self.values_of(sid)
+
+    def approve(self, sid: str, digest: str) -> dict:
+        """The human has read this exact text and allows its `stuur` and `antwoord` lines."""
+        stored = self.store.get(sid)
+        script = self._parse(stored.text)
+        if not script.sends_frames():
+            raise BadRequest("Dit script verstuurt geen berichten; er valt niets goed te keuren.")
+        if digest != text_hash(stored.text):
+            raise BadRequest("De scripttekst is intussen veranderd. Lees ze opnieuw en keur dan goed.")
+        self.approvals.set(sid, digest)
+        return self.get(sid)
+
+    def revoke(self, sid: str) -> dict:
+        self.store.get(sid)
+        self.approvals.drop(sid)
+        return self.get(sid)
+
+    def approved(self, sid: str, digest: str) -> bool:
+        """The send path asks this again for every frame: approval, stored text and running text must all match."""
+        try:
+            return self.approvals.get(sid) == digest and text_hash(self.store.get(sid).text) == digest
+        except (ScriptNotFound, BadRequest):
+            return False
+
+    def pause(self, sid: str, on: bool) -> dict:
+        self.store.get(sid)
+        (self._paused.add if on else self._paused.discard)(sid)
+        return self.values_of(sid)
+
+    # ---- test sequences -------------------------------------------------------------------------------------------
+    def run_test(self, sid: str, name: str) -> dict:
+        if self.estop_active:
+            raise Blocked("De noodstop is actief.")
+        stored = self.store.get(sid)
+        script = self._parse(stored.text)
+        if name not in script.tests():
+            raise ScriptNotFound(f'Dit script heeft geen test "{name}".')
+        old = self._tests.pop(sid, None)
+        if old is not None:
+            old.halt()
+        rt = ScriptRuntime(script, self._view, self._port, self._budget, sid, test=name, values=self.values.values(sid),
+                           tiles=self.values.tiles(sid))
+        self._tests[sid] = rt
+        self._reports[sid] = {"id": sid, "script": rt.label, "test": name, "started": self.clock(), "running": True,
+                              "passed": None, "results": [], "problems": []}
+        self._rebuild_watch()
+        return self.test_report(sid)
+
+    def test_report(self, sid: str) -> dict:
+        report = self._reports.get(sid)
+        if report is None:
+            raise ScriptNotFound("Voor dit script is nog geen test uitgevoerd.")
+        rt = self._tests.get(sid)
+        if rt is not None:
+            report["results"] = list(rt.test_results)
+        return dict(report)
+
+    def _finish_test(self, sid: str, why: str = "") -> None:
+        rt = self._tests.pop(sid, None)
+        report = self._reports.get(sid)
+        if rt is None or report is None:
+            return
+        problems = [w["msg"] for w in rt.warnings.values()]
+        if why:
+            problems.insert(0, why)
+        results = list(rt.test_results)
+        wanted = sum(1 for t in rt.script.triggers if type(t) is TestBlock and t.name == report["test"]
+                     for s in t.body if type(s).__name__ == "Expect")
+        report.update(running=False, results=results, problems=problems, finished=self.clock(),
+                      passed=not why and rt.fault is None and len(results) >= wanted and all(r["ok"] for r in results))
+        rt.halt()
+        self._rebuild_watch()
+        if self.changed is not None:
+            self.changed()
+
+    def frame_ids_of(self, sid: str) -> frozenset[int]:
+        script, errors = parse_syntax(self.store.get(sid).text)
+        if script is None or errors:
+            return frozenset()
+        return frozenset(t.ident for t in script.triggers if type(t) is OnFrame)
+
+    def needs(self, enabled_ids: Iterable[str]) -> dict:
+        """What the live app has to fetch for these scripts plus running tests, read from the script tree."""
+        pids: set[int] = set()
+        monitor = False
+        for rt in [*(self._runtimes[s] for s in enabled_ids if s in self._runtimes), *self._tests.values()]:
+            if rt.frame_ids:
+                monitor = True
+            if any(type(t) is OnEngine for t in rt.script.triggers):
+                pids.add(0x0C)
+        return {"pids": pids, "monitor": monitor}
+
+    def testing(self) -> list[str]:
+        return sorted(self._tests)
 
     # ---- estop --------------------------------------------------------------------------------------------------
     @property
@@ -328,6 +610,9 @@ class ScriptEngine:
     def tick(self) -> None:
         now = self.clock()
         if self.estop_active:
+            self._frames.clear()
+            for sid in list(self._tests):
+                self._finish_test(sid, "Gestopt door de noodstop.")
             if not self._halted:
                 self._halted = True
                 self._halt_all()
@@ -336,7 +621,17 @@ class ScriptEngine:
             self._halted = False
             for rt in self._runtimes.values():
                 rt.reset_edges()
+        while self._frames:
+            arb, bus, data = self._frames.popleft()
+            for rt in [*self._runtimes.values(), *self._tests.values()]:
+                rt.event_frame(arb, bus, data, now)
+        for sid, rt in list(self._tests.items()):
+            rt.tick(now)
+            if rt.fault is not None or (rt.test_started and not rt.running_runs()):
+                self._finish_test(sid, rt.fault or "")
         for sid, rt in list(self._runtimes.items()):
+            if sid in self._paused:
+                continue
             rt.tick(now)
             if rt.fault is not None:
                 self._faults[sid] = rt.fault
@@ -346,6 +641,7 @@ class ScriptEngine:
                     self.notify("error", f'Script "{rt.label}" is gestopt: {rt.fault}', rt.label)
                 except Exception:  # noqa: BLE001
                     log.exception("Foutmelding voor script %r mislukt", rt.label)
+        self._save_values()
 
     # ---- helpers for ports --------------------------------------------------------------------------------------
     def _log(self, now: float, rt: ScriptRuntime, kind: str, text: str, line: int) -> None:
@@ -383,7 +679,7 @@ class ScriptEngine:
                   timeout: float | None = None) -> None:
         limit = L.ACTION_TIMEOUT if timeout is None else max(L.ACTION_TIMEOUT, timeout)
         try:
-            await asyncio.wait_for(awaitable, limit)
+            p.value = await asyncio.wait_for(awaitable, limit)
         except TimeoutError:
             self._log(self.clock(), rt, "fout", f"{label}: geen antwoord binnen {limit:g} s.", line)
             rt.warn(f"timeout:{label}", f"{label}: geen antwoord binnen {limit:g} s.", line)
@@ -414,12 +710,15 @@ class ScriptEngine:
     def _install(self, sid: str, text: str) -> None:
         script = self._parse(text)
         self._uninstall(sid)
-        rt = ScriptRuntime(script, self._view, self._port, self._budget, sid)
+        rt = ScriptRuntime(script, self._view, self._port, self._budget, sid, values=self.values.values(sid),
+                           tiles=self.values.tiles(sid))
         self._runtimes[sid] = rt
         self._faults.pop(sid, None)
         self._rebuild_watch()
 
     def _uninstall(self, sid: str) -> None:
+        self._save_values(force=True)
+        self._paused.discard(sid)
         rt = self._runtimes.pop(sid, None)
         if rt is not None:
             rt.halt()
@@ -472,6 +771,9 @@ class ScriptEngine:
             info.update(name=script.name or sid, valid=False, errors=[d.to_json() for d in e.errors], warnings=[], actions=[])
             return info
         rt = self._runtimes.get(sid)
+        digest = text_hash(stored.text)
+        info.update(tests=script.tests(), sends=script.sends_frames(), hash=digest,
+                    approved=self.approvals.get(sid) == digest)
         info.update(name=script.name or sid, valid=True, errors=[], actions=script.actions_used(),
                     warnings=[d.to_json() for d in self._lint(script)],
                     active_warnings=rt.active_warnings(self.clock()) if rt else [])
@@ -501,6 +803,9 @@ class ScriptEngine:
             raise BadRequest("Stuur de scripttekst mee.")
         stored = self.store.get(sid)
         self._parse(text)
+        if text != stored.text:
+            self.approvals.drop(sid)           # a change withdraws the approval, also when the old text comes back later
+            self._finish_test(sid, "Het script werd aangepast.")
         self.store.save(sid, text)
         if sid in self._runtimes or stored.enabled:
             self._install(sid, text)
@@ -510,8 +815,13 @@ class ScriptEngine:
         # Stop the runtime first: when the disk then refuses the delete, the script is at least no longer firing.
         if not self.store.exists(sid):
             raise ScriptNotFound("Dit script bestaat niet.")
+        self._finish_test(sid, "Het script werd verwijderd.")
         self._uninstall(sid)
         self._faults.pop(sid, None)
+        self.outputs.clear(sid)
+        self.values.drop(sid)
+        self.approvals.drop(sid)
+        self._reports.pop(sid, None)
         self.store.delete(sid)
 
     def enable(self, sid: str) -> dict:
@@ -536,7 +846,10 @@ class ScriptEngine:
                 warnings.append({"id": sid, "script": rt.label, **w})
         for sid, msg in self._faults.items():
             warnings.append({"id": sid, "script": sid, "line": 0, "msg": msg, "count": 1, "t": now})
+        keys = {t.key for rt in self._runtimes.values() for t in rt.script.triggers if type(t) is OnKey}
         return {"running": self._task is not None, "enabled": sorted(self._runtimes), "estop": self.estop_active,
+                "keys": sorted(keys), "controls": len(self.controls()), "testing": self.testing(),
+                "paused": sorted(self._paused),
                 # the enabled scripts with a `doe` step: only these can act on the car (the web Noodstop shows for them, not for warn-only scripts)
                 "enabled_actions": sorted(sid for sid, rt in self._runtimes.items() if rt.script.actions_used()),
                 "warnings": warnings[:200], "active_runs": sum(rt.running_runs() for rt in self._runtimes.values())}
@@ -570,6 +883,10 @@ class ScriptEngine:
         self._dtc_known = current
 
     # ---- dry run ------------------------------------------------------------------------------------------------
+    def recent_timeline(self) -> list[dict]:
+        with self._recent_lock:
+            recent = list(self._recent)                   # a snapshot: iterating the live deque raises while it is appended to
+        return [{"t": t, "key": k, "value": v} for t, k, v in recent]
     def dry_run(self, target: str, timeline: Iterable[dict] | None = None) -> dict:
         """target: a script id or literal script text. timeline None = recent live signals (bounded buffer)."""
         text = target
@@ -580,9 +897,7 @@ class ScriptEngine:
         script = self._parse(text)
         source = "opname"
         if timeline is None:
-            with self._recent_lock:
-                recent = list(self._recent)               # a snapshot: iterating the live deque raises while it is appended to
-            timeline = [{"t": t, "key": k, "value": v} for t, k, v in recent]
+            timeline = self.recent_timeline()
             source = "recente live-signalen"
         lookup = self.actions.lookup if self.actions is not None else None
         report = _dry_run(script, timeline, lookup=lookup, script_id=sid)

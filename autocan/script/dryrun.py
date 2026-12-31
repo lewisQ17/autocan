@@ -57,6 +57,20 @@ class _DryPort:
         p.finish(True)
         if act.kind == "melding":
             self._add(now, "melding", act.arg[1], act.line, f"niveau: {act.arg[0]}")
+        elif act.kind in ("lees_uds", "lees_obd", "lees_foutcodes"):
+            what = {"lees_uds": "uds", "lees_obd": "obd", "lees_foutcodes": "foutcodes"}[act.kind]
+            self._add(now, "lees", what, act.line, "In een droogtest wordt niets opgevraagd; het antwoord blijft onbekend.")
+        elif act.kind == "stuur":
+            ident, data, _bus, _ext, answer = act.arg
+            shown = data if isinstance(data, str) else " ".join(f"{int(x):02X}" for x in data if 0 <= x <= 255)
+            self._add(now, "antwoord" if answer else "stuur", f"{value_text(ident)}: {shown}", act.line,
+                      "Niet verstuurd: dit is een droogtest.")
+        elif act.kind == "csv":
+            self._add(now, "schrijf", f"{act.arg[0]}: {', '.join(value_text(v) for v in act.arg[1])}", act.line)
+        elif act.kind == "publiceer":
+            name, value, unit = act.arg
+            self.view.values[f"script.{name}"] = _Sig(value, now)
+            self._add(now, "publiceer", f"{name} = {value_text(value)} {unit}".strip(), act.line)
         elif act.kind == "doe":
             note = self._doe_note(act.arg)
             self._add(now, "doe", act.arg, act.line, note)
@@ -114,61 +128,108 @@ def _normalize(events: Iterable[dict]) -> tuple[list[dict], bool]:
     return out, truncated
 
 
+EVENTS = ("start_rit", "einde_rit", "foutcode", "bericht", "toets", "bediening", "verbonden", "verbroken")
+
+
+class DryRun:
+    """One replay that can stop at a line and go on again (debugger). Without breakpoints `go` runs to the end."""
+
+    def __init__(self, script: Script, timeline: Iterable[dict], lookup: Callable[[str], dict | None] | None = None,
+                 tick: float = L.DRY_TICK_SECONDS, script_id: str = "", breakpoints: Iterable[int] | None = None,
+                 values: dict | None = None):
+        self.events, self.truncated = _normalize(timeline)
+        self.done = not self.events
+        self.t0 = float(self.events[0]["t"]) if self.events else 0.0
+        self.t1 = float(self.events[-1]["t"]) if self.events else 0.0
+        self.span = max(self.t1 - self.t0, 0.0)
+        self.step = max(tick, self.span / L.DRY_MAX_TICKS)
+        self.history = SignalHistory()
+        self.view = _View(self.history)
+        self.port = _DryPort(self.t0, lookup, self.view)
+        self.rt = ScriptRuntime(script, self.view, self.port, RateWindow(), script_id, values=values)
+        if breakpoints is not None:
+            self.rt.breakpoints = set(breakpoints)
+        self.history.watch(self.rt.window_keys)
+        self.i, self.ticks, self.t = 0, 0, self.t0
+        self.signals: set[str] = set()
+        self.unfinished = 0
+
+    def _feed(self, e: dict) -> None:
+        rt, kind = self.rt, e.get("event")
+        if "event" not in e:
+            key = canonical(str(e["key"]))
+            self.view.values[key] = _Sig(e.get("value"), float(e["t"]))
+            self.history.add(key, float(e["t"]), e.get("value"))
+            self.signals.add(key)
+            return
+        rt.now = float(e["t"])
+        if kind == "start_rit":
+            rt.event_trip("start", rt.now)
+        elif kind == "einde_rit":
+            rt.event_trip("einde", rt.now)
+        elif kind == "foutcode" and isinstance(e.get("code"), str):
+            rt.event_dtc(e["code"].upper(), bool(e.get("nieuw", True)), rt.now)
+        elif kind == "bericht" and isinstance(e.get("id"), int) and isinstance(e.get("data"), (bytes, bytearray)):
+            rt.event_frame(e["id"], int(e.get("bus") or 0), bytes(e["data"]), rt.now)
+        elif kind == "toets" and isinstance(e.get("key"), str):
+            rt.event_key(e["key"].lower())
+        elif kind == "bediening" and isinstance(e.get("name"), str):
+            rt.event_control(str(e.get("kind")), e["name"], e.get("value"))
+        elif kind in ("verbonden", "verbroken"):
+            rt.event_link(kind)
+
+    def go(self, stepping: bool = False) -> int | None:
+        """Run on. Returns the line it stopped before, or None when the replay is finished."""
+        rt = self.rt
+        if self.done:
+            return None
+        rt.stepping = stepping
+        if rt.paused is not None:
+            rt.resume()
+            if rt.paused is not None:
+                return rt.paused
+            self.t += self.step
+        while self.t <= self.t1 + 1e-9 and self.ticks < L.DRY_MAX_TICKS + 1 and not rt.fault:
+            while self.i < len(self.events) and self.events[self.i]["t"] <= self.t:
+                self._feed(self.events[self.i])
+                self.i += 1
+            rt.tick(self.t)
+            self.ticks += 1
+            if rt.paused is not None:
+                return rt.paused
+            self.t += self.step
+        self.unfinished = rt.running_runs()
+        rt.halt()
+        self.done = True
+        return None
+
+    def report(self) -> dict:
+        note = "Proefrit: er werd niets verzonden."
+        if not self.events:
+            return {"ok": True, "duration_s": 0, "ticks": 0, "signals": [], "entries": [], "warnings": [],
+                    "truncated": False, "note": note + " Er waren geen opgenomen signalen om af te spelen."}
+        return {
+            "ok": self.rt.fault is None,
+            "fault": self.rt.fault,
+            "duration_s": round(self.span, 3),
+            "ticks": self.ticks,
+            "tick_s": self.step,
+            "signals": sorted(self.signals),
+            "entries": self.port.entries,
+            "entries_dropped": self.port.dropped_entries,
+            "warnings": sorted({w["msg"] for w in self.rt.warnings.values()}),
+            "unfinished_runs": self.unfinished,
+            "truncated": self.truncated,
+            "note": note,
+        }
+
+
 def dry_run(script: Script, timeline: Iterable[dict], lookup: Callable[[str], dict | None] | None = None,
             tick: float = L.DRY_TICK_SECONDS, script_id: str = "") -> dict:
-    """timeline: dicts {t, key, value} and/or {t, event: "start_rit"|"einde_rit"|"foutcode", code?}."""
-    events, truncated = _normalize(timeline)
-    note = "Proefrit: er werd niets verzonden."
-    if not events:
-        return {"ok": True, "duration_s": 0, "ticks": 0, "signals": [], "entries": [], "warnings": [], "truncated": False,
-                "note": note + " Er waren geen opgenomen signalen om af te spelen."}
-    t0, t1 = float(events[0]["t"]), float(events[-1]["t"])
-    span = max(t1 - t0, 0.0)
-    step = max(tick, span / L.DRY_MAX_TICKS)
-    history = SignalHistory()
-    view = _View(history)
-    port = _DryPort(t0, lookup, view)
-    rt = ScriptRuntime(script, view, port, RateWindow(), script_id)
-    history.watch(rt.window_keys)
-    i, n, ticks, t = 0, len(events), 0, t0
-    signals: set[str] = set()
-    while t <= t1 + 1e-9 and ticks < L.DRY_MAX_TICKS + 1 and not rt.fault:
-        while i < n and events[i]["t"] <= t:
-            e = events[i]
-            i += 1
-            if "event" in e:
-                kind = e.get("event")
-                rt.now = float(e["t"])
-                if kind == "start_rit":
-                    rt.event_trip("start", rt.now)
-                elif kind == "einde_rit":
-                    rt.event_trip("einde", rt.now)
-                elif kind == "foutcode" and isinstance(e.get("code"), str):
-                    rt.event_dtc(e["code"].upper(), bool(e.get("nieuw", True)), rt.now)
-            else:
-                key = canonical(str(e["key"]))
-                view.values[key] = _Sig(e.get("value"), float(e["t"]))
-                history.add(key, float(e["t"]), e.get("value"))
-                signals.add(key)
-        rt.tick(t)
-        ticks += 1
-        t += step
-    still = rt.running_runs()
-    rt.halt()
-    return {
-        "ok": rt.fault is None,
-        "fault": rt.fault,
-        "duration_s": round(span, 3),
-        "ticks": ticks,
-        "tick_s": step,
-        "signals": sorted(signals),
-        "entries": port.entries,
-        "entries_dropped": port.dropped_entries,
-        "warnings": sorted({w["msg"] for w in rt.warnings.values()}),
-        "unfinished_runs": still,
-        "truncated": truncated,
-        "note": note,
-    }
+    """timeline: dicts {t, key, value} and/or {t, event: one of EVENTS, ...}."""
+    run = DryRun(script, timeline, lookup, tick, script_id)
+    run.go()
+    return run.report()
 
 
 def timeline_from_samples(samples: Iterable[dict]) -> list[dict]:

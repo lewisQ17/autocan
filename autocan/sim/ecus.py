@@ -407,6 +407,13 @@ class SimEcu:
             if self.car.sgw_block == "nrc" and (not functional or self.key == "ECM"):
                 await self._send_payload(neg(sid, NRC_SECURITY_ACCESS_DENIED))
             return
+        if getattr(self.car, "j1979_2", False) and self.spec.obd:
+            from . import j1979_2
+            handled, resp = await j1979_2.handle(self, payload)
+            if handled:
+                if resp is not None and not (functional and resp[0] == 0x7F and resp[2] in SUPPRESSED_ON_FUNCTIONAL):
+                    await self._send_payload(resp)
+                return
         if sid in OBD_SERVICES:
             modes = self.spec.obd_modes
             if self.spec.obd and (modes is None or sid in modes):
@@ -460,7 +467,9 @@ class SimEcu:
             return self._mode06(p)
         if sid == 0x09:
             return self._mode09(p)
-        return neg(sid, NRC_SERVICE_NOT_SUPPORTED)   # 05 (not on CAN), 08 (control: not simulated)
+        if sid == 0x08 and self.key == "ECM" and p[1:2] == b"\x01":
+            return b"\x48\x01\x00\x00\x00\x00\x00"       # evaporative system leak test accepted (simulated)
+        return neg(sid, NRC_SERVICE_NOT_SUPPORTED)   # 05 (not on CAN)
 
     def _mode01(self, p: bytes) -> bytes | None:
         pids = list(p[1:])

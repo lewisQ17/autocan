@@ -224,7 +224,37 @@ class DbcManager:
         except Exception:  # noqa: BLE001
             return {}
 
+    def database(self, name: str) -> tuple[str, object]:
+        """(source, cantools database) of a loaded DBC."""
+        for item in self._loaded:
+            if item.name == name:
+                return item.source, item.db
+        raise NotFound(_t("DBC '{name}' is niet geladen.", name=name))
+
+    @staticmethod
+    def user_name(name: str) -> str:
+        """A safe file name (without .dbc) for a DBC of the user: never the name of a file that AutoCAN ships."""
+        stem = _NAME_RE.sub("_", name).strip("._")[:80] or "eigen"
+        from ..decode.fingerprint import DbcCatalog, default_dirs
+        shipped = {e.name for e in DbcCatalog(default_dirs()[1:]).entries()} | set(bundled.BUNDLED)
+        while stem in shipped:
+            stem = f"{stem}_eigen"
+        return stem
+
+    async def save_user(self, name: str, text: str) -> str:
+        """Write a DBC text into the user's folder (checked by parsing it) and load it. Returns the file's stem."""
+        stem = await asyncio.to_thread(self.user_name, name)
+        await self.load_upload(f"{stem}.dbc", text.encode("cp1252", errors="replace"))
+        stem = self._loaded[-1].name                      # the person's own file goes first: it wins on a shared id
+        self._loaded = [self._loaded[-1]] + self._loaded[:-1]
+        self._reindex()
+        self._persist()
+        return stem
+
     # ---- decoding ---------------------------------------------------------------------------
+    def message(self, arb_id: int, extended: bool):
+        return self._index.get((arb_id, extended))
+
     def message_name(self, arb_id: int, extended: bool) -> str | None:
         m = self._index.get((arb_id, extended))
         return m.name if m is not None else None

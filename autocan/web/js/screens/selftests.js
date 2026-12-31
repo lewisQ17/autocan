@@ -5,7 +5,7 @@ import { Icon } from '../icons.js';
 import { useStore } from '../store.js';
 import { appState, get } from '../api.js';
 import { Card, AsyncBtn, Empty, Note, ErrorNote, Status, Disclosure, Seg } from '../ui.js';
-import { num, dateTime } from '../format.js';
+import { num, dateTime, autoNum } from '../format.js';
 import { useExpert, ExportButton } from '../widgets.js';
 import { t } from '../i18n.js';
 
@@ -20,12 +20,14 @@ let lastReading = null;
 const ORDER = { faalt: 0, dicht_bij_grens: 1, onbekend: 2, slaagt: 3 };
 
 function Limits({ t: ts }) {
-  // Raw numbers have no unit we can trust (the unit comes from a paywalled table): show them next to their limits, never converted.
+  // The raw numbers against their limits; above them the converted value when the unit is known.
   const mn = ts.min, mx = ts.max, v = ts.value;
   const span = (mx - mn) || 1;
   const f = Math.max(0, Math.min(1, (v - mn) / span));
   const [lvl] = look(ts.status);
+  const s = ts.scaled;   // converted only when the unit-and-scaling id is in the public table
   return html`<div class="col" style="gap:4px;min-width:140px">
+    ${s && html`<span class="tiny num">${autoNum(s.value)} ${s.unit} · min ${autoNum(s.min)} · max ${autoNum(s.max)}</span>`}
     <div class="bar" style="height:6px" aria-hidden="true"><i style=${`width:${(f * 100).toFixed(0)}%;background:var(--${lvl === 'off' ? 'text-3' : lvl})`}></i></div>
     <span class="tiny faint num mono">min ${num(mn, 0)} · ${t('waarde')} ${num(v, 0)} · max ${num(mx, 0)}</span>
   </div>`;

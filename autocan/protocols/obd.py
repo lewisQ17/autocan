@@ -9,6 +9,14 @@ Byte formats used here (SAE J1979, summarised on https://en.wikipedia.org/wiki/O
 - Mode 09 on CAN: 49 INFOTYPE NODI data.. (VIN: 49 02 01 + 17 ASCII). Some ECUs leave out NODI. Non-CAN:
   one message per 4 bytes: 49 02 SEQ b1 b2 b3 b4.
 - Mode 06 on CAN: 46 (MID TID UASID VALUE(2) MIN(2) MAX(2))*n; MID 00/20/40.. return a 4-byte support bitmap.
+
+J1979-2 (OBDonUDS, SAE J1979-2 on ISO 14229-1), used when mode 01 stays silent and 22 F400 answers:
+- mode 01 PID xx -> 22 F4xx, mode 06 MID -> 22 F6xx, mode 09 infotype -> 22 F8xx (public summaries, e.g.
+  https://www.csselectronics.com/pages/obd2-explained-simple-intro section OBDonUDS). The F6xx record layout is taken to be
+  mode 06 without the MID byte; a length that does not fit is not interpreted.
+- fault codes: 19 42 33 <status> <severity> (reportWWHOBDDTCByMaskRecord, functional group 0x33 = emissions, ISO 14229-1) ->
+  59 42 33 statusAvail severityAvail format (severity DTC[3] status)*; permanent: 19 55 33 -> 59 55 33 statusAvail format
+  (DTC[3] status)*; clear: 14 FF FF 33 -> 54.
 """
 from __future__ import annotations
 
@@ -48,6 +56,29 @@ PID_LENGTHS: dict[int, int] = {
 INFOTYPE_ITEM_LEN = {0x02: 17, 0x04: 16, 0x06: 4, 0x08: 2, 0x0A: 20, 0x0B: 2}
 
 _DTC_LETTERS = "PCBU"
+
+# Mode 09 infotypes and the in-use performance tracking counters, in reporting order: the public service 09 tables on
+# https://en.wikipedia.org/wiki/OBD-II_PIDs (PID 08 spark ignition, 0B compression ignition).
+INFOTYPE_NAMES = {0x02: "Chassisnummer (VIN)", 0x04: "Kalibratie-ID (CALID)", 0x06: "Kalibratie-controlenummer (CVN)",
+                  0x08: "Hoe vaak de zelftests konden lopen (benzine)", 0x0A: "Naam van de module",
+                  0x0B: "Hoe vaak de zelftests konden lopen (diesel)"}
+
+
+def _pairs(names: str) -> list[str]:
+    return [n + s for n in names.split() for s in ("COMP", "COND")]
+
+
+IPT_NAMES = {
+    0x08: ["OBDCOND", "IGNCNTR", "CATCOMP1", "CATCOND1", "CATCOMP2", "CATCOND2", "O2SCOMP1", "O2SCOND1", "O2SCOMP2",
+           "O2SCOND2", *_pairs("EGR AIR EVAP"), "SO2SCOMP1", "SO2SCOND1", "SO2SCOMP2", "SO2SCOND2"],
+    0x0B: ["OBDCOND", "IGNCNTR", *_pairs("HCCAT NCAT NADS PM EGS EGR BP FUEL")],
+}
+
+
+def parse_ipt(infotype: int, data: bytes) -> list[dict]:
+    names = IPT_NAMES[infotype]
+    return [{"name": names[i] if i < len(names) else f"#{i + 1}", "value": int.from_bytes(data[2 * i:2 * i + 2], "big")}
+            for i in range(len(data) // 2)]
 
 
 def pid_length(pid: int) -> int | None:
@@ -145,6 +176,26 @@ def _only_padding(b: bytes) -> bool:
     return all(x in (0x00, 0x55, 0xAA, 0xCC) for x in b)
 
 
+def parse_snapshot(body: bytes) -> dict[int, bytes]:
+    """19 04 records (recordNumber, numberOfIdentifiers, (DID data)*)* -> {PID: data}, only F4xx identifiers of known length.
+    An identifier we do not know the length of ends the parse: what follows cannot be placed."""
+    out: dict[int, bytes] = {}
+    pos = 0
+    while pos + 2 <= len(body):
+        count = body[pos + 1]
+        pos += 2
+        for _ in range(count):
+            if pos + 2 > len(body) or body[pos] != 0xF4:
+                return out
+            pid = body[pos + 1]
+            n = pid_length(pid)
+            if n is None or pos + 2 + n > len(body):
+                return out
+            out.setdefault(pid, bytes(body[pos + 2:pos + 2 + n]))
+            pos += 2 + n
+    return out
+
+
 def parse_mode6(payload: bytes) -> list[dict]:
     """46 (MID TID UASID V V MIN MIN MAX MAX)*n -> records. UASID >= 0x80 means signed values."""
     out = []
@@ -178,6 +229,13 @@ def parse_vehicle_info(infotype: int, payloads: list[bytes]) -> bytes:
     return bytes(data)
 
 
+J2_GROUP = 0x33          # FunctionalGroupIdentifier "emissions system" (ISO 14229-1 table D.15)
+J2_SEVERITY = 0x1E       # severity mask asked for: every emissions severity class
+# mode 03/07 -> UDS status mask (ISO 14229-1 D.2: 0x08 confirmed, 0x04 pending)
+J2_STATUS = {0x03: 0x08, 0x07: 0x04}
+J2_DID = {1: 0xF400, 6: 0xF600, 9: 0xF800}
+
+
 def _decode_vin(raw: bytes) -> str | None:
     s = "".join(chr(c) for c in raw if 0x30 <= c <= 0x5A and chr(c).isalnum()).upper()
     if len(s) > 17:
@@ -200,6 +258,30 @@ class Obd:
             return 1
         return MAX_PIDS_PER_REQUEST
 
+    # ---- which dialect: None = not known yet, True = J1979-2 (OBD on UDS), False = classic modes ------
+    @property
+    def on_uds(self) -> bool:
+        return getattr(self.adapter, "obd_on_uds", None) is True
+
+    async def _detect_uds(self) -> bool:
+        """Classic OBD stayed silent: does the car answer 22 F400? Only remembered when it does."""
+        if getattr(self.adapter, "obd_on_uds", None) is not None:
+            return False
+        try:
+            found = await self._dids(0xF400)
+        except NoData:
+            return False
+        if found:
+            log.info("Deze auto antwoordt niet op mode 01 maar wel op 22 F400: J1979-2 (OBD via UDS).")
+            self.adapter.obd_on_uds = True
+        return bool(found)
+
+    async def _dids(self, did: int, timeout: float | None = None) -> dict[int | None, bytes]:
+        """22 did on the functional address: data after the DID per responding ECU."""
+        resps = await self._ask(bytes([0x22, did >> 8, did & 0xFF]), timeout)
+        head = bytes([0x62, did >> 8, did & 0xFF])
+        return {r.rx_id: bytes(r.payload[3:]) for r in resps if not r.negative and r.payload[:3] == head}
+
     async def _ask(self, payload: bytes, timeout: float | None = None) -> list[DiagResponse]:
         return await self.adapter.request(DiagRequest(payload=payload, tx_id=None, extended=self.extended,
                                                       timeout=timeout or self.timeout, expect_multiple=True))
@@ -209,28 +291,39 @@ class Obd:
         """Walk the 0x00/0x20/.. bitmaps per ECU. Works for modes 1, 2 (frame 0), 6 (MIDs) and 9 (infotypes)."""
         result: dict[int | None, set[int]] = {}
         alive: set[int | None] | None = None      # ECUs whose previous bitmap announced the next one
+        uds = self.on_uds
+        if uds and mode not in J2_DID:
+            raise NoData(f"Mode {mode:02X} bestaat niet bij deze auto (J1979-2).")
         for base in BITMAP_BASES:
             payload = bytes([mode, base, 0]) if mode == 2 else bytes([mode, base])
             try:
-                resps = await self._ask(payload)
+                if uds:
+                    answers = await self._dids(J2_DID[mode] + base)
+                    rows = [(rx, d[:4]) for rx, d in answers.items()]
+                else:
+                    rows = []
+                    for r in await self._ask(payload):
+                        p = r.payload
+                        if not r.negative and len(p) >= 2 and p[0] == 0x40 + mode and p[1] == base:
+                            rows.append((r.rx_id, p[3:7] if mode == 2 else p[2:6]))
             except NoData:
                 if base == 0:
+                    if mode == 1 and not uds and await self._detect_uds():
+                        return await self.supported_pids(mode)
                     raise
                 break
+            if mode == 1 and not uds and rows:
+                self.adapter.obd_on_uds = False
             nxt: set[int | None] = set()
-            for r in resps:
-                p = r.payload
-                if r.negative or len(p) < 2 or p[0] != 0x40 + mode or p[1] != base:
+            for rx, bm in rows:
+                if alive is not None and rx not in alive:
                     continue
-                if alive is not None and r.rx_id not in alive:
-                    continue
-                bm = p[3:7] if mode == 2 else p[2:6]
                 if len(bm) < 4:
                     continue
                 pids = bitmap_to_pids(base, bm)
-                result.setdefault(r.rx_id, set()).update(pids)
+                result.setdefault(rx, set()).update(pids)
                 if base + 0x20 in pids:
-                    nxt.add(r.rx_id)
+                    nxt.add(rx)
             if not nxt:
                 break
             alive = nxt
@@ -241,6 +334,12 @@ class Obd:
     # ---- read PIDs -----------------------------------------------------------------------------
     async def read_pid(self, pid: int, mode: int = 1, frame: int = 0) -> dict[int | None, bytes]:
         """Data after the PID byte (mode 02: after the frame byte) per responding ECU."""
+        if self.on_uds and mode == 1:
+            n = pid_length(pid)
+            out = {rx: d[:n] if n else d for rx, d in (await self._dids(0xF400 + pid)).items()}
+            if not out:
+                raise NoData(f"Geen ECU gaf PID {pid:02X}.")
+            return out
         payload = bytes([mode, pid, frame]) if mode == 2 else bytes([mode, pid])
         resps = await self._ask(payload)
         out: dict[int | None, bytes] = {}
@@ -256,7 +355,7 @@ class Obd:
 
     async def _read_many(self, pids: list[int], mode: int, frame: int = 0) -> dict[int | None, dict[int, bytes]]:
         out: dict[int | None, dict[int, bytes]] = {}
-        size = self.batch_size if mode == 1 else min(3, self.batch_size)   # mode 02: PID+FRAME pairs, 7-byte SF
+        size = 1 if self.on_uds else self.batch_size if mode == 1 else min(3, self.batch_size)   # mode 02: PID+FRAME pairs, 7-byte SF
         todo = list(dict.fromkeys(pids))
         for i in range(0, len(todo), size):
             chunk = todo[i:i + size]
@@ -301,6 +400,8 @@ class Obd:
 
     async def read_pids(self, pids: list[int]) -> dict[int | None, dict[int, bytes]]:
         out = await self._read_many(pids, 1)
+        if not out and not self.on_uds and await self._detect_uds():
+            out = await self._read_many(pids, 1)
         if not out:
             raise NoData("Geen van de gevraagde PID's kreeg antwoord.")
         return out
@@ -309,7 +410,15 @@ class Obd:
     async def read_dtcs(self, mode: int) -> dict[int | None, list[str]]:
         if mode not in (0x03, 0x07, 0x0A):
             raise AdapterError("Foutcodes lezen kan alleen met mode 03, 07 of 0A.")
-        resps = await self._ask(bytes([mode]))
+        if self.on_uds:
+            return {rx: list(dict.fromkeys(dtc_from_bytes(d) for d, _ in recs))
+                    for rx, recs in (await self.uds_dtc_records(mode)).items()}
+        try:
+            resps = await self._ask(bytes([mode]))
+        except NoData:
+            if await self._detect_uds():
+                return await self.read_dtcs(mode)
+            raise
         out: dict[int | None, list[str]] = {}
         for r in resps:
             if r.negative or not r.payload or r.payload[0] != 0x40 + mode:
@@ -320,11 +429,30 @@ class Obd:
                     lst.append(code)
         return out
 
+    async def uds_dtc_records(self, mode: int) -> dict[int | None, list[tuple[bytes, int]]]:
+        """J1979-2: (DTC[3], status) per ECU for the mode 03 (confirmed), 07 (pending) or 0A (permanent) list."""
+        permanent = mode == 0x0A
+        payload = bytes([0x19, 0x55, J2_GROUP]) if permanent else bytes([0x19, 0x42, J2_GROUP, J2_STATUS[mode], J2_SEVERITY])
+        out: dict[int | None, list[tuple[bytes, int]]] = {}
+        for r in await self._ask(payload, timeout=max(self.timeout, 2.0)):
+            p = r.payload
+            if r.negative or p[:2] != bytes([0x59, payload[1]]):
+                continue
+            body, size, at = (p[5:], 4, 0) if permanent else (p[6:], 5, 1)
+            out[r.rx_id] = [(bytes(body[i + at:i + at + 3]), body[i + at + 3])
+                            for i in range(0, len(body) - size + 1, size)]
+        return out
+
     async def clear_dtcs(self) -> dict[int | None, bool]:
+        if self.on_uds:
+            resps = await self._ask(bytes([0x14, 0xFF, 0xFF, J2_GROUP]), timeout=max(self.timeout, 5.0))
+            return {r.rx_id: (not r.negative and r.payload[:1] == b"\x54") for r in resps}
         resps = await self._ask(b"\x04", timeout=max(self.timeout, 2.0))
         return {r.rx_id: (not r.negative and r.payload[:1] == b"\x44") for r in resps}
 
     async def freeze_frame(self, frame: int = 0) -> dict[int | None, dict[int, bytes]]:
+        if self.on_uds:
+            return await self._uds_freeze()
         sup = await self.supported_pids(mode=2)
         wanted = sorted({p for s in sup.values() for p in s if p % 0x20 != 0})
         if not wanted:
@@ -333,13 +461,36 @@ class Obd:
         res.update(await self._read_many(wanted, 2, frame))
         return res
 
+    async def _uds_freeze(self) -> dict[int | None, dict[int, bytes]]:
+        """J1979-2 freeze frame: the snapshot (19 04) of the first confirmed code of each ECU."""
+        out: dict[int | None, dict[int, bytes]] = {}
+        for rx, recs in (await self.uds_dtc_records(0x03)).items():
+            if not recs:
+                continue
+            dtc = recs[0][0]
+            try:
+                resps = await self._ask(b"\x19\x04" + dtc + b"\xff", timeout=max(self.timeout, 2.0))
+            except NoData:
+                continue
+            for r in resps:
+                if r.rx_id == rx and not r.negative and r.payload[:5] == b"\x59\x04" + dtc:
+                    values = parse_snapshot(r.payload[6:])
+                    if values:
+                        out[rx] = {0x02: dtc[:2], **values}
+        if not out:
+            raise NoData("Geen ECU gaf een momentopname.")
+        return out
+
     # ---- mode 09 -------------------------------------------------------------------------------
     async def vehicle_info(self, infotype: int) -> dict[int | None, bytes]:
-        resps = await self._ask(bytes([0x09, infotype]), timeout=max(self.timeout, 1.5))
         grouped: dict[int | None, list[bytes]] = {}
-        for r in resps:
-            if not r.negative:
-                grouped.setdefault(r.rx_id, []).append(r.payload)
+        if self.on_uds:
+            for rx, d in (await self._dids(0xF800 + infotype, timeout=max(self.timeout, 1.5))).items():
+                grouped[rx] = [bytes([0x49, infotype]) + d]
+        else:
+            for r in await self._ask(bytes([0x09, infotype]), timeout=max(self.timeout, 1.5)):
+                if not r.negative:
+                    grouped.setdefault(r.rx_id, []).append(r.payload)
         out = {rx: parse_vehicle_info(infotype, ps) for rx, ps in grouped.items()}
         out = {rx: d for rx, d in out.items() if d}
         if not out:
@@ -357,6 +508,55 @@ class Obd:
                 return v
         return None
 
+    async def vehicle_info_all(self) -> list[dict]:
+        """Every infotype the car says it supports, per ECU. 08/0B (in-use performance tracking) get the names of the public
+        table; text infotypes as text; anything else as hex."""
+        out: list[dict] = []
+        sup = await self.supported_pids(mode=9)
+        for infotype in sorted({p for s in sup.values() for p in s if p % 0x20}):
+            try:
+                res = await self.vehicle_info(infotype)
+            except NoData:
+                continue
+            for rx, data in res.items():
+                item = {"rx": rx, "infotype": f"{infotype:02X}", "name_nl": INFOTYPE_NAMES.get(infotype), "text": None,
+                        "counters": None, "hex": data.hex(" ").upper()}
+                if infotype == 0x02:
+                    item["text"] = _decode_vin(data)
+                elif infotype == 0x06:
+                    h = data.hex().upper()
+                    item["text"] = " ".join(h[i:i + 8] for i in range(0, len(h), 8))
+                elif infotype in (0x04, 0x0A):
+                    item["text"] = " ".join("".join(chr(c) if 0x20 <= c < 0x7F else " " for c in data).split()) or None
+                elif infotype in IPT_NAMES:
+                    item["counters"] = parse_ipt(infotype, data)
+                out.append(item)
+        if not out:
+            raise NoData("Geen ECU gaf voertuiginformatie.")
+        return out
+
+    # ---- mode 05 (not on CAN) ----------------------------------------------------------------------
+    async def mode5(self) -> list[dict]:
+        """05 TID O2sensor -> 45 TID O2sensor value [min max]. Only TID 01/02 (threshold voltages, 0.005 V per bit, public
+        service 05 table: https://en.wikipedia.org/wiki/OBD-II_PIDs) are converted; other TIDs stay raw."""
+        rows = []
+        for tid in range(0x01, 0x0B):
+            for sensor in range(1, 9):
+                try:
+                    resps = await self._ask(bytes([0x05, tid, sensor]))
+                except NoData:
+                    continue
+                for r in resps:
+                    p = r.payload
+                    if r.negative or p[:3] != bytes([0x45, tid, sensor]) or len(p) < 4:
+                        continue
+                    k = 0.005 if tid in (1, 2) else None
+                    val = [round(b * k, 3) if k else b for b in p[3:6]]
+                    rows.append({"rx": r.rx_id, "tid": tid, "sensor": f"{sensor:02X}", "unit": "V" if k else None,
+                                 "value": val[0], "min": val[1] if len(val) > 2 else None,
+                                 "max": val[2] if len(val) > 2 else None})
+        return rows
+
     # ---- mode 06 -------------------------------------------------------------------------------
     async def mode6(self) -> dict[int | None, list[dict]]:
         sup = await self.supported_pids(mode=6)
@@ -364,6 +564,16 @@ class Obd:
         out: dict[int | None, list[dict]] = {}
         # One monitor per request: J1979 lets a module answer only the first of several, and the rest would silently be missing.
         for mid in mids:
+            if self.on_uds:
+                try:
+                    answers = await self._dids(0xF600 + mid)
+                except NoData:
+                    continue
+                for rx, d in answers.items():
+                    if d and len(d) % 8 == 0:
+                        recs = b"".join(bytes([mid]) + d[i:i + 8] for i in range(0, len(d), 8))
+                        out.setdefault(rx, []).extend(parse_mode6(b"\x46" + recs))
+                continue
             try:
                 resps = await self._ask(bytes([0x06, mid]))
             except NoData:

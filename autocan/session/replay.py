@@ -2,6 +2,8 @@
 
 kind "replay", transport "virtual", address = recording name. options: speed (0.1-20, default 1.0),
 loop (bool, default False). Frames get the current time as timestamp, keeping the original spacing / speed.
+While playing: control() pauses, steps one or more frames, seeks, limits the range and changes the speed. Positions are
+seconds since the first frame of the recording.
 Read-only: no diagnostics, no sending. The file is read in a worker thread in chunks, so a large recording
 never blocks the event loop.
 """
@@ -48,6 +50,57 @@ class ReplayAdapter(RawCanAdapter):
         self.played = 0
         self.finished = False
         self.rounds = 0
+        self.paused = False
+        self.position = 0.0
+        self.t_from = 0.0
+        self.t_to: float | None = None
+        self._jump: float | None = None
+        self._steps = 0
+        self._wake = asyncio.Event()
+
+    def playback(self) -> dict:
+        return {"recording": self.address, "paused": self.paused, "finished": self.finished, "speed": self.speed,
+                "loop": self.loop_play, "position": round(self.position, 3), "from": self.t_from, "to": self.t_to,
+                "played": self.played}
+
+    def control(self, action: str, value: object = None, to: object = None) -> dict:
+        """pause, play, step (value = number of frames), seek (value = seconds), range (value, to; None = the end),
+        speed (value), loop (value). Raises ValueError for anything else or a number that is not one."""
+        def number(v: object, low: float, high: float) -> float:
+            if isinstance(v, bool) or not isinstance(v, (int, float)) or v != v:
+                raise ValueError("getal")
+            return max(low, min(high, float(v)))
+
+        if action == "pause":
+            self.paused = True
+        elif action == "play":
+            if self.finished:
+                self._jump = self.t_from
+            self.paused, self.finished = False, False
+        elif action == "step":
+            n = int(number(1 if value is None else value, 1, 10_000))
+            if self.finished:
+                self._jump, self.finished = self.t_from, False
+            self.paused = True
+            self._steps += n
+        elif action == "seek":
+            self._jump = number(value, 0.0, 1e9)
+            self.position, self.finished = self._jump, False
+        elif action == "range":
+            lo = number(0 if value is None else value, 0.0, 1e9)
+            hi = None if to is None else number(to, 0.0, 1e9)
+            if hi is not None and hi <= lo:
+                raise ValueError("bereik")
+            self.t_from, self.t_to = lo, hi
+            self._jump, self.finished, self.position = lo, False, lo
+        elif action == "speed":
+            self.speed = number(value, 0.1, 20.0)
+        elif action == "loop":
+            self.loop_play = bool(value)
+        else:
+            raise ValueError("actie")
+        self._wake.set()
+        return self.playback()
 
     async def _open(self) -> AdapterInfo:
         p = recorder.resolve(self.address)      # only files inside <home>/recordings
@@ -65,6 +118,7 @@ class ReplayAdapter(RawCanAdapter):
         self.played = 0
         self.finished = False
         self.rounds = 0
+        self.paused, self.position, self._jump, self._steps = False, 0.0, None, 0
         self._task = asyncio.create_task(self._play(), name="replay")
         extra = {"speed": self.speed, "loop": self.loop_play, "recording": p.name}
         if header.get("note"):
@@ -98,16 +152,25 @@ class ReplayAdapter(RawCanAdapter):
         loop = asyncio.get_running_loop()
         try:
             while True:
-                n = await self._play_once(loop)
-                self.rounds += 1
-                if n == 0:
+                jumped = self._jump is not None
+                start = self._jump if jumped else self.t_from
+                self._jump = None
+                n, total = await self._play_once(loop, start)
+                if self._jump is not None:
+                    continue
+                if total == 0:
                     log.warning("Opname %s bevat geen CAN-frames.", self.address)
-                    break
-                if not self.loop_play:
-                    break
-                await asyncio.sleep(0.2)
-            self.finished = True
-            log.info("Opname afgespeeld: %s (%d frames)", self.address, self.played)
+                    self.finished = True
+                    return
+                self.rounds += 1
+                if self.loop_play and (n or jumped):
+                    await asyncio.sleep(0.2)
+                    continue
+                self.finished, self._steps = True, 0
+                log.info("Opname afgespeeld: %s (%d frames)", self.address, self.played)
+                while self._jump is None:          # seek, play or step starts again
+                    self._wake.clear()
+                    await self._wake.wait()
         except asyncio.CancelledError:
             raise
         except (OSError, AdapterError) as e:
@@ -117,27 +180,56 @@ class ReplayAdapter(RawCanAdapter):
             log.exception("Afspelen crashte")
             self._lost("Afspelen crashte; zie het logboek.")
 
-    async def _play_once(self, loop: asyncio.AbstractEventLoop) -> int:
+    async def _play_once(self, loop: asyncio.AbstractEventLoop, start: float) -> tuple[int, int]:
+        """Play from `start` to the end of the range; returns (frames sent, frames read)."""
         assert self._path is not None
         fh_iter = recorder.iter_frames(self._path)
+        base: float | None = None
         rec_prev: float | None = None
         wall = loop.time()
-        count = 0
+        count = total = 0
         try:
             while True:
                 chunk = await asyncio.wait_for(asyncio.to_thread(_read_chunk, fh_iter), 30.0)
                 if not chunk:
-                    return count
+                    return count, total
                 for f in chunk:
+                    total += 1
+                    if base is None:
+                        base = f.ts
+                    off = f.ts - base
+                    if self._jump is not None:
+                        return count, total
+                    if off < start - 1e-6:
+                        continue
+                    if self.t_to is not None and off > self.t_to + 1e-6:
+                        return count, total
                     if rec_prev is not None:
-                        gap = min(MAX_GAP, max(0.0, f.ts - rec_prev))
-                        wall += gap / self.speed
+                        wall += min(MAX_GAP, max(0.0, f.ts - rec_prev)) / self.speed
                     rec_prev = f.ts
-                    delay = wall - loop.time()
-                    if delay > NO_WAIT:
-                        await asyncio.sleep(delay)
-                    elif delay < -1.0:
-                        wall = loop.time()          # we fell behind (slow disk); do not burst-catch-up
+                    while True:                  # wait for its moment; a command wakes us early
+                        if self._jump is not None:
+                            return count, total
+                        if self.paused:
+                            if self._steps > 0:
+                                self._steps -= 1
+                                wall = loop.time()
+                                break
+                            self._wake.clear()
+                            await self._wake.wait()
+                            wall = loop.time()
+                            continue
+                        delay = wall - loop.time()
+                        if delay <= NO_WAIT:
+                            if delay < -1.0:
+                                wall = loop.time()   # we fell behind (slow disk); do not burst-catch-up
+                            break
+                        self._wake.clear()
+                        try:
+                            await asyncio.wait_for(self._wake.wait(), delay)
+                        except asyncio.TimeoutError:
+                            pass
+                    self.position = off
                     self._dispatch(replace(f, ts=time.time()))
                     count += 1
                     self.played += 1

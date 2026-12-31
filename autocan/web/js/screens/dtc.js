@@ -14,6 +14,8 @@ import { lazyScreen } from './tabs.js';
 import { openHelp } from '../help.js';
 import { trText } from '../i18n-server.js';
 import { t } from '../i18n.js';
+import { WorkshopCard } from './obdx/workshop.js';
+import { TruckCard } from './obdx/truck.js';
 
 const SEV_ICON = { info: 'info', 'let op': 'alert', ernstig: 'octagon' };
 
@@ -293,6 +295,8 @@ export function DtcScreen() {
         <${Btn} sm kind="ghost danger" icon="trash" onClick=${() => setClearOpen(true)} disabled=${!connected}>${t('Wissen…')}<//>
         <span class="small muted">${t('Wissen lost niets op: alleen de melding verdwijnt. Doe het pas na een herstelling.')}</span>
       </div>`}
+      <${TruckCard} />
+      <${WorkshopCard} />
       <${GarageGapCard} />
       <${ZelftestsSection} />
       <${ClearDialog} open=${clearOpen} onClose=${() => setClearOpen(false)} make=${make} />`}

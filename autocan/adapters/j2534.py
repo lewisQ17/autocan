@@ -31,15 +31,24 @@ import threading
 import time
 from dataclasses import dataclass
 
-from ..core.adapter import register
-from ..core.model import AdapterError, AdapterInfo, BusError, BusInfo, CanFrame, NotConnected, Unsupported
+from ..core.adapter import Adapter, register
+from ..core.model import (AdapterError, AdapterInfo, BusError, BusInfo, CanFrame, Capability, DiagRequest, DiagResponse,
+                          NoData, NotConnected, Unsupported)
+from .elm327 import normalise_legacy
 from .raw_base import RawCanAdapter
 
 log = logging.getLogger("autocan.adapters.j2534")
 
 # ---- J2534-1 04.04 constants -----------------------------------------------------------------------
+J1850VPW = 0x01
+J1850PWM = 0x02
+ISO9141 = 0x03
+ISO14230 = 0x04
 CAN = 0x05
 ISO15765 = 0x06
+
+FIVE_BAUD_INIT = 0x04            # Ioctl ids, J2534-1 04.04
+FAST_INIT = 0x05
 
 CAN_29BIT_ID = 0x00000100        # TxFlags / RxStatus / Connect flags
 ISO15765_FRAME_PAD = 0x00000040
@@ -368,6 +377,12 @@ def resolve_library(address: str, options: dict, devices: list[dict] | None = No
 class J2534Adapter(RawCanAdapter):
     kind = "j2534"
 
+    def __new__(cls, address: str = "", options: dict | None = None):
+        """options.protocol = iso9141 / iso14230 / j1850vpw / j1850pwm gives the non-CAN channel instead."""
+        if str((options or {}).get("protocol") or "").lower() in LEGACY:
+            return J2534LegacyAdapter(address, options)
+        return super().__new__(cls)
+
     def __init__(self, address: str, options: dict | None = None):
         super().__init__(address, options)
         self._pt: PassThru | None = None
@@ -497,3 +512,149 @@ class J2534Adapter(RawCanAdapter):
         if listen_only is not None:
             info.listen_only = bool(listen_only)      # software only: J2534 has no silent mode
             self._auto_passive.discard(bus)
+
+
+# ---- K-line and J1850 channels ---------------------------------------------------------------------------------------
+class SBYTE_ARRAY(ctypes.Structure):
+    _fields_ = [("NumOfBytes", ctypes.c_ulong), ("BytePtr", ctypes.POINTER(ctypes.c_ubyte))]
+
+
+# name -> (protocol id, baud, functional OBD header, label). Headers as SAE J1979 / ISO 14230-2 (also the ELM327DS table).
+LEGACY = {"iso9141": (ISO9141, 10400, "686AF1", "ISO 9141-2 (K-lijn)"),
+          "iso14230": (ISO14230, 10400, "C033F1", "ISO 14230-4 KWP2000 (K-lijn)"),
+          "j1850vpw": (J1850VPW, 10400, "686AF1", "SAE J1850 VPW"),
+          "j1850pwm": (J1850PWM, 41600, "616AF1", "SAE J1850 PWM")}
+
+
+class J2534LegacyAdapter(Adapter):
+    """Request/response on a K-line or J1850 channel of the PassThru device. The device adds and checks the checksum."""
+    kind = "j2534"
+
+    def __init__(self, address: str = "", options: dict | None = None):
+        super().__init__(address, options)
+        self.name = str(self.options.get("protocol")).lower()
+        self.protocol, self.baud, self.header, self.label = LEGACY[self.name]
+        self._pt: PassThru | None = None
+        self._dev: int | None = None
+        self._chan: int | None = None
+        self._lock = asyncio.Lock()
+        self._initialised: int | None = None
+
+    @property
+    def connected(self) -> bool:
+        return self._chan is not None and not self._lost_reported
+
+    @property
+    def kline(self) -> bool:
+        return self.protocol == ISO14230
+
+    def _open_blocking(self) -> str:
+        lib_path, dev_name = resolve_library(self.address, self.options)
+        self._pt = pt = PassThru(load_library(lib_path))
+        self._dev = pt.open(self.options.get("device") or None)
+        self._chan = pt.connect(self._dev, self.protocol, 0, int(self.options.get("bitrate") or self.baud))
+        zero = _msg(self.protocol, 0, bytes(1))
+        pt.start_filter(self._chan, PASS_FILTER, zero, _msg(self.protocol, 0, bytes(1)))
+        return dev_name or os.path.basename(lib_path)
+
+    def _init_blocking(self, target: int) -> None:
+        """Wake the bus. ISO 9141-2: 5-baud init to 0x33. KWP2000: fast init with StartCommunication (81)."""
+        pt, chan = self._pt, self._chan
+        if self.protocol == ISO9141:
+            key = (ctypes.c_ubyte * 1)(target)
+            out = (ctypes.c_ubyte * 8)()
+            pt._check("PassThruIoctl", pt.lib.PassThruIoctl(chan, FIVE_BAUD_INIT,
+                      ctypes.byref(SBYTE_ARRAY(1, ctypes.cast(key, ctypes.POINTER(ctypes.c_ubyte)))),
+                      ctypes.byref(SBYTE_ARRAY(8, ctypes.cast(out, ctypes.POINTER(ctypes.c_ubyte))))))
+        elif self.protocol == ISO14230:
+            first = 0xC1 if target == 0x33 else 0x81
+            req, resp = _msg(self.protocol, 0, bytes([first, target, 0xF1, 0x81])), PASSTHRU_MSG()
+            pt._check("PassThruIoctl", pt.lib.PassThruIoctl(chan, FAST_INIT, ctypes.byref(req), ctypes.byref(resp)))
+
+    async def connect(self) -> AdapterInfo:
+        await self.close()
+        self._reset_lost()
+        try:
+            name = await asyncio.to_thread(self._open_blocking)
+        except BaseException:
+            await self.close()
+            raise
+        self._initialised = None
+        self.info = AdapterInfo(kind=self.kind, name=f"J2534 {name}", transport="j2534", address=self.address,
+                                protocol=self.label, capabilities={Capability.DIAG},
+                                extra={"notes": ["Niet getest met echte J2534-hardware."]})
+        return self.info
+
+    async def close(self) -> None:
+        pt, chan, dev = self._pt, self._chan, self._dev
+        self._pt = self._chan = self._dev = None
+        if pt is None:
+            return
+        for fn, handle in ((pt.disconnect, chan), (pt.close, dev)):
+            if handle is not None:
+                try:
+                    await asyncio.to_thread(fn, handle)
+                except AdapterError as e:
+                    log.warning("J2534 sluiten faalde: %s", e)
+
+    def _request_blocking(self, req: DiagRequest) -> list[DiagResponse]:
+        pt, chan = self._pt, self._chan
+        if pt is None or chan is None:
+            raise NotConnected(_t("J2534-kanaal is gesloten."))
+        target = 0x33 if req.tx_id is None else int(req.tx_id)
+        if req.tx_id is not None and not (self.kline and 0 <= target <= 0xFF):
+            raise Unsupported(_t("Een losse module aanspreken kan hier alleen met KWP2000 op de K-lijn."))
+        if len(req.payload) > 7:
+            raise Unsupported(_t("Verzoek te lang voor dit protocol (max. 7 bytes)."))
+        if self.protocol in (ISO9141, ISO14230) and self._initialised != target:
+            self._init_blocking(target)
+            self._initialised = target
+        if self.kline:
+            head = bytes([(0xC0 if req.tx_id is None else 0x80) | len(req.payload), target, 0xF1])
+        else:
+            head = bytes.fromhex(self.header)
+        pt.clear_rx(chan)
+        arr = (PASSTHRU_MSG * 1)(_msg(self.protocol, 0, head + req.payload))
+        num = ctypes.c_ulong(1)
+        pt._check("PassThruWriteMsgs", pt.lib.PassThruWriteMsgs(chan, arr, ctypes.byref(num), WRITE_TIMEOUT_MS))
+        found: dict[int, list[bytes]] = {}
+        sid = req.payload[0]
+        deadline = time.monotonic() + max(req.timeout, 0.2)
+        while time.monotonic() < deadline:
+            rx = (PASSTHRU_MSG * 8)()
+            count = ctypes.c_ulong(8)
+            status = pt.lib.PassThruReadMsgs(chan, rx, ctypes.byref(count), READ_TIMEOUT_MS)
+            if status not in (STATUS_NOERROR, ERR_BUFFER_EMPTY, ERR_TIMEOUT):
+                pt._check("PassThruReadMsgs", status)
+            for i in range(min(int(count.value), 8)):
+                m = rx[i]
+                if m.RxStatus & (TX_MSG_TYPE | START_OF_MESSAGE | TX_INDICATION):
+                    continue
+                raw = bytes(m.Data[:min(int(m.DataSize), MAX_DATA)])
+                skip = 4 if self.kline and raw and not raw[0] & 0x3F else 3
+                data = raw[skip:]
+                if not data or not (data[0] == (sid + 0x40) & 0xFF or data[:2] == bytes([0x7F, sid])):
+                    continue
+                if data[:1] == b"\x7f" and data[2:3] == b"\x78":
+                    deadline = time.monotonic() + 5.0
+                    continue
+                found.setdefault(raw[2], []).append(data)
+            if not int(count.value):
+                time.sleep(0.005)
+        if not found:
+            self._initialised = None          # the link may have gone to sleep: wake it again next time
+            raise NoData(_t("Geen antwoord van de auto."))
+        out = []
+        for source, msgs in found.items():
+            out += [DiagResponse(source, p) for p in normalise_legacy(msgs)]
+        return out
+
+    async def request(self, req: DiagRequest) -> list[DiagResponse]:
+        self._require(Capability.DIAG)
+        async with self._lock:
+            try:
+                return await asyncio.to_thread(self._request_blocking, req)
+            except J2534Error as e:
+                if e.code == 0x08:
+                    self._lost(str(e))
+                raise

@@ -151,10 +151,25 @@ export function useProfile(base) {
 /** Which ECU an image belongs to: the identified computer when there is one. */
 export const identOf = (base) => (base && base.status && base.status.ident) || null;
 
+// The matching definition is chosen by the internal id in the image, once per image; a later choice of your own stays.
+const matchedImages = new Set();
+export const forgetMatches = () => matchedImages.clear();
+async function autoMatch(image) {
+  if (matchedImages.has(image)) return;
+  matchedImages.add(image);
+  try {
+    const items = list(await get(`/api/v8/tabletools/match?image=${encodeURIComponent(image)}`));
+    const cur = tuneSel.get().def;
+    if (items.length && !items.some((m) => m.def === cur)) setSel({ def: items[0].def, auto: items[0].def });
+  } catch { matchedImages.delete(image); }
+}
+
 export function useSel() {
   const base = useTuneBase();
   const sel = useStore(tuneSel);
-  return { base, ...resolveSel(base, sel) };
+  const out = { base, ...resolveSel(base, sel) };
+  useEffect(() => { if (out.image && base.defs.length) autoMatch(out.image); }, [out.image, base.defs.length > 0]);
+  return out;
 }
 
 // ---------------------------------------------------------------- components
@@ -171,7 +186,7 @@ export function SourcePicker({ sel, withDef = true, label = tc('ecu', 'Beeld') }
         ${base.images.map((i) => html`<option key=${i.id} value=${i.id}>${imageLabel(i)}</option>`)}
       </select>
     <//>
-    ${withDef && html`<${Field} label=${t('Kaartdefinitie')} cls="grow" help=${base.defs.length ? undefined : t('Nog geen definitie geladen.')}>
+    ${withDef && html`<${Field} label=${t('Kaartdefinitie')} cls="grow" help=${!base.defs.length ? t('Nog geen definitie geladen.') : def && tuneSel.get().auto === def ? t('Gekozen op het kenmerk in dit bestand.') : undefined}>
       <select class="inp" value=${def || ''} onChange=${(e) => setSel({ def: e.currentTarget.value })} aria-label=${t('Kaartdefinitie kiezen')} disabled=${!base.defs.length}>
         ${base.defs.map((d) => html`<option key=${d.id} value=${d.id}>${d.name} (${String(d.fmt || '').toUpperCase()})</option>`)}
         ${!base.defs.length && html`<option value="">${t('Geen definitie')}</option>`}

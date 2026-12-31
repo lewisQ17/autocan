@@ -1,8 +1,11 @@
 // Screen 7 — Opnames: record raw CAN, markers, list, download, replay.
-import { html, useState, useEffect } from '../lib.js';
+import { html, useState, useEffect, useRef } from '../lib.js';
 import { Icon } from '../icons.js';
 import { useStore, useElapsed } from '../store.js';
-import { appState, get, post, del, attempt, refreshState, errText } from '../api.js';
+import { appState, api, get, post, del, attempt, refreshState, errText, toast } from '../api.js';
+import { Viewer } from './analyse/viewer.js';
+import { Compare } from './analyse/compare.js';
+import { ReplayBar } from './analyse/replaybar.js';
 import { Card, Btn, AsyncBtn, Status, Empty, Note, ErrorNote, Field, useConfirm } from '../ui.js';
 import { bytesText, durText, dateTime, num, elapsedClock, clock } from '../format.js';
 import { connectTo } from './connect.js';
@@ -22,6 +25,20 @@ export function RecordScreen({ go }) {
   const [speed, setSpeed] = useState('1');
   const [loop, setLoop] = useState(false);
   const [ask, dlg] = useConfirm();
+  const [open, setOpen] = useState(null);                 // {view: name} or {compare: name}
+  const fileRef = useRef(null);
+  const [importing, setImporting] = useState(false);
+  const importFile = async (e) => {
+    const f = e.currentTarget.files && e.currentTarget.files[0];
+    e.currentTarget.value = '';
+    if (!f) return;
+    const form = new FormData();
+    form.append('file', f, f.name);
+    setImporting(true);
+    const r = await attempt(() => api('/api/v8/analyse/import', { method: 'POST', form, timeout: 600000 }));
+    setImporting(false);
+    if (r) { toast(r.warnings.length ? 'warn' : 'ok', [t('Ingelezen als {name}.', { name: r.name }), ...r.warnings].join(' '), 9000); load(); }
+  };
   const load = async () => {
     try { const r = await get('/api/recordings'); setList({ items: r.items || [], error: null }); }
     catch (e) { setList((l) => ({ ...l, error: errText(e) })); }
@@ -46,6 +63,9 @@ export function RecordScreen({ go }) {
   };
   return html`<div class="page">
     <div class="ph"><div><h1>${t('Opnames')}</h1><p>${t('Neem al het CAN-verkeer op tijdens een rit. Later afspelen, analyseren of delen met een garage.')}</p></div></div>
+    ${open && open.view && html`<${Viewer} key=${open.view} name=${open.view} onClose=${() => setOpen(null)} />`}
+    ${open && open.compare && html`<${Compare} items=${list.items || []} first=${open.compare} onClose=${() => setOpen(null)} />`}
+    <${ReplayBar} duration=${(name) => ((list.items || []).find((it) => it.name === name) || {}).duration_s} />
     <${Card} title=${rec.running ? t('Opname loopt') : t('Nieuwe opname')} icon="record">
       ${rec.running ? html`<div class="col" style="gap:14px">
           <div class="row wrap" style="gap:10px 28px">
@@ -71,12 +91,14 @@ export function RecordScreen({ go }) {
               ${Object.entries(FORMATS()).map(([k, l]) => html`<option value=${k}>${l}</option>`)}</select><//>
             <${Field} label=${t('Notitie (optioneel)')}><input class="inp" value=${note} onInput=${(e) => setNote(e.currentTarget.value)} placeholder=${t('bv. rit naar het werk')} /><//>
           </div>
-          ${fmt !== 'jsonl' && html`<p class="tiny faint" style="margin:0">${t('Alleen JSONL-opnames kan AutoCAN zelf afspelen.')}</p>`}
           <div class="row"><${AsyncBtn} kind="primary" icon="record" onClick=${start} disabled=${!connected}>${t('Start opname')}<//></div>
         </div>`}
     <//>
     <${Card} title=${t('Opgeslagen opnames')} icon="doc" flush sub=${list.items ? t('{length} bestand{v}', { length: list.items.length, v: list.items.length === 1 ? '' : 'en' }) : null}
-      actions=${html`<${Btn} sm kind="ghost" icon="refresh" label=${t('Vernieuwen')} title=${t('Vernieuwen')} onClick=${load} />`}>
+      actions=${html`<input type="file" class="sr" ref=${fileRef} accept=".asc,.log,.csv,.crtd,.blf,.jsonl,.trc,.pcap,.pcapng,.txt" onChange=${importFile} aria-label=${t('Logbestand kiezen')} />
+        <${Btn} sm icon="upload" busy=${importing} onClick=${() => fileRef.current && fileRef.current.click()}>${t('Importeren')}<//>
+        ${list.items && list.items.length > 0 && html`<${Btn} sm onClick=${() => setOpen({ compare: list.items[0].name })}>${t('Vergelijken')}<//>`}
+        <${Btn} sm kind="ghost" icon="refresh" label=${t('Vernieuwen')} title=${t('Vernieuwen')} onClick=${load} />`}>
       ${list.error && html`<div style="padding:0 16px 16px"><${ErrorNote} error=${list.error} onRetry=${load} /></div>`}
       ${!list.items && !list.error && html`<div style="padding:0 16px 16px"><div class="prog ind"><i></i></div></div>`}
       ${list.items && !list.items.length && html`<${Empty} icon="record" title=${t('Nog geen opnames')}>${t('Start een opname terwijl je rijdt of een functie in de auto bedient.')}<//>`}
@@ -93,7 +115,8 @@ export function RecordScreen({ go }) {
             <div class="col" style="gap:0"><span class="t mono" style="font-size:14px;overflow-wrap:anywhere">${it.name}</span>
               <span class="s">${dateTime(it.started)} · ${durText(it.duration_s)} · ${num(it.frames)} ${t('berichten')} · ${bytesText(it.size)} · ${(it.format || '').toUpperCase()}</span></div>
             <div class="row" style="gap:6px">
-              ${(it.format || 'jsonl') === 'jsonl' && html`<${Btn} sm icon="play" onClick=${() => replay(it)} disabled=${rec.running}>${t('Afspelen')}<//>`}
+              <${Btn} sm icon="search" onClick=${() => { setOpen({ view: it.name }); window.scrollTo(0, 0); }} disabled=${rec.running && it.name === rec.name}>${t('Bekijken')}<//>
+              <${Btn} sm icon="play" onClick=${() => replay(it)} disabled=${rec.running}>${t('Afspelen')}<//>
               <a class="btn sm" href=${`/api/recordings/${encodeURIComponent(it.name)}`} download=${it.name} aria-label=${t('Download {name}', { name: it.name })}><${Icon} name="download" />${t('Download')}</a>
               <span class="spacer"></span>
               <${Btn} sm kind="ghost" icon="trash" title=${t('Verwijder')} label=${t('Verwijder {name}', { name: it.name })} onClick=${() => remove(it)} disabled=${rec.running && it.name === rec.name} />

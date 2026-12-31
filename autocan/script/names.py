@@ -7,6 +7,7 @@ from typing import Iterable
 from ..kb import pids as kb_pids
 from ..session import signals as _signals
 from ..session.aliases import ALIASES_NL
+from .builtins import TABLE as BUILTINS
 from .lexer import KEYWORDS
 
 # Fallbacks; session/aliases.py wins. Only plain mode-01 PIDs.
@@ -47,7 +48,7 @@ BASE_ALIASES: dict[str, str] = {
 EVENT_NAMES = frozenset({"start_rit", "einde_rit", "foutcode_gezien"})
 DTC_LOCAL = "foutcode"
 # "mfr." = manufacturer values published by autocan/vehicles/poller.py (docs/V3.md); added so the linter does not call them dead names.
-DOTTED_PREFIXES = ("dbc.", "geleerd.", "afgeleid.", "mfr.")
+DOTTED_PREFIXES = ("dbc.", "geleerd.", "afgeleid.", "mfr.", "script.")
 
 FUNCTIONS: dict[str, tuple[str, str]] = {
     "gem": ("gem(signaal, 10s)", "Gemiddelde van een signaal over de laatste periode."),
@@ -58,6 +59,9 @@ FUNCTIONS: dict[str, tuple[str, str]] = {
     "abs": ("abs(x)", "Absolute waarde."),
     "afgerond": ("afgerond(x, 1)", "Afgerond op een aantal decimalen."),
     "bekend": ("bekend(signaal)", "Waar als het signaal een verse waarde heeft. Geeft zelf nooit een waarschuwing."),
+    "schakelaar": ('schakelaar("Naam")', "Waar als die schakelaar op het scherm aan staat."),
+    "schuif": ('schuif("Naam")', "De stand van die schuif op het scherm."),
+    **{name: (row[3], row[4]) for name, row in BUILTINS.items()},
 }
 
 SNIPPETS: list[dict] = [
@@ -65,12 +69,25 @@ SNIPPETS: list[dict] = [
     {"label": "zolang ... elke", "text": 'zolang koelvloeistof > 110 elke 30s\n  melding alarm "Motor te heet: {koelvloeistof} °C"\n'},
     {"label": "elke", "text": 'elke 5m\n  log "Accu: {accu} V"\n'},
     {"label": "bij foutcode", "text": 'bij foutcode nieuw\n  melding waarschuwing "Nieuwe foutcode {foutcode}"\n'},
+    {"label": "onthoud", "text": 'onthoud ritten = 0\nbij start rit\n  zet ritten = ritten + 1\n  melding "Rit {ritten}"\n'},
+    {"label": "bij bericht", "text": 'bij bericht 0x123\n  log "Byte 0: {data[0]}"\n'},
+    {"label": "bij verandering", "text": 'bij verandering versnelling\n  log "Van {vorige} naar {waarde}"\n'},
+    {"label": "bediening", "text": 'bij schakelaar "Meten"\n  als waarde\n    start opname "Meten"\n  anders\n    stop opname\n'},
+    {"label": "test", "text": 'test "Motor draait"\n  verwacht toerental > 500 binnen 10s "Motor loopt"\n'},
+    {"label": "lees uds", "text": 'bij start rit\n  lees uds 0x7E0 "22 F1 90" als antwoord\n  log "Antwoord: {antwoord}"\n'},
     {"label": "bij start rit", "text": 'bij start rit\n  start opname "Rit"\n'},
     {"label": "bij einde rit", "text": "bij einde rit\n  stop opname\n"},
 ]
 
-_TRIGGER_WORDS = ("script", "als", "zolang", "elke", "bij", "cooldown", "max", "verouderd")
-_STATEMENT_WORDS = ("doe", "melding", "log", "lees", "vraag", "start", "stop", "markeer", "wacht", "zet", "als")
+_TRIGGER_WORDS = ("script", "als", "zolang", "elke", "bij", "cooldown", "max", "verouderd", "onthoud", "functie", "test")
+_STATEMENT_WORDS = ("doe", "melding", "log", "lees", "vraag", "start", "stop", "markeer", "wacht", "zet", "als",
+                    "herhaal", "roep", "geef", "stuur", "antwoord", "verwacht", "schrijf", "publiceer", "zeg")
+# every other word of the grammar, for the editor's completion and highlighting
+GRAMMAR_WORDS = frozenset({"foutcode", "nieuw", "rit", "einde", "opname", "tot", "max", "per", "minuut", "na", "op",
+                           "onthoud", "functie", "test", "herhaal", "keer", "met", "roep", "geef", "stuur", "antwoord",
+                           "bericht", "bus", "uitgebreid", "verwacht", "binnen", "schrijf", "publiceer", "zeg", "uds",
+                           "obd", "foutcodes", "van", "stap", "timer", "verandering", "verbonden", "verbroken", "motor",
+                           "tijd", "toets", "knop", "schakelaar", "schuif"})
 
 
 def load_aliases() -> dict[str, str]:
@@ -181,7 +198,7 @@ def known_names(bus=None, actions: Iterable[str] = ()) -> dict:
         for key, s in bus.snapshot().items():
             signals.setdefault(key, {"name": key, "label": s.get("label") or key, "unit": s.get("u") or "", "kind": "live"})
     return {
-        "keywords": sorted(KEYWORDS | {"foutcode", "nieuw", "rit", "einde", "opname", "tot", "max", "per", "minuut", "na", "op"}),
+        "keywords": sorted(KEYWORDS | GRAMMAR_WORDS),
         "functions": [{"name": k, "usage": v[0], "help": v[1]} for k, v in FUNCTIONS.items()],
         "signals": sorted(signals.values(), key=lambda s: s["name"]),
         "actions": sorted(set(actions)),

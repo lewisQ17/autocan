@@ -21,6 +21,7 @@ import math
 import re
 from dataclasses import dataclass
 from functools import lru_cache
+from typing import Callable
 
 from .model import DataType
 
@@ -80,7 +81,8 @@ def _tokens(text: str) -> list[tuple[str, str]]:
 
 
 class _Parser:
-    def __init__(self, tokens: list[tuple[str, str]], variable: str):
+    def __init__(self, tokens: list[tuple[str, str]], variable: str, names: frozenset[str] = frozenset()):
+        self.names = names                   # extra variables of a calculated log channel (compile_formula)
         self.t = tokens
         self.i = 0
         self.nodes = 0
@@ -161,6 +163,8 @@ class _Parser:
                 return self.call(low, val, depth)
             if low == self.var:
                 return self.node(("var",))
+            if low in self.names:
+                return self.node(("name", low))
             if low == "log":
                 raise ScaleError(_t("'log' is dubbelzinnig: gebruik ln (natuurlijk), log10 of log2."))
             raise ScaleError(_t("'{val}' is onbekend in een formule (toegestaan: {v}, getallen, abs, min, max, round, floor, ceil, sqrt, pow, exp, ln, log10, log2).", val=val, v=self.var.upper()))
@@ -202,6 +206,8 @@ def _eval(node: tuple, x: float) -> float:
         return node[1]
     if k == "var":
         return x
+    if k == "name":
+        return x[node[1]]                            # x is a mapping for compile_formula
     if k == "neg":
         return -_eval(node[1], x)
     if k == "call":
@@ -284,6 +290,32 @@ def _compile_tree(expr: str, variable: str) -> tuple[tuple, tuple[float, float] 
     if lin is not None and lin[0] == "l" and all(math.isfinite(v) for v in lin[1:]):
         coeffs = (lin[1], lin[2])
     return tree, coeffs
+
+
+def compile_formula(expr: str, names) -> "Callable[[dict], float | None]":
+    """A formula over named values (a calculated log channel). Same grammar and limits as a scaling expression, never eval.
+    The result is None when an input is unknown or the outcome is not a finite number (never an invented value)."""
+    if not isinstance(expr, str) or not expr.strip():
+        raise ScaleError(_t("De formule is leeg."))
+    if len(expr) > MAX_LEN:
+        raise ScaleError(_t("De formule is te lang (maximaal {MAX_LEN} tekens).", MAX_LEN=MAX_LEN))
+    low = frozenset(str(n).lower() for n in names)
+    parser = _Parser(_tokens(expr.strip()), "\0", low)
+    tree = parser.parse()
+    used = tuple(sorted({tok[1].lower() for i, tok in enumerate(parser.t)
+                         if tok[0] == "name" and tok[1].lower() in low and parser.t[i + 1:i + 2] != [("op", "(")]}))
+
+    def run(values: dict) -> float | None:
+        if any(values.get(n) is None for n in used):
+            return None
+        try:
+            v = _eval(tree, values)
+        except (ArithmeticError, ValueError):
+            return None
+        return v if math.isfinite(v) else None
+
+    run.names = used
+    return run
 
 
 def compile_scale(expr: str, dtype: DataType | None = None, variable: str = "X") -> "Scale":

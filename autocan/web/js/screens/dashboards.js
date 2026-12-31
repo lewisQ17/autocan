@@ -3,8 +3,12 @@
 import { html, useState, useEffect, useMemo, useRef } from '../lib.js';
 import { Icon } from '../icons.js';
 import { createStore, useStore, loadPref, savePref } from '../store.js';
+import { RecordBar, playback, playedSignal, playedPoints } from './obdx/record.js';
+import { CustomTile, TileOptions } from './obdx/tiles.js';
+import { cleanOpt } from './obdx/pure.js';
+import { ValueGraph } from './obdx/graph.js';
 import { appState, vehicle, pidsStore, refreshPids, signals, signalsTick, mergeSignals, freshSignal, get, post, del, attempt, refreshState, ensureMfrPolling, toast } from '../api.js';
-import { Card, Btn, AsyncBtn, Note, Empty, Sheet, SearchInput, Seg, Field, useConfirm } from '../ui.js';
+import { Card, Btn, AsyncBtn, Note, Empty, Sheet, SearchInput, Seg, Field, useConfirm, Disclosure } from '../ui.js';
 import { GAUGE_RANGE, DASH, CHART_COLORS } from '../format.js';
 import { Help, GLOSSARY } from '../help.js';
 import { Tile, TILE_KINDS, MULTI_MAX, useExpert, useTicker, ExportButton, useAssessor, situationFrom, saveBlob, batteryVerdict, isBatteryKey } from '../widgets.js';
@@ -53,10 +57,10 @@ export function sanitize(raw) {
       const id = typeof t.id === 'string' ? t.id : newId('t');
       if (kind === 'multi') {   // several values in one graph: up to MULTI_MAX distinct keys, `key` is the first
         const keys = [...new Set((Array.isArray(t.keys) ? t.keys : [t.key]).filter((k) => typeof k === 'string' && k))].slice(0, MULTI_MAX);
-        return keys.length ? { id, key: keys[0], kind, keys } : null;
+        return keys.length ? { id, key: keys[0], kind, keys, ...(cleanOpt(t.opt) ? { opt: cleanOpt(t.opt) } : {}) } : null;
       }
       if (typeof t.key !== 'string' || !t.key) return null;
-      return { id, key: t.key, kind };
+      return { id, key: t.key, kind, ...(cleanOpt(t.opt) ? { opt: cleanOpt(t.opt) } : {}) };
     }).filter(Boolean);
     return { id: typeof p.id === 'string' ? p.id : newId('p'), name: typeof p.name === 'string' && p.name.trim() ? p.name.slice(0, 40) : t('Pagina'), tiles };
   }).filter(Boolean);
@@ -279,6 +283,7 @@ function resolveMeta(key, cat, sig) {
 }
 
 export function DashboardsScreen() {
+  const [styling, setStyling] = useState(null);
   useEffect(() => { get('/api/vehicle/values', { timeout: 8000 }).then(ensureMfrPolling).catch((e) => console.debug('fabrikantwaarden', e.message)); }, []);
   const layout = useStore(layoutStore);
   const s = useStore(appState);
@@ -373,28 +378,30 @@ export function DashboardsScreen() {
 
   const pidMeta = useMemo(() => new Map((pidList || []).map((m) => [m.pid, m])), [pidList]);
   const vals = situationFrom((pid) => { const m = pidMeta.get(pid); const g = m && freshSignal([m.key]); return g && typeof g.v === 'number' ? g.v : null; });
+  const played = useStore(playback);
+  const read = (k) => (played ? playedSignal(played, k) : freshSignal([k]));
   const seriesOf = (t) => (t.keys || [t.key]).map((k, i) => {
-    const sig = freshSignal([k]);
+    const sig = read(k);
     const m = resolveMeta(k, cat, signals.get(k));
     const h = hist.get(k);
-    return { key: k, label: m.label, unit: m.unit, colour: CHART_COLORS[i % CHART_COLORS.length], pts: h ? h.pts : [], value: sig && typeof sig.v === 'number' ? sig.v : null };
+    return { key: k, label: m.label, unit: m.unit, colour: CHART_COLORS[i % CHART_COLORS.length], own: !!played, pts: played ? playedPoints(played, k) : h ? h.pts : [], value: sig && typeof sig.v === 'number' ? sig.v : null };
   });
   const exportRows = () => [...keys].map((key) => { const sig = freshSignal([key]); const m = resolveMeta(key, cat, signals.get(key)); return { waarde: m.label, nu: sig ? sig.v : '', eenheid: m.unit, sleutel: key }; });
   const tiles = html`<div class=${`dash-grid ${focus && hud ? 'mirror' : ''} ${edit && !focus ? 'editing' : ''}`} aria-live="off">
     ${page.tiles.map((tile, i) => {
-      const fresh = freshSignal([tile.key]);
-      const last = signals.get(tile.key);
+      const fresh = read(tile.key);
+      const last = played ? fresh : signals.get(tile.key);
       const m = resolveMeta(tile.key, cat, last);
       const isBatt = tile.kind !== 'multi' && isBatteryKey(tile.key);        // the 12 V battery: one value, one text, everywhere (battery.js)
-      const v = isBatt ? batt.v : fresh ? fresh.v : null;
+      const v = isBatt && !played ? batt.v : fresh ? fresh.v : null;
       const h = hist.get(tile.key);
       const series = tile.kind === 'multi' ? seriesOf(tile) : null;
       const label = series ? `${series.slice(0, 2).map((x) => x.label).join(' + ')}${series.length > 2 ? ` + ${series.length - 2}` : ''}` : m.label;
       const entry = cat.get(tile.key);
-      const judged = isBatt ? (batt.v != null ? batteryVerdict(batt.v, batt.source) : null) : fresh && typeof v === 'number' && !series ? assessor.assess(tile.key, (entry && entry.pid) ?? (pidList || []).find((x) => x.key === tile.key)?.pid, v, vals) : null;
+      const judged = played ? null : isBatt ? (batt.v != null ? batteryVerdict(batt.v, batt.source) : null) : fresh && typeof v === 'number' && !series ? assessor.assess(tile.key, (entry && entry.pid) ?? (pidList || []).find((x) => x.key === tile.key)?.pid, v, vals) : null;
       // A car owner sees a status line only when there is a real judgement (speed or fuel level have none); the why stays in the (i) help.
       const verdict = judged && (expert || judged.verdict !== 'onbekend') ? judged : null;
-      return html`<${Tile} key=${tile.id} kind=${tile.kind} label=${label} value=${v} unit=${m.unit} min=${m.min} max=${m.max} pts=${h ? h.pts : []} now=${nowT} series=${series} verdict=${verdict}
+      return html`<${CustomTile} key=${tile.id} opt=${tile.opt} kind=${tile.kind} label=${label} value=${v} unit=${m.unit} min=${m.min} max=${m.max} pts=${played ? playedPoints(played, tile.key) : h ? h.pts : []} now=${played ? played.at : nowT} series=${series} verdict=${verdict}
         hz=${hzOf(tile.key)} expert=${expert} keyName=${series ? series.map((x) => x.key).join(' + ') : tile.key} source=${isBatt ? (batt.source === 'scan' ? 'scan' : fresh ? fresh.src : '') : fresh ? fresh.src : ''} stale=${isBatt ? false : !fresh && !!last}
         note=${isBatt && batt.source === 'scan' ? t('van de laatste scan') : null}
         help=${!focus && !series && m.help && html`<${Help} term=${m.help} icon />`}
@@ -402,6 +409,7 @@ export function DashboardsScreen() {
         actions=${edit && !focus && html`<span class="row" style="gap:2px">
           <button class="dt-mv" aria-label=${t('{label} naar voren', { label })} disabled=${i === 0} onClick=${() => moveTile(tile.id, -1)}>‹</button>
           <button class="dt-mv" aria-label=${t('{label} naar achteren', { label })} disabled=${i === page.tiles.length - 1} onClick=${() => moveTile(tile.id, 1)}>›</button>
+          <button class="dt-mv" style="font-size:12px" aria-label=${t('{label}: opmaak', { label })} onClick=${() => setStyling({ id: tile.id, opt: tile.opt, label })}>${t('Opmaak')}</button>
           ${series && html`<button class="dt-mv" style="font-size:12px" aria-label=${t('Waarden van deze grafiek kiezen')} onClick=${() => setEditMulti(tile.id)}>${t('Waarden')}</button>`}
           <select class="dt-kind" aria-label=${t('{label}: soort tegel', { label })} value=${tile.kind} onChange=${(e) => changeKind(tile.id, e.currentTarget.value)}>${TILE_KINDS.map((k) => html`<option value=${k.value}>${k.label}</option>`)}</select>
         </span>`} />`;
@@ -445,7 +453,12 @@ export function DashboardsScreen() {
     ${others.length > 0 && html`<div class="row wrap small muted" style="gap:6px 10px"><label for="dash-copy">${t('Indeling overnemen van een andere auto:')}</label>
       <select id="dash-copy" class="inp" style="width:auto;height:34px" value="" onChange=${(e) => { const k = e.currentTarget.value; e.currentTarget.value = ''; if (k) copyFrom(k); }}>
         <option value="">${t('Kies een auto…')}</option>${others.map(([k, c]) => html`<option value=${k}>${c.name || (k === GENERAL_CAR ? t('Zonder auto') : k)}</option>`)}</select></div>`}`}
+    <${RecordBar} connected=${connected} />
     ${page.tiles.length ? tiles : html`<${Card}><${Empty} icon="activity" title=${t('Nog geen waarden op deze pagina')} action=${html`<${Btn} kind="primary" onClick=${() => { setEdit(true); setAdding(true); }}>${t('Waarde toevoegen')}<//>`}>${t('Voeg toe wat jij belangrijk vindt, of kies hieronder een kant-en-klaar scherm.')}<//><//>`}
+    ${page.tiles.filter((x) => x.kind === 'multi' || x.kind === 'grafiek').map((x) => html`<${Card} key=${x.id}>
+      <${Disclosure} summary=${t('Grafiek groot: {label}', { label: seriesOf(x).map((s) => s.label).join(' + ') })}><${ValueGraph} series=${seriesOf(x)} /><//><//>`)}
+    ${styling && html`<${TileOptions} opt=${styling.opt} label=${styling.label} onClose=${() => setStyling(null)}
+      onSave=${(opt) => { setLayout((l) => ({ ...l, pages: l.pages.map((p) => ({ ...p, tiles: p.tiles.map((x) => (x.id === styling.id ? { ...x, opt } : x)) })) })); setStyling(null); }} />`}
     <${Card} title=${t('Kant-en-klaar scherm')} icon="star" sub=${t('Voegt een nieuwe pagina toe')}>
       <div class="preset-row">${Object.entries(PRESETS).map(([k, p]) => html`<button class="preset" key=${k} onClick=${() => addPreset(k)}><b>${t(p.name)}</b><span class="s">${t(p.sub)}</span></button>`)}</div>
     <//>

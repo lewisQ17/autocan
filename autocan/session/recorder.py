@@ -17,7 +17,6 @@ from ..i18n import t as _t
 import asyncio
 import json
 import logging
-import re
 import shutil
 import time
 from datetime import datetime
@@ -168,19 +167,27 @@ class Recorder:
             self._first_ts = f.ts
         self._last_ts = f.ts
         if self.format == "jsonl":
-            line = json.dumps(f.to_json(), separators=(",", ":")) + "\n"
+            o = f.to_json()
+            if f.brs:
+                o["brs"] = True
+            line = json.dumps(o, separators=(",", ":")) + "\n"
         elif self.format == "asc":
             rel = max(0.0, f.ts - self.started)
             arb = f"{f.arb_id:X}" + ("x" if f.extended else "")
             if f.error:
                 line = f"{rel:9.6f} {f.bus + 1}  ErrorFrame\n"
+            elif f.fd:
+                line = (f"{rel:9.6f} CANFD {f.bus + 1:>3} {'Rx' if f.rx else 'Tx':<4} {arb:>8}  {'':>32} {int(f.brs)} 0 "
+                        f"{_fd_dlc(len(f.data)):x} {len(f.data):>2} {f.data.hex(' ').upper()} {0:>8} {0:>4} "
+                        f"{0x3000 if f.brs else 0x1000:>8X} {0:>8} {0:>8} {0:>8} {0:>8} {0:>8}\n")
             else:
                 line = (f"{rel:9.6f} {f.bus + 1}  {arb:<15} {'Rx' if f.rx else 'Tx':<4} d {len(f.data):x} "
                         f"{f.data.hex(' ').upper()}\n")
         else:
             rel = max(0.0, f.ts - self.started)
             line = (f"{rel:.6f},{f.ts:.6f},{f.bus},{f.arb_id:X},{int(f.extended)},{'rx' if f.rx else 'tx'},"
-                    f"{len(f.data)},{f.data.hex(' ').upper()},{'error' if f.error else ''}\n")
+                    f"{len(f.data)},{f.data.hex(' ').upper()},"
+                    f"{'error' if f.error else ('fd brs' if f.brs else 'fd') if f.fd else ''}\n")
         self._buf.append(line)
         self.frames += 1
 
@@ -249,6 +256,11 @@ class Recorder:
                 log.error(msg)
 
 
+def _fd_dlc(n: int) -> int:
+    """CAN FD data length code of a payload of n bytes."""
+    return n if n <= 8 else next(9 + i for i, size in enumerate((12, 16, 20, 24, 32, 48, 64)) if n <= size)
+
+
 def _csv(text: str) -> str:
     return '"' + text.replace('"', '""').replace("\n", " ") + '"'
 
@@ -305,7 +317,7 @@ def list_recordings() -> list[dict]:
                     meta.write_text(json.dumps({**m, "name": p.name, "format": info["format"]}), encoding="utf-8")
                 except OSError as e:
                     log.debug("meta niet bewaard voor %s: %s", p.name, e)
-        except (OSError, ValueError) as e:
+        except Exception as e:  # noqa: BLE001 - one damaged or foreign file must not hide the others
             log.warning("Opname %s niet leesbaar: %s", p.name, e)
         out.append(info)
     return out
@@ -326,13 +338,12 @@ def delete(name: str) -> None:
     meta = _meta_path(p)
     if meta.exists():
         meta.unlink()
+    from ..analyse.index import forget
+    forget(name)
     log.info("Opname verwijderd: %s", name)
 
 
 # ---- readers (replay) ---------------------------------------------------------------------------
-_ASC_LINE = re.compile(r"^\s*(\d+(?:\.\d+)?)\s+(\d+)\s+([0-9A-Fa-f]+)(x?)\s+(Rx|Tx)\s+d\s+([0-9A-Fa-f]+)\s*(.*)$")
-
-
 def read_header(p: Path) -> dict | None:
     if p.suffix != ".jsonl":
         return None
@@ -346,43 +357,11 @@ def read_header(p: Path) -> dict | None:
 
 
 def iter_frames(p: Path) -> Iterator[CanFrame]:
-    """Yield frames from a jsonl/asc/csv recording. Bad lines are skipped (counted in the debug log)."""
+    """Yield the frames of a jsonl/asc/csv recording through the converters of extras/logfmt (CAN FD kept, bad lines
+    skipped). A csv file that somebody put in the folder is recognised by its first lines."""
+    from ..extras import logfmt          # logfmt imports session.errors: not at module load
     fmt = p.suffix.lstrip(".")
-    bad = 0
-    base = 0.0
-    with open(p, encoding="utf-8", errors="replace") as fh:
-        for line in fh:
-            line = line.strip()
-            if not line:
-                continue
-            try:
-                if fmt == "jsonl":
-                    if not line.startswith("{"):
-                        continue
-                    o = json.loads(line)
-                    if "id" not in o or o.get("type") in ("header", "mark"):
-                        continue
-                    yield CanFrame.from_json(o)
-                elif fmt == "asc":
-                    if line.startswith("date "):
-                        base = _started_of(p) or 0.0
-                        continue
-                    m = _ASC_LINE.match(line)
-                    if not m:
-                        continue
-                    t, ch, arb, x, d, _dlc, data = m.groups()
-                    yield CanFrame(arb_id=int(arb, 16), data=bytes.fromhex(data.replace(" ", "")[:128]),
-                                   ts=base + float(t), bus=max(0, int(ch) - 1), extended=bool(x), rx=d == "Rx")
-                else:
-                    if line.startswith("time_s"):
-                        continue
-                    cols = line.split(",")
-                    if len(cols) < 8 or cols[5] not in ("rx", "tx"):
-                        continue
-                    yield CanFrame(arb_id=int(cols[3], 16), data=bytes.fromhex(cols[7].replace(" ", "")),
-                                   ts=float(cols[1]), bus=int(cols[2]), extended=cols[4] == "1",
-                                   rx=cols[5] == "rx", error=len(cols) > 8 and cols[8] == "error")
-            except (ValueError, KeyError, TypeError):
-                bad += 1
-                if bad in (1, 100):
-                    log.debug("onleesbare regel in %s: %r", p.name, line[:120])
+    st = logfmt.Stats()
+    yield from logfmt.read_frames(p, None if fmt == "csv" else fmt, st=st)
+    if st.skipped:
+        log.debug("%d onleesbare regels in %s", st.skipped, p.name)

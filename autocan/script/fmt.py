@@ -9,8 +9,8 @@ from .lexer import Token, split_lines, tokenize
 from .parser import parse_syntax
 
 INDENT = "  "
-_NO_BEFORE = {")", ","}
-_NO_AFTER = {"("}
+_NO_BEFORE = {")", ",", "]"}
+_NO_AFTER = {"(", "["}
 
 
 def _unary_minus(prev: Token | None, tok: Token) -> bool:
@@ -23,13 +23,21 @@ def _unary_minus(prev: Token | None, tok: Token) -> bool:
     return prev.kind == "op" and prev.value != ")"
 
 
+def _in_time(toks: list[Token], i: int) -> bool:
+    """The `:` of `bij tijd 07:30` and the digits after it stay glued."""
+    for k in (i, i - 1):
+        if 0 < k < len(toks) - 1 and toks[k].value == ":" and toks[k - 1].kind == toks[k + 1].kind == "number":
+            return True
+    return False
+
+
 def _line_text(toks: list[Token]) -> str:
     out = ""
     prev: Token | None = None
     prev_unary = False
     code = [t for t in toks if t.kind != "comment"]
     last_code = code[-1] if code else None
-    for t in toks:
+    for i, t in enumerate(toks):
         if t.kind == "comment":
             out += (" " if out else "") + str(t.value)
             prev = t
@@ -41,7 +49,9 @@ def _line_text(toks: list[Token]) -> str:
             out += text
         else:
             no_space = (t.kind == "op" and t.value in _NO_BEFORE) or (prev.kind == "op" and prev.value in _NO_AFTER) \
-                or prev_unary or (t.kind == "op" and t.value == "(" and prev.kind == "name")
+                or prev_unary or (t.kind == "op" and t.value == "(" and prev.kind == "name") \
+                or (t.kind == "op" and t.value == "[" and (prev.kind == "name" or prev.value in (")", "]"))) \
+                or _in_time(toks, i)
             out += ("" if no_space else " ") + text
         prev_unary = _unary_minus(prev, t)
         prev = t

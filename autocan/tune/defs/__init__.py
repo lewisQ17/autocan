@@ -12,7 +12,7 @@ import os
 import re
 
 from ..model import CalDef
-from . import a2l, json_def, romraider, xdf
+from . import a2l, csvlist, json_def, romraider, xdf
 from ._common import MAX_DEF_BYTES, DefError, Node, parse_xml_safe
 from .json_def import to_json_def
 
@@ -27,7 +27,7 @@ def _is_text_xml(head: bytes) -> bool:
 
 
 def sniff_format(data: bytes, filename: str = "") -> str:
-    """"xdf" | "a2l" | "romraider" | "json"; DefError when none matches. Content decides, the extension only breaks ties."""
+    """"xdf" | "a2l" | "romraider" | "json" | "csv"; DefError when none matches. Content decides, the extension only breaks ties."""
     head = data[:4096]
     stripped = head.lstrip(b"\xef\xbb\xbf \t\r\n")
     if stripped[:1] == b"{":
@@ -35,6 +35,8 @@ def sniff_format(data: bytes, filename: str = "") -> str:
     if _is_text_xml(head):
         root = parse_xml_safe(data)
         return _xml_kind(root)
+    if csvlist.looks_like_csv_list(data):
+        return "csv"
     if _A2L_HINT.search(data[:2_000_000]):
         return "a2l"
     ext = os.path.splitext(filename)[1].lower()
@@ -75,6 +77,8 @@ def load_def(data: bytes, filename: str = "", *, base_address: int | None = None
         root = parse_xml_safe(data)
         kind = _xml_kind(root)
         d = xdf.from_tree(root, data, stem) if kind == "xdf" else romraider.from_tree(root, data, stem, rom_id)
+    elif csvlist.looks_like_csv_list(data):
+        d = csvlist.parse_csv_list(data, stem)
     elif sniff_format(data, filename) == "a2l":
         d = a2l.parse_a2l(data, stem, base_address, big_endian)
     else:                                              # pragma: no cover - sniff_format raises first

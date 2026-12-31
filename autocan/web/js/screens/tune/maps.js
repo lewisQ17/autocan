@@ -8,6 +8,8 @@ import { useExpert } from '../../widgets.js';
 import { useHashParam, setHashParam, openTab } from '../../nav.js';
 import { T, list, useSel, useProfile, SourcePicker, IssueList, LoadError, exportImage, setSel, refreshTune, toast, errText } from './common.js';
 import { MapsPro } from './pro/slots.js';
+import { TT } from './tt/api.js';
+import { keyAction, stepSize, history, push, undo, redo, parseBlock, pasteCells } from './tt/logic.js';
 import {
   categoryName, roleName, roleInfo, decimalsFor, fmt, deltaPct, pctText, nearlyEqual, heatT, heatMix, minMax,
   cellKey, rectOf, inRect, cellsOf, shownValue, setSelection, parseNumber, editsBody, issueCells, hasBlock, shortId,
@@ -88,7 +90,12 @@ function TableView({ sel, name, onBack }) {
   const profiles = (sel.base.status && sel.base.status.profiles) || [];
   const [tv, setTv] = useState(null);
   const [err, setErr] = useState(null);
-  const [edits, setEdits] = useState(() => new Map());
+  const [hist, setHist] = useState(() => history(new Map()));      // pending edits with undo and redo
+  const edits = hist.now;
+  const setEdits = (f) => setHist((h) => push(h, typeof f === 'function' ? f(h.now) : f));
+  const [typed, setTyped] = useState('');
+  const [pasteMode, setPasteMode] = useState('replace');
+  const [note, setNote] = useState('');
   const [anchor, setAnchor] = useState(null);
   const [cursor, setCursor] = useState(null);
   const [mode, setMode] = useState('waarden');
@@ -103,12 +110,14 @@ function TableView({ sel, name, onBack }) {
 
   useEffect(() => {
     let alive = true;
-    setTv(null); setErr(null); setEdits(new Map()); setAnchor(null); setCursor(null); setIssues([]);
+    setTv(null); setErr(null); setHist(history(new Map())); setTyped(''); setAnchor(null); setCursor(null); setIssues([]);
     if (!keepDone.current) setDone(null);
     keepDone.current = false;
     T.table(image, def, name).then((r) => { if (alive) setTv(r); }).catch((e) => { if (alive) setErr(e); });
     return () => { alive = false; };
   }, [image, def, name]);
+
+  useEffect(() => { let alive = true; setNote(''); TT.library().then((l) => { if (alive) setNote(((l.tables || {})[def] || {})[name] || ''); }).catch(() => {}); return () => { alive = false; }; }, [def, name]);
 
   // Check the pending edits against the limits shortly after the last keystroke. A newer call wins.
   useEffect(() => {
@@ -134,6 +143,7 @@ function TableView({ sel, name, onBack }) {
   const stock = tv.stock || null;
   const dec = decimalsFor(values);
   const pick = (cell, extend) => {
+    setTyped('');
     if (extend && anchor) setCursor(cell); else { setAnchor(cell); setCursor(cell); }
     const v = shownValue(values, edits, cell.r, cell.c);
     if (!extend) setValueIn(fmt(v, dec));
@@ -146,6 +156,31 @@ function TableView({ sel, name, onBack }) {
   const setValue = () => { const v = parseNumber(valueIn); if (v == null) { toast('warn', t('Typ een getal, bijvoorbeeld 12,5.')); return; } changeSel({ value: v }); };
   const setPct = () => { const p = parseNumber(pctIn); if (p == null) { toast('warn', t('Typ een percentage, bijvoorbeeld 3 of −2,5.')); return; } changeSel({ pct: p }); };
   const resetSel = () => { if (!rect) return; setEdits((e) => { const n = new Map(e); for (const [r, c] of cellsOf(rect)) n.delete(cellKey(r, c)); return n; }); };
+  // several cells with their own value in one step, so that one undo takes them all back
+  const setCells = (cells) => setEdits((e) => cells.reduce((m, x) => setSelection(m, values, { r0: x.r, c0: x.c, r1: x.r, c1: x.c }, { value: x.value }, dec), e));
+  const onGridKey = (e) => {
+    if (locked) return;
+    const a = keyAction(e, typed);
+    if (!a) { if (typed && e.key.startsWith('Arrow')) setTyped(''); return; }
+    if (a.type === 'undo') { e.preventDefault(); setHist(undo); return; }
+    if (a.type === 'redo') { e.preventDefault(); setHist(redo); return; }
+    if (!rect) return;
+    e.preventDefault();
+    if (a.type === 'type') setTyped(a.text);
+    else if (a.type === 'cancel') setTyped('');
+    else if (a.type === 'commit') { const v = parseNumber(typed); if (v != null) changeSel({ value: v }); setTyped(''); }
+    else setCells(cellsOf(rect).map(([r, c]) => ({ r, c, value: shownValue(values, edits, r, c) + a.sign * stepSize(dec, a.coarse) })));
+  };
+  const onGridPaste = (e) => {
+    const block = parseBlock(e.clipboardData && e.clipboardData.getData('text'));
+    if (locked || !rect) return;
+    e.preventDefault();
+    const now = values.map((row, r) => row.map((_, c) => shownValue(values, edits, r, c)));
+    const cells = block && pasteCells(now, rect, block, pasteMode);
+    if (!cells) { toast('warn', t('Wat je plakt is geen blok getallen of past niet vanaf deze cel.')); return; }
+    setCells(cells);
+  };
+  const saveNote = async () => { try { await TT.noteTable(def, name, note); toast('ok', t('Notitie bewaard.')); } catch (e) { toast('error', errText(e)); } };
   const nEdit = edits.size;
   const block = hasBlock(issues);
   const doApply = async () => {
@@ -173,12 +208,17 @@ function TableView({ sel, name, onBack }) {
         <p style="margin:0">${tv.description || t('De definitie geeft geen uitleg bij deze tabel. Kijk naar de naam, de eenheid en de assen om te raden waar hij voor dient, en raad liever niet.')}</p>
         ${roleLine && html`<p class="small muted" style="margin:0">${roleLine}</p>`}
         ${!tv.role && !locked && html`<p class="small muted" style="margin:0">${t('Geen rol bekend: een profiel raakt deze tabel niet aan. Je kan hem wel zelf bewerken.')}</p>`}
+        <div class="row" style="gap:8px"><input class="inp grow" value=${note} onInput=${(e) => setNote(e.currentTarget.value)} placeholder=${t('Je eigen notitie bij deze tabel')} aria-label=${t('Je eigen notitie bij deze tabel')} /><${AsyncBtn} sm onClick=${saveNote}>${t('Notitie bewaren')}<//></div>
         <p class="small muted" style="margin:0">${t('Rijen: {naam}', { naam: `${(tv.y_axis && tv.y_axis.name) || t('onbekend')}${tv.y_axis && tv.y_axis.unit ? ` (${tv.y_axis.unit})` : ''}` })}. ${t('Kolommen: {naam}', { naam: `${(tv.x_axis && tv.x_axis.name) || t('onbekend')}${tv.x_axis && tv.x_axis.unit ? ` (${tv.x_axis.unit})` : ''}` })}. ${t('De uitleg komt uit de kaartdefinitie, niet uit de ECU zelf.')}</p>
       </div>
     <//>
     <${Card} title=${t('De tabel')} icon="layers" sub=${locked ? t('Alleen bekijken') : t('Tik op een cel; met Shift kies je een blok. Pijltjestoetsen werken ook.')}>
       <div style="margin-bottom:10px"><${Seg} label=${t('Weergave')} value=${mode} onChange=${setMode} options=${[{ value: 'waarden', label: t('Waarden') }, { value: 'verschil', label: t('Verschil met stock') }, ...(expert ? [{ value: 'ruw', label: t('Ruw') }] : [])]} /></div>
-      <${Grid} tv=${tv} stock=${stock} edits=${edits} anchor=${anchor} cursor=${cursor} onPick=${pick} mode=${mode} issues=${issueMap} label=${t('Tabel {name}', { name })} />
+      <div onKeyDown=${onGridKey} onPaste=${onGridPaste} data-tt-keys>
+        <${Grid} tv=${tv} stock=${stock} edits=${edits} anchor=${anchor} cursor=${cursor} onPick=${pick} mode=${mode} issues=${issueMap} label=${t('Tabel {name}', { name })} />
+      </div>
+      ${typed && html`<p class="small" role="status" style="margin:6px 0 0">${t('Nieuwe waarde: {v} (Enter zet, Esc annuleert)', { v: typed })}</p>`}
+      ${!locked && html`<p class="small muted" style="margin:6px 0 0">${t('Toetsen: + en − wijzigen de gekozen cellen (met Shift grover), een getal typen zet de waarde, Ctrl of Cmd + Z maakt ongedaan, met Shift erbij opnieuw.')}</p>`}
       <p class="small muted tn-legend">${t('Kleur: hoe hoger de waarde, hoe voller de kleur. Een streep onder een cel: anders dan je stock-beeld. Een stippelrand: nog niet toegepast.')} ${stock ? '' : t('Dit beeld heeft geen stock om mee te vergelijken.')}</p>
     <//>
     ${!locked && html`<${Card} title=${t('Welke grenzen gelden?')} icon="shield" sub=${`Profiel: ${(profiles.find((p) => p.id === profile) || {}).title_nl || profile}`}>
@@ -198,6 +238,12 @@ function TableView({ sel, name, onBack }) {
         <//>
       </div>
       <div class="row wrap" style="margin-top:10px;gap:8px">
+        <span class="small muted">${t('Plakken in de tabel')}</span>
+        <${Seg} label=${t('Plakken in de tabel')} value=${pasteMode} onChange=${setPasteMode} options=${[{ value: 'replace', label: t('Vervangen') }, { value: 'add', label: t('Optellen') }, { value: 'multiply', label: t('Vermenigvuldigen') }, { value: 'percent', label: t('Procent') }]} />
+      </div>
+      <div class="row wrap" style="margin-top:10px;gap:8px">
+        <${Btn} sm kind="ghost" disabled=${!hist.past.length} onClick=${() => setHist(undo)}>${t('Ongedaan')}<//>
+        <${Btn} sm kind="ghost" disabled=${!hist.future.length} onClick=${() => setHist(redo)}>${t('Opnieuw')}<//>
         <${Btn} sm kind="ghost" disabled=${!rect} onClick=${resetSel}>${t('Herstel selectie')}<//>
         <${Btn} sm kind="ghost" disabled=${!nEdit} onClick=${() => { setEdits(new Map()); setIssues([]); }}>${t('Alles wissen')}<//>
         <span class="grow"></span>

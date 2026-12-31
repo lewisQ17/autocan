@@ -26,12 +26,14 @@ CHANGE_WINDOW = 2.0        # s: a bit is "changed" when it flipped within this w
 HZ_WINDOW = 2.0            # s: rate is measured over this window
 PENDING_MAX = 100_000      # frames buffered between two flushes before we start dropping
 MAX_ROWS = 8192            # protection against a flood of random ids
+SILENCE_GAP = 1.5          # s without a single frame: the monitor (or the bus) paused, that gap is nobody's message interval
 PUBLISH_REFRESH = 1.0      # s: an unchanged DBC signal is republished this often (SignalBus STALE_AFTER is 3 s)
 
 
 class _Row:
     __slots__ = ("bus", "id", "x", "count", "first", "last", "data", "ival", "changes", "hist", "mask",
-                 "dirty", "hz", "sent_mask", "msg", "signals", "dec_data", "dec_ver", "published")
+                 "dirty", "hz", "sent_mask", "msg", "signals", "dec_data", "dec_ver", "published",
+                 "rx_last", "rx_epoch", "iv_n", "iv_sum", "iv_min", "iv_max")
 
     def __init__(self, f: CanFrame, now: float):
         self.bus, self.id, self.x = f.bus, f.arb_id, f.extended
@@ -51,6 +53,27 @@ class _Row:
         self.dec_data: bytes | None = None
         self.dec_ver = -1
         self.published: dict[str, tuple[object, float]] = {}
+        # time between two received messages with this id (our own sent frames do not count)
+        self.rx_last: float | None = None
+        self.rx_epoch = -1
+        self.iv_n = 0
+        self.iv_sum = self.iv_min = self.iv_max = 0.0
+
+    def note_interval(self, ts: float, epoch: int) -> None:
+        if self.rx_last is not None and self.rx_epoch == epoch and ts >= self.rx_last:
+            d = ts - self.rx_last
+            self.iv_min = d if self.iv_n == 0 else min(self.iv_min, d)
+            self.iv_max = max(self.iv_max, d)
+            self.iv_sum += d
+            self.iv_n += 1
+        self.rx_last, self.rx_epoch = ts, epoch
+
+    def intervals(self) -> dict | None:
+        """Milliseconds between two messages, or None while fewer than two were received."""
+        if not self.iv_n:
+            return None
+        return {"n": self.iv_n, "min_ms": round(self.iv_min * 1000, 2), "avg_ms": round(self.iv_sum / self.iv_n * 1000, 2),
+                "max_ms": round(self.iv_max * 1000, 2)}
 
     def to_json(self) -> dict:
         n = len(self.data)
@@ -79,6 +102,9 @@ class MonitorAggregator:
         self._fps_hist: deque[tuple[float, int]] = deque()
         self.fps = 0.0
         self._sink_errors = 0
+        self.on_clear: list[Callable[[], None]] = []      # called by clear(): the long frame buffer empties with the table
+        self._epoch = 0                                   # bumps after a silence of SILENCE_GAP (monitor paused, contact off)
+        self._last_arrival = 0.0
 
     # ---- hot path ---------------------------------------------------------------------------
     def on_frame(self, f: CanFrame) -> None:
@@ -115,12 +141,22 @@ class MonitorAggregator:
         self.errors = 0
         self._fps_hist.clear()
         self.fps = 0.0
+        for fn in self.on_clear:
+            fn()
+
+    def row_intervals(self, bus: int, arb_id: int, extended: bool) -> dict | None:
+        self._fold()
+        r = self._rows.get((bus, arb_id, extended))
+        return r.intervals() if r is not None else None
 
     def _fold(self) -> None:
         pending, self._pending = self._pending, []
         rows = self._rows
         for now, f in pending:
             self.total += 1
+            if now - self._last_arrival > SILENCE_GAP:
+                self._epoch += 1
+            self._last_arrival = now
             if f.error:
                 self.errors += 1
                 continue
@@ -133,6 +169,8 @@ class MonitorAggregator:
                 r = rows[key] = _Row(f, now)
             r.count += 1
             r.last = f.ts
+            if f.rx:
+                r.note_interval(f.ts, self._epoch)
             d = f.data
             if d != r.data:
                 v = int.from_bytes(d, "big") if d else 0

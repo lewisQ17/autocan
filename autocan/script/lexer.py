@@ -19,7 +19,7 @@ _NAME = re.compile(r"[A-Za-z_][A-Za-z0-9_]*(?:\.[A-Za-z0-9_]+)*")
 _NUM = re.compile(r"0[xX][0-9a-fA-F]+|[0-9]+(?:\.[0-9]+)?")
 _UNIT = re.compile(r"[A-Za-z]+")
 _TWO = ("<=", ">=", "==", "!=", "<>")
-_ONE = "<>=+-*/%(),:|"
+_ONE = "<>=+-*/%(),:|[]"
 TAB_WIDTH = 4
 
 

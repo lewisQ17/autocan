@@ -23,7 +23,7 @@ from dataclasses import asdict, replace
 from pathlib import Path
 from typing import Any
 
-from ..core.model import AdapterError, Blocked, Busy, NotConnected, Unsupported
+from ..core.model import AdapterError, Blocked, Busy, Capability, NotConnected, Unsupported
 from ..session import paths
 from ..session.durable import write_text_durable
 from ..session.errors import BadRequest, NotFound
@@ -34,7 +34,8 @@ from . import profiles as prof
 from .datalog import (COLUMN_KEYS, COLUMN_LABELS, COLUMN_UNITS, EXTRA_COL_RE, HZ_MAX, HZ_MIN, LOG_ID_RE, DatalogError,
                       TuneLogger, analyse, compare_logs, health_json, load_log, logs_dir, query_log, wot_json)
 from .defs import DefError, load_def
-from .flash import PHASES, FlashError, FlashJob, dismiss_interrupted_flash, interrupted_flash
+from .flash import (PHASES, FlashAborted, FlashError, FlashJob, blocks_of, dismiss_interrupted_flash, inside,
+                    interrupted_flash)
 from .ident import identify, ident_json
 from .image import ImageError, ImageStore, apply_editset, diff_images
 from .logimport import parse_csv, save_import
@@ -323,6 +324,8 @@ class DefStore:
 
 # ---- the manager ------------------------------------------------------------------------------------------------------
 class TuneManager:
+    _recovery: dict | None = None
+
     def __init__(self, session: Any = None, home: Path | None = None, store: ImageStore | None = None, *,
                  clock=time.time):
         self.session = session
@@ -346,6 +349,8 @@ class TuneManager:
         self._job_key: tuple | None = None
         self._task: asyncio.Task | None = None
         self._view: dict = {"dry_run": False, "dry_run_done_for": None, "dry_result": None, "image": None}
+        self._backup_view: dict | None = None     # the running or last back-up read of this session
+        self._recovery = None                     # set by flashtools/service.py after the human confirmed the serial number
         self.owner_checksum_errors: list[str] = []
         self.reload_owner_checksums()
 
@@ -607,6 +612,7 @@ class TuneManager:
                 self._job, self._job_key = None, None
                 self._view = {"dry_run": False, "dry_run_done_for": None, "dry_result": None, "image": None}
         self.ident = ident
+        self._recovery = None
         family = fam.get_family(ident.family)
         return {"ident": ident_json(ident), "family": fam.family_json(family) if family else None,
                 "confidence": ident.family_confidence, "can_flash": self._plugin_for(ident) is not None,
@@ -1549,9 +1555,42 @@ class TuneManager:
         plugin = plg.for_ident(ident, self._adapter_kind(ad), self._available_plugins())
         self._job = FlashJob(self.home, uds_factory=lambda: Uds(ad, ident.address, extended=ident.extended),
                              ident=ident, plugin=plugin, guard=getattr(self.session, "guard", None),
-                             adapter_kind=self._adapter_kind(ad), wired=self._wired(ad), clock=self._clock)
+                             adapter_kind=self._adapter_kind(ad), wired=self._wired(ad), clock=self._clock,
+                             battery=self._adapter_voltage(ad))
         self._job_key = key
         return self._job
+
+    def _adapter_voltage(self, ad: Any) -> Any:
+        """async () -> volts measured by the adapter itself (never a question to a module), or None when it cannot."""
+        has = getattr(ad, "has", None)
+        if callable(has) and has(Capability.BATTERY):
+            return ad.battery_voltage
+        car = getattr(ad, "car", None)
+        if self._adapter_kind(ad) == "simulator" and car is not None:
+            async def simulated() -> float:
+                return float(car.battery_voltage)
+            return simulated
+        return None
+
+    def recovering(self) -> dict | None:
+        """The recovery the human started, while its journal is still there and it is still about the chosen computer."""
+        ctx = self._recovery
+        if ctx is None or self.ident is None or self.ident.key != ctx["key"]:
+            return None
+        j = interrupted_flash(self.home)
+        return ctx if j is not None and j["trusted"] and j["incomplete"] else None
+
+    def _blocks_arg(self, job: FlashJob, body: dict) -> list[str] | None:
+        """The chosen blocks; None = the whole image (also when every byte the method writes is chosen)."""
+        raw = body.get("blocks")
+        if raw is None:
+            return None
+        known = {b["id"]: b for b in blocks_of(job.plugin)}
+        if not isinstance(raw, list) or not raw or any(not isinstance(b, str) or b not in known for b in raw):
+            raise BadRequest(_t("Kies een blok dat deze methode kent."))
+        ids = sorted(set(raw))
+        chosen = [r for b in ids for r in known[b]["regions"]]
+        return None if all(inside(r, chosen) for r in job.plugin.write_regions) else ids
 
     async def _refresh(self) -> float | None:
         fn = getattr(self.session, "_refresh_safety_signals", None)
@@ -1565,7 +1604,11 @@ class TuneManager:
         return lock if lock is not None else asyncio.Lock()
 
     def _backup_id(self, job: FlashJob) -> str | None:
-        """The newest backup of exactly this computer that still verifies, or None."""
+        """The newest backup of exactly this computer that still verifies, or None. During a recovery: the one of that write."""
+        ctx = self.recovering()
+        if ctx is not None:
+            size = getattr(job.plugin, "image_size", None)
+            return ctx["backup_id"] if job.backups.problem(ctx["backup_id"], job.ident, size) is None else None
         for rec in sorted(job.backups.list(), key=lambda r: r.get("created") or 0, reverse=True):
             if rec.get("serial") == job.ident.serial and \
                     job.backups.problem(rec["id"], job.ident, getattr(job.plugin, "image_size", None)) is None:
@@ -1579,19 +1622,69 @@ class TuneManager:
             raise Busy(_t("Er loopt al een schrijfactie."))
         await self._quiet_for_write()
         battery = await self._refresh()
+        return await self._read_backup(job, battery, body.get("charger_connected") is True)
+
+    async def _read_backup(self, job: FlashJob, battery: float | None, charger: bool) -> dict:
         async with self._write_lock():
-            rec = await job.read_backup(battery_v=battery, charger_confirmed=body.get("charger_connected") is True,
-                                        human=True)
-        source = "sim" if job.ident.family == "sim" else "autocan_read"
+            rec = await job.read_backup(battery_v=battery, charger_confirmed=charger, human=True)
+        img = await asyncio.to_thread(self.backup_image, job, rec["id"])
+        return {"backup": {k: v for k, v in rec.items() if k != "mac"}, "image": image_json(img),
+                "checksum": ck.status(img.data, job.ident.family)}
+
+    def backup_image(self, job: FlashJob, backup_id: str) -> CalImage:
+        """The back-up as an image tied to this computer, so the ordinary checklist can write it."""
         try:
-            img = self.store.import_image(job.backups.load(rec["id"]), ecu=job.ident, source=source,
-                                          label="Back-up gelezen met AutoCAN")
+            return self.store.import_image(job.backups.load(backup_id), ecu=job.ident,
+                                           source="sim" if job.ident.family == "sim" else "autocan_read",
+                                           label="Back-up gelezen met AutoCAN")
         except ImageError as e:
             raise _wrap(e) from None
-        return {"backup": rec, "image": image_json(img)}
+
+    async def backup_start(self, body: dict, *, human: Any) -> dict:
+        """The same read as read_backup, as a job with progress: a real computer takes many minutes."""
+        _require_human(human, "Een back-up via de programmeersessie lezen")
+        job = self._flash_job()
+        self._refuse_while_writing()
+        await self._quiet_for_write()
+        battery = await self._refresh()
+        charger = body.get("charger_connected") is True
+        problems = job.backup_problems(battery_v=battery, charger_confirmed=charger, human=True)
+        if problems:
+            raise TuneBlocked(problems[0], problems=problems)
+        self._refuse_while_writing()             # again: the lines above gave another request a chance to start
+        view = self._backup_view = {"state": "running", "message": None, "backup": None, "image": None, "checksum": None}
+
+        async def run() -> None:
+            try:
+                view.update(await self._read_backup(job, battery, charger), state="done")
+            except FlashAborted as e:
+                view.update(state="aborted", message=str(e))
+            except asyncio.CancelledError:
+                view.update(state="aborted", message="Het lezen werd onderbroken.")
+                raise
+            except Exception as e:  # noqa: BLE001 - the job ends with a Dutch sentence; never the text of the owner's plug-in
+                log.error("back-up lezen mislukte: %s", type(e).__name__)
+                view.update(state="failed", message=str(e) if isinstance(e, AdapterError) else
+                            f"De methode-plug-in gaf een fout ({type(e).__name__}).")
+
+        self._task = asyncio.get_running_loop().create_task(run())
+        await asyncio.sleep(0)
+        return self.backup_status()
+
+    def backup_status(self) -> dict:
+        view = self._backup_view
+        if view is None:
+            return {"state": "idle"}
+        st = self._job.status() if self._job is not None else {}
+        out = {**view, "log": st.get("log"), "battery": st.get("battery")}
+        if view["state"] == "running":
+            out["progress"] = st.get("fraction") if st.get("phase") == "lezen" else 0.0
+            out["message"] = (st.get("events") or [{}])[-1].get("text")
+        return out
 
     def _checks(self, job: FlashJob, img: CalImage | None, battery: float | None, charger: bool, human: bool,
-                backup_id: str | None, policy_problem: str | None) -> list[dict]:
+                backup_id: str | None, policy_problem: str | None, *, typed: Any = None,
+                blocks: list[str] | None = None) -> list[dict]:
         guard = job.guard
         speed = guard._known_speed() if guard is not None else None
         rpm = guard._fresh_rpm() if guard is not None else None
@@ -1601,7 +1694,8 @@ class TuneManager:
         plugin_problem = job._plugin_problem()
         backup_problem = job._backup_problem(backup_id)
         cks = job._image_problems(img.data) if img is not None else ["Kies een beeld."]
-        dry = img is not None and self._view.get("dry_run_done_for") == img.id
+        dry = img is not None and self._dry_done(img, blocks)
+        serial_ok = None if not isinstance(typed, str) or not typed.strip() else typed.strip() == job.ident.serial
         ecu_ok = img is not None and img.ecu_key == job.ident.key
 
         def c(cid, label, ok, detail="", human_only=False):
@@ -1628,10 +1722,20 @@ class TuneManager:
             c("policy", "Wijzigingen binnen de grenzen en geen verboden tabellen", policy_problem is None,
               policy_problem or ""),
             c("dry_run", "Proefrun met precies dit beeld", dry, "" if dry else "Doe eerst een proefrun."),
-            c("serial", "Serienummer overgetypt", None, "Typ het serienummer bij het starten.", True),
+            c("serial", "Serienummer overgetypt", serial_ok,
+              "" if serial_ok else "Het getypte serienummer is anders dan dat van deze computer." if serial_ok is False else
+              "Typ het serienummer bij het starten.", True),
         ]
 
+    def _dry_done(self, img: CalImage, blocks: list[str] | None) -> bool:
+        return self._view.get("dry_run_done_for") == img.id and self._view.get("dry_blocks") == blocks
+
     def _policy_problem(self, img: CalImage, def_id: Any) -> tuple[str | None, list[dict]]:
+        # Putting back what AutoCAN itself read from this very computer right before the interrupted write changes nothing: that
+        # sealed back-up is allowed without a comparison to stock, only while that write is still unfinished.
+        ctx = self.recovering()
+        if ctx is not None and ctx["action"] == "backup" and img.id == ctx["image"]:
+            return None, []
         # Flash only what AutoCAN could check against the stock image of this ECU, or the stock image itself (back to
         # stock). An imported file without a stock reference (e.g. a third-party file) is never written (T2/T3, fail closed).
         if not img.stock and self._stock(img) is None:
@@ -1652,10 +1756,11 @@ class TuneManager:
         charger = body.get("charger_connected") is True
         backup_id = self._backup_id(job)
         policy_problem, issues = self._policy_problem(img, body.get("def"))
+        blocks = self._blocks_arg(job, body)
         serial = body.get("serial")
         problems = job.preflight(img.data, battery_v=battery, charger_confirmed=charger,
                                  typed_serial=serial if isinstance(serial, str) else job.ident.serial,
-                                 backup_id=backup_id, human=True)
+                                 backup_id=backup_id, human=True, blocks=blocks)
         if img.ecu_key != job.ident.key:
             problems.append("Het gekozen beeld is niet aan deze computer gekoppeld.")
         if policy_problem:
@@ -1663,7 +1768,8 @@ class TuneManager:
         if self._reading_active():
             problems.append(LOG_ACTIVE_NL)
         return {"ok": not problems, "problems": problems, "issues": issues, "backup_id": backup_id,
-                "checks": self._checks(job, img, battery, charger, True, backup_id, policy_problem)
+                "checks": self._checks(job, img, battery, charger, True, backup_id, policy_problem, typed=serial,
+                                       blocks=blocks)
                 + [{"id": "no_log", "label": "Er loopt geen log of extra uitlezing", "ok": not self._reading_active(),
                     "detail": LOG_ACTIVE_NL if self._reading_active() else "", "human": False}],
                 "honesty": NOT_TESTED_NL}
@@ -1674,16 +1780,17 @@ class TuneManager:
         if self._task is not None and not self._task.done():
             raise Busy(_t("Er loopt al een schrijfactie."))
         img = self._image(body.get("image"))
+        blocks = self._blocks_arg(job, body)
         await self._quiet_for_write()
         if body.get("dry_run") is True:
-            res = await job.dry_run(img.data)
+            res = await job.dry_run(img.data, blocks)
             policy_problem, _ = self._policy_problem(img, body.get("def"))
             if policy_problem:
                 res = {**res, "ok": False, "problems": [*res.get("problems", []), policy_problem]}
             self._view = {"dry_run": True, "dry_run_done_for": img.id if res.get("ok") else None, "dry_result": res,
-                          "image": img.id}
+                          "image": img.id, "dry_blocks": blocks}
             return self.flash_status()
-        if self._view.get("dry_run_done_for") != img.id:
+        if not self._dry_done(img, blocks):
             raise TuneBlocked(_t("Doe eerst een proefrun (dry-run) met precies dit beeld."),
                               problems=["Doe eerst een proefrun (dry-run) met precies dit beeld."])
         battery = await self._refresh()
@@ -1691,25 +1798,31 @@ class TuneManager:
         backup_id = self._backup_id(job)
         policy_problem, issues = self._policy_problem(img, body.get("def"))
         problems = job.preflight(img.data, battery_v=battery, charger_confirmed=charger,
-                                 typed_serial=body.get("serial"), backup_id=backup_id, human=True)
+                                 typed_serial=body.get("serial"), backup_id=backup_id, human=True, blocks=blocks)
         if img.ecu_key != job.ident.key:
             problems.append("Het gekozen beeld is niet aan deze computer gekoppeld.")
         if policy_problem:
             problems.append(policy_problem)
         if problems:
             raise TuneBlocked(problems[0], issues, problems)
-        self._view = {"dry_run": False, "dry_run_done_for": img.id, "dry_result": None, "image": img.id}
+        self._refuse_while_writing()             # again: the lines above gave another request a chance to start
+        self._view = {"dry_run": False, "dry_run_done_for": img.id, "dry_result": None, "image": img.id, "dry_blocks": blocks}
         data, serial = img.data, body.get("serial")
+        ctx, prior = self.recovering(), interrupted_flash(self.home)
+        resume = ctx is not None and not (prior or {}).get("full_next")
+        d_id = body.get("def") if isinstance(body.get("def"), str) else self._state["edited_def"].get(img.id)
 
         async def run() -> None:
             try:
                 async with self._write_lock():
                     await job.run(data, battery_v=battery, charger_confirmed=charger, typed_serial=serial,
-                                  backup_id=backup_id, human=True)
+                                  backup_id=backup_id, human=True, blocks=blocks, resume=resume, def_id=d_id)
             except Blocked as e:
                 job.state, job.result = "mislukt", {"ok": False, "message": str(e), "phase": "sessie"}
             except (FlashError, AdapterError) as e:
                 log.error("tune-flash faalde: %s", e)
+                if job.state != "gelukt" and not job.result:
+                    job.state, job.result = "mislukt", {"ok": False, "message": str(e), "phase": "sessie"}
 
         self._task = asyncio.get_running_loop().create_task(run())
         await asyncio.sleep(0)
@@ -1724,6 +1837,8 @@ class TuneManager:
 
     def dismiss_journal(self, *, human: Any) -> dict:
         _require_human(human, "De melding wegklikken")
+        self._refuse_while_writing()
+        self._recovery = None
         dismiss_interrupted_flash(self.home)
         return {"journal_pending": None}
 
@@ -1731,7 +1846,9 @@ class TuneManager:
         job = self._job
         base = {"state": "idle", "phase": None, "progress": 0.0, "message": None, "events": [], "recovery": [],
                 "verify": None, "honesty": NOT_TESTED_NL, "journal_pending": interrupted_flash(self.home),
-                **{k: self._view.get(k) for k in ("dry_run", "dry_run_done_for", "dry_result", "image")}}
+                **{k: self._view.get(k) for k in ("dry_run", "dry_run_done_for", "dry_result", "image")},
+                "blocks": self._view.get("dry_blocks"), "backup_job": self.backup_status(),
+                "recovering": (self.recovering() or {}).get("action")}
         if job is None:
             return base
         st = job.status()
@@ -1747,7 +1864,8 @@ class TuneManager:
         result = st.get("result") or {}
         base.update({"state": state, "phase": phase, "progress": round(progress, 4), "events": st.get("events") or [],
                      "recovery": st.get("recovery") or [], "ecu": st.get("ecu"),
-                     "message": result.get("message"), "result": result or None})
+                     "message": result.get("message"), "result": result or None, "battery": st.get("battery"),
+                     "log": st.get("log"), "notes": st.get("notes") or []})
         if state == "done":
             base["verify"] = {"ok": result.get("verified") is True,
                               "text": "De computer is teruggelezen en komt overeen met het beeld." if

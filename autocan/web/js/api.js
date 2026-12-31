@@ -317,6 +317,7 @@ function dispatch(msg) {
     case 'trip': tripStatus.set(d); break;
     case 'trip_event': pushTripEvent(d); break;
     case 'script': pushScriptEvent(d); break;
+    case 'script_alarm': case 'script_say': break;     // sound and speech: screens/alerttap.js
     case 'log': if (d) logLines.set((l) => (l.length > 600 ? [...l.slice(-500), d] : [...l, d])); break;
     case 'toast': if (d) toast(d.level === 'warn' ? 'warn' : d.level || 'info', d.msg); break;
     case 'uds': pushUds(d); break;

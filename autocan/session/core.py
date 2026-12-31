@@ -10,6 +10,7 @@ from __future__ import annotations
 
 from ..i18n import t as _t
 import asyncio
+import contextlib
 import logging
 import os
 import re
@@ -37,7 +38,7 @@ from .derived import DerivedSignals
 from .didscan import DidScanner
 from .drive import AlertMonitor, PerfTimers, TripRecorder
 from .errors import BadRequest, NotFound
-from .guard import Guard
+from .guard import Guard, simulator_traffic
 from .insights import Insights
 from .jobs import JobRunner
 from .learn import LearnSessions
@@ -106,6 +107,10 @@ def needs_write(payload: bytes, functional: bool = False) -> bool:
     if sid in READ_ONLY_SIDS:
         return False
     return not (sid == 0x10 and len(payload) >= 2 and payload[1] & 0x7F in SAFE_SESSIONS)
+
+
+# What a script may ask a module (`lees uds`): services that only read.
+SCRIPT_READ_SIDS = frozenset({0x01, 0x02, 0x03, 0x06, 0x07, 0x09, 0x0A, 0x19, 0x1A, 0x21, 0x22})
 
 
 def is_functional_id(arb_id: int, extended: bool) -> bool:
@@ -290,7 +295,9 @@ class Session:
                                     make=lambda: ((self.vehicle or {}).get("vin_info") or {}).get("manufacturer"),
                                     model=self._model_name, require_known_car=True)
         from ..script import ActionPort, ScriptEngine, ScriptStore    # lazy: autocan.script imports autocan.session
-        self.scripts = ScriptEngine(self.bus, ActionPort(self.learned.lookup, self.learned.send, self.learned.names, self._script_read_pid),
+        self.scripts = ScriptEngine(self.bus, ActionPort(self.learned.lookup, self.learned.send, self.learned.names, self._script_read_pid,
+                                                         uds=self._script_uds, obd=self._script_obd, dtcs=self._script_dtcs,
+                                                         send_frame=self.script_send, say=self._script_say),
                                     self._script_notify, self._script_record, self.guard,
                                     store=ScriptStore(self.home / "scripts"), on_log=lambda e: self.emit("script", e))
         self.trips = TripRecorder(self.bus, self.home / "trips", self._on_drive_event, lambda: bool(self.settings.get("auto_trip")),
@@ -299,7 +306,9 @@ class Session:
         self.perf = PerfTimers(self.bus, self.home / "perf.json", self._on_drive_event)
         self.alerts = AlertMonitor(self.bus, self._on_drive_event)
         self.insights = Insights(self.home, self.bus)
-        self.agg.observers = [self.learn.on_frame, self.learned.on_frame, self._observe_sgw_frame]
+        self.agg.observers = [self.learn.on_frame, self.learned.on_frame, self._observe_sgw_frame, self.scripts.on_frame]
+        self.scripts.changed = self._scripts_changed
+        self.autostart_scripts: list[str] = []      # switched on after every new connection (autocan --script)
 
     def _build_v3(self) -> None:
         """Agent door, automatic decoding, extras. Lazy imports: these packages import this module."""
@@ -542,6 +551,7 @@ class Session:
         await self.conn.disconnect(self._stop_activity)
         log.info("Verbinding verbroken")
         self._lock_send_write("verbinding verbroken")
+        self.scripts.link("verbroken")
         return self.state_json()
 
     def _lock_send_write(self, why: str) -> None:
@@ -586,6 +596,7 @@ class Session:
                     self.toast("warn", f"Meelezen kon niet hervat worden: {e}")
             self._request_poll_sync()
             self._v6_replay_soon()
+            self.scripts.link("verbonden")
             self.mark_state()
             return
         iw = self._interrupted_text()
@@ -610,12 +621,15 @@ class Session:
                         log.warning("DBC %s niet geladen: %s", name, e)
         if ad.kind == "replay":
             await self.monitor_start({})
+        self._autostart_scripts()
+        self.scripts.link("verbonden")
         await self._script_feeds()
         self._request_poll_sync()
         self._v6_replay_soon()
         self.mark_state()
 
     def _on_lost(self, ad: Adapter, reason: str) -> None:
+        self.scripts.link("verbroken")
         engine = self._v6_engine()
         if engine is not None:
             engine.stop_all_soon("De verbinding met de adapter is weg: AutoCAN stopt de functie.")
@@ -1832,6 +1846,94 @@ class Session:
     # ---- scripts ----------------------------------------------------------------------------------
     def _script_notify(self, level: str, text: str, script: str) -> None:
         self.toast(level, f"{script}: {text}")
+        if level == "error":            # `melding alarm` also sounds on every open screen (web/js/screens/alerttap.js)
+            self.emit("script_alarm", {"level": level, "text": text, "script": script})
+
+    def _script_say(self, text: str, script: str) -> None:
+        self.emit("script_say", {"text": text, "script": script})
+
+    def _autostart_scripts(self) -> None:
+        for sid in self.autostart_scripts:
+            if self.guard.estop:
+                log.warning("Script %s niet gestart: de noodstop staat aan.", sid)
+                return
+            try:
+                self.scripts.enable(sid)
+                log.info("Script %s gestart na het verbinden", sid)
+            except (NotFound, BadRequest) as e:
+                self.toast("warn", f"Script {sid} kon niet gestart worden: {e}")
+
+    def _scripts_changed(self) -> None:
+        """A test sequence ended: the values it needed no longer have to be fetched."""
+        if self._loop is None or self._loop.is_closed():
+            return
+        task = self._loop.create_task(self._script_feeds())
+        self._background.add(task)
+        task.add_done_callback(self._background.discard)
+
+    async def _script_uds(self, tx: int, rx: int | None, request: Any) -> bytes:
+        """`lees uds` of a script: the same road as an agent (human=False) and on top of that only reading services."""
+        data = request if isinstance(request, str) else bytes(int(x) for x in request).hex()
+        payload = parse_hex(data, "Verzoek")
+        if payload[0] not in SCRIPT_READ_SIDS:
+            raise Blocked(_t("Dienst {sid} is geen leesdienst. Een script leest alleen.", sid=format(payload[0], "02X")))
+        if self.guard.estop:
+            raise Blocked(_t("De noodstop staat aan."))
+        out = await self.uds({"tx_id": tx, "rx_id": rx, "data": payload.hex()}, human=False)
+        if not out["ok"]:
+            raise BadRequest(_t("De module weigert: {reden}", reden=out.get("nrc_text") or "onbekend"))
+        return bytes.fromhex(out["data"])
+
+    async def _script_obd(self, name: str) -> Any:
+        pid = resolve_pid(name)
+        if pid is None:
+            raise BadRequest(_t("Dit signaal kan niet los opgevraagd worden."))
+        self._refuse_while_writing()
+        ad = self._diag()
+        answers = await Obd(ad).read_pid(pid)
+        key, now = canonical(name), time.time()
+        for rx in sorted(answers, key=lambda x: (x is None, x or 0)):
+            values = [v for v in kb_pids.decode(pid, answers[rx]) if v.ok and v.value is not None]
+            for v in values:
+                self.bus.publish(v.key, v.value, v.unit, "obd", v.label_nl, now)
+            found = next((v for v in values if v.key == key), values[0] if values else None)
+            return None if found is None else found.value
+        return None
+
+    async def _script_dtcs(self) -> list[str]:
+        out = await self.dtc_read()
+        return [str(d["code"]) for d in out["dtcs"]]
+
+    async def script_send(self, sid: str, digest: str, arb: int, data: bytes, bus: int, extended: bool,
+                          answer: bool = False) -> None:
+        """The only way a script puts its own frame on the bus. Not a way around `send`: it asks for more (a human's
+        approval of this exact text, never a diagnostic id) and then applies the same limits to every frame."""
+        if not self.scripts.approved(sid, digest):
+            raise Blocked(_t("Het versturen door dit script is niet goedgekeurd."))
+        if self.settings.get("allow_send") is not True:
+            raise Blocked(_t("Zenden staat uit. Zet 'CAN-berichten zenden' aan bij Instellingen als je weet wat je doet."))
+        if self.guard.estop:
+            raise Blocked(_t("De noodstop staat aan. Zenden kan pas nadat je hem zelf hebt vrijgegeven."))
+        if not isinstance(arb, int) or not 0 <= arb <= (0x1FFFFFFF if extended else 0x7FF) or not 0 <= bus <= 15 \
+                or len(data) > 8:
+            raise BadRequest(_t("Dit is geen geldig CAN-bericht."))
+        diagnostic = is_diag_id(arb, extended) or (not extended and 0x600 <= arb <= 0x7FF) \
+            or (extended and arb >> 16 in (0x18DA, 0x18DB, 0x17FC, 0x1DD0))
+        if diagnostic or self.guard.is_critical_id(arb, bus):
+            raise Blocked(_t("Bericht {arb} hoort bij een rijkritisch systeem of is een diagnose-adres. Dat verstuurt AutoCAN nooit.", arb=format(arb, "X")))
+        self._refuse_while_writing()
+        ad = self.conn.require()
+        if not ad.has(Capability.SEND):
+            raise Unsupported(_t("Deze adapter kan geen vrije CAN-berichten zenden."))
+        simulated = self._is_simulation()
+        if answer and not simulated:
+            raise Blocked(_t("Antwoorden als een module kan alleen op de simulator."))
+        # docs/V8.md rule 4: on the simulator only the comfort-bus, speed and rate rules fall away, and the guard itself checks
+        # that the simulator really is what is connected.
+        with simulator_traffic() if simulated else contextlib.nullcontext():
+            self.guard.check_raw_send(arb, bus)
+        log.warning("Script %s zendt op bus %d: %X%s %s", sid, bus, arb, "x" if extended else "", data.hex())
+        await ad.send_frame(CanFrame(arb_id=arb, data=data, bus=bus, extended=extended, rx=True))
 
     def _script_record(self, op: str, note: str) -> Any:
         if op == "start":
@@ -1855,11 +1957,13 @@ class Session:
         Speed is always polled: the guard needs it."""
         pids: set[int] = {0x0D}
         mfr: set[str] = set()
-        needs_monitor = False
         learned_keys = {i["key"] for i in self.learned.list() if i.get("kind") == "signaal"}
-        for info in self.scripts.list_scripts():
-            if not info.get("enabled"):
-                continue
+        testing = set(self.scripts.testing())
+        running = [i for i in self.scripts.list_scripts() if i.get("enabled") or i["id"] in testing]
+        needs = self.scripts.needs(i["id"] for i in running)
+        pids |= needs["pids"]
+        needs_monitor = needs["monitor"]
+        for info in running:
             for token in re.findall(r"[a-z_][a-z0-9_.]*", (info.get("text") or "").lower()):
                 key = canonical(token)
                 pid = resolve_pid(token)
@@ -1894,7 +1998,7 @@ class Session:
         """Enabled scripts need data: without this they would only warn "onbekend" while nobody looks."""
         pids, needs_monitor, mfr = self._script_tokens()
         ad = self.conn.connected_adapter()
-        enabled = bool(self.scripts.status()["enabled"])
+        enabled = bool(self.scripts.status()["enabled"] or self.scripts.testing())
         if not enabled or ad is None or ad.kind == "replay":
             self._set_poll("scripts", None)
             await self._poll_sync()
@@ -1946,9 +2050,11 @@ class Session:
         self.mark_state()
         return out
 
-    def _recording_timeline(self, name: str) -> list[dict]:
+    def _recording_timeline(self, name: str, watched: frozenset[int] = frozenset()) -> list[dict]:
         out: list[dict] = []
         for f in rec_mod.iter_frames(rec_mod.resolve(name)):
+            if f.arb_id in watched and len(out) < DRY_RUN_MAX_EVENTS:
+                out.append({"t": f.ts, "event": "bericht", "id": f.arb_id, "bus": f.bus, "data": bytes(f.data)})
             res = self.dbc.decode(f.arb_id, f.extended, f.data)
             if not res or not res[1]:
                 continue
@@ -1962,7 +2068,11 @@ class Session:
 
     async def script_dry_run(self, sid: str, body: dict) -> dict:
         self.scripts.get(sid)                     # unknown id: 404, not a parse error of the id as script text
-        source = body.get("recording")
+        timeline = await self.script_timeline(sid, body.get("recording"))
+        return await asyncio.to_thread(self.scripts.dry_run, sid, timeline)
+
+    async def script_timeline(self, sid: str, source: Any) -> list[dict] | None:
+        """The events of a trip or recording for a dry run; None = use the recent live values."""
         timeline: list[dict] | None = None
         if source is not None:
             if not isinstance(source, str) or not source:
@@ -1970,10 +2080,11 @@ class Session:
             try:
                 trip = await asyncio.wait_for(asyncio.to_thread(self.trips.get, source), 30.0)
             except (NotFound, BadRequest):
-                timeline = await asyncio.wait_for(asyncio.to_thread(self._recording_timeline, source), 120.0)
+                timeline = await asyncio.wait_for(asyncio.to_thread(self._recording_timeline, source,
+                                                                    self.scripts.frame_ids_of(sid)), 120.0)
             else:
                 timeline = timeline_from_trip(trip)
-        return await asyncio.to_thread(self.scripts.dry_run, sid, timeline)
+        return timeline
 
     def script_estop(self) -> dict:
         self.scripts.estop("Noodstop door de gebruiker")

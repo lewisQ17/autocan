@@ -6,7 +6,7 @@ import { bytesText } from '../../format.js';
 import { openTab } from '../../nav.js';
 import { PickFile, SourceLinks } from '../export.js';
 import { NAMES } from '../../names.js';
-import { T, list, useTuneBase, refreshTune, exportImage, identOf, NOT_TESTED, LEGAL, when, toast, errText, LoadError } from './common.js';
+import { T, list, useTuneBase, refreshTune, exportImage, identOf, NOT_TESTED, LEGAL, when, toast, errText, LoadError, forgetMatches } from './common.js';
 import { supportText, confName, shortId } from './pure.js';
 
 import { OverviewFirstTest, OverviewPro, ProSlot } from './pro/slots.js';
@@ -92,6 +92,7 @@ function Files({ base, defId }) {
     setBusy('def');
     try {
       const d = await T.importDef(f);
+      forgetMatches();
       toast('ok', `Definitie geladen: ${d.name}.`);
       if (d.warnings && d.warnings.length) toast('warn', d.warnings[0]);
       await refreshTune();
@@ -119,7 +120,7 @@ function Files({ base, defId }) {
         <label class="tn-lab"><span class="small muted">${t('Naam voor een nieuw beeld (mag leeg)')}</span>
           <input class="inp" value=${label} onInput=${(e) => setLabel(e.currentTarget.value)} placeholder=${t('bijvoorbeeld: stock gelezen met Autotuner')} aria-label=${t('Naam voor een nieuw beeld')} /></label>
         <${PickFile} onFile=${importImage} busy=${busy === 'image'} kind="primary">${t('Beeld importeren')}<//>
-        <${PickFile} onFile=${importDef} busy=${busy === 'def'} accept=".xdf,.a2l,.xml,.json" icon="doc">${t('Definitie importeren')}<//>
+        <${PickFile} onFile=${importDef} busy=${busy === 'def'} accept=".xdf,.a2l,.xml,.json,.csv" icon="doc">${t('Definitie importeren')}<//>
       </div>
       <p class="small muted" style="margin:0">${t('Het eerste beeld dat je voor deze motorcomputer leest of importeert, wordt automatisch je')} <b>${t('stock-beeld')}</b>${t(': alle grenzen meten tegen dat beeld. Importeer dus eerst het originele bestand, nooit een al aangepast bestand. Een ander origineel beeld kan je later zelf als stock markeren.')}</p>
       ${!base.images.length ? html`<p class="small muted" style="margin:0">${t('Nog geen beeld geïmporteerd.')}</p>` : html`<div class="list tn-list">${base.images.map((i) => html`<div class="li" key=${i.id}>

@@ -9,7 +9,8 @@ import { usePoll } from '../export.js';
 import { T, list, useTuneBase, LoadError, when, toast, errText } from './common.js';
 import { verdictOf, FINDING_LVL, signalName, signalUnit, DEFAULT_CHART_KEYS, sampleCount } from './pure.js';
 
-import { LogsPro } from './pro/slots.js';
+import { LogsPro, ProSlot } from './pro/slots.js';
+import { TT } from './tt/api.js';
 import { t } from '../../i18n.js';
 const HZ = [5, 10, 20];
 const cssVar = (n, fb) => { try { return getComputedStyle(document.documentElement).getPropertyValue(n).trim() || fb; } catch { return fb; } };
@@ -135,6 +136,15 @@ export function TuneLogs() {
   const stop = async () => {
     try { const r = await T.logStop(); toast('ok', t('Opname bewaard.')); await refresh(); if (r && r.id) setPick(r.id); } catch (e) { toast('error', errText(e)); }
   };
+  const importEcu = async (file) => {
+    if (!file) return;
+    try {
+      const r = await TT.importEcuLog(file);
+      toast('ok', t('Log geïmporteerd.'));
+      for (const w of r.warnings || []) toast('warn', w);
+      await refresh(); setPick(r.id);
+    } catch (e) { toast('error', errText(e)); }
+  };
   const logs = data.items;
   const chosen = logs.find((l) => l.id === pick) || null;
   const run = data.running;
@@ -149,13 +159,15 @@ export function TuneLogs() {
         <${Field} label=${t('Metingen per seconde')}><select class="inp" value=${hz} onChange=${(e) => setHz(Number(e.currentTarget.value))} aria-label=${t('Metingen per seconde')}>${HZ.map((h) => html`<option key=${h} value=${h}>${h}</option>`)}</select><//>
         <${AsyncBtn} icon="record" kind="primary" onClick=${start}>${t('Opname starten')}<//></div>`}
     <//>
-    <${Card} title=${t('Opgenomen logs')} icon="list" flush>
+    <${Card} title=${t('Opgenomen logs')} icon="list" flush actions=${html`<label class="btn sm" style="cursor:pointer">${t('MegaSquirt-log importeren')}
+      <input type="file" class="sr" accept=".msl,.mlg" onChange=${(e) => { importEcu(e.currentTarget.files[0]); e.currentTarget.value = ''; }} /></label>`}>
       ${!loaded ? html`<div class="prog ind"><i></i></div>` : !logs.length ? html`<${Empty} icon="activity" title=${t('Nog geen logs')}>${t('Start een opname en rij een stuk. Een volgas-stuk in een lage versnelling geeft het meeste te zien.')}<//>`
     : html`<div class="list" data-tune-loglist>${logs.map((l) => html`<button type="button" class=${`li btnlike ${pick === l.id ? 'tn-on' : ''}`} key=${l.id} onClick=${() => setPick(l.id)} aria-pressed=${String(pick === l.id)}>
         <span class="col grow" style="gap:1px"><span class="t ellipsis">${l.name}</span><span class="s">${when(l.started)} · ${durText(l.duration_s)} · ${t('{n} metingen', { n: num(sampleCount(l)) })}</span></span>
         <span class="small muted">${t('Bekijken')}</span></button>`)}</div>`}
     <//>
     ${chosen && html`<${Health} key=${chosen.id} log=${chosen} logs=${logs} />`}
+    ${chosen && html`<${ProSlot} part="logview" key=${`view-${chosen.id}`} log=${chosen} logs=${logs} onDeleted=${() => { setPick(null); refresh(); }} />`}
     ${logs.length > 0 && !chosen && html`<p class="small muted" style="margin:0">${t('Kies een log om de gezondheid te zien.')}</p>`}
     <${LogsPro} />
   </div>`;

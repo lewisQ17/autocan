@@ -5,7 +5,9 @@ from typing import Iterable
 
 from .errors import Diagnostic
 from .names import DOTTED_PREFIXES, did_you_mean
-from .nodes import Bool, Do, Every, Name, Node, Script, SetVar, When, While, iter_exprs, iter_statements, trigger_bodies, walk_block, walk_expr
+from .nodes import (Bool, Do, Every, FuncDef, Name, Node, Num, OnKey, OnTimer, Script, SendFrame, SetVar, StartTimer,
+                    TestBlock, CallStmt, UserCall, When, While, iter_exprs, iter_statements, trigger_bodies, walk_block,
+                    walk_expr)
 
 
 def _w(line: int, col: int, msg: str, sugg: tuple[str, ...] = (), level: str = "waarschuwing") -> Diagnostic:
@@ -47,6 +49,24 @@ def lint(script: Script, actions: Iterable[str] = (), signals: Iterable[str] = (
                 out.append(_w(n.line, n.col, f'"{n.name}" begint niet met dbc., geleerd. of afgeleid.; zo komt er nooit een waarde binnen.'))
             elif known_signals and n.name not in known_signals:
                 out.append(_w(n.line, n.col, f'Signaal "{n.name}" is nu niet actief. Zolang het niet binnenkomt, gebeurt hier niets.', level="info"))
+
+    started = {s.name for s in iter_statements(script) if isinstance(s, StartTimer)}
+    used = {s.fn for s in iter_statements(script) if isinstance(s, CallStmt)}
+    used |= {n.fn for _, root in iter_exprs(script) for n in walk_expr(root) if isinstance(n, UserCall)}
+    for f in script.functions.values():
+        if f.name not in used:
+            out.append(_w(f.line, f.col, f'Functie "{f.name}" wordt nergens gebruikt.', level="info"))
+    for t in script.triggers:
+        if isinstance(t, OnTimer) and t.name not in started:
+            out.append(_w(t.line, t.col, f'Timer "{t.name}" wordt nergens gestart, dus dit blok loopt nooit.'))
+        if isinstance(t, OnKey):
+            out.append(_w(t.line, t.col, "Een toets werkt alleen terwijl AutoCAN open en zichtbaar is, niet terwijl je in een invulveld typt.", level="info"))
+    for s in iter_statements(script):
+        if isinstance(s, SendFrame):
+            if isinstance(s.ident, Num) and (0x600 <= s.ident.value <= 0x7FF or int(s.ident.value) >> 16 in (0x18DA, 0x18DB, 0x17FC, 0x1DD0)):
+                out.append(_w(s.line, s.col, "Dit is een diagnose-adres. Een script verstuurt daar nooit iets; dit wordt geweigerd."))
+            out.append(_w(s.line, s.col, 'Een antwoord gaat alleen naar de simulator. Keur het versturen eerst goed.' if s.answer else
+                          'Zelf berichten versturen mag pas na jouw goedkeuring van precies deze tekst, met zenden aan, en de beveiliging kijkt elk bericht na.', level="info"))
 
     for t in script.triggers:
         cond = t.cond if isinstance(t, (When, While)) else None

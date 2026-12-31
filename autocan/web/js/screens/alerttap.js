@@ -3,8 +3,9 @@
 // A browser only lets a page play sound after the person touched it once, and not at all while the screen is off or the page is closed:
 // that is a limit of browsers, and the Meldingen screen says so.
 import { createStore, loadPref, savePref } from '../store.js';
-import { toast } from '../api.js';
-import { t } from '../i18n.js';
+import { toast, appState, post } from '../api.js';
+import { scriptKey } from './script/logic.js';
+import { t, getLang } from '../i18n.js';
 
 export const alertLog = createStore([], 'alertLog');          // newest first, max 30: {t, state, severity, title_nl, advice_nl, sound}
 export const lapEvents = createStore([], 'lapEvents');         // newest first, max 30: {n, time_s, delta_best_s, text_nl}
@@ -27,7 +28,12 @@ function audio() {
 export function unlockSound() {
   const c = audio();
   if (!c) return false;
-  try { if (c.state === 'suspended') c.resume(); unlocked = true; } catch (e) { console.debug('geluid ontgrendelen mislukt', e && e.message); }
+  try {
+    if (c.state === 'suspended') c.resume();
+    // speech is locked behind a tap too (iPhone): an empty sentence opens it
+    if (!unlocked && window.speechSynthesis) window.speechSynthesis.speak(new window.SpeechSynthesisUtterance(''));
+    unlocked = true;
+  } catch (e) { console.debug('geluid ontgrendelen mislukt', e && e.message); }
   return unlocked;
 }
 export const soundUnlocked = () => unlocked && !!ctx && ctx.state === 'running';
@@ -35,7 +41,11 @@ export const soundUnlocked = () => unlocked && !!ctx && ctx.state === 'running';
 /** `n` short beeps; a more serious alert gets more and higher beeps. Returns false when the browser did not allow sound. */
 export function beep(severity = t('let op')) {
   const c = audio();
-  if (!c || c.state !== 'running') return false;
+  if (!c) return false;
+  if (c.state !== 'running') {                 // Safari parks the sound after a while; after one tap it may be woken again
+    if (!unlocked) return false;
+    c.resume();
+  }
   const n = severity === 'ernstig' ? 3 : severity === 'info' ? 1 : 2;
   const f = severity === 'ernstig' ? 988 : 784;
   const t0 = c.currentTime + 0.02;
@@ -65,6 +75,29 @@ export function handleAlert(ev) {
   }
 }
 
+let soundHint = false;
+/** `melding alarm` of a script: three high beeps on every open screen. The text itself arrives as the ordinary message. */
+export function handleScriptAlarm(ev) {
+  if (!ev || !deviceSound.get()) return false;
+  const played = beep('ernstig');
+  try { if (navigator.vibrate) navigator.vibrate([250, 120, 250, 120, 250]); } catch { /* not every phone can */ }
+  if (!played && !soundHint) {
+    soundHint = true;
+    toast('info', t('Tik één keer op het scherm, dan kan AutoCAN geluid maken.'), 8000);
+  }
+  return played;
+}
+
+/** `zeg "..."` of a script: read aloud on this device. */
+export function speak(ev) {
+  const text = ev && String(ev.text || '').slice(0, 300);
+  if (!text || !deviceSound.get() || !window.speechSynthesis) return false;
+  const u = new window.SpeechSynthesisUtterance(text);
+  u.lang = getLang() === 'en' ? 'en-GB' : 'nl-BE';
+  window.speechSynthesis.speak(u);
+  return true;
+}
+
 export function handleLap(lap) {
   if (!lap || typeof lap !== 'object') return;
   lapEvents.set((l) => [lap, ...l].slice(0, 30));
@@ -76,12 +109,11 @@ function onMessage(ev) {
   const d = ev && ev.data;
   if (typeof d !== 'string') return;
   // signals arrive four times a second: only parse what can be ours
-  const alert = d.includes('"type":"alert"');
-  const lap = !alert && d.includes('"type":"lap"');
-  if (!alert && !lap) return;
+  const kind = ['alert', 'lap', 'script_alarm', 'script_say'].find((k) => d.includes(`"type":"${k}"`));
+  if (!kind) return;
   try {
     const msg = JSON.parse(d);
-    if (alert) handleAlert(msg.data); else handleLap(msg.data);
+    ({ alert: handleAlert, lap: handleLap, script_alarm: handleScriptAlarm, script_say: speak })[kind](msg.data);
   } catch (e) { console.debug('melding verwerken mislukt', e && e.message); }
 }
 
@@ -101,6 +133,12 @@ export function installAlertTap() {
     window.WebSocket = Wrapped;
   }
   const once = () => { unlockSound(); document.removeEventListener('pointerdown', once, true); document.removeEventListener('keydown', once, true); };
+  // `bij toets "m"` of a running script
+  document.addEventListener('keydown', (e) => {
+    const s = appState.get();
+    const key = scriptKey(e, s && s.scripts && s.scripts.keys);
+    if (key) post('/api/v8/scripttools/key', { key }).catch((err) => console.debug('toets niet doorgegeven', err.message));
+  });
   document.addEventListener('pointerdown', once, true);
   document.addEventListener('keydown', once, true);
 }

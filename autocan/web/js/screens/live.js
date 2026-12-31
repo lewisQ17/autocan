@@ -4,11 +4,11 @@
 import { html, useState, useEffect, useMemo, useRef } from '../lib.js';
 import { Icon } from '../icons.js';
 import { useStore, loadPref, savePref } from '../store.js';
-import { appState, vehicle, pidsStore, refreshPids, liveTick, liveSeries, LIVE_WINDOW_S, get, post, put, del, api, toast, errText, attempt, refreshState, clearLive, ensureMfrPolling, freshSignal, applyState } from '../api.js';
+import { appState, vehicle, pidsStore, refreshPids, liveTick, liveSeries, get, post, put, del, api, toast, errText, attempt, refreshState, clearLive, ensureMfrPolling, freshSignal, applyState } from '../api.js';
 import * as API from '../api.js';
 import { Card, Btn, AsyncBtn, Empty, Note, ErrorNote, Field, Disclosure, SearchInput, useConfirm } from '../ui.js';
 import { useHashParam } from '../nav.js';
-import { Spark, LiveChart } from '../charts.js';
+import { Spark } from '../charts.js';
 import { DEFAULT_FAVS, CHART_COLORS, autoNum, DASH } from '../format.js';
 import { useExpert, ExportButton, useAssessor, VerdictLine, STALE_VERDICT, situationFrom, hzPlain, batteryVerdict, isBatteryKey } from '../widgets.js';
 import { openHelp, Help } from '../help.js';
@@ -17,6 +17,7 @@ import { INTERVALS, intervalLabel, NAMES, countNum } from '../names.js';
 import { listOf, usePoll, confidenceText, PickFile, saveFile } from './export.js';
 import { layoutStore } from './dashboards.js';
 import { t } from '../i18n.js';
+import { ValueGraph } from './obdx/graph.js';
 import { decSep } from '../i18n-data.js';
 
 const isBitmapPid = (p) => p % 0x20 === 0 && p <= 0xe0;
@@ -467,8 +468,8 @@ export function LiveScreen() {
     ${live.running && s && s.conn && s.conn.adapter && (s.conn.adapter.capabilities || []).includes('exclusive_monitor') && s.monitor && s.monitor.running &&
       html`<${Note} level="info">${t('Deze adapter kan niet tegelijk meelezen en vragen: het meelezen pauzeert telkens kort.')}<//>`}
 
-    <${Card} title=${t('Grafiek')} icon="activity" sub=${t('Laatste 60 seconden')}>
-      ${series.length ? html`<${LiveChart} series=${series} window=${LIVE_WINDOW_S} now=${now} />
+    <${Card} title=${t('Grafiek')} icon="activity" sub=${t('Pauzeer, zoom en lees af met de aanwijzer')}>
+      ${series.length ? html`<${ValueGraph} series=${series} />
         <div class="legend-row" style="margin-top:8px">${series.map((x) => html`<span key=${x.key}><i style=${`background:${x.colour}`}></i>${x.label}</span>`)}</div>`
         : html`<div class="small muted" style="height:80px;display:grid;place-items:center;text-align:center">${live.running ? t('Tik op een waarde hieronder en kies “In grafiek”.') : t('Druk op Start om de grafiek te zien.')}</div>`}
     <//>

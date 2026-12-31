@@ -312,6 +312,8 @@ class Engine:
                 item["enum"] = f.enum
             if f.mux is not None:
                 item["mux"] = True
+                item["mux_ids"] = sorted(int(v) for v in f.mux[1])
+                item["mux_by"] = list(f.mux[0].key)
             fields.append(item)
         return {"bus": st.bus, "id": st.id, "x": st.x, "hz": round(st.hz, 1), "name": st.name, "category": st.category,
                 "fields": fields, "dlc": st.dlc, "frames": st.total, "d": last.to_bytes(st.dlc, "big").hex()}

@@ -7,6 +7,9 @@ ECU or with files from a real tool; the formats themselves are checked with thei
 Address mapping: HEX/S-record files carry CPU addresses. A calibration image is a flat byte string, so the caller picks a
 `base` (the CPU address of image offset 0; default = lowest address in the file). Gaps between records are filled with `fill`
 (default 0xFF, the erased state of flash) and reported; overlapping records with different bytes are refused.
+
+v8: a HEX or S-record file without its end record is shown but not imported (a cut-off file must never reach a computer), and VBF
+(flashtools/vbf.py) and unencrypted ODX/PDX flash data (flashtools/odx.py) are read into the same Segments.
 """
 from __future__ import annotations
 
@@ -36,11 +39,12 @@ class FormatError(ValueError):
 @dataclass(slots=True)
 class Segments:
     """Parsed record file: (address, bytes) runs in file order, plus the start address when the file has one."""
-    fmt: str                                   # "ihex" | "srec"
+    fmt: str                                   # "ihex" | "srec" | "vbf" | "odx" | "pdx"
     runs: list[tuple[int, bytes]] = field(default_factory=list)
     start: int | None = None
     header: str = ""
     notes: list[str] = field(default_factory=list)
+    incomplete: str = ""                       # Dutch reason why the file looks cut off; "" = complete
 
     @property
     def low(self) -> int:
@@ -117,7 +121,8 @@ def parse_ihex(text: str) -> Segments:
         else:
             raise FormatError(_t("Regel {n}: onbekend recordtype {typ}.", n=n, typ=format(typ, "02X")))
     if not ended:
-        seg.notes.append("Het eindrecord (:00000001FF) ontbreekt; het bestand is mogelijk afgekapt.")
+        seg.incomplete = _t("Het eindrecord (:00000001FF) ontbreekt; het bestand is mogelijk afgekapt.")
+        seg.notes.append(seg.incomplete)
     if not seg.runs:
         raise FormatError(_t("Het Intel HEX-bestand bevat geen gegevens."))
     return seg
@@ -155,6 +160,8 @@ def parse_srec(text: str) -> Segments:
         if typ == "0":
             seg.header = clip(body[2:].decode("latin-1", "replace").strip("\x00 "), 60)
         elif typ in _SADDR:
+            if counted is not None:
+                raise FormatError(_t("Regel {n}: er staan gegevens na de telling van de records.", n=n))
             k = _SADDR[typ]
             if len(body) < k:
                 raise FormatError(_t("Regel {n}: S{typ}-record is te kort.", n=n, typ=typ))
@@ -177,7 +184,9 @@ def parse_srec(text: str) -> Segments:
     if counted is not None and counted != data_records:
         raise FormatError(_t("Het aantal gegevensrecords ({data_records}) komt niet overeen met de telling in het bestand ({counted}).", data_records=data_records, counted=counted))
     if not ended:
-        seg.notes.append("Het eindrecord (S7/S8/S9) ontbreekt; het bestand is mogelijk afgekapt.")
+        note = _t("Het eindrecord (S7/S8/S9) ontbreekt; het bestand is mogelijk afgekapt.")
+        seg.notes.append(note)
+        seg.incomplete = "" if counted is not None else note       # a matching record count proves that nothing is missing
     if not seg.runs:
         raise FormatError(_t("Het S-record-bestand bevat geen gegevens."))
     return seg
@@ -193,10 +202,21 @@ _SREC_LINE = re.compile(rb"^[Ss][0-9][0-9A-Fa-f]{4,}\s*$")
 
 
 def sniff_image_format(data: bytes, filename: str = "") -> str:
-    """"ihex" | "srec" | "bin". Content decides; raises FormatError for a proprietary tool file (by extension)."""
+    """"ihex" | "srec" | "vbf" | "odx" | "pdx" | "bin". Content decides; raises FormatError for a proprietary tool file (by
+    extension)."""
     ext = os.path.splitext(filename or "")[1].lower()
     if ext in PROPRIETARY_EXT:
         raise FormatError(PROPRIETARY_NL)
+    if data[:4] == b"PK\x03\x04":
+        return "pdx"
+    if b"<ODX" in data[:65536] and data[:64].lstrip(b"\xef\xbb\xbf \t\r\n")[:1] == b"<":
+        return "odx"
+    if b"vbf_version" in data[:4096]:
+        from ...flashtools.vbf import is_vbf
+        if is_vbf(data):
+            return "vbf"
+    if ext in (".vbf", ".odx", ".odx-f", ".pdx"):        # never treat a damaged container as a raw image
+        raise FormatError(_t("Dit bestand is geen geldig {ext}-bestand.", ext=ext[1:].upper()))
     head = data[:2048].lstrip(b"\xef\xbb\xbf \t\r\n")
     first = head.split(b"\n", 1)[0].strip(b"\r ")
     if first[:1] == b":" and _IHEX_LINE.match(first):
@@ -214,11 +234,22 @@ def parse_records(data: bytes, filename: str = "") -> Segments:
         raise FormatError(_t("Dit is geen Intel HEX- of S-record-bestand."))
     if len(data) > MAX_TEXT:
         raise FormatError(_t("Het bestand is te groot."))
+    if fmt == "vbf":
+        from ...flashtools.vbf import parse_vbf
+        return parse_vbf(data)
+    if fmt in ("odx", "pdx"):
+        from ...flashtools import odx
+        return odx.parse_odx(data) if fmt == "odx" else odx.parse_pdx(data)
     try:
         text = data.decode("utf-8-sig")
     except UnicodeDecodeError:
         text = data.decode("latin-1")
     return parse_ihex(text) if fmt == "ihex" else parse_srec(text)
+
+
+def incomplete(seg: Segments) -> str:
+    """"" when the file is whole, else a Dutch reason not to use it as an image."""
+    return seg.incomplete
 
 
 def to_image(seg: Segments, *, base: int | None = None, fill: int = 0xFF, size: int | None = None) -> tuple[bytes, dict]:
@@ -240,24 +271,20 @@ def to_image(seg: Segments, *, base: int | None = None, fill: int = 0xFF, size: 
     equal_overlap = 0
     for a, b in seg.runs:
         o = a - lo
-        for i, v in enumerate(b):
+        for i, v in enumerate(b) if have.find(1, o, o + len(b)) >= 0 else ():
             if have[o + i]:
                 if buf[o + i] != v:
                     raise FormatError(_t("Records overlappen met verschillende bytes op adres 0x{v}.", v=format(a + i, "X")))
                 equal_overlap += 1
         buf[o:o + len(b)] = b
         have[o:o + len(b)] = b"\x01" * len(b)
-    gaps, i = [], 0
-    while i < end:
-        if have[i]:
-            i += 1
-            continue
-        j = i
-        while j < end and not have[j]:
-            j += 1
+    gaps, i = [], have.find(0)
+    while i >= 0:
+        j = have.find(1, i)
+        j = end if j < 0 else j
         gaps.append((i, j - i))
-        i = j
-    info = {"base": lo, "size": end, "gaps": gaps[:200], "gap_count": len(gaps), "filled_bytes": sum(g[1] for g in gaps),
+        i = have.find(0, j)
+    info = {"base": lo, "size": end, "gaps": gaps[:200], "all_gaps": gaps, "gap_count": len(gaps), "filled_bytes": sum(g[1] for g in gaps),
             "overlaps_equal": equal_overlap}
     return bytes(buf), info
 
@@ -273,7 +300,10 @@ def import_image_file(data: bytes, filename: str = "", *, base: int | None = Non
             raise FormatError(_t("Het bestand is te groot (maximaal {v} MB).", v=MAX_IMAGE // (1024 * 1024)))
         return bytes(data), {"format": "bin", "base": 0, "size": len(data), "gaps": [], "gap_count": 0, "filled_bytes": 0}
     seg = parse_records(data, filename)
+    if seg.incomplete:
+        raise FormatError(seg.incomplete)
     img, info = to_image(seg, base=base, fill=fill, size=size)
+    info.pop("all_gaps")
     info.update(format=fmt, start=seg.start, header=seg.header, notes=seg.notes, runs=len(seg.runs))
     return img, info
 
@@ -443,6 +473,6 @@ def merged_def_json(files: Sequence[tuple[str, bytes]], rom_id: str | None = Non
     return to_json_def(d), d, notes
 
 
-__all__ = ["FormatError", "Segments", "parse_ihex", "parse_srec", "parse_records", "to_image", "sniff_image_format",
+__all__ = ["FormatError", "Segments", "parse_ihex", "parse_srec", "parse_records", "to_image", "incomplete", "sniff_image_format",
            "import_image_file", "export_image", "export_ihex", "export_srec", "check_regions", "split_regions",
            "merge_regions", "merge_romraider_defs", "merged_def_json", "PROPRIETARY_NL"]

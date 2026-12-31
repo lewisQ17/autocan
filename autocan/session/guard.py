@@ -17,8 +17,10 @@ import os
 import re
 import time
 from collections import deque
+from contextlib import contextmanager
+from contextvars import ContextVar
 from pathlib import Path
-from typing import Any, Callable
+from typing import Any, Callable, Iterator
 
 from ..core.model import AdapterError, Blocked
 from .signals import SignalBus
@@ -110,12 +112,27 @@ def _name_tokens(text: Any) -> str:
 
 MAX_ACTION_BITRATE = 125_000   # learned actions: comfort bus only (Giulia pins 3/11 = 125 kbit/s)
 
+# docs/V8.md rule 4: test traffic of the CAN screen (send list, playback, random messages) on the built-in simulator reaches no car, so
+# the comfort-bus, speed and rate rules do not apply there. Two locks: the caller marks its own traffic with simulator_traffic(), and the
+# guard asks the session itself whether the simulator is what is connected. Settings, noodstop and critical ids always apply.
+_SIM_TRAFFIC: ContextVar[bool] = ContextVar("autocan_sim_traffic", default=False)
+
+
+@contextmanager
+def simulator_traffic() -> Iterator[None]:
+    token = _SIM_TRAFFIC.set(True)
+    try:
+        yield
+    finally:
+        _SIM_TRAFFIC.reset(token)
+
 
 class Guard:
     def __init__(self, settings: Any, bus: SignalBus, dbc_paths: list[Path], store_path: Path,
                  clock: Callable[[], float] = time.time,
                  bus_bitrate: Callable[[int], int | None] | None = None):
         self._bus_bitrate = bus_bitrate      # the Session always injects this; see _check_comfort_bus
+        self.simulation: Callable[[], bool] | None = None    # set by autocan/can: True while the built-in simulator is connected
         self._settings = settings
         self._bus = bus
         self._store = Path(store_path)
@@ -303,22 +320,30 @@ class Guard:
         log.info("actie '%s' toegelaten (%d berichten)", name, n_frames)
 
     # ---- raw frames from the console ---------------------------------------------------------
-    def check_raw_send(self, arb: int, bus: int) -> None:
-        """A hand-typed frame on a non-diagnostic id gets the same physical limits as a learned action: never a critical or
-        diagnostic id, only on a slow comfort bus, only with a known speed under the cap, and at most a few per second."""
-        if self._estop:
-            raise Blocked(_t("De noodstop staat aan. Zenden kan pas nadat je hem zelf hebt vrijgegeven."))
-        if _setting(self._settings, "allow_send") is not True:
-            raise Blocked(_t("Zenden staat uit. Zet 'CAN-berichten zenden' aan bij Instellingen als je weet wat je doet."))
+    def _simulator_only(self) -> bool:
+        """True only for marked test traffic while the session itself says the built-in simulator is connected. Fail closed."""
+        if not _SIM_TRAFFIC.get() or self.simulation is None:
+            return False
+        try:
+            return self.simulation() is True
+        except Exception:  # noqa: BLE001 - unknown is a real car
+            log.exception("simulator niet te bepalen: de gewone regels gelden")
+            return False
+
+    def raw_send_problem(self, arb: int, bus: int) -> str | None:
+        """The part of check_raw_send that depends only on the id and the bus (nothing is counted): the Dutch reason why this id
+        never leaves here, or None. For a dry run; check_raw_send still runs for every frame that is really sent."""
         if self.is_critical_id(arb, bus):
-            raise Blocked(_t("Bericht {arb} hoort bij een rijkritisch systeem of is een diagnose-adres. Dat verstuurt AutoCAN nooit.", arb=format(arb, "X")))
-        name = f"bericht {arb:X}"
-        self._check_comfort_bus(arb, bus, name)
-        speed = self._known_speed()
-        if speed is None:
-            raise Blocked(_t("Zenden wordt geweigerd: de snelheid is niet gekend. Lees de snelheid live uit en probeer opnieuw."))
-        if speed > MAX_SPEED_CAP_KMH:
-            raise Blocked(_t("Zenden wordt geweigerd: je rijdt {speed} km/u en de limiet is {MAX_SPEED_CAP_KMH} km/u.", speed=format(speed, ".0f"), MAX_SPEED_CAP_KMH=format(MAX_SPEED_CAP_KMH, ".0f")))
+            return _t("Bericht {arb} hoort bij een rijkritisch systeem of is een diagnose-adres. Dat verstuurt AutoCAN nooit.", arb=format(arb, "X"))
+        if not self._simulator_only():
+            try:
+                self._check_comfort_bus(arb, bus, f"bericht {arb:X}")
+            except Blocked as e:
+                return str(e)
+        return None
+
+    def count_raw_send(self) -> None:
+        """The rate limit of loose frames: at most MAX_SENDS_PER_SECOND in any second, all senders together."""
         now = self._clock()
         hist = self._sends.setdefault("__raw__", deque())
         while hist and now - hist[0] >= 1.0:
@@ -326,6 +351,26 @@ class Guard:
         if len(hist) >= MAX_SENDS_PER_SECOND:
             raise Blocked(_t("Te snel: AutoCAN verstuurt hoogstens {MAX_SENDS_PER_SECOND} losse berichten per seconde.", MAX_SENDS_PER_SECOND=MAX_SENDS_PER_SECOND))
         hist.append(now)
+
+    def check_raw_send(self, arb: int, bus: int) -> None:
+        """A hand-typed frame on a non-diagnostic id gets the same physical limits as a learned action: never a critical or
+        diagnostic id, only on a slow comfort bus, only with a known speed under the cap, and at most a few per second.
+        Marked test traffic on the built-in simulator (docs/V8.md rule 4) keeps the settings, noodstop and critical-id rules."""
+        if self._estop:
+            raise Blocked(_t("De noodstop staat aan. Zenden kan pas nadat je hem zelf hebt vrijgegeven."))
+        if _setting(self._settings, "allow_send") is not True:
+            raise Blocked(_t("Zenden staat uit. Zet 'CAN-berichten zenden' aan bij Instellingen als je weet wat je doet."))
+        why = self.raw_send_problem(arb, bus)
+        if why:
+            raise Blocked(why)
+        if self._simulator_only():
+            return
+        speed = self._known_speed()
+        if speed is None:
+            raise Blocked(_t("Zenden wordt geweigerd: de snelheid is niet gekend. Lees de snelheid live uit en probeer opnieuw."))
+        if speed > MAX_SPEED_CAP_KMH:
+            raise Blocked(_t("Zenden wordt geweigerd: je rijdt {speed} km/u en de limiet is {MAX_SPEED_CAP_KMH} km/u.", speed=format(speed, ".0f"), MAX_SPEED_CAP_KMH=format(MAX_SPEED_CAP_KMH, ".0f")))
+        self.count_raw_send()
 
     def is_critical_module(self, ecu: dict) -> bool:
         """True for modules known to be drive- or safety-critical (engine, gearbox, brakes, steering, airbag, radar, camera,

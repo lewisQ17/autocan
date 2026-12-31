@@ -13,20 +13,27 @@ from __future__ import annotations
 
 import logging
 import math
+import time
 from collections import deque
 from dataclasses import dataclass, field
 from typing import Any, Callable, Generator, Iterable, Protocol
 
+from . import builtins as B
 from . import limits as L
 from .errors import ScriptLimit
 from .names import EVENT_NAMES, DTC_LOCAL, canonical
-from .nodes import (Binary, Bool, Call, Compare, Do, Every, If, LogLine, Logic, Mark, Name, Node, Notify, Num, OnDtc,
-                    OnTrip, ReadPid, RecStart, RecStop, Script, SetVar, Str, Template, Unary, WaitFor, WaitUntil, When,
-                    While, iter_exprs, walk_expr)
+from .nodes import (Binary, Bool, Call, CallStmt, Compare, Do, Every, Expect, If, Index, ListLit, LogLine, Logic,
+                    Mark, Name, Node, Notify, Num, OnChange, OnControl, OnDtc, OnEngine, OnFrame, OnKey, OnLink, OnTime,
+                    OnTimer, OnTrip, Publish, ReadCar, ReadPid, RecStart, RecStop, Repeat, Return, Say, Script,
+                    SendFrame, SetVar, StartTimer, StopTimer, Str, Template, TestBlock, Unary, UserCall, WaitFor,
+                    WaitUntil, When, While, WriteCsv, iter_exprs, walk_expr)
 
 log = logging.getLogger("autocan.script.interp")
 
-RATED = frozenset({"doe", "melding", "markeer", "start_opname", "stop_opname", "lees"})
+RATED = frozenset({"doe", "melding", "zeg", "markeer", "start_opname", "stop_opname", "lees", "lees_uds", "lees_obd",
+                   "lees_foutcodes", "stuur"})
+BUDGETED = frozenset({"doe", "stuur"})          # things that reach the car: also one budget for all scripts together
+ENGINE_RUNNING_RPM, ENGINE_STOPPED_RPM = 400.0, 50.0
 
 
 class _Unknown:
@@ -48,6 +55,7 @@ class Pending:
     done: bool = False
     ok: bool = True
     note: str | None = None
+    value: Any = None            # what a read from the car gave
     abort: bool = False                 # a failed doe stops the run: later steps assumed this one worked
     cancel: Callable[[], None] | None = None
 
@@ -60,6 +68,23 @@ class Act:
     kind: str       # doe melding log markeer start_opname stop_opname lees
     arg: Any
     line: int
+    var: str = ""                # the variable a read puts its answer in
+
+
+@dataclass(frozen=True, slots=True)
+class Await:
+    node: Expect
+
+
+@dataclass(frozen=True, slots=True)
+class Step:
+    line: int
+
+
+class _Return(Exception):
+    def __init__(self, value: Any) -> None:
+        super().__init__()
+        self.value = value
 
 
 @dataclass(frozen=True, slots=True)
@@ -165,6 +190,8 @@ class _Run:
     resume_at: float | None = None
     until: tuple[Node, float, int] | None = None
     pending: Pending | None = None
+    pending_var: str = ""
+    awaiting: tuple[Expect, float] | None = None
 
 
 def number_text(v: float) -> str:
@@ -180,20 +207,40 @@ def value_text(v: Any) -> str:
         return "ja" if v else "nee"
     if isinstance(v, (int, float)):
         return number_text(float(v))
+    if isinstance(v, tuple):
+        return B.format_value(v)
     return str(v)
 
 
 class ScriptRuntime:
     def __init__(self, script: Script, view: SignalView, port: Port, budget: RateWindow, script_id: str = "",
-                 budget_limit: int = L.ENGINE_DOE_PER_MINUTE):
+                 budget_limit: int = L.ENGINE_DOE_PER_MINUTE, test: str | None = None,
+                 values: dict | None = None, tiles: dict | None = None):
         self.script = script
         self.script_id = script_id
         self.view = view
         self.port = port
         self.budget = budget
         self.budget_limit = budget_limit
-        self.triggers = [_Trigger(t) for t in script.triggers]
+        # a test run holds only that test; a normal run holds everything except the tests
+        self.test = test
+        self.triggers = [_Trigger(t) for t in script.triggers
+                         if (type(t) is TestBlock and t.name == test if test is not None else type(t) is not TestBlock)]
         self.vars: dict[str, Any] = {}
+        self.persisted = dict(script.persisted)
+        self.dirty = False
+        self.tiles: dict[str, Any] = dict(tiles or {})       # "kind:name" -> position
+        self.timers: dict[str, float] = {}
+        self.frame_seen: dict[int, float] = {}
+        self.test_results: list[dict] = []
+        self.test_started = False
+        self.breakpoints: set[int] | None = None             # not None = debugging
+        self.stepping = False
+        self.paused: int | None = None
+        self._seen: dict[int, Any] = {}                      # per trigger: last value (change, engine, clock)
+        self.frame_ids = {t.ident for t in script.triggers if type(t) is OnFrame}
+        self.frame_ids |= {s.frame for t in script.triggers if type(t) is TestBlock for s in t.body
+                           if type(s) is Expect and s.frame is not None}
         self.rate = RateWindow()
         self.steps = L.STEP_BUDGET_TICK
         self.now = 0.0
@@ -205,6 +252,13 @@ class ScriptRuntime:
         self.since: dict[int, float] = {}
         self.since_calls: list[Call] = []
         self.window_keys: set[str] = set()
+        for name, expr in script.persisted:                  # after everything above: evaluating may warn
+            v = (values or {}).get(name, UNKNOWN)
+            if v is UNKNOWN:
+                self.steps = L.STEP_BUDGET_TICK
+                v = self.ev(expr)
+            if v is not UNKNOWN:
+                self.vars[name] = v
         for _, root in iter_exprs(script):
             for n in walk_expr(root):
                 if type(n) is Call:
@@ -216,6 +270,7 @@ class ScriptRuntime:
     @property
     def label(self) -> str:
         return self.script.name or self.script_id
+
 
     # ---- warnings -----------------------------------------------------------------------------------------------
     def warn(self, key: str, msg: str, line: int) -> None:
@@ -262,6 +317,13 @@ class ScriptRuntime:
             return self._compare(n)
         if t is Call:
             return self._call(n)
+        if t is ListLit:
+            items = [self.ev(x) for x in n.items]
+            return UNKNOWN if any(x is UNKNOWN for x in items) else tuple(items)
+        if t is Index:
+            return self._index(n)
+        if t is UserCall:
+            return self._user_call(n)
         raise ScriptLimit("Onbekend onderdeel in dit script.")
 
     def _name(self, n: Name) -> Any:
@@ -274,6 +336,82 @@ class ScriptRuntime:
             self.warn(f"var:{name}", f'Variabele "{name}" heeft nog geen waarde.', n.line)
             return UNKNOWN
         return self._signal(name, n.line)
+
+    def _index(self, n: Index) -> Any:
+        base, i = self.ev(n.base), self.ev(n.index)
+        if base is UNKNOWN or i is UNKNOWN:
+            return UNKNOWN
+        if not isinstance(base, (tuple, str)) or not self._is_num(i) or i != int(i) or not 0 <= i < len(base):
+            self.warn(f"index:{n.line}", "Op die plaats staat niets in de lijst of tekst; dit telt als onbekend.", n.line)
+            return UNKNOWN
+        return base[int(i)]
+
+    def _frame(self, fn: str, args: tuple, caller_line: int) -> dict[str, Any] | None:
+        """Parameters of a function call; None when one of the values is unknown."""
+        vals = [self.ev(a) for a in args]
+        if any(v is UNKNOWN for v in vals):
+            self.warn(f"fn:{fn}:{caller_line}", f'Functie "{fn}" kreeg een onbekende waarde en is niet uitgevoerd.', caller_line)
+            return None
+        return dict(zip(self.script.functions[fn].params, vals))
+
+    def _user_call(self, n: UserCall) -> Any:
+        frame = self._frame(n.fn, n.args, n.line)
+        if frame is None:
+            return UNKNOWN
+        outer, self.locals = self.locals, frame
+        try:
+            self._pure(self.script.functions[n.fn].body)
+        except _Return as r:
+            return r.value
+        finally:
+            self.locals = outer
+        return UNKNOWN
+
+    def _pure(self, block: tuple[Node, ...]) -> None:
+        """A function used in a calculation: the parser only lets zet (own names), als, herhaal and geef through."""
+        for s in block:
+            self.spend(2)
+            t = type(s)
+            if t is If:
+                v = self._cond(s.cond, s.line)
+                if v is not None:
+                    self._pure(s.then if v else s.orelse)
+            elif t is Repeat:
+                for i in range(self._count(s)):
+                    if s.var:
+                        self.locals[s.var] = float(i)
+                    self._pure(s.body)
+            elif t is Return:
+                raise _Return(self.ev(s.value))
+            elif t is SetVar:
+                val = self.ev(s.value)
+                if val is UNKNOWN:
+                    self.locals.pop(s.name, None)
+                else:
+                    self.locals[s.name] = val
+            else:
+                raise ScriptLimit("Deze functie doet meer dan rekenen.")
+
+    def _count(self, s: Repeat) -> int:
+        v = self.ev(s.count)
+        if v is UNKNOWN or not self._is_num(v) or v != int(v) or not 0 <= v <= L.MAX_REPEAT:
+            self.warn(f"herhaal:{s.line}", f"Herhalen kan alleen met een heel getal van 0 tot en met {L.MAX_REPEAT}.", s.line)
+            return 0
+        return int(v)
+
+    def assign(self, name: str, val: Any) -> None:
+        """Into the local of the running block or function when it has one by that name, else the script's variable."""
+        store = self.locals if name in self.locals or name not in self.script.variables else self.vars
+        if val is UNKNOWN:
+            if name in self.persisted and store is self.vars:
+                return                                      # a kept value survives a missing sensor
+            store.pop(name, None)
+            return
+        if isinstance(val, str):
+            val = val[:L.MAX_STRING_LEN]
+        if name in self.persisted and store is self.vars and store.get(name) != val:
+            self.dirty = True
+        store[name] = val
 
     def _signal(self, name: str, line: int) -> Any:
         sig = self.view.signal(name)
@@ -299,6 +437,8 @@ class ScriptRuntime:
             return f
         if isinstance(v, str):
             return v[:L.MAX_STRING_LEN]
+        if isinstance(v, tuple):
+            return v[:L.MAX_LIST]
         self.warn(f"type:{name}", f'De waarde "{name}" is er wel, maar ik kan er niet mee rekenen.', line)
         return UNKNOWN
 
@@ -331,6 +471,8 @@ class ScriptRuntime:
         b = self.ev(n.right)
         if a is UNKNOWN or b is UNKNOWN:
             return UNKNOWN
+        if n.op == "+" and type(a) is type(b) and isinstance(a, (str, tuple)):
+            return self._sized(a + b, n.line)
         if not self._is_num(a):
             return self._not_num(a, n.line)
         if not self._is_num(b):
@@ -346,6 +488,13 @@ class ScriptRuntime:
             self.warn(f"nul:{n.line}", "Delen door nul; dit telt als onbekend.", n.line)
             return UNKNOWN
         return self._arith_result(a / b if n.op == "/" else a % b, n.line)
+
+    def _sized(self, v: Any, line: int) -> Any:
+        try:
+            return B.sized(v)
+        except B.Unknown as e:
+            self.warn(f"groot:{line}", str(e), line)
+            return UNKNOWN
 
     def _compare(self, n: Compare) -> Any:
         a = self.ev(n.left)
@@ -391,6 +540,26 @@ class ScriptRuntime:
 
     def _call(self, n: Call) -> Any:
         fn = n.fn
+        if fn in ("schakelaar", "schuif"):
+            name = self.ev(n.args[0])
+            v = self.tiles.get(f"{fn}:{name}")
+            if v is None:
+                decl = next((t for t in self.script.triggers if type(t) is OnControl and t.kind == fn and t.name == name), None)
+                if decl is None:
+                    self.warn(f"tegel:{name}", f'Er is geen {fn} "{name}" in dit script (bij {fn} "{name}").', n.line)
+                    return UNKNOWN
+                return False if fn == "schakelaar" else decl.low
+            return v
+        if fn in B.TABLE:
+            vals = [self.ev(a) for a in n.args]
+            if any(v is UNKNOWN for v in vals):
+                return UNKNOWN
+            self.spend(sum(len(v) for v in vals if isinstance(v, (str, tuple))) // 16)
+            try:
+                return B.sized(B.TABLE[fn][2](*vals))
+            except B.Unknown as e:
+                self.warn(f"fn:{fn}:{n.line}", f"{fn}: {e}", n.line)
+                return UNKNOWN
         if fn == "tijd_sinds":
             return self._since(n)
         if fn == "bekend":
@@ -475,6 +644,72 @@ class ScriptRuntime:
             if type(n) is OnDtc and (code in n.codes or (n.new and new)):
                 ts.queue.append(({DTC_LOCAL: code}, f"bij foutcode {code}"))
 
+    def _queue(self, ts: _Trigger, local: dict, label: str) -> None:
+        ts.queue.append((local, label))
+
+    def event_frame(self, arb: int, bus: int, data: bytes, now: float) -> None:
+        self.frame_seen[arb] = now
+        for ts in self.triggers:
+            n = ts.node
+            if type(n) is OnFrame and n.ident == arb and (n.bus is None or n.bus == bus):
+                self._queue(ts, {"data": tuple(float(b) for b in data), "lengte": float(len(data)), "bericht": float(arb),
+                                 "busnummer": float(bus)}, f"bij bericht 0x{arb:X}")
+
+    def event_link(self, which: str) -> None:
+        for ts in self.triggers:
+            if type(ts.node) is OnLink and ts.node.which == which:
+                self._queue(ts, {}, f"bij {which}")
+
+    def event_key(self, key: str) -> None:
+        for ts in self.triggers:
+            if type(ts.node) is OnKey and ts.node.key == key:
+                self._queue(ts, {}, f'bij toets "{key}"')
+
+    def event_control(self, kind: str, name: str, value: Any) -> None:
+        if kind != "knop":
+            self.tiles[f"{kind}:{name}"] = value
+        for ts in self.triggers:
+            n = ts.node
+            if type(n) is OnControl and n.kind == kind and n.name == name:
+                self._queue(ts, {} if kind == "knop" else {"waarde": value}, f'bij {kind} "{name}"')
+
+    def _watch_events(self, now: float) -> None:
+        """Triggers that the runtime notices by itself: a changed value, the engine, the clock, a timer."""
+        expired = {name for name, at in self.timers.items() if now >= at}
+        for name in expired:
+            del self.timers[name]
+        for ts in self.triggers:
+            n = ts.node
+            t = type(n)
+            if t is OnChange:
+                v = self._signal(n.signal, n.line) if n.signal not in self.script.variables else self.vars.get(n.signal, UNKNOWN)
+                if v is UNKNOWN:
+                    continue
+                if id(ts) in self._seen and self._seen[id(ts)] != v:
+                    self._queue(ts, {"waarde": v, "vorige": self._seen[id(ts)]}, f"bij verandering {n.signal}")
+                self._seen[id(ts)] = v
+            elif t is OnEngine:
+                sig = self.view.signal("toerental")
+                if sig is None or not isinstance(sig.value, (int, float)) or now - sig.t > self.script.stale_after:
+                    continue
+                if sig.value >= ENGINE_RUNNING_RPM:
+                    state = "start"
+                elif sig.value <= ENGINE_STOPPED_RPM:
+                    state = "stop"
+                else:
+                    continue
+                if self._seen.get(id(ts), state) != state and state == n.which:
+                    self._queue(ts, {}, f"bij motor {state}")
+                self._seen[id(ts)] = state
+            elif t is OnTime:
+                lt = time.localtime(now)
+                day = (lt.tm_year, lt.tm_yday)
+                if (lt.tm_hour, lt.tm_min) == (n.hour, n.minute) and self._seen.get(id(ts)) != day:
+                    self._seen[id(ts)] = day
+                    self._queue(ts, {}, f"bij tijd {n.hour:02d}:{n.minute:02d}")
+            elif t is OnTimer and n.name in expired:
+                self._queue(ts, {}, f"bij timer {n.name}")
+
     # ---- tick ---------------------------------------------------------------------------------------------------
     def tick(self, now: float) -> None:
         if self.fault:
@@ -490,7 +725,10 @@ class ScriptRuntime:
             self._set_fault(f"Interne fout in dit script ({type(e).__name__}).")
 
     def _tick(self, now: float) -> None:
+        if self.paused is not None:
+            return
         self._update_since(now)
+        self._watch_events(now)
         for ts in self.triggers:
             n = ts.node
             t = type(n)
@@ -500,12 +738,41 @@ class ScriptRuntime:
                 self._tick_while(ts, n, now)
             elif t is Every:
                 self._tick_every(ts, n, now)
+            elif t is TestBlock:
+                if not self.test_started:
+                    self.test_started = True
+                    self._start(ts, n.body, now, f'test "{n.name}"', {})
             elif ts.queue and ts.run is None:
                 local, label = ts.queue.popleft()
                 self._start(ts, n.body, now, label, local)
+        self._advance_all(now)
+
+    def _advance_all(self, now: float) -> None:
         for ts in self.triggers:
             if ts.run is not None:
                 self._advance(ts.run, now)
+                if self.paused is not None:
+                    return
+
+    def resume(self) -> None:
+        """Continue after a breakpoint, inside the same moment (debugger)."""
+        self.paused = None
+        self.steps = L.STEP_BUDGET_TICK
+        try:
+            self._advance_all(self.now)
+        except ScriptLimit as e:
+            self._set_fault(str(e))
+        except Exception as e:  # noqa: BLE001 - isolation, as in tick
+            log.exception("Script %r faalde", self.label)
+            self._set_fault(f"Interne fout in dit script ({type(e).__name__}).")
+
+    def debug_state(self) -> dict:
+        """Variables as the script sees them right now, the running block's locals on top."""
+        out = {k: value_text(v) for k, v in self.vars.items()}
+        for ts in self.triggers:
+            if ts.run is not None:
+                out.update({k: value_text(v) for k, v in ts.run.locals.items()})
+        return out
 
     def _update_since(self, now: float) -> None:
         for call in self.since_calls:
@@ -599,6 +866,9 @@ class ScriptRuntime:
                 if not run.pending.done:
                     return
                 p, run.pending = run.pending, None
+                if run.pending_var:
+                    self.assign(run.pending_var, self._from_car(p.value) if p.ok and p.value is not None else UNKNOWN)
+                    run.pending_var = ""
                 if not p.ok and p.abort:
                     self._end(run, p.note or "actie mislukt", now)
                     return
@@ -617,6 +887,14 @@ class ScriptRuntime:
                     return
                 else:
                     return
+            if run.awaiting is not None:
+                node, since = run.awaiting
+                ok = (self.frame_seen.get(node.frame, -1.0) >= since if node.frame is not None
+                      else self._cond(node.cond, node.line) is True)
+                if not ok and now - since < node.timeout:
+                    return
+                run.awaiting = None
+                self._expected(node, ok, now - since)
             if now - run.started > L.MAX_RUN_SECONDS:
                 self.warn(f"lang:{run.line}", "Dit blok liep te lang en is gestopt.", run.line)
                 self._end(run, "te lang", now)
@@ -632,6 +910,14 @@ class ScriptRuntime:
                     return
             elif type(eff) is Until:
                 run.until = (eff.cond, now + eff.timeout, eff.line)
+            elif type(eff) is Await:
+                run.awaiting = (eff.node, now)
+                if eff.node.frame is not None:                   # only frames from now on count
+                    self.frame_seen.pop(eff.node.frame, None)
+            elif type(eff) is Step:
+                if self.stepping or eff.line in (self.breakpoints or ()):
+                    self.paused = eff.line
+                    return
             else:
                 self._act(run, eff, now)
 
@@ -640,18 +926,32 @@ class ScriptRuntime:
             self.warn("limiet", f"Dit script doet meer dan {self.script.max_per_minute} dingen per minuut; de rest wordt overgeslagen.", act.line)
             self._drop(run, act, "limiet per minuut", now)
             return
-        if act.kind == "doe" and not self.budget.allow(now, self.budget_limit):
+        if act.kind in BUDGETED and not self.budget.allow(now, self.budget_limit):
             self.warn("limiet-doe", f"Alle scripts samen doen meer dan {self.budget_limit} acties per minuut; deze actie is overgeslagen.", act.line)
             self._drop(run, act, "limiet alle scripts", now)
             return
+        run.pending_var = act.var
         run.pending = self.port.perform(self, act, now)
 
     def _drop(self, run: _Run, act: Act, why: str, now: float) -> None:
         self.port.dropped(self, act, why, now)
-        if act.kind == "doe":
+        if act.var:
+            self.assign(act.var, UNKNOWN)
+        if act.kind in BUDGETED:
             p = Pending()
             p.finish(False, why, abort=True)
             run.pending = p
+
+    def _from_car(self, v: Any) -> Any:
+        if isinstance(v, (list, tuple, bytes)):
+            return tuple(float(x) if isinstance(x, (int, float)) else str(x) for x in v)[:L.MAX_LIST]
+        return self._normalize(v, "antwoord", 0)
+
+    def _expected(self, node: Expect, ok: bool, after: float) -> None:
+        if len(self.test_results) < L.MAX_TEST_RESULTS:
+            what = node.label or (f"bericht 0x{node.frame:X}" if node.frame is not None else f"regel {node.line}")
+            self.test_results.append({"line": node.line, "what": what, "ok": ok, "after_s": round(after, 2),
+                                      "within_s": node.timeout})
 
     def _exec(self, block: tuple[Node, ...], run: _Run):
         for s in block:
@@ -659,16 +959,64 @@ class ScriptRuntime:
             if run.statements > L.MAX_RUN_STATEMENTS:
                 raise ScriptLimit("Dit blok voerde te veel opdrachten uit en is gestopt.")
             t = type(s)
+            if self.breakpoints is not None:
+                yield Step(s.line)
             if t is If:
                 v = self._cond(s.cond, s.line)
                 if v is not None:
                     yield from self._exec(s.then if v else s.orelse, run)
             elif t is SetVar:
-                val = self.ev(s.value)
-                if val is UNKNOWN:
-                    self.vars.pop(s.name, None)
+                self.assign(s.name, self.ev(s.value))
+            elif t is Repeat:
+                for i in range(self._count(s)):
+                    if s.var:
+                        run.locals[s.var] = float(i)
+                    yield from self._exec(s.body, run)
+            elif t is CallStmt:
+                frame = self._frame(s.fn, s.args, s.line)
+                if frame is not None:
+                    outer = run.locals
+                    run.locals = self.locals = frame
+                    try:
+                        yield from self._exec(self.script.functions[s.fn].body, run)
+                    except _Return:
+                        pass
+                    finally:
+                        run.locals = self.locals = outer
+            elif t is Return:
+                raise _Return(self.ev(s.value))
+            elif t is ReadCar:
+                if s.what == "uds":
+                    req = self.ev(s.data)
+                    if req is UNKNOWN:
+                        self.assign(s.var, UNKNOWN)
+                    else:
+                        yield Act("lees_uds", (s.tx, s.rx, req), s.line, s.var)
+                elif s.what == "obd":
+                    yield Act("lees_obd", s.name, s.line, s.var)
                 else:
-                    self.vars[s.name] = val[:L.MAX_STRING_LEN] if isinstance(val, str) else val
+                    yield Act("lees_foutcodes", "", s.line, s.var)
+            elif t is SendFrame:
+                ident, data = self.ev(s.ident), self.ev(s.data)
+                if ident is UNKNOWN or data is UNKNOWN:
+                    self.warn(f"stuur:{s.line}", "Niet verstuurd: het nummer of de inhoud is onbekend.", s.line)
+                else:
+                    yield Act("stuur", (ident, data, s.bus, s.extended, s.answer), s.line)
+            elif t is StartTimer:
+                if s.name in self.timers or len(self.timers) < L.MAX_TIMERS:
+                    self.timers[s.name] = self.now + s.seconds
+            elif t is StopTimer:
+                self.timers.pop(s.name, None)
+            elif t is WriteCsv:
+                yield Act("csv", (s.file, tuple(self.ev(x) for x in s.values)), s.line)
+            elif t is Publish:
+                val = self.ev(s.value)
+                if val is not UNKNOWN:
+                    yield Act("publiceer", (s.name, val, s.unit), s.line)
+            elif t is Say:
+                yield Act("zeg", self.render(s.text), s.line)
+            elif t is Expect:
+                yield Await(s)
             elif t is WaitFor:
                 yield Sleep(s.seconds)
             elif t is WaitUntil:
@@ -695,6 +1043,7 @@ class ScriptRuntime:
         self.port.warning(self, msg, 0, self.now)
 
     def halt(self) -> None:
+        self.paused = None
         for ts in self.triggers:
             run = ts.run
             ts.run = None
@@ -704,6 +1053,8 @@ class ScriptRuntime:
                 run.gen.close()
 
     def reset_edges(self) -> None:
+        self.timers.clear()
+        self._seen.clear()
         for ts in self.triggers:
             ts.applied = None
             ts.hold_since = None

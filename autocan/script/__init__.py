@@ -14,12 +14,23 @@
     bij foutcode nieuw | P0420, P0171
     bij start rit | bij einde rit
 
-Opdrachten: doe <geleerde actie>, melding [info|ok|waarschuwing|alarm] "tekst {signaal}", log "...", markeer "...",
-lees/vraag <PID>, start opname ["notitie"], stop opname, wacht 5s, wacht tot <voorwaarde> [max 10s], zet x = waarde,
-als/anders. Functies: gem, min, max, verschil, tijd_sinds, abs, afgerond, bekend.
+    bij bericht 0x123 [bus 1] | bij verandering <signaal> | bij verbonden | bij verbroken | bij motor start|stop
+    bij tijd 07:30 | bij toets "m" | bij timer naam | bij knop|schakelaar "Naam" | bij schuif "Naam" van 0 tot 10 stap 1
+    onthoud naam = waarde       (blijft bewaard na een herstart)
+    functie naam(a, b)          (met `geef waarde`; aanroepen in een berekening of met `roep`)
+    test "naam"                 (alleen met de knop; `verwacht <voorwaarde>|bericht 0x123 binnen 5s ["tekst"]`)
 
-No Python is reachable: a hand-written parser builds a closed tree, the interpreter only walks it. No loops exist, so a
-run always ends; depth, node and step limits bound the rest (limits.py).
+Opdrachten: doe <geleerde actie>, melding [info|ok|waarschuwing|alarm] "tekst {signaal}", zeg "...", log "...",
+markeer "...", lees/vraag <PID>, lees uds 0x7E0 "22 F1 90" [van 0x7E8] als x, lees obd <signaal> als x,
+lees foutcodes als x, start/stop opname, start timer naam 10s, stop timer naam, wacht, zet, als/anders,
+herhaal N keer [met i] (hoogstens 100), schrijf "bestand" a, b (CSV), publiceer naam = waarde ["eenheid"] (script.naam),
+stuur bericht 0x123 [1, 2] [bus 1] [uitgebreid] en antwoord 0x123 [..] (alleen simulator).
+
+`stuur` en `antwoord` werken pas nadat een mens precies die tekst goedkeurde, en gaan door dezelfde beveiliging als
+zelf zenden; nooit naar een diagnose-adres. Lezen kan alleen met leesdiensten.
+
+No Python is reachable: a hand-written parser builds a closed tree, the interpreter only walks it. Loops are bounded and
+functions cannot recurse, so a run always ends; depth, node and step limits bound the rest (limits.py).
 """
 from .dryrun import dry_run, timeline_from_samples, timeline_from_trip
 from .engine import ActionPort, ScriptEngine
