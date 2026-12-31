@@ -916,6 +916,8 @@ def mode01_value(pid: int, ecu: SimEcu) -> bytes | None:   # noqa: C901 - a plai
         return bytes([0x03]) + raw(inlet) + raw(outlet) + raw(st.ambient_c) + raw(st.ambient_c)
     if pid == 0x5B:
         return pct(st.soc_pct)             # hybrid / electric battery pack remaining life (A * 100 / 255 %)
+    if pid == 0xB2:
+        return pct(91.0)                   # state of health of the drive battery (A * 100 / 255 %)
     if pid == 0x5C:
         return u8(st.oil_c + 40)
     if pid == 0x5E:

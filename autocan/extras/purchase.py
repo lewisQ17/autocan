@@ -37,6 +37,8 @@ ODO_TOLERANCE_KM = 100.0          # two odometer readings closer than this (or 1
 ODO_TOLERANCE_REL = 0.01
 MAX_CLAIMED_KM = 5_000_000
 SIGNAL_MAX_AGE_S = 900.0
+BATTERY_BAD_PCT = 70.0            # the usual limit of a manufacturer's battery warranty
+BATTERY_WORN_PCT = 80.0
 VIN_RE = re.compile(r"^[A-HJ-NPR-Z0-9]{17}$")
 
 CANNOT_SEE_NL = [
@@ -346,6 +348,30 @@ class PurchaseCheck:
         return self._finding("odometer", title, "goed", f"{len(srcs)} bronnen komen overeen (rond {_km(srcs[0]['km'])}). Dat is geruststellend, "
                              "maar het sluit niet uit dat ze allemaal dezelfde (aangepaste) waarde overnemen.", None, info), info
 
+    def _check_traction_battery(self, veh: dict) -> dict | None:
+        """Electric and hybrid cars: the health of the drive battery. None for every other car."""
+        b = veh.get("traction_battery")
+        if not isinstance(b, dict):
+            return None
+        title, soh, values = "Gezondheid van de aandrijfaccu", b.get("soh"), b.get("values") or []
+        warranty = "Vraag tot wanneer en tot welk percentage de garantie op de aandrijfaccu loopt, en laat dat op papier zien."
+        facts = {"soh": soh, "values": values, "basis": b.get("basis")}
+        if soh is None and values:
+            return self._finding("traction_battery", title, "onbekend",
+                                 f"De auto geeft cijfers die elkaar tegenspreken: van {nl(values[0], 0, '%')} tot {nl(values[-1], 0, '%')}. "
+                                 "Daar kan je niet op voortgaan.", "Vraag een accurapport van de merkgarage.", facts)
+        if soh is None:
+            return self._finding("traction_battery", title, "onbekend",
+                                 "Deze auto gaf de gezondheid van de grote accu niet door. Die accu is het duurste onderdeel van de auto.",
+                                 "Vraag een accurapport van de merkgarage.", facts)
+        source = "Dat cijfer komt van de accucomputer zelf; AutoCAN kan het niet nameten."
+        said = f"De accu heeft volgens de auto nog {nl(soh, 0, '%')} van de capaciteit van toen hij nieuw was. "
+        if soh < BATTERY_BAD_PCT:
+            return self._finding("traction_battery", title, "slecht", said + "Dat is laag: je rijdt merkbaar minder ver. " + source, warranty, facts)
+        if soh < BATTERY_WORN_PCT:
+            return self._finding("traction_battery", title, "let_op", said + "De accu is al duidelijk versleten. " + source, warranty, facts)
+        return self._finding("traction_battery", title, "goed", said + source, None, facts)
+
     def _check_vin(self, veh: dict) -> dict:
         main = _vin_ok(veh.get("vin"))
         seen: dict[str, list[str]] = {}
@@ -413,6 +439,9 @@ class PurchaseCheck:
         odo_km = max(trusted) if trusted else None
         f_clear, cleared = self._check_cleared(veh, vals, codes, ready, odo_km)
         findings = [f_mil, f_codes, f_ready, f_clear, f_odo, self._check_other_modules(veh, codes), self._check_vin(veh)]
+        f_batt = self._check_traction_battery(veh)
+        if f_batt:
+            findings.insert(3, f_batt)
         f_hist = self._check_history(earlier, codes, ready)
         if f_hist:
             findings.append(f_hist)

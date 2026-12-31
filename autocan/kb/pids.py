@@ -536,6 +536,7 @@ _one(0xA4, "gear_ratio", "", 0, 65.535, MOTOR, 4, lambda d: _u16(d, 2) / 1000, d
      certain=False, label="Overbrengingsverhouding")
 _one(0xA5, "def_dosing", "%", 0, 127.5, DIESEL, 4, lambda d: d[1] / 2, dec=1, formula="B/2", certain=False,
      label="Gevraagde AdBlue-dosering")
+_one(0xB2, "hv_battery_health", "%", 0, 100, HYBRIDE, 1, lambda d: d[0] * 100 / 255, dec=1, formula="100/255 A")
 _one(0xA6, "odometer", "km", 0, 429496729.5, SNELHEID, 4, lambda d: _u32(d) / 10, dec=1,
      formula="(A*2^24 + B*2^16 + C*2^8 + D)/10")
 _one(0xA9, "abs_disable", "", None, None, STATUS, 4,

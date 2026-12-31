@@ -21,7 +21,7 @@ from typing import Any, Callable
 from autocan_native import is_diag_id  # Rust (native/, the autocan-native package); re-exported, other modules import it from here
 from ..core.adapter import Adapter
 from ..core.model import (AdapterError, AdapterTimeout, Blocked, Busy, CanFrame, Capability, ConnState, DiagRequest, NoData,
-                          Unsupported)
+                          NotConnected, Unsupported)
 from ..kb import dtc as kb_dtc
 from ..kb import obd_info, pids as kb_pids, uds_info
 from ..kb import vin as kb_vin
@@ -898,6 +898,8 @@ class Session:
         async def run(job) -> None:
             v, frames = await scan.full_scan(ad, job, deep, self.vehicle)
             self.vehicle = v
+            if deep:
+                await self._read_traction_battery(ad, v)
             self.freeze = frames
             self.dtc_read_at = time.time()
             self.emit("vehicle", v)
@@ -905,6 +907,24 @@ class Session:
             self.mark_state()
 
         return self.jobs.start("scan", run).to_json()
+
+    async def _read_traction_battery(self, ad: Adapter, v: dict) -> None:
+        """What the battery computer of an electric or hybrid car says about the health of the battery. Never fails the scan.
+        Many electric cars do not say that they are electric, so only a car that surely has just an engine is not asked."""
+        from ..vehicles import traction
+        from ..vehicles.condition import hold_reason
+        try:
+            t = carinfo.traits(v)
+            sure = t["powertrain"] in ("ev", "hybrid") or t["likely_ev"] or bool(t["has"].get("hv_battery"))
+            if not sure and (t["fuel"] or t["powertrain"] or t["has"].get("rpm")):
+                return
+            res = await traction.read(ad, self.vehicles.profile(), v, hold=lambda c: hold_reason(c, self.bus))
+            if sure or res["values"]:
+                v["traction_battery"] = res
+        except NotConnected:
+            raise
+        except Exception:  # noqa: BLE001 - a wrong signal description must not cost the whole scan
+            log.exception("accugezondheid lezen faalde")
 
     def gateway_make(self) -> bool | None:
         """True: the make of the scanned car has a documented Security Gateway (FCA group); False: another make; None: not scanned yet."""

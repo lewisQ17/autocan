@@ -373,6 +373,9 @@ _t(0xA4, "Werkelijke versnelling", "Transmission actual gear",
    "Welke versnelling/overbrengingsverhouding de transmissie nu heeft.", "Ratio: 1e > 3, hoogste < 1.")
 _t(0xA5, "Gevraagde AdBlue-dosering", "Commanded diesel exhaust fluid dosing",
    "Hoeveel AdBlue de computer wil inspuiten.", "Afhankelijk van belasting.")
+_t(0xB2, "Gezondheid van de aandrijfaccu", "Drive battery state of health",
+   "Hoeveel capaciteit de grote accu van een elektrische of hybride auto nog heeft, volgens de accucomputer zelf.",
+   "Nieuw rond 100 %. Veel fabrikanten geven garantie tot ongeveer 70 %.")
 _t(0xA6, "Kilometerstand", "Odometer",
    "Kilometerstand van de auto zoals de computer ze kent.",
    "Moet overeenkomen met de teller (een verschil kan op teruggedraaide teller wijzen).")

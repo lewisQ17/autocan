@@ -857,7 +857,7 @@ details.disc-native summary { cursor: pointer; color: var(--text-2); }
 .dt-name { flex: 0 1 auto; }
 .dt-x { margin-left: auto; }
 .dt-edit { display: flex; align-items: center; }
-.dt-edit .dt-kind { margin-left: auto; }
+.dt-edit .dt-kind { margin-left: auto; min-width: 0; flex: 0 1 auto; }
 .dash-grid.editing .dtile { height: 204px; }
 .sr-input::-webkit-search-cancel-button { display: none; }
 .dt-x, .dt-mv { background: none; border: 0; color: var(--text-3); cursor: pointer; padding: 4px; border-radius: var(--radius-s); font-size: 15px; line-height: 1; }
@@ -877,7 +877,7 @@ details.disc-native summary { cursor: pointer; color: var(--text-2); }
 .dg-line { width: 100%; height: 62px; display: block; }
 .dg-empty { height: 62px; display: grid; place-items: center; }
 .dg-range { display: flex; justify-content: space-between; }
-.dt-foot { min-height: 16px; display: flex; justify-content: space-between; gap: 8px; flex-wrap: wrap; }
+.dt-foot { min-height: 16px; display: flex; justify-content: space-between; gap: 8px; flex-wrap: wrap; overflow-wrap: anywhere; }
 
 /* full-screen + HUD mirror */
 .dash-focus { min-height: 100vh; padding-top: 12px; gap: 12px; }
@@ -958,6 +958,8 @@ details.disc-native summary { cursor: pointer; color: var(--text-2); }
   .pick .star { padding: 12px; }
   .help-link.ic-only, .dt-x, .dt-mv { position: relative; }
   .help-link.ic-only::after, .dt-x::after, .dt-mv::after { content: ''; position: absolute; inset: -10px; }
+  .dt-mv { min-width: 26px; }                       /* these stand side by side: the larger touch area may not cover the neighbour */
+  .dt-mv::after { inset: -10px 0; }
   .toast .x { width: 40px; height: 40px; }
   .check { min-height: 40px; }
 }

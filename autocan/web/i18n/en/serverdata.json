@@ -3507,5 +3507,18 @@
  "Deze auto heeft waarschijnlijk een Security Gateway. Die houdt schrijven tegen, dus AutoCAN begint er niet aan. Je hebt een Security Gateway-bypass nodig. Heb je er al een aangesloten, leg dat dan vast bij Instellingen > Security Gateway.": "This car probably has a Security Gateway. It blocks writing, so AutoCAN does not attempt it. You need a Security Gateway bypass. If you have already connected one, record it under Settings > Security Gateway.",
  "AutoCAN kan dit nog niet. Zo kan het leren: laat een garage het één keer doen terwijl AutoCAN meeluistert (Meekijken en leren). Of vergelijk twee uitlezingen: een van vóór en een van na de wijziging.": "AutoCAN cannot do this yet. This is how it can learn: have a garage do it once while AutoCAN listens in (Watch and learn). Or compare two reads: one from before and one from after the change.",
  "Dit zijn beschrijvingen met bron: AutoCAN legt uit wat er bestaat.": "These are descriptions with a source: AutoCAN explains what exists.",
- "Aanzetten kan AutoCAN voor dit merk nog niet, en uitlezen of het aan staat ook niet.": "AutoCAN cannot switch it on for this make yet, and cannot read whether it is on either."
+ "Aanzetten kan AutoCAN voor dit merk nog niet, en uitlezen of het aan staat ook niet.": "AutoCAN cannot switch it on for this make yet, and cannot read whether it is on either.",
+ "Gezondheid van de aandrijfaccu": "Health of the drive battery",
+ "Hoeveel capaciteit de grote accu van een elektrische of hybride auto nog heeft, volgens de accucomputer zelf.": "How much capacity the big battery of an electric or hybrid car still has, according to the battery computer itself.",
+ "Nieuw rond 100 %. Veel fabrikanten geven garantie tot ongeveer 70 %.": "Around 100 % when new. Many manufacturers give a warranty down to about 70 %.",
+ "Vraag tot wanneer en tot welk percentage de garantie op de aandrijfaccu loopt, en laat dat op papier zien.": "Ask until when and down to which percentage the warranty on the drive battery runs, and have it shown on paper.",
+ "De auto geeft cijfers die elkaar tegenspreken: van {low} tot {high}.": "The car gives figures that contradict each other: from {low} to {high}.",
+ "Daar kan je niet op voortgaan.": "You cannot rely on that.",
+ "Vraag een accurapport van de merkgarage.": "Ask for a battery report from the brand's garage.",
+ "Deze auto gaf de gezondheid van de grote accu niet door.": "This car did not report the health of the big battery.",
+ "Die accu is het duurste onderdeel van de auto.": "That battery is the most expensive part of the car.",
+ "Dat cijfer komt van de accucomputer zelf; AutoCAN kan het niet nameten.": "That figure comes from the battery computer itself; AutoCAN cannot measure it.",
+ "De accu heeft volgens de auto nog {pct} van de capaciteit van toen hij nieuw was.": "According to the car, the battery still has {pct} of the capacity it had when new.",
+ "Dat is laag: je rijdt merkbaar minder ver.": "That is low: you will drive noticeably less far.",
+ "De accu is al duidelijk versleten.": "The battery is already clearly worn."
 }

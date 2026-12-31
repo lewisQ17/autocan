@@ -410,8 +410,8 @@ export function DashboardsScreen() {
         actions=${edit && !focus && html`<span class="row" style="gap:2px">
           <button class="dt-mv" aria-label=${t('{label} naar voren', { label })} disabled=${i === 0} onClick=${() => moveTile(tile.id, -1)}>‹</button>
           <button class="dt-mv" aria-label=${t('{label} naar achteren', { label })} disabled=${i === page.tiles.length - 1} onClick=${() => moveTile(tile.id, 1)}>›</button>
-          <button class="dt-mv" style="font-size:12px" aria-label=${t('{label}: opmaak', { label })} onClick=${() => setStyling({ id: tile.id, opt: tile.opt, label })}>${t('Opmaak')}</button>
-          ${series && html`<button class="dt-mv" style="font-size:12px" aria-label=${t('Waarden van deze grafiek kiezen')} onClick=${() => setEditMulti(tile.id)}>${t('Waarden')}</button>`}
+          <button class="dt-mv" title=${t('Opmaak')} aria-label=${t('{label}: opmaak', { label })} onClick=${() => setStyling({ id: tile.id, opt: tile.opt, label })}><${Icon} name="settings" size=${15} /></button>
+          ${series && html`<button class="dt-mv" title=${t('Waarden')} aria-label=${t('Waarden van deze grafiek kiezen')} onClick=${() => setEditMulti(tile.id)}><${Icon} name="list" size=${15} /></button>`}
           <select class="dt-kind" aria-label=${t('{label}: soort tegel', { label })} value=${tile.kind} onChange=${(e) => changeKind(tile.id, e.currentTarget.value)}>${TILE_KINDS.map((k) => html`<option value=${k.value}>${k.label}</option>`)}</select>
         </span>`} />`;
     })}

@@ -130,3 +130,12 @@ def test_names_demo_note_and_claim_on_every_screen_in_both_modes() -> None:
     finally:
         srv.terminate()
         srv.wait(timeout=10)
+
+
+def test_every_icon_that_a_screen_asks_for_exists():
+    """An unknown name silently shows the "i" of information, which nobody notices in the code."""
+    js = WEB / "js"
+    known = set(re.findall(r"^\s+([a-zA-Z0-9]+): ['`\"]", (js / "icons.js").read_text(encoding="utf-8"), re.M))
+    use = re.compile(r"""(?:\bicon|<\$\{Icon\} name)=["']([A-Za-z0-9]+)["']|\bicon: ['"]([A-Za-z0-9]+)['"]""")
+    asked = {(p.name, a or b) for p in js.rglob("*.js") for a, b in use.findall(p.read_text(encoding="utf-8"))}
+    assert len(asked) > 100 and not {x for x in asked if x[1] not in known}
