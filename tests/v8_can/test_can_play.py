@@ -180,3 +180,38 @@ async def test_bisect_from_random_messages_and_refusal_half_way(client):
     await call(client, "PUT", "/api/settings", {"allow_send": False})
     await call(client, "POST", "/bisect/answer", {"happened": True}, status=403)
     assert area(client).bisect.phase == "ask"                            # the answer is not lost
+
+
+# ---- findings of the safety review (31 Dec 2026) ----------------------------------------------------------
+async def test_random_messages_made_on_the_simulator_never_play_on_a_real_car(client):
+    await connect(client)
+    await call(client, "POST", "/fuzz/start", {"id_from": 0x100, "id_to": 0x110, "bus": 1, "bytes": "??", "rate": 500, "count": 8})
+    await done(client, "fuzz")
+    as_real_car(client)
+    n = len(sent(client))
+    for path in ("/play/start", "/bisect/start"):
+        out = await call(client, "POST", path, {"source": "fuzz"}, status=403)
+        assert "simulator" in out["error"]
+    assert len(sent(client)) == n
+
+
+async def test_narrowing_down_ends_when_another_connection_is_made(client):
+    await connect(client)
+    await call(client, "POST", "/fuzz/start", {"id_from": 0x100, "id_to": 0x110, "bus": 1, "bytes": "??", "rate": 500, "count": 8})
+    await done(client, "fuzz")
+    await call(client, "POST", "/bisect/start", {"source": "fuzz"})
+    await until(lambda: area(client).bisect.phase == "ask")
+    await call(client, "POST", "/api/disconnect", {})
+    await connect(client)
+    n = len(sent(client))
+    out = await call(client, "POST", "/bisect/answer", {"happened": True}, status=403)
+    assert "veranderd" in out["error"] and area(client).bisect.phase == "stopped" and len(sent(client)) == n
+
+
+async def test_session_changes_never_leave_from_the_send_screen(client):
+    await connect(client)
+    sender = area(client).sender
+    for arb, ext, data in ((0x7DF, False, "021003"), (0x7DF, False, "023E80"), (0x7DF, False, "0104"), (0x7E0, False, "021003"),
+                           (0x18DB33F1, True, "021003"), (0x18DA10F1, True, "021002")):
+        assert sender.problem(arb, ext, 0, bytes.fromhex(data)), (hex(arb), data)
+    assert sender.problem(0x7DF, False, 0, bytes.fromhex("02010C")) is None            # an ordinary OBD question still may

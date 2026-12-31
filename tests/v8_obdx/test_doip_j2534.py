@@ -4,7 +4,7 @@ import pytest
 
 from autocan.adapters import doip
 from autocan.adapters.j2534 import J2534Adapter, J2534LegacyAdapter
-from autocan.core.model import AdapterError, DiagRequest, NoData
+from autocan.core.model import AdapterError, Blocked, DiagRequest, NoData
 from autocan.protocols.obd import Obd
 from tests.v7_j2534.fake_passthru import FakePassThru
 
@@ -144,3 +144,32 @@ async def test_j2534_legacy_channels(monkeypatch, tmp_path, name, proto, baud, i
     assert await Obd(ad).read_dtcs(0x03) == {0x10: ["P0420"]}
     await ad.close()
     assert ("disconnect", 3) in lib.calls and ("close", 7) in lib.calls
+
+
+@pytest.mark.parametrize("payload", ["2EF19041", "14FFFFFF", "1101", "3101FF00", "2701", "2803", "8502", "34004400000000000010", "3D", "1002", "1060", "2F1234", "04", "08", ""])
+async def test_doip_only_reads(car, payload):
+    """The guard cannot classify a DoIP address, so nothing that can change a module may leave over it, whoever asks."""
+    _, port = await car()
+    ad = doip.DoipAdapter(f"127.0.0.1:{port}")
+    await ad.connect()
+    sent = []
+    ad._write = lambda kind, p: sent.append((kind, p))
+    with pytest.raises(Blocked):
+        await ad.request(DiagRequest(payload=bytes.fromhex(payload), tx_id=0x1010, timeout=0.2))
+    del ad._write
+    await ad.close()
+    assert not sent
+
+
+@pytest.mark.parametrize("address", ["8.8.8.8", "1.1.1.1:13400", "0.0.0.0"])
+async def test_doip_connects_only_to_the_own_network(address):
+    with pytest.raises(AdapterError, match="eigen netwerk"):
+        await doip.DoipAdapter(address).connect()
+
+
+async def test_doip_does_not_pick_one_of_several_cars(monkeypatch):
+    async def two(*_a, **_k):
+        return [{"address": "192.168.0.10", "vin": "A"}, {"address": "192.168.0.11", "vin": "B"}]
+    monkeypatch.setattr(doip, "discover", two)
+    with pytest.raises(AdapterError, match="192.168.0.11"):
+        await doip.DoipAdapter("").connect()

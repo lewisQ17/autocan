@@ -46,6 +46,51 @@ def other_computer(live: EcuIdent, saved: EcuIdent) -> str | None:
     return None
 
 
+def _another(what: str) -> Blocked:
+    return Blocked(_t("Op dit adres antwoordt een andere computer ({what} verschilt). AutoCAN schrijft er niets naar.", what=_t(what)))
+
+
+async def ask_half_written(ad: Any, saved: EcuIdent) -> EcuIdent | None:
+    """Who answers at the address of an interrupted write (None = it answers, but no longer says). Another computer is refused.
+    The caller holds the write lock."""
+    try:
+        live = await identify(lambda a: Uds(ad, a, extended=saved.extended), saved.address)
+    except NotConnected:
+        raise
+    except AdapterError:
+        try:
+            await Uds(ad, saved.address, extended=saved.extended).tester_present()
+        except UdsNegative:
+            pass                                           # it answers: that is what this question is for
+        except NotConnected:
+            raise
+        except AdapterError:
+            raise Blocked(_t("De computer antwoordt niet. Zet het contact aan, controleer de kabel en probeer opnieuw.")) from None
+        return None
+    what = other_computer(live, saved)
+    if what:
+        raise _another(what)
+    return live
+
+
+async def still_the_same(ad: Any, known: EcuIdent, recovering: bool) -> None:
+    """Right before a read or write starts: is the computer on the cable the one the human confirmed? The cable or the unit on the
+    bench may have been changed since it was identified. The caller holds the write lock."""
+    if recovering:
+        await ask_half_written(ad, known)
+        return
+    try:
+        live = await identify(lambda a: Uds(ad, a, extended=known.extended), known.address)
+    except NotConnected:
+        raise
+    except AdapterError:
+        raise Blocked(_t("De computer antwoordt niet. Zet het contact aan, controleer de kabel en probeer opnieuw.")) from None
+    for now, then, what in ((live.serial, known.serial, "serienummer"), (live.hardware, known.hardware, "hardwarenummer"),
+                            (live.software, known.software, "softwarenummer")):
+        if now != then:
+            raise _another(what)
+
+
 class FlashTools:
     def __init__(self, session: Any, mgr: Any):
         self.session = session
@@ -157,26 +202,8 @@ class FlashTools:
     async def _same_computer(self, saved: EcuIdent) -> str | None:
         """Ask the computer who it is. A contradiction refuses; a computer that no longer says is allowed on the human's word."""
         m = self.mgr
-        ad = m._adapter()
         async with m._write_lock():
-            try:
-                live = await identify(lambda a: Uds(ad, a, extended=saved.extended), saved.address)
-            except NotConnected:
-                raise
-            except AdapterError:
-                live = None
-                try:
-                    await Uds(ad, saved.address, extended=saved.extended).tester_present()
-                except UdsNegative:
-                    pass                                   # it answers: that is what this question is for
-                except NotConnected:
-                    raise
-                except AdapterError:
-                    raise Blocked(_t("De computer antwoordt niet. Zet het contact aan, controleer de kabel en probeer opnieuw.")) from None
-        if live is not None:
-            what = other_computer(live, saved)
-            if what:
-                raise Blocked(_t("Op dit adres antwoordt een andere computer ({what} verschilt). AutoCAN schrijft er niets naar.", what=_t(what)))
+            live = await ask_half_written(m._adapter(), saved)
         if live is None or not live.serial:
             return _t("De computer noemt zijn serienummer niet, wat na een onderbreking normaal is. AutoCAN gaat af op het nummer dat jij bevestigde.")
         return None

@@ -1624,9 +1624,14 @@ class TuneManager:
         battery = await self._refresh()
         return await self._read_backup(job, battery, body.get("charger_connected") is True)
 
+    def _same_check(self, job: FlashJob, recovering: bool) -> Any:
+        """Asked by the job as its first request: is the computer on the cable still the one that was identified?"""
+        from ..flashtools.service import still_the_same
+        return lambda: still_the_same(self._adapter(), job.ident, recovering)
+
     async def _read_backup(self, job: FlashJob, battery: float | None, charger: bool) -> dict:
         async with self._write_lock():
-            rec = await job.read_backup(battery_v=battery, charger_confirmed=charger, human=True)
+            rec = await job.read_backup(battery_v=battery, charger_confirmed=charger, human=True, same=self._same_check(job, False))
         img = await asyncio.to_thread(self.backup_image, job, rec["id"])
         return {"backup": {k: v for k, v in rec.items() if k != "mac"}, "image": image_json(img),
                 "checksum": ck.status(img.data, job.ident.family)}
@@ -1816,7 +1821,8 @@ class TuneManager:
             try:
                 async with self._write_lock():
                     await job.run(data, battery_v=battery, charger_confirmed=charger, typed_serial=serial,
-                                  backup_id=backup_id, human=True, blocks=blocks, resume=resume, def_id=d_id)
+                                  backup_id=backup_id, human=True, blocks=blocks, resume=resume, def_id=d_id,
+                                  same=self._same_check(job, ctx is not None))
             except Blocked as e:
                 job.state, job.result = "mislukt", {"ok": False, "message": str(e), "phase": "sessie"}
             except (FlashError, AdapterError) as e:

@@ -1526,7 +1526,7 @@ class Session:
             svc = isotp_service_strict(data)
             if svc is None:
                 raise Blocked(_t("Dit bericht is geen herkenbaar diagnosebericht (ISO-TP enkel- of eerste frame), dus AutoCAN kan niet zien welke dienst het bevat. Op diagnose-adressen verstuurt AutoCAN dat niet."))
-            if svc and needs_write(svc):
+            if svc and needs_write(svc, is_functional_id(arb, ext)):
                 if not self.settings.get("allow_write"):
                     raise Blocked(_t("Dit bericht bevat dienst {v}, die iets kan wijzigen in een module. Zet ook 'Wijzigen in de auto toestaan' aan bij Instellingen als je weet wat je doet.", v=format(svc[0], "02X")))
                 async with self.coding.write_lock:

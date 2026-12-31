@@ -71,11 +71,12 @@ class Sender:
     @staticmethod
     def diag_problem(arb: int, ext: bool, data: bytes) -> str | None:
         """For a diagnostic id: the reason why this content is not sent from here, or None for a read."""
-        from ..session.core import isotp_service_strict, needs_write
+        from ..session.core import is_functional_id, isotp_service_strict, needs_write
         svc = isotp_service_strict(data)
         if svc is None:
             return _t("Dit bericht is geen herkenbaar diagnosebericht (ISO-TP enkel- of eerste frame), dus AutoCAN kan niet zien welke dienst het bevat. Op diagnose-adressen verstuurt AutoCAN dat niet.")
-        if svc and needs_write(svc):
+        # A session change (10) is not a write, but repeated it keeps modules out of normal operation, also while driving.
+        if svc and (svc[0] == 0x10 or needs_write(svc, is_functional_id(arb, ext))):
             return _t("Dit bericht bevat dienst {v}, die iets kan wijzigen in een module. Dat verstuurt AutoCAN niet vanuit dit scherm.", v=format(svc[0], "02X"))
         return None
 

@@ -35,7 +35,7 @@ import re
 import time
 import uuid
 from pathlib import Path
-from typing import Any, Callable, Protocol
+from typing import Any, Awaitable, Callable, Protocol
 
 from ..core.model import AdapterError, Blocked
 from ..flashtools.buslog import JobLog, JobUds
@@ -718,6 +718,10 @@ class FlashJob:
     def _progress(self, phase: str, frac: float, text: str) -> None:
         if self._abort:
             raise FlashAborted(_t("Afgebroken op jouw verzoek."))
+        if phase == "wissen" and not self._erasing and self.battery is not None and self.battery["low"]:
+            # comparing can take minutes: last moment to stop without harm; after the first erase only going on is safe
+            raise FlashError(_t("De accu zakte naar {v} V voordat er iets gewist was. AutoCAN begint niet: controleer de lader.",
+                                v=str(self.battery["v"]).replace(".", ",")))
         if self._journal is not None and self._journal.get("phase") != phase:
             self._journal["phase"] = phase
             self._journal_note()
@@ -978,7 +982,8 @@ class FlashJob:
         return problems
 
     async def read_backup(self, *, battery_v: Any, charger_confirmed: Any, human: Any,
-                          progress: Callable[[dict], None] | None = None) -> dict:
+                          progress: Callable[[dict], None] | None = None,
+                          same: Callable[[], Awaitable[None]] | None = None) -> dict:
         """Read the full image of this computer and store it as a verified backup. Same physical conditions as a write
         (it opens the programming session), except that no backup exists yet."""
         problems = self.backup_problems(battery_v=battery_v, charger_confirmed=charger_confirmed, human=human)
@@ -991,6 +996,8 @@ class FlashJob:
         self._abort, self.notes = False, []
         uds, joblog = self._open_uds("backup", {}, battery_v)
         try:
+            if same is not None:
+                await same()                       # else it could carry the serial number of another computer
             data = await self.plugin.read(uds, self._progress_read)
             if not data:
                 raise FlashError(_t("AutoCAN kan deze computer met deze methode nog niet lezen. Heb je al een back-up als bestand, importeer die dan."))
@@ -1029,7 +1036,8 @@ class FlashJob:
         return fine if fine and merged(fine) == merged(regions) else regions
 
     async def run(self, image: Any, *, battery_v: Any, charger_confirmed: Any, typed_serial: Any, backup_id: Any,
-                  human: Any, blocks: Any = None, resume: bool = False, def_id: str | None = None) -> dict:
+                  human: Any, blocks: Any = None, resume: bool = False, def_id: str | None = None,
+                  same: Callable[[], Awaitable[None]] | None = None) -> dict:
         problems = self.preflight(image, battery_v=battery_v, charger_confirmed=charger_confirmed,
                                   typed_serial=typed_serial, backup_id=backup_id, human=human, blocks=blocks)
         if problems:
@@ -1074,6 +1082,9 @@ class FlashJob:
         if resume:
             extra["resume"] = True
         try:
+            if same is not None:
+                self._emit("sessie", 0.0, "Nakijken of dit nog dezelfde computer is")
+                await same()
             await self.plugin.write(uds, img, self._progress, **extra)
             self._progress("controle", 0.5, "Terugleescontrole: beeld teruglezen")
             only = {"regions": chosen} if chosen is not None else {}

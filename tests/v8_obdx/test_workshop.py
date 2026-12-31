@@ -190,3 +190,29 @@ def test_fuel_compares_with_stored_trips(tmp_path):
     log.add("auto", {"km": 1500, "liters": 30, "full": True})
     view = log.view("auto")
     assert view["l100"] == 6.0 and view["factor"] == 1.2
+
+
+# ---- findings of the safety review (31 Dec 2026) ----------------------------------------------------------
+async def test_an_emergency_stop_during_the_safety_read_still_counts(app):
+    from autocan.core.model import Blocked
+    from autocan.obdx.workshop import _stationary
+    _c, s, _post, connect = app
+    await connect()
+    await _stationary(s)
+    real = s._refresh_safety_signals
+
+    async def slow():
+        await real()
+        s.script_estop()                                # the human presses it while the speed is being read
+    s._refresh_safety_signals = slow
+    with pytest.raises(Blocked, match="noodstop"):
+        await _stationary(s)
+
+
+async def test_a_clear_list_is_only_for_the_car_it_was_read_from(app):
+    _c, s, post, connect = app
+    await connect()
+    plan = await post("/clear/plan")
+    await s.disconnect()
+    await connect()
+    await post("/clear/apply", {"confirm": True, "plan_id": plan["plan_id"]}, status=403)

@@ -41,5 +41,5 @@ async def test_scan_survives_one_lost_first_answer(lost, monkeypatch):
 
 
 async def test_a_silent_car_still_says_check_the_ignition(monkeypatch):
-    job, vehicle = await _scan_losing([NoData("weg"), NoData("weg")], monkeypatch)
+    job, vehicle = await _scan_losing([NoData("weg")] * 20, monkeypatch)      # silent for every kind of question
     assert job.state == "error" and "contact" in job.error and vehicle is None

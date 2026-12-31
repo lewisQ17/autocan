@@ -12,7 +12,7 @@ import time
 from datetime import datetime
 from typing import Any
 
-from ..core.model import CanFrame
+from ..core.model import Blocked, CanFrame
 from ..i18n import t as _t
 from ..session.errors import BadRequest, NotFound
 from ..session.paths import recordings_dir
@@ -140,6 +140,8 @@ class CanArea:
     # ---- playback ---------------------------------------------------------------------------
     async def plan(self, body: dict, limit: int = MAX_FRAMES) -> tuple[Plan, str]:
         if body.get("source") == "fuzz":
+            if not self.sender.simulation():
+                raise Blocked(_t("Willekeurige berichten gaan alleen naar de simulator, nooit naar een echte auto."))
             if self.fuzz is None or not self.fuzz.log:
                 raise BadRequest(_t("Er zijn nog geen willekeurige berichten verstuurd."))
             items: list[Item] = [it for _i, _t0, it in list(self.fuzz.log)[-limit:]]
@@ -155,7 +157,8 @@ class CanArea:
             ad = self.sender.ready()
             plan, name = await self.plan(body)
             plan.check()
-            self.sender.ready()
+            if self.sender.ready() is not ad:
+                raise Blocked(_t("De verbinding is intussen veranderd. Begin opnieuw."))
             self.play_info = {"name": name, "seconds": round(plan.seconds, 1)}
             self.play = Run("play", "afspelen", len(plan.items))
             self.play.launch(ad, lambda run: plan.send(self.sender, run))

@@ -35,7 +35,7 @@ function Checklist({ checks, loading }) {
 function Voltage({ st }) {
   if (st.dry_run) return null;
   const v = voltage(st.battery);
-  if (!v) return st.state === 'running' ? html`<p class="small muted" style="margin:0">${t('Deze adapter kan de accuspanning tijdens het schrijven niet meten. Kijk op de lader.')}</p>` : null;
+  if (!v) return st.state === 'running' ? html`<p class="small muted" style="margin:0">${t('Deze adapter kan de accu tijdens het schrijven niet meten. Kijk op de lader.')}</p>` : null;
   const text = t('Accu {v} V', { v: v.v.toLocaleString(localeTag(), { minimumFractionDigits: 1, maximumFractionDigits: 1 }) });
   if (!v.low || st.state !== 'running') return html`<div><${Status} level=${v.level} icon="battery">${text}<//></div>`;
   return html`<${Note} level="warn" title=${text} icon="battery">${t('Dat is laag. Kijk of de lader aan staat en goed vastzit. AutoCAN gaat door: stoppen is nu gevaarlijker dan doorgaan.')}<//>`;

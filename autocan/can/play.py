@@ -7,7 +7,7 @@ from collections import Counter
 from dataclasses import dataclass
 from typing import Any, Iterable
 
-from ..core.model import CanFrame
+from ..core.model import Blocked, CanFrame
 from ..i18n import t as _t
 from ..session import recorder
 from ..session.errors import BadRequest
@@ -99,7 +99,8 @@ class Plan:
         refused: Counter = Counter()
         reasons: dict[tuple, str] = {}
         memo: dict[tuple, str | None] = {}
-        buses = {b.index for b in sender.adapter().info.buses}
+        self.adapter = sender.adapter()             # what was judged for this connection is only sent on this connection
+        buses = {b.index for b in self.adapter.info.buses}
         for it in items:
             key = (it.bus, it.arb, it.ext, it.data if sender.is_diag(it.arb, it.ext) else None)
             if key in memo:
@@ -176,6 +177,9 @@ class Bisect:
 
     def fire(self) -> None:
         ad = self.sender.ready()
+        if ad is not self.plan.adapter:
+            self.phase = "stopped"
+            raise Blocked(_t("De verbinding is intussen veranderd. Begin opnieuw."))
         lo, hi = self.test
         run = self.run = Run(f"ronde-{self.round}", "uitzoeken", hi - lo)
         self.phase = "send"

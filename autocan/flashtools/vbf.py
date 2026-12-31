@@ -17,7 +17,8 @@ from ..tune.pro.formats import MAX_IMAGE, FormatError, Segments
 
 MAX_HEADER = 256 * 1024
 MAX_BLOCKS = 4096
-START = re.compile(rb"\s*(?://[^\n]*\n\s*|/\*.*?\*/\s*)*vbf_version\s*=", re.S)
+# a comment is spelled out (no .*?): with a lazy dot 160 bytes of comments kept the whole app busy for ever
+START = re.compile(rb"\s*(?://[^\n]*\n\s*|/\*(?:[^*]|\*(?!/))*\*/\s*)*vbf_version\s*=")
 SIGNED_KEYS = ("sw_signature", "sw_signature_dev", "sw_signature_prod")
 
 

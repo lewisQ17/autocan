@@ -39,6 +39,8 @@ async def _stationary(session: Any) -> None:
     if session.guard.estop:
         raise Blocked(_t("De noodstop staat aan. Dit kan pas nadat je hem zelf hebt vrijgegeven."))
     await session._refresh_safety_signals()
+    if session.guard.estop:                      # pressed during that read, which can take seconds
+        raise Blocked(_t("De noodstop staat aan. Dit kan pas nadat je hem zelf hebt vrijgegeven."))
     speed = session.guard.known_speed()
     if speed is None:
         raise Blocked(_t("Geweigerd: de snelheid is niet gekend. Zet het contact aan en probeer opnieuw."))
@@ -60,6 +62,7 @@ class ClearAll:
         self.s = session
         self.plan_id: str | None = None
         self.planned_at = 0.0
+        self.planned_for: tuple[Any, Any] = (None, None)      # the connection and VIN whose codes the human saw
 
     async def plan(self) -> dict:
         """Read the codes of every known module now, keep them on disk, show what would be cleared."""
@@ -81,11 +84,13 @@ class ClearAll:
         saved = await asyncio.to_thread(_save, s.home, "gewist", {"at": time.time(), "vin": s._vin(),
                                         "dtcs": scan.all_dtcs(s.vehicle), "freeze": list(s.freeze or [])})
         self.plan_id, self.planned_at = uuid.uuid4().hex, time.time()
+        self.planned_for = (s.conn.connected_adapter(), s._vin())
         return {"plan_id": self.plan_id, "modules": modules, "saved": saved}
 
     async def apply(self, body: dict) -> dict:
         _confirm(body)
-        if not self.plan_id or body.get("plan_id") != self.plan_id or time.time() - self.planned_at > PLAN_MAX_AGE:
+        if not self.plan_id or body.get("plan_id") != self.plan_id or time.time() - self.planned_at > PLAN_MAX_AGE \
+                or self.planned_for[0] is not self.s.conn.connected_adapter() or self.planned_for[1] != self.s._vin():
             raise Blocked(_t("Lees eerst de lijst opnieuw: wissen kan alleen op een lijst die je net gezien hebt."))
         self.plan_id = None
         s = self.s

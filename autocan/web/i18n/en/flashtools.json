@@ -69,7 +69,6 @@
  "Nog geen logboeken": "No logs yet",
  "Elke back-up en elke schrijfactie maakt er vanzelf een.": "Every backup and every write creates one automatically.",
  "Logboek downloaden": "Download log",
- "Deze adapter kan de accuspanning tijdens het schrijven niet meten. Kijk op de lader.": "This adapter cannot measure the battery voltage while writing. Look at the charger.",
  "Accu {v} V": "Battery {v} V",
  "Dat is laag. Kijk of de lader aan staat en goed vastzit. AutoCAN gaat door: stoppen is nu gevaarlijker dan doorgaan.": "That is low. Check that the charger is on and firmly attached. AutoCAN continues: stopping now is more dangerous than going on.",
  "Schrijven met je eigen methode": "Writing with your own method",
@@ -179,5 +178,9 @@
  "hardwarenummer van de leverancier": "supplier's hardware number",
  "foutopslag en gewone berichten": "fault storage and normal messages",
  "VBF (.vbf), niet versleuteld of ondertekend": "VBF (.vbf), not encrypted or signed",
- "ODX/PDX met geheugeninhoud, niet versleuteld": "ODX/PDX with memory contents, not encrypted"
+ "ODX/PDX met geheugeninhoud, niet versleuteld": "ODX/PDX with memory contents, not encrypted",
+ "Deze adapter kan de accu tijdens het schrijven niet meten. Kijk op de lader.": "This adapter cannot measure the battery voltage while writing. Look at the charger.",
+ "softwarenummer": "software number",
+ "De accu zakte naar {v} V voordat er iets gewist was. AutoCAN begint niet: controleer de lader.": "The battery dropped to {v} V before anything was erased. AutoCAN does not start: check the charger.",
+ "Nakijken of dit nog dezelfde computer is": "Checking that this is still the same computer"
 }

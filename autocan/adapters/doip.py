@@ -8,17 +8,20 @@ UDP and TCP port 13400.
 
 Addressing: DiagRequest.tx_id is the logical address of one ECU; None is the functional address (option
 "functional_address", default 0xE400; which value a car uses is maker specific). Tester address: option "tester" (0x0E00).
+Reading only: DoIP logical addresses are maker specific, so the guard cannot tell the engine, the brakes or a functional
+address from a harmless module. Until that is known every service outside READ_SIDS is refused here, whoever asks.
 Not tried on a real car: only against a small server on this computer.
 """
 from __future__ import annotations
 
 import asyncio
+import ipaddress
 import logging
 import socket
 import struct
 
 from ..core.adapter import Adapter, register
-from ..core.model import (AdapterError, AdapterInfo, AdapterTimeout, Capability, DiagRequest, DiagResponse, NoData,
+from ..core.model import (AdapterError, AdapterInfo, AdapterTimeout, Blocked, Capability, DiagRequest, DiagResponse, NoData,
                           NotConnected)
 from ..i18n import t as _t
 
@@ -30,6 +33,24 @@ MAX_PAYLOAD = 1 << 20
 NACK, VEHICLE_REQ, VEHICLE_RES, ACTIVATE_REQ, ACTIVATE_RES = 0x0000, 0x0001, 0x0004, 0x0005, 0x0006
 ALIVE_REQ, ALIVE_RES, DIAG, DIAG_ACK, DIAG_NACK = 0x0007, 0x0008, 0x8001, 0x8002, 0x8003
 ACTIVATION_OK = 0x10
+READ_SIDS = frozenset({0x01, 0x02, 0x03, 0x06, 0x07, 0x09, 0x0A, 0x19, 0x1A, 0x21, 0x22, 0x23, 0x3E})
+READ_SESSIONS = frozenset({0x01, 0x03})      # default and extended; never the programming or a maker's session
+
+
+def is_reading(payload: bytes) -> bool:
+    if payload and payload[0] == 0x10:
+        return len(payload) == 2 and payload[1] & 0x7F in READ_SESSIONS
+    return bool(payload) and payload[0] in READ_SIDS
+
+
+async def own_network(host: str, port: int) -> str:
+    """The IP address to connect to; a car hangs on a cable or the own network, never somewhere on the internet."""
+    infos = await asyncio.get_running_loop().getaddrinfo(host, port, type=socket.SOCK_STREAM)
+    for info in infos:
+        ip = ipaddress.ip_address(info[4][0].split("%")[0])
+        if ip.is_loopback or ip.is_link_local or (ip.is_private and not ip.is_unspecified):
+            return info[4][0]
+    raise AdapterError(_t("Dit adres ligt niet op je eigen netwerk. Een auto met een netwerkkabel wel."))
 
 
 def pack(kind: int, payload: bytes = b"") -> bytes:
@@ -117,10 +138,14 @@ class DoipAdapter(Adapter):
             cars = await discover()
             if not cars:
                 raise AdapterError(_t("Geen auto met DoIP gevonden op dit netwerk. Vul het adres in."))
+            if len(cars) > 1:
+                raise AdapterError(_t("Er zijn meerdere auto's gevonden: {adressen}. Vul het adres van jouw auto in.",
+                                      adressen=", ".join(c["address"] for c in cars)))
             host, vin = cars[0]["address"], cars[0]["vin"]
         try:
             async with asyncio.timeout(5.0):
-                self._reader, self._writer = await asyncio.open_connection(host, int(port or PORT))
+                target = await own_network(host, int(port or PORT))
+                self._reader, self._writer = await asyncio.open_connection(target, int(port or PORT))
                 await self._write(ACTIVATE_REQ, self.tester.to_bytes(2, "big") + bytes([0, 0, 0, 0, 0]))
                 kind, p = await self._read()
         except TimeoutError as e:
@@ -184,6 +209,8 @@ class DoipAdapter(Adapter):
         target = self.functional if req.tx_id is None else int(req.tx_id)
         if not 0 <= target <= 0xFFFF:
             raise AdapterError(_t("Bij DoIP is een moduleadres een getal tot FFFF."))
+        if not is_reading(req.payload):
+            raise Blocked(_t("Via de netwerkkabel (DoIP) leest AutoCAN alleen: het is niet zeker welke module achter een adres zit."))
         sid = req.payload[0]
         async with self._lock:
             while not self._inbox.empty():

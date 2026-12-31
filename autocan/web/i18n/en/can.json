@@ -288,5 +288,7 @@
  "Byte van de teller": "Byte of the counter",
  "Kies een van de bekende checksums.": "Choose one of the known checksums.",
  "Byte van de checksum": "Byte of the checksum",
- "Dit is te groot om te bewaren.": "This is too large to save."
+ "Dit is te groot om te bewaren.": "This is too large to save.",
+ "Willekeurige berichten gaan alleen naar de simulator, nooit naar een echte auto.": "Random messages only go to the simulator, never to a real car.",
+ "De verbinding is intussen veranderd. Begin opnieuw.": "The connection has changed in the meantime. Start again."
 }

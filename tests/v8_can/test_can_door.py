@@ -71,7 +71,8 @@ async def test_receive_only(client):
     w.close()
 
 
-async def test_a_slow_program_never_slows_the_monitor(client):
+async def test_a_slow_program_never_slows_the_monitor(client, monkeypatch):
+    monkeypatch.setattr("autocan.can.door.BUFFER_MAX", BUFFER_MAX // 16)     # the system may swallow megabytes by itself (Linux)
     port = await open_door(client)
     door, agg = area(client).door, sess(client).agg
     r, w = await asyncio.open_connection("127.0.0.1", port)                 # connects and never reads
@@ -89,7 +90,7 @@ async def test_a_slow_program_never_slows_the_monitor(client):
         await asyncio.sleep(0)
     c = door.clients[0]
     assert agg.total == 150_000 and agg.dropped == 0                        # the monitor missed nothing
-    assert c.dropped > 0 and len(c._out) <= BUFFER_MAX + 100                # the program did, and memory stays bounded
+    assert c.dropped > 0 and len(c._out) <= BUFFER_MAX // 16 + 100                # the program did, and memory stays bounded
     assert loop.time() - t0 < 20
     w.close()
 

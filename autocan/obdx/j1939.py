@@ -34,14 +34,14 @@ SPNS: dict[int, tuple[int, int, int, float, float, str, str]] = {
     183: (0xFEF2, 0, 2, 0.05, 0, "L/h", "Brandstofverbruik"),
     96: (0xFEFC, 1, 1, 0.4, 0, "%", "Brandstofniveau"),
     247: (0xFEE5, 0, 4, 0.05, 0, "h", "Draaiuren motor"),
-    168: (0xFEF7, 4, 2, 0.05, 0, "V", "Accuspanning"),
+    168: (0xFEF7, 4, 2, 0.05, 0, "V", "Accu"),
     171: (0xFEF5, 3, 2, 0.03125, -273, "°C", "Buitentemperatuur"),
     917: (0xFEC1, 0, 4, 0.005, 0, "km", "Kilometerstand"),
 }
 _BY_PGN: dict[int, list[int]] = {}
 for _spn, _d in SPNS.items():
     _BY_PGN.setdefault(_d[0], []).append(_spn)
-LAMPS = (("mil", 6, "Motorstoringslampje"), ("stop", 4, "Rood stoplampje"), ("warning", 2, "Oranje waarschuwingslampje"),
+LAMPS = (("mil", 6, "Motorlampje"), ("stop", 4, "Rood stoplampje"), ("warning", 2, "Oranje waarschuwingslampje"),
          ("protect", 0, "Motorbeveiligingslampje"))
 
 

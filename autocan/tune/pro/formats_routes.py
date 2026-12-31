@@ -125,6 +125,7 @@ def add_routes(app: web.Application, session: Any, mgr: TuneManager) -> None:
         return ok({"formats": FORMATS_NL, "notes": NOTES_NL})
 
     async def h_sniff(r):
+        mgr._refuse_while_writing()              # looking at a file can wait; the transfer of a running write can not
         if not (r.content_type or "").startswith("multipart/"):
             raise BadRequest(_t("Stuur het bestand als multipart (veld 'file')."))
         files, _f = await _multipart(r, MAX_UPLOAD, 1)
