@@ -66,7 +66,7 @@ FLAG_ENABLED = 0x40000000
 FLAG_LISTEN_ONLY = 0x20000000
 RESTORE_TIMEOUT = 1.0          # best-effort "back to listen-only" write on close
 OWN_BUILDS = range(0xCA30, 0xCA40)   # GVRET build numbers of our own firmware (Flipper CAN3 family; CAN3-lite = 0xCA31)
-# (address, bus) pairs this process put back to listen-only on close: on a reconnect those are ours to lift again.
+# (address, bus) pairs that this process itself put in listen-only (at connect or on close): on a reconnect those are ours to lift again.
 _RESTORED: set[tuple[str, int]] = set()
 
 
@@ -462,6 +462,7 @@ class GvretAdapter(RawCanAdapter):
         changed = False
         any_enabled = any(c[0] for c in dev_cfg)
         self._auto_passive = set()
+        ours: list[tuple[str, int]] = []                  # the device sent on these; we make them listen-only now
         for i in range(nbus):
             known = i < len(dev_cfg)
             en, lo, speed = dev_cfg[i] if known else (False, False, 0)
@@ -475,7 +476,7 @@ class GvretAdapter(RawCanAdapter):
                 want_lo = bool(los[i])
             elif enable:
                 # Always passive at connect. A bus the device reports as listen-only is only ours to lift when we put it
-                # there (our own close in this process) or when it is our own firmware, whose power-up default is
+                # there (in this process) or when it is our own firmware, whose power-up default is
                 # listen-only. On a third-party device it is the owner's choice and stays (configure_bus can change it).
                 want_lo = True
                 if not lo or own_fw or (self.address, i) in _RESTORED:
@@ -484,10 +485,13 @@ class GvretAdapter(RawCanAdapter):
                 want_lo = False
             if enable != en or (enable and (want_rate != speed or want_lo != lo)) or not known and enable:
                 changed = True
+            if enable and known and not lo and want_lo and los[i] is None:
+                ours.append((self.address, i))
             final.append((want_rate, enable, want_lo))
         self._cfg = final
         if changed:
             await self._write_bus_config()
+            _RESTORED.update(ours)
             log.info("GVRET-bussen ingesteld: %s", final)
         self._fd_buses = set()
         for i in range(nbus):

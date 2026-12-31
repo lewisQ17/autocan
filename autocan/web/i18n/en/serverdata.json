@@ -3526,5 +3526,7 @@
  "een omgekeerde formule": "a reciprocal formula",
  "een onmogelijke grootte": "an impossible size",
  "een getal dat niet te lezen is": "a number that cannot be read",
- "De as van '{name}' is niet overgenomen: het bestand zegt niet duidelijk hoe de getallen staan.": "The axis of '{name}' was not taken over: the file does not say clearly how the numbers are stored."
+ "De as van '{name}' is niet overgenomen: het bestand zegt niet duidelijk hoe de getallen staan.": "The axis of '{name}' was not taken over: the file does not say clearly how the numbers are stored.",
+ "Dit bestand is beschadigd. Verwijder het en importeer de definitie opnieuw.": "This file is damaged. Delete it and import the definition again.",
+ "Onleesbare definitie {id}": "Unreadable definition {id}"
 }

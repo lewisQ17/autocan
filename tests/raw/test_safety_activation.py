@@ -159,7 +159,25 @@ async def test_gvret_close_never_raises_when_the_restore_write_fails():
     assert not dev.is_open
 
 
-async def test_gvret_reconnect_after_our_own_restore_can_still_activate():
+@pytest.fixture
+def fresh_memory(monkeypatch):
+    """What this process put in listen-only is remembered per device; not from one test to the next."""
+    from autocan.adapters import gvret
+    monkeypatch.setattr(gvret, "_RESTORED", set())
+
+
+async def test_gvret_listen_only_chosen_by_the_owner_is_never_lifted_after_a_reconnect(fresh_memory):
+    dev = FakeGvretDevice(nbuses=2, fd_capable=False)
+    dev.bus_params = [(0x01, 500000), (0x11, 500000)]  # bus 1 was listen-only before we came
+    a, _ = await connect(dev, activity_wait=0.05)
+    await a.close()
+    dev.bus_params = [(0x11, 500000), (0x11, 500000)]
+    a2, _info = await connect(dev, activity_wait=0.05)
+    assert a2._auto_passive == {0}
+    await a2.close()
+
+
+async def test_gvret_reconnect_after_our_own_restore_can_still_activate(fresh_memory):
     dev, a = await gvret_active_device()
     dev.device_frame(0x3C0, b"\x00", bus=0)
     await asyncio.sleep(0.05)

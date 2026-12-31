@@ -49,3 +49,27 @@ def test_a_definition_for_another_computer_does_not_count(edited, over):
 def test_the_list_of_definitions_is_unchanged(edited):
     m, own, _img = edited
     assert [d["id"] for d in m.defs.list()] == [own]
+
+
+def test_the_axis_of_a_forbidden_table_counts_too(edited):
+    m, own, img = edited
+    doc = json.loads(definition("assen", "EGR doel"))
+    doc["tables"][0] |= {"address": "0x500", "x_axis": {"name": "Toerental", "unit": "rpm", "address": "0x300", "count": 4, "dtype": "u8"}}
+    m.defs.import_def(json.dumps(doc).encode(), "assen.json")
+    with pytest.raises(TuneBlocked, match="assen.json"):
+        m.export(img, own, human=True)
+
+
+@pytest.mark.parametrize("ext", ["json", "def"])
+def test_a_definition_that_can_not_be_read_stops_it(edited, ext):
+    m, own, img = edited
+    other = m.defs.import_def(definition("origineel", "Kaart 9"), "origineel.json")["id"]
+    m.export(img, own, human=True)
+    m.defs._path(other, "forbidden.json").unlink()
+    m.defs._path(other, ext).write_bytes(b"kapot")
+    with pytest.raises(TuneBlocked, match="onleesbaar"):
+        m.export(img, own, human=True)
+    if ext == "json":
+        assert "Onleesbare" in next(d for d in m.defs.list() if d["id"] == other)["name"]      # visible, so it can be deleted
+    m.defs.delete(other)
+    m.export(img, own, human=True)

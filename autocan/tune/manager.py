@@ -43,7 +43,7 @@ from .model import ROLES, AxisEdit, CalDef, CalImage, Edit, EcuIdent, EditSet, L
 from .policy import Limits, OIL_ADVICE, blocking, check_editset, classify
 from .requests import TuneRequests
 from .sessions import SessionStore
-from .tables import TableError, is_editable, read_table
+from .tables import TableError, axis_span, is_editable, read_table, table_span
 
 log = logging.getLogger("autocan.tune.manager")
 
@@ -237,12 +237,17 @@ class DefStore:
     def _forbidden_file(self, d: CalDef) -> list[list]:
         """The places of the forbidden tables of a definition, kept next to it: the check of an image that is about to be written
         looks at every stored definition and must not parse them all again."""
-        spans = [[t.address, t.address + t.rows * t.cols * t.dtype.size, t.name] for t in d.tables if classify(t)[1] is not None]
+        spans = []
+        for t in d.tables:
+            if classify(t)[1] is None:
+                continue
+            places = [table_span(t)] + [axis_span(ax) for ax in (t.x_axis, t.y_axis) if ax is not None]
+            spans += [[a, b, t.name] for a, b in (p for p in places if p is not None)]
         write_text_durable(self._path(d.id, "forbidden.json"), json.dumps(spans))
         return spans
 
     def forbidden_places(self, def_id: str) -> list[list]:
-        """[[from, to, table name]] in the image."""
+        """[[from, to, table name]] in the image, the axes of the table included."""
         try:
             spans = json.loads(self._path(def_id, "forbidden.json").read_text(encoding="utf-8"))
             if isinstance(spans, list) and all(isinstance(x, list) and len(x) == 3 for x in spans):
@@ -261,17 +266,22 @@ class DefStore:
         m["roles"] = self.roles(def_id)
         return m
 
+    def ids(self) -> set[str]:
+        """Every stored definition, also one whose data can not be read."""
+        return {p.name.split(".")[0] for p in self.dir.glob("*") if _HEX64.match(p.name.split(".")[0]) and p.suffix in (".def", ".json")
+                and p.name.count(".") == 1} if self.dir.is_dir() else set()
+
     def list(self) -> list[dict]:
         if not self.dir.is_dir():
             return []
         out = []
-        for p in sorted(self.dir.glob("*.json")):
-            if p.name.endswith(".roles.json") or not _HEX64.match(p.stem):
-                continue
+        for def_id in sorted(self.ids()):
             try:
-                out.append(self.meta(p.stem))
-            except (BadRequest, NotFound):
-                continue
+                out.append(self.meta(def_id))
+            except (BadRequest, NotFound):              # shown, so that it can be deleted: it blocks writing (_other_definitions_agree)
+                out.append({"id": def_id, "name": f"Onleesbare definitie {def_id[:8]}", "fmt": "?", "tables": 0, "family": None, "roles": {},
+                            "warnings": ["Dit bestand is beschadigd. Verwijder het en importeer de definitie opnieuw."], "base_address": None,
+                            "image_size": None, "ecu_match": {}, "created": 0})
         out.sort(key=lambda m: m.get("created") or 0)
         return out
 
@@ -1155,16 +1165,19 @@ class TuneManager:
     def _other_definitions_agree(self, img: CalImage, stock: CalImage, chosen: CalDef) -> None:
         """A neutral name in the chosen definition does not make a table allowed: every other stored definition for this kind of
         image is asked whether a changed byte belongs to a forbidden table (T2, fail closed)."""
-        for meta in self.defs.list():
+        for def_id in self.defs.ids():
+            try:
+                meta = self.defs.meta(def_id)
+            except (BadRequest, NotFound):
+                raise TuneBlocked(_t("Een bewaarde definitie ({name}) is onleesbaar, dus AutoCAN kan niet nagaan of je wijziging een verboden tabel raakt. Verwijder die definitie of importeer ze opnieuw.", name=def_id[:12])) from None
             if meta["id"] == chosen.id or (meta.get("image_size") and meta["image_size"] != img.size):
                 continue
             if self._other_computer(meta.get("ecu_match"), img):
                 continue
             try:
                 places = self.defs.forbidden_places(meta["id"])
-            except (BadRequest, NotFound) as e:
-                log.warning("definitie %s niet meegenomen in de controle: %s", meta["id"][:12], e)
-                continue
+            except (BadRequest, NotFound):
+                raise TuneBlocked(_t("Een bewaarde definitie ({name}) is onleesbaar, dus AutoCAN kan niet nagaan of je wijziging een verboden tabel raakt. Verwijder die definitie of importeer ze opnieuw.", name=str(meta.get("name"))[:80])) from None
             for a, b, name in places:
                 if stock.data[a:b] != img.data[a:b]:
                     raise TuneBlocked(_t("Dit beeld wijzigt bytes die volgens je definitie '{file}' bij een verboden tabel horen ('{table}'). Hoort die definitie bij een andere computer, verwijder ze dan eerst.", file=str(meta.get("name"))[:80], table=str(name)[:80]))
