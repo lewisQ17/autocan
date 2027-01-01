@@ -152,13 +152,13 @@ await flow('V6 Fabrikantwaarden: scan -> Onderzoek mijn auto -> echte waarden in
     throw new Error(`onderzoek werd niet klaar; taken: ${JSON.stringify((st.json.jobs || []).map((j) => [j.kind, j.state, j.progress, j.step, j.error]))}`);
   }
   await open('live');                                                                      // the answers show on Alle waarden (Mijn scherm)
-  await hasRe('Bandenmaat[\\s\\S]{0,80}2\\.040 mm', 60000);                              // a value the simulated TCM/RF hub really answered
+  await hasRe('Turbodruk \\(absoluut\\)[\\s\\S]{0,80}mbar', 60000);                        // a value the simulated engine computer really answered
   await until(page, async () => { const j = await (await fetch('/api/vehicle/values?available=1')).json(); return j.items.filter((i) => i.value != null).length >= 10; }, 60000)
     .catch(async () => { const j = (await api('GET', '/api/vehicle/values?available=1')).json; throw new Error(`maar ${j.items.filter((i) => i.value != null).length} fabrikantwaarden met een waarde`); });
   const sig = await api('GET', '/api/signals');
   if (!Object.keys(sig.json.values).some((k) => k.startsWith('mfr.'))) throw new Error('geen mfr.* op de SignalBus');
   // and a script can read one of them
-  const text = 'als mfr.alfaromeo_rl_vss >= 0\n  melding "Wielsnelheid gelezen"\n';
+  const text = 'als mfr.alfa_turbodruk_absoluut >= 0\n  melding "Turbodruk gelezen"\n';
   const made = await api('POST', '/api/scripts', { text, name: 'banden_test' });
   if (made.status !== 200 || made.json.valid !== true) throw new Error(`script met een mfr-waarde is niet geldig: ${JSON.stringify(made.json).slice(0, 300)}`);
   const id = made.json.id || (made.json.script && made.json.script.id);

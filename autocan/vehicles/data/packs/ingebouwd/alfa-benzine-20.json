@@ -17,7 +17,7 @@
  "engine_not": "2[.,]9|\\bV6\\b|MED\\s?17|quadrifoglio",
  "pids": [
   {
-   "id": "10_195a",
+   "id": "alfa_turbodruk_absoluut",
    "name": "Turbodruk (absoluut)",
    "header": "18DA10F1",
    "command": "22195A",
@@ -30,7 +30,7 @@
    "confidence": "likely"
   },
   {
-   "id": "10_1959",
+   "id": "alfa_turbodruk_gewenst_absoluut",
    "name": "Turbodruk, gewenst (absoluut)",
    "header": "18DA10F1",
    "command": "221959",
@@ -43,7 +43,7 @@
    "confidence": "likely"
   },
   {
-   "id": "10_1956",
+   "id": "alfa_luchtdruk_buiten",
    "name": "Luchtdruk buiten",
    "header": "18DA10F1",
    "command": "221956",
@@ -56,7 +56,7 @@
    "confidence": "likely"
   },
   {
-   "id": "10_1937",
+   "id": "alfa_druk_in_het_inlaatspruitstuk",
    "name": "Druk in het inlaatspruitstuk",
    "header": "18DA10F1",
    "command": "221937",
@@ -69,7 +69,7 @@
    "confidence": "likely"
   },
   {
-   "id": "10_181f",
+   "id": "alfa_druk_in_het_inlaatspruitstuk_gewenst",
    "name": "Druk in het inlaatspruitstuk, gewenst",
    "header": "18DA10F1",
    "command": "22181F",
@@ -82,7 +82,7 @@
    "confidence": "likely"
   },
   {
-   "id": "10_1935",
+   "id": "alfa_inlaatlucht_na_de_tussenkoeler",
    "name": "Inlaatlucht na de tussenkoeler",
    "header": "18DA10F1",
    "command": "221935",
@@ -95,7 +95,7 @@
    "confidence": "likely"
   },
   {
-   "id": "10_3a58",
+   "id": "alfa_inlaatlucht_voor_de_tussenkoeler",
    "name": "Inlaatlucht voor de tussenkoeler",
    "header": "18DA10F1",
    "command": "223A58",
@@ -108,7 +108,7 @@
    "confidence": "likely"
   },
   {
-   "id": "10_1302",
+   "id": "alfa_motorolie_temperatuur",
    "name": "Motorolie, temperatuur",
    "header": "18DA10F1",
    "command": "221302",
@@ -121,7 +121,7 @@
    "confidence": "likely"
   },
   {
-   "id": "10_198e",
+   "id": "alfa_olie_in_de_klepbediening_multiair_temperatuur",
    "name": "Olie in de klepbediening (MultiAir), temperatuur",
    "header": "18DA10F1",
    "command": "22198E",
@@ -134,7 +134,7 @@
    "confidence": "uncertain"
   },
   {
-   "id": "10_130a",
+   "id": "alfa_motorolie_druk",
    "name": "Motorolie, druk",
    "header": "18DA10F1",
    "command": "22130A",
@@ -147,7 +147,7 @@
    "confidence": "likely"
   },
   {
-   "id": "10_3a41",
+   "id": "alfa_motorolie_peil_in_liter",
    "name": "Motorolie, peil in liter",
    "header": "18DA10F1",
    "command": "223A41",
@@ -160,7 +160,7 @@
    "confidence": "likely"
   },
   {
-   "id": "10_3a48",
+   "id": "alfa_motorolie_peil_in_millimeter",
    "name": "Motorolie, peil in millimeter",
    "header": "18DA10F1",
    "command": "223A48",
@@ -173,7 +173,7 @@
    "confidence": "uncertain"
   },
   {
-   "id": "10_1003",
+   "id": "alfa_koelvloeistof_temperatuur",
    "name": "Koelvloeistof, temperatuur",
    "header": "18DA10F1",
    "command": "221003",
@@ -186,7 +186,7 @@
    "confidence": "likely"
   },
   {
-   "id": "10_1000",
+   "id": "alfa_toerental",
    "name": "Toerental",
    "header": "18DA10F1",
    "command": "221000",
@@ -199,7 +199,7 @@
    "confidence": "likely"
   },
   {
-   "id": "10_1002",
+   "id": "alfa_snelheid_motorcomputer",
    "name": "Snelheid (motorcomputer)",
    "header": "18DA10F1",
    "command": "221002",
@@ -212,7 +212,7 @@
    "confidence": "uncertain"
   },
   {
-   "id": "10_192d",
+   "id": "alfa_versnelling",
    "name": "Versnelling (0 = neutraal, 16 = achteruit of P)",
    "header": "18DA10F1",
    "command": "22192D",
@@ -225,7 +225,7 @@
    "confidence": "likely"
   },
   {
-   "id": "10_19bd",
+   "id": "alfa_accu_lading",
    "name": "Accu, lading",
    "header": "18DA10F1",
    "command": "2219BD",
@@ -238,7 +238,7 @@
    "confidence": "likely"
   },
   {
-   "id": "10_1004",
+   "id": "alfa_boordspanning_motorcomputer",
    "name": "Boordspanning (motorcomputer)",
    "header": "18DA10F1",
    "command": "221004",
@@ -251,7 +251,7 @@
    "confidence": "likely"
   },
   {
-   "id": "10_18ba",
+   "id": "alfa_uitlaatgas_temperatuur",
    "name": "Uitlaatgas, temperatuur",
    "header": "18DA10F1",
    "command": "2218BA",
@@ -264,7 +264,7 @@
    "confidence": "likely"
   },
   {
-   "id": "10_1837",
+   "id": "alfa_katalysator_temperatuur",
    "name": "Katalysator, temperatuur",
    "header": "18DA10F1",
    "command": "221837",
@@ -277,7 +277,7 @@
    "confidence": "likely"
   },
   {
-   "id": "10_1924",
+   "id": "alfa_gaspedaal",
    "name": "Gaspedaal",
    "header": "18DA10F1",
    "command": "221924",
@@ -290,7 +290,7 @@
    "confidence": "uncertain"
   },
   {
-   "id": "10_1802",
+   "id": "alfa_gasklep_hoek",
    "name": "Gasklep, hoek",
    "header": "18DA10F1",
    "command": "221802",
@@ -303,7 +303,7 @@
    "confidence": "uncertain"
   },
   {
-   "id": "10_180e",
+   "id": "alfa_luchtmassa_gemeten",
    "name": "Luchtmassa, gemeten",
    "header": "18DA10F1",
    "command": "22180E",
@@ -316,7 +316,7 @@
    "confidence": "uncertain"
   },
   {
-   "id": "10_1867",
+   "id": "alfa_luchtmassa_gewenst",
    "name": "Luchtmassa, gewenst",
    "header": "18DA10F1",
    "command": "221867",
@@ -329,7 +329,7 @@
    "confidence": "uncertain"
   },
   {
-   "id": "10_182f",
+   "id": "alfa_luchtstroom_gemeten",
    "name": "Luchtstroom, gemeten",
    "header": "18DA10F1",
    "command": "22182F",
@@ -342,7 +342,7 @@
    "confidence": "uncertain"
   },
   {
-   "id": "10_1830",
+   "id": "alfa_luchtstroom_gewenst",
    "name": "Luchtstroom, gewenst",
    "header": "18DA10F1",
    "command": "221830",
@@ -355,7 +355,7 @@
    "confidence": "uncertain"
   },
   {
-   "id": "10_3a60",
+   "id": "alfa_luchtstroom_berekend",
    "name": "Luchtstroom, berekend",
    "header": "18DA10F1",
    "command": "223A60",
@@ -368,7 +368,7 @@
    "confidence": "uncertain"
   },
   {
-   "id": "10_1819",
+   "id": "alfa_turbo_sturing_van_de_overdrukklep",
    "name": "Turbo, sturing van de overdrukklep",
    "header": "18DA10F1",
    "command": "221819",
@@ -381,7 +381,7 @@
    "confidence": "likely"
   },
   {
-   "id": "10_1812",
+   "id": "alfa_ontsteking_vervroeging",
    "name": "Ontsteking, vervroeging",
    "header": "18DA10F1",
    "command": "221812",
@@ -394,7 +394,7 @@
    "confidence": "likely"
   },
   {
-   "id": "10_1811",
+   "id": "alfa_ontsteking_laatst_uitgevoerd",
    "name": "Ontsteking, laatst uitgevoerd",
    "header": "18DA10F1",
    "command": "221811",
@@ -407,7 +407,7 @@
    "confidence": "likely"
   },
   {
-   "id": "10_186c",
+   "id": "alfa_ontsteking_teruggenomen_cilinder_1",
    "name": "Ontsteking teruggenomen, cilinder 1",
    "header": "18DA10F1",
    "command": "22186C",
@@ -420,7 +420,7 @@
    "confidence": "likely"
   },
   {
-   "id": "10_186d",
+   "id": "alfa_ontsteking_teruggenomen_cilinder_2",
    "name": "Ontsteking teruggenomen, cilinder 2",
    "header": "18DA10F1",
    "command": "22186D",
@@ -433,7 +433,7 @@
    "confidence": "likely"
   },
   {
-   "id": "10_186e",
+   "id": "alfa_ontsteking_teruggenomen_cilinder_3",
    "name": "Ontsteking teruggenomen, cilinder 3",
    "header": "18DA10F1",
    "command": "22186E",
@@ -446,7 +446,7 @@
    "confidence": "likely"
   },
   {
-   "id": "10_186f",
+   "id": "alfa_ontsteking_teruggenomen_cilinder_4",
    "name": "Ontsteking teruggenomen, cilinder 4",
    "header": "18DA10F1",
    "command": "22186F",
@@ -459,7 +459,7 @@
    "confidence": "likely"
   },
   {
-   "id": "10_1841",
+   "id": "alfa_klopsensor",
    "name": "Klopsensor",
    "header": "18DA10F1",
    "command": "221841",
@@ -472,7 +472,7 @@
    "confidence": "likely"
   },
   {
-   "id": "10_1831",
+   "id": "alfa_bobine_1_laadtijd",
    "name": "Bobine 1, laadtijd",
    "header": "18DA10F1",
    "command": "221831",
@@ -485,7 +485,7 @@
    "confidence": "uncertain"
   },
   {
-   "id": "10_1832",
+   "id": "alfa_bobine_2_laadtijd",
    "name": "Bobine 2, laadtijd",
    "header": "18DA10F1",
    "command": "221832",
@@ -498,7 +498,7 @@
    "confidence": "uncertain"
   },
   {
-   "id": "10_1833",
+   "id": "alfa_bobine_3_laadtijd",
    "name": "Bobine 3, laadtijd",
    "header": "18DA10F1",
    "command": "221833",
@@ -511,7 +511,7 @@
    "confidence": "uncertain"
   },
   {
-   "id": "10_1834",
+   "id": "alfa_bobine_4_laadtijd",
    "name": "Bobine 4, laadtijd",
    "header": "18DA10F1",
    "command": "221834",
@@ -524,7 +524,7 @@
    "confidence": "uncertain"
   },
   {
-   "id": "10_18aa",
+   "id": "alfa_inspuittijd_direct",
    "name": "Inspuittijd (direct)",
    "header": "18DA10F1",
    "command": "2218AA",
@@ -537,7 +537,7 @@
    "confidence": "uncertain"
   },
   {
-   "id": "10_1946",
+   "id": "alfa_brandstofdruk_gemeten",
    "name": "Brandstofdruk, gemeten",
    "header": "18DA10F1",
    "command": "221946",
@@ -550,7 +550,7 @@
    "confidence": "uncertain"
   },
   {
-   "id": "10_1947",
+   "id": "alfa_brandstofdruk_gewenst",
    "name": "Brandstofdruk, gewenst",
    "header": "18DA10F1",
    "command": "221947",
@@ -563,7 +563,7 @@
    "confidence": "uncertain"
   },
   {
-   "id": "10_18ad",
+   "id": "alfa_motorkoppel",
    "name": "Motorkoppel",
    "header": "18DA10F1",
    "command": "2218AD",
@@ -576,7 +576,7 @@
    "confidence": "uncertain"
   },
   {
-   "id": "10_18ae",
+   "id": "alfa_motorkoppel_gewenst",
    "name": "Motorkoppel, gewenst",
    "header": "18DA10F1",
    "command": "2218AE",
@@ -589,7 +589,7 @@
    "confidence": "uncertain"
   },
   {
-   "id": "10_3a56",
+   "id": "alfa_lambdasonde_voor_de_katalysator_stroom",
    "name": "Lambdasonde voor de katalysator, stroom",
    "header": "18DA10F1",
    "command": "223A56",
@@ -602,7 +602,7 @@
    "confidence": "uncertain"
   },
   {
-   "id": "10_1a26",
+   "id": "alfa_lambdasonde_na_de_katalysator_spanning",
    "name": "Lambdasonde na de katalysator, spanning",
    "header": "18DA10F1",
    "command": "221A26",
@@ -615,7 +615,7 @@
    "confidence": "uncertain"
   },
   {
-   "id": "10_18ac",
+   "id": "alfa_lambdasonde_temperatuur",
    "name": "Lambdasonde, temperatuur",
    "header": "18DA10F1",
    "command": "2218AC",
@@ -628,7 +628,7 @@
    "confidence": "uncertain"
   },
   {
-   "id": "10_39d5",
+   "id": "alfa_roetfilter_temperatuur_1",
    "name": "Roetfilter, temperatuur 1",
    "header": "18DA10F1",
    "command": "2239D5",
@@ -641,7 +641,7 @@
    "confidence": "uncertain"
   },
   {
-   "id": "10_39d6",
+   "id": "alfa_roetfilter_temperatuur_2",
    "name": "Roetfilter, temperatuur 2",
    "header": "18DA10F1",
    "command": "2239D6",
@@ -654,7 +654,7 @@
    "confidence": "uncertain"
   },
   {
-   "id": "10_18e4",
+   "id": "alfa_roetfilter_vulling",
    "name": "Roetfilter, vulling",
    "header": "18DA10F1",
    "command": "2218E4",
@@ -667,7 +667,7 @@
    "confidence": "uncertain"
   },
   {
-   "id": "10_198f",
+   "id": "alfa_klepbediening_temperatuur_van_de_spoel",
    "name": "Klepbediening, temperatuur van de spoel",
    "header": "18DA10F1",
    "command": "22198F",
@@ -680,7 +680,7 @@
    "confidence": "uncertain"
   },
   {
-   "id": "10_0200",
+   "id": "alfa_oliekanaal_temperatuur",
    "name": "Oliekanaal, temperatuur",
    "header": "18DA10F1",
    "command": "220200",
@@ -693,7 +693,7 @@
    "confidence": "uncertain"
   },
   {
-   "id": "10_0300",
+   "id": "alfa_buitentemperatuur_motorcomputer",
    "name": "Buitentemperatuur (motorcomputer)",
    "header": "18DA10F1",
    "command": "220300",
@@ -706,7 +706,7 @@
    "confidence": "uncertain"
   },
   {
-   "id": "10_1801",
+   "id": "alfa_nokkenas_stand",
    "name": "Nokkenas, stand",
    "header": "18DA10F1",
    "command": "221801",
@@ -719,7 +719,7 @@
    "confidence": "uncertain"
   },
   {
-   "id": "10_1001",
+   "id": "alfa_brandstofpeil",
    "name": "Brandstofpeil",
    "header": "18DA10F1",
    "command": "221001",
@@ -732,7 +732,7 @@
    "confidence": "likely"
   },
   {
-   "id": "10_1942",
+   "id": "alfa_verbruik",
    "name": "Verbruik",
    "header": "18DA10F1",
    "command": "221942",
@@ -745,7 +745,7 @@
    "confidence": "uncertain"
   },
   {
-   "id": "10_18f0",
+   "id": "alfa_rijstand_op_de_dna_knop",
    "name": "Rijstand op de DNA-knop (0 = Natural, 2 = Dynamic, 4 = Advanced Efficiency)",
    "header": "18DA10F1",
    "command": "2218F0",
@@ -758,7 +758,7 @@
    "confidence": "uncertain"
   },
   {
-   "id": "10_2001",
+   "id": "alfa_kilometerstand_motorcomputer",
    "name": "Kilometerstand (motorcomputer)",
    "header": "18DA10F1",
    "command": "222001",
@@ -771,7 +771,7 @@
    "confidence": "likely"
   },
   {
-   "id": "18_04fe",
+   "id": "alfa_versnellingsbakolie_temperatuur",
    "name": "Versnellingsbakolie, temperatuur",
    "header": "18DA18F1",
    "command": "2204FE",
@@ -784,7 +784,7 @@
    "confidence": "likely"
   },
   {
-   "id": "18_1018",
+   "id": "alfa_motorkoppel_volgens_de_versnellingsbak",
    "name": "Motorkoppel volgens de versnellingsbak",
    "header": "18DA18F1",
    "command": "221018",
@@ -797,7 +797,7 @@
    "confidence": "likely"
   },
   {
-   "id": "18_101a",
+   "id": "alfa_motorkoppel_zonder_ingreep_van_de_bak",
    "name": "Motorkoppel zonder ingreep van de bak",
    "header": "18DA18F1",
    "command": "22101A",
@@ -810,7 +810,7 @@
    "confidence": "uncertain"
   },
   {
-   "id": "18_101b",
+   "id": "alfa_motorkoppel_doel",
    "name": "Motorkoppel, doel",
    "header": "18DA18F1",
    "command": "22101B",
@@ -823,7 +823,7 @@
    "confidence": "uncertain"
   },
   {
-   "id": "18_101d",
+   "id": "alfa_motorkoppel_ingreep_van_de_bak",
    "name": "Motorkoppel, ingreep van de bak",
    "header": "18DA18F1",
    "command": "22101D",
@@ -836,7 +836,7 @@
    "confidence": "uncertain"
   },
   {
-   "id": "18_101f",
+   "id": "alfa_motorkoppel_hoogste_dat_de_bak_toelaat",
    "name": "Motorkoppel, hoogste dat de bak toelaat",
    "header": "18DA18F1",
    "command": "22101F",
@@ -849,7 +849,7 @@
    "confidence": "uncertain"
   },
   {
-   "id": "40_1004",
+   "id": "alfa_accuspanning_carrosseriecomputer",
    "name": "Accuspanning (carrosseriecomputer)",
    "header": "18DA40F1",
    "command": "221004",
@@ -862,7 +862,7 @@
    "confidence": "likely"
   },
   {
-   "id": "40_1005",
+   "id": "alfa_accusensor_lading",
    "name": "Accusensor, lading",
    "header": "18DA40F1",
    "command": "221005",
@@ -875,7 +875,7 @@
    "confidence": "likely"
   },
   {
-   "id": "40_1005_66",
+   "id": "alfa_accusensor_temperatuur",
    "name": "Accusensor, temperatuur",
    "header": "18DA40F1",
    "command": "221005",
@@ -888,7 +888,7 @@
    "confidence": "uncertain"
   },
   {
-   "id": "40_1005_67",
+   "id": "alfa_accusensor_spanning",
    "name": "Accusensor, spanning",
    "header": "18DA40F1",
    "command": "221005",
@@ -901,7 +901,7 @@
    "confidence": "uncertain"
   },
   {
-   "id": "40_1005_68",
+   "id": "alfa_accusensor_stroom_plus_is_laden",
    "name": "Accusensor, stroom (plus is laden)",
    "header": "18DA40F1",
    "command": "221005",
@@ -914,7 +914,7 @@
    "confidence": "uncertain"
   },
   {
-   "id": "60_2807",
+   "id": "alfa_dagen_tot_de_volgende_beurt",
    "name": "Dagen tot de volgende beurt",
    "header": "18DA60F1",
    "command": "222807",
@@ -927,7 +927,7 @@
    "confidence": "uncertain"
   },
   {
-   "id": "60_0101",
+   "id": "alfa_afstand_tot_de_volgende_beurt",
    "name": "Afstand tot de volgende beurt",
    "header": "18DA60F1",
    "command": "220101",
@@ -940,7 +940,7 @@
    "confidence": "uncertain"
   },
   {
-   "id": "c7_40b1",
+   "id": "alfa_band_links_voor_druk",
    "name": "Band links voor, druk",
    "header": "18DAC7F1",
    "command": "2240B1",
@@ -953,7 +953,7 @@
    "confidence": "likely"
   },
   {
-   "id": "c7_40b1_72",
+   "id": "alfa_band_links_voor_temperatuur",
    "name": "Band links voor, temperatuur",
    "header": "18DAC7F1",
    "command": "2240B1",
@@ -966,7 +966,7 @@
    "confidence": "likely"
   },
   {
-   "id": "c7_40b2",
+   "id": "alfa_band_rechts_voor_druk",
    "name": "Band rechts voor, druk",
    "header": "18DAC7F1",
    "command": "2240B2",
@@ -979,7 +979,7 @@
    "confidence": "likely"
   },
   {
-   "id": "c7_40b2_74",
+   "id": "alfa_band_rechts_voor_temperatuur",
    "name": "Band rechts voor, temperatuur",
    "header": "18DAC7F1",
    "command": "2240B2",
@@ -992,7 +992,7 @@
    "confidence": "likely"
   },
   {
-   "id": "c7_40b3",
+   "id": "alfa_achterband_eerste_druk",
    "name": "Achterband, eerste, druk",
    "header": "18DAC7F1",
    "command": "2240B3",
@@ -1006,7 +1006,7 @@
    "note": "Of dit links of rechts is, daarover spreken de bronnen elkaar tegen. Laat één band wat lucht los en kijk welke zakt."
   },
   {
-   "id": "c7_40b3_76",
+   "id": "alfa_achterband_eerste_temperatuur",
    "name": "Achterband, eerste, temperatuur",
    "header": "18DAC7F1",
    "command": "2240B3",
@@ -1020,7 +1020,7 @@
    "note": "Of dit links of rechts is, daarover spreken de bronnen elkaar tegen. Laat één band wat lucht los en kijk welke zakt."
   },
   {
-   "id": "c7_40b4",
+   "id": "alfa_achterband_tweede_druk",
    "name": "Achterband, tweede, druk",
    "header": "18DAC7F1",
    "command": "2240B4",
@@ -1034,7 +1034,7 @@
    "note": "Of dit links of rechts is, daarover spreken de bronnen elkaar tegen. Laat één band wat lucht los en kijk welke zakt."
   },
   {
-   "id": "c7_40b4_78",
+   "id": "alfa_achterband_tweede_temperatuur",
    "name": "Achterband, tweede, temperatuur",
    "header": "18DAC7F1",
    "command": "2240B4",
