@@ -173,6 +173,9 @@ def test_a_forbidden_table_that_cannot_be_read_still_keeps_its_bytes_closed():
         load_def(json.dumps({"maps": [{**flat, "Fieldvalues.StartAddr": ""}, ok]}).encode(), "x.json")
     with pytest.raises(DefError):                                          # an axis in the image whose place makes no sense
         load_def(json.dumps({"maps": [{**flat, "AxisX.DataAddr": "ergens", "AxisX.DataOrg": "eByte"}, ok]}).encode(), "x.json")
+    odd = {**{k: v for k, v in flat.items() if k != "bReciprocal"}, "AxisX.DataAddr": "$0", "AxisX.DataAddr.Cpu": "$300", "AxisX.DataSrc": "eOther",
+           "AxisX.DataOrg": "eByte"}                                       # an axis that is not taken over, but whose place is named
+    assert (0x300, 4) in {(t.address, t.cols) for t in load_def(json.dumps({"maps": [odd]}).encode(), "x.json").tables if is_forbidden(t)}
     long = {**ok, "Name": "x" * 130 + " odometer"}                         # the word that closes it stands behind what is shown
     assert is_forbidden(load_def(json.dumps({"maps": [long]}).encode(), "x.json").tables[0])
 

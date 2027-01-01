@@ -150,9 +150,9 @@ def _closed(m: dict, name: str, made: dict | str) -> tuple[str, list[dict]] | No
     spans = (span(_place(m, "Fieldvalues.StartAddr"), "DataOrg", rows * cols) or [(-1, 0)]) if isinstance(made, str) else []
     for p, key, n in (("AxisX", "x_axis", cols), ("AxisY", "y_axis", rows)):
         if n > 1 and (isinstance(made, str) or key not in made):
-            stated = _text(m, f"{p}.DataAddr") or _text(m, f"{p}.DataAddr.Cpu")
-            absent = not stated or _place(m, f"{p}.DataAddr") in _NONE or _text(m, f"{p}.DataSrc").lower().removeprefix("e") not in ("", "rom")
-            spans += [] if absent else span(_place(m, f"{p}.DataAddr"), f"{p}.DataOrg", n) or [(-1, 0)]
+            for field in (f"{p}.DataAddr", f"{p}.DataAddr.Cpu"):      # wherever the file says the numbers come from: a place it names stays closed
+                if _text(m, field) and _address(m, field) not in _NONE:
+                    spans += span(_address(m, field), f"{p}.DataOrg", n) or [(-1, 0)]
     return protected(name, " · ".join(_text(m, k) for k in ("Comment", "FolderName", "IdName", "Name")), spans, 0)
 
 
