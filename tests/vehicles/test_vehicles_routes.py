@@ -69,8 +69,8 @@ async def test_profile_contract_shape(env):
     st, p = await jget(env, "/api/vehicle/profile")
     assert st == 200 and p["make"] == "Alfa Romeo" and p["year"] == 2018
     assert {"make", "model", "year", "engine", "source_chain", "dbc", "notes"} <= set(p)
-    assert [c["kind"] for c in p["source_chain"]] == ["obdb_make", "sae"] and p["source_chain"][0]["commands"] == 28
-    assert any("model" in n.lower() for n in p["notes"]) and "Giulia" in p["models_without_data"]
+    assert [c["kind"] for c in p["source_chain"]] == ["obdb_model", "obdb_make", "sae"] and p["source_chain"][0]["commands"] == 78
+    assert any("model" in n.lower() for n in p["notes"]) and "Tonale" in p["models_without_data"]
 
 
 async def test_user_can_state_the_car_and_the_choice_survives(env):
@@ -88,27 +88,31 @@ async def test_user_can_state_the_car_and_the_choice_survives(env):
 async def test_values_before_a_probe_are_unknown_not_available(env):
     st, v = await jget(env, "/api/vehicle/values")
     assert st == 200 and v["probed"] is False and v["total"] > 0
-    item = next(i for i in v["items"] if i["key"] == "mfr.alfaromeo_atf_t")
+    item = next(i for i in v["items"] if i["key"] == "mfr.giulia_atf_t")
     assert {"key", "label_nl", "label_en", "ecu", "unit", "value", "group", "source", "confidence", "available"} <= set(item)
     assert item["available"] is None and item["value"] is None and item["label_nl"] == "Temperatuur versnellingsbakolie"
     assert item["group"] == "Versnellingsbak" and item["source"].startswith("obdb:Alfa-Romeo") and item["confidence"] == "uncertain"
+    assert v["truncated"] and not any(i["source"] == "obdb:Alfa-Romeo" for i in v["items"][:80])      # what belongs to the model comes first
+    _st, v = await jget(env, "/api/vehicle/values?limit=5000")
     tire = next(i for i in v["items"] if i["key"] == "mfr.alfaromeo_tp_fl_ac")
     assert tire["label_nl"].startswith("Bandenspanning") and tire["label_translated"]
 
 
 async def test_probe_then_values_then_poll_end_to_end(env):
-    r = await env.post("/api/vehicle/probe", json={})
+    _st, v = await jget(env, "/api/vehicle/values?limit=5000")
+    keys = [i["key"] for i in v["items"] if i["source"] != "obdb:Alfa-Romeo"][:20]        # not the thousand of the make list: that takes minutes
+    r = await env.post("/api/vehicle/probe", json={"keys": [*keys, "mfr.giulia_atf_t", "mfr.alfaromeo_tp_fl_ac"]})
     job = await r.json()
     assert r.status == 200 and job["kind"] == "probe"
     j = await wait_job(env, job["id"])
     assert j.state == "done" and j.progress == 1.0
     sent = env.sess.adapter.sent
-    assert sent and all(q.payload[0] in (0x01, 0x22) for q in sent)
+    assert sent and all(q.payload[0] in (0x01, 0x21, 0x22) for q in sent)
     st, v = await jget(env, "/api/vehicle/values?available=1")
     keys = {i["key"]: i for i in v["items"]}
-    assert set(keys) >= {"mfr.alfaromeo_atf_t", "mfr.alfaromeo_tp_fl_ac"} and all(i["available"] for i in v["items"])
+    assert set(keys) >= {"mfr.giulia_atf_t", "mfr.alfaromeo_tp_fl_ac"} and all(i["available"] for i in v["items"])
     # transmission formulas are engine dependent and the engine is unconfirmed: the car answered, yet the value stays "uncertain"
-    assert keys["mfr.alfaromeo_atf_t"]["confidence"] == "uncertain"
+    assert keys["mfr.giulia_atf_t"]["confidence"] == "uncertain"
     # the year only comes from VIN position 10 of a European VIN (not always a model year): still "uncertain" until the user picks it
     assert keys["mfr.alfaromeo_tp_fl_ac"]["confidence"] == "uncertain"
     await env.post("/api/vehicle/profile", json={"year": 2018})
@@ -120,12 +124,12 @@ async def test_probe_then_values_then_poll_end_to_end(env):
     r = await env.post("/api/vehicle/poll", json={"all_available": True})
     assert (await r.json())["running"] is True
     for _ in range(100):
-        if env.sess.bus.get("mfr.alfaromeo_atf_t"):
+        if env.sess.bus.get("mfr.giulia_atf_t"):
             break
         await asyncio.sleep(0.02)
-    assert env.sess.bus.get("mfr.alfaromeo_atf_t").value == pytest.approx(50.0)
+    assert env.sess.bus.get("mfr.giulia_atf_t").value == pytest.approx(50.0)
     st, v = await jget(env, "/api/vehicle/values?q=transmission")
-    atf = next(i for i in v["items"] if i["key"] == "mfr.alfaromeo_atf_t")
+    atf = next(i for i in v["items"] if i["key"] == "mfr.giulia_atf_t")
     assert atf["value"] == pytest.approx(50.0) and atf["unit"] == "°C" and v["polling"] is True
     r = await env.delete("/api/vehicle/poll")
     assert (await r.json())["running"] is False
@@ -234,7 +238,7 @@ async def test_attribution_endpoint(env):
     ids = {s["id"]: s for s in a["sources"]}
     assert st == 200 and ids["obdb"]["license"] == "CC-BY-SA-4.0" and ids["opendbc"]["license"] == "MIT"
     assert ids["obdex"]["license"] == "CC0-1.0" and ids["wal33d"]["license"] == "MIT" and "changes_nl" in ids["obdb"]
-    assert a["used_for_this_car"][0]["repo"] == "Alfa-Romeo" and a["used_for_this_car"][0]["url"] == "https://github.com/OBDb/Alfa-Romeo"
+    assert a["used_for_this_car"][0]["repo"] == "Alfa-Romeo-Giulia" and a["used_for_this_car"][0]["url"] == "https://github.com/OBDb/Alfa-Romeo-Giulia"
     st, full = await jget(env, "/api/attribution?full=1")
     assert len(full["obdb_repos"]) > 500 and all(r["url"].startswith("https://github.com/OBDb/") for r in full["obdb_repos"])
 
@@ -242,7 +246,7 @@ async def test_attribution_endpoint(env):
 async def test_models_dbc_and_dtc_endpoints(env):
     st, m = await jget(env, "/api/vehicle/models")
     alfa = next(x for x in m["makes"] if x["key"] == "alfaromeo")
-    assert st == 200 and "Giulia" in alfa["models_without_data"] and alfa["has_make_set"]
+    assert st == 200 and "Tonale" in alfa["models_without_data"] and alfa["has_make_set"]
     st, d = await jget(env, "/api/vehicle/dbc")
     assert any(x["name"] == "fca_giorgio.dbc" for x in d["dbc"])
     r = await env.get("/api/vehicle/dbc/fca_giorgio.dbc")
@@ -272,7 +276,7 @@ async def test_probe_job_is_exclusive(env):
 
 
 async def test_shutdown_stops_the_poller(env):
-    await env.mgr.poller.start(env.mgr.select_commands({"keys": ["mfr.alfaromeo_atf_t"]}))
+    await env.mgr.poller.start(env.mgr.select_commands({"keys": ["mfr.giulia_atf_t"]}))
     task = env.mgr.poller._task
     await env.mgr.shutdown()
     assert task.done() and not env.mgr.poller.running

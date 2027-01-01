@@ -13,7 +13,7 @@ B = ObdbBundle()
 
 
 def alfa_commands(year=2018):
-    sel, _ = B.select("alfaromeo", "Giulia", year)
+    sel, _ = B.select("alfaromeo", "Tonale", year)
     assert sel and sel[0].layer == "obdb_make"
     return commands_from_signalset(sel[0].sset, year=year, source="obdb:Alfa-Romeo", layer="obdb_make")
 
@@ -26,20 +26,19 @@ def test_bundle_is_there_and_licensed():
     assert (DATA / "NOTICE.md").exists()
 
 
-def test_alfa_giulia_is_empty_in_obdb_so_the_make_set_is_used():
-    """Research: Alfa-Romeo-Giulia default.json is empty, the make repo has 28 real commands."""
-    assert "Giulia" in {m for mk in B.makes() if mk.key == "alfaromeo" for m in mk.empty_models}
-    model, empty = B.find_model("alfaromeo", "Giulia")
-    assert (model, empty) == ("Giulia", True)
-    assert len(alfa_commands()) == 28
+def test_a_model_without_values_of_its_own_gets_the_make_set():
+    """The Giulia has a set of its own since December 2026 (78 commands); the Tonale has a file without any command."""
+    assert "Tonale" in {m for mk in B.makes() if mk.key == "alfaromeo" for m in mk.empty_models}
+    assert B.find_model("alfaromeo", "Tonale") == ("Tonale", True) and B.find_model("alfaromeo", "Giulia") == ("Giulia", False)
+    assert len(alfa_commands()) > 1000
 
 
 def test_atf_temperature_22_04fe_real_signal():
     """OBDb Alfa-Romeo: hdr 7E1, rax 7E9, cmd 22 04FE, ATF_T len 8, mul 1.8, add -40, fahrenheit.
     The forum PID for the same value is A-40 degrees C (giuliaforums); both give 50 C for raw 0x5A."""
     cmd = next(c for c in alfa_commands() if c.key == "7E1.7E9.2204FE")
-    sig = cmd.signals[0]
-    assert sig.id == "alfaromeo_atf_t" and sig.fmt["unit"] == "fahrenheit"
+    sig = next(s for s in cmd.signals if s.id.startswith("alfaromeo_atf_t"))
+    assert sig.fmt["unit"] == "fahrenheit"
     req = build_request(cmd)
     assert req.payload == bytes.fromhex("2204FE") and req.tx_id == 0x7E1 and req.rx_id == 0x7E9 and not req.extended
     answer = bytes.fromhex("6204FE5A")

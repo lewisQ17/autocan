@@ -81,6 +81,9 @@ export function DtcItem({ d, freeze, open: open0 = false }) {
           <ul>${nm.not_nl.map((x, i) => html`<li key=${i}>${x}</li>`)}</ul>
           ${nm.often_nl && html`<p class="small muted" style="margin-top:6px"><b>${t('In de praktijk:')}</b> ${nm.often_nl}</p>`}
           <p class="tiny faint" style="margin-top:4px">${nm.source_nl || t('Algemene werkplaatskennis; geen uitspraak van de fabrikant.')}</p></div>`}
+        ${(d.known || []).map((k, i) => html`<div key=${i}><h4>${t('Bekend bij de {models}', { models: k.models.join(t(' en ')) })}</h4>
+          <p><b>${k.title_nl}</b> <span class="small muted">${[...k.for_nl, k.years && `${k.years[0]}-${k.years[1]}`].filter(Boolean).join(', ')}</span></p><p>${k.what_nl}</p><p>${k.check_nl}</p>
+          <p class="tiny faint" style="margin-top:4px">${t('Bron')}: ${k.sources.map((s) => s.name).join(', ')}</p></div>`)}
         <${DriveAdvice} code=${d.code} />
         ${d.causes_nl && d.causes_nl.length > 0 && html`<div><h4>${t('Mogelijke oorzaken')}</h4><ul>${d.causes_nl.map((x, i) => html`<li key=${i}>${x}</li>`)}</ul></div>`}
         <div><h4>${t('Ernst')}</h4>${unknownMeaning

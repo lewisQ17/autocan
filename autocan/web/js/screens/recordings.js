@@ -109,6 +109,7 @@ export function RecordScreen({ go }) {
             ${['0.5', '1', '2', '5', '10'].map((x) => html`<option value=${x}>${x}×</option>`)}</select></label>
           <label class="check"><input type="checkbox" checked=${loop} onChange=${(e) => setLoop(e.currentTarget.checked)} />${t('herhalen')}</label>
         </div>
+        <p class="small muted" style="margin:0;padding:0 16px 10px">${t('In een opname kan je chassisnummer staan. Denk daaraan als je ze met iemand deelt.')}</p>
         <div class="list">${list.items.map((it) => html`<div class="li top" key=${it.name}>
           <span class="lead"><${Icon} name="doc" size=${17} /></span>
           <div class="grow col" style="gap:8px">

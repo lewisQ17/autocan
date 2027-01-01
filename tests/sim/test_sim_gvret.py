@@ -117,6 +117,7 @@ async def test_handshake_like_savvycan(gv):
     assert ext[0] == 0x01 and struct.unpack_from("<I", ext, 1)[0] == 500_000
     fd = gv.reply(22)
     assert fd[0] == 3 and fd[1] == 0
+    await gv.pump(1.0)                                             # the slowest messages come once a second
     # frames from all three buses are streamed
     assert {f[0] for f in gv.frames} == {0, 1, 2}
     assert any(f[1] == 0xDE and not f[2] for f in gv.frames)

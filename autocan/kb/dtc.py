@@ -20,6 +20,7 @@ import re
 from dataclasses import dataclass, field
 from pathlib import Path
 
+from . import model_facts
 from .dtc_curated import CURATED
 
 log = logging.getLogger("autocan.kb.dtc")
@@ -52,12 +53,13 @@ class DtcInfo:
     ftb: int | None = None
     subsystem_nl: str = ""
     curated: bool = False
+    known: list[dict] = field(default_factory=list)      # known problems of this make that name the code (model_facts)
 
     def to_json(self) -> dict:
         return {"code": self.code, "system": self.system, "generic": self.generic, "title_en": self.title_en,
                 "title_nl": self.title_nl, "explain_nl": self.explain_nl, "causes_nl": list(self.causes_nl),
                 "severity": self.severity, "ftb": self.ftb, "ftb_text": self.ftb_text, "source": self.source,
-                "subsystem_nl": self.subsystem_nl, "curated": self.curated,
+                "subsystem_nl": self.subsystem_nl, "curated": self.curated, "known": list(self.known),
                 "not_meaning": _not_meaning(self.code)}
 
 
@@ -344,7 +346,23 @@ _WHAT_TO_DO = {
 
 # --------------------------------------------------------------------------------------------------
 def describe(code: str, ftb: int | None = None, make: str | None = None) -> DtcInfo:
-    """Full info about a code. Never raises; invalid codes give a neutral answer."""
+    """Full info about a code. Never raises; invalid codes give a neutral answer. What is known for the make itself is added to it: the known
+    problems that name the code, and its title when the general lists have none."""
+    info = _describe(code, ftb, make)
+    facts = model_facts.about_code(info.code, make) if make else None
+    if facts:
+        info.known = facts["issues"]
+        if facts["title_nl"] and info.title_en in ("Manufacturer specific code", "Unknown generic code"):
+            info.title_nl, info.title_en = facts["title_nl"], facts["title_en"]
+            info.explain_nl = "Deze betekenis komt uit werkplaatsberichten van de fabrikant voor de Giulia en de Stelvio."
+            if info.ftb_text:
+                info.explain_nl += f" Fouttype: {info.ftb_text}."
+            info.explain_nl += " " + _WHAT_TO_DO["let op"]
+            info.causes_nl, info.source = [], "Werkplaatsberichten van de fabrikant"
+    return info
+
+
+def _describe(code: str, ftb: int | None, make: str | None) -> DtcInfo:
     raw = code
     code = normalize(code)
     if not _CODE_RE.match(code):

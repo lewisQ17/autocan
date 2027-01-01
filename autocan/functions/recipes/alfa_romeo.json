@@ -391,7 +391,7 @@
       "hardware_needed": "Schakelpaddles.",
       "tool": "AutoCAN (schrijft met back-up, daarna afstemmen)",
       "risk": "hoog",
-      "safety_relevant": false,
+      "safety_relevant": true,
       "apply_mode": "autocan_bits",
       "requires_alignment": true,
       "fields": [
@@ -408,7 +408,8 @@
       ],
       "warnings_nl": [
         "Dit hoort bij de proxi-configuratie: zie de waarschuwing over de bytenummering en het risico."
-      ]
+      ],
+      "safety_note_nl": "Dit bepaalt hoe de bak in neutraal gaat, ook tijdens het rijden. Probeer het eerst stilstaand uit."
     },
     {
       "id": "alfa_battery_type",

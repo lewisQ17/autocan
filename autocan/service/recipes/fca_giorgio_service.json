@@ -576,7 +576,7 @@
    "category": "olie",
    "name_nl": "Service-interval resetten",
    "what_nl": "Zet de teller tot het volgende onderhoud terug na een beurt.",
-   "explain_nl": "Na een olieverversing of beurt moet de auto weten dat het onderhoud gedaan is. Deze functie zet de teller terug op de beginwaarde. Doe dit alleen als het onderhoud echt gedaan is, anders verdwijnt de herinnering. Voor jouw echte auto zijn de nummers nog niet bekend: neem de functie eerst eenmalig op via Leren.",
+   "explain_nl": "Na een olieverversing of beurt moet de auto weten dat het onderhoud gedaan is. Deze functie zet de teller terug op de beginwaarde. Doe dit alleen als het onderhoud echt gedaan is, anders verdwijnt de herinnering. Het kan ook zelf: contact aan zonder te remmen, binnen 10 seconden het gaspedaal 3 keer langzaam helemaal induwen, contact uit. Lukt dat niet, doe het met 5 keer. Voor jouw echte auto zijn de nummers nog niet bekend: neem de functie eerst eenmalig op via Leren.",
    "makes": [
     "alfa_romeo"
    ],
@@ -600,7 +600,8 @@
    "critical": false,
    "confidence": "onbevestigd",
    "sources": [
-    "repo:docs/research/competitors.md"
+    "repo:docs/research/competitors.md",
+    "https://static.nhtsa.gov/odi/tsbs/2026/MC-11032849-0001.pdf"
    ],
    "security": {
     "level": null,
@@ -683,7 +684,7 @@
    "category": "remmen",
    "name_nl": "Parkeerrem openen voor remblokwissel",
    "what_nl": "De klauwen van de elektrische parkeerrem gaan open, zodat je de remblokken kunt vervangen.",
-   "explain_nl": "Bij een elektrische parkeerrem mag je de blokken niet zomaar vervangen: de rem moet eerst in servicestand. Deze functie zet de rem in die stand. Als je klaar bent, zet je hem weer dicht met de bijbehorende functie. Voor jouw echte auto zijn de nummers nog niet bekend: neem de functie eerst eenmalig op via Leren.",
+   "explain_nl": "Bij een elektrische parkeerrem mag je de blokken niet zomaar vervangen: de rem moet eerst in servicestand. Deze functie zet de rem in die stand. Als je klaar bent, zet je hem weer dicht met de bijbehorende functie. Veel auto's kunnen het ook zelf: op het scherm bij Instellingen, Passieve veiligheid (soms Rijhulp), Remservice. Voor jouw echte auto zijn de nummers nog niet bekend: neem de functie eerst eenmalig op via Leren.",
    "makes": [
     "alfa_romeo"
    ],
@@ -707,7 +708,8 @@
    "critical": true,
    "confidence": "onbevestigd",
    "sources": [
-    "repo:docs/research/competitors.md"
+    "repo:docs/research/competitors.md",
+    "https://www.alfaromeo.com.au/content/dam/alfa/au/owners/my-22-guilia-owners-manual.pdf"
    ],
    "security": {
     "level": null,
@@ -901,7 +903,7 @@
    "category": "stuur",
    "name_nl": "Stuurhoeksensor kalibreren",
    "what_nl": "De auto leert opnieuw welke stand van het stuur 'rechtdoor' is.",
-   "explain_nl": "Na een wielinstelling of reparatie aan het stuur moet de auto weten wanneer het stuur recht staat. Zet de wielen precies recht en laat de motor draaien. Staan de wielen scheef, dan meldt de module dat het niet gelukt is. Voor jouw echte auto zijn de nummers nog niet bekend: neem de functie eerst eenmalig op via Leren.",
+   "explain_nl": "Na een wielinstelling of reparatie aan het stuur moet de auto weten wanneer het stuur recht staat. Zet de wielen precies recht en laat de motor draaien. Staan de wielen scheef, dan meldt de module dat het niet gelukt is. Brandt het stuurlampje enkel na een losse accu, dan is dit niet nodig: start de motor en draai het stuur binnen 30 seconden helemaal links, helemaal rechts en terug naar het midden. Voor jouw echte auto zijn de nummers nog niet bekend: neem de functie eerst eenmalig op via Leren.",
    "makes": [
     "alfa_romeo"
    ],
@@ -925,7 +927,8 @@
    "critical": true,
    "confidence": "onbevestigd",
    "sources": [
-    "repo:docs/research/competitors.md"
+    "repo:docs/research/competitors.md",
+    "https://aftersales.fiat.com/eLumData/EN/83/620_GIULIA/83_620_GIULIA_603.93.005_EN_04_01.17_L_LG/83_620_GIULIA_603.93.005_EN_04_01.17_L_LG.pdf"
    ],
    "security": {
     "level": null,
@@ -1336,7 +1339,7 @@
    "category": "accu",
    "name_nl": "Nieuwe accu registreren",
    "what_nl": "De auto krijgt de gegevens van de nieuwe accu, zodat het laadsysteem er goed mee omgaat.",
-   "explain_nl": "Een nieuwe accu moet bij de auto bekend gemaakt worden: hoe groot hij is en welk type. Anders laadt de auto hem verkeerd en gaat hij sneller stuk. AutoCAN maakt eerst een back-up van de oude gegevens en leest de nieuwe waarde terug ter controle. Voor jouw echte auto zijn de nummers nog niet bekend: neem de functie eerst eenmalig op via Leren.",
+   "explain_nl": "Bij de Giulia en de Stelvio hoeft een nieuwe accu van dezelfde soort volgens de fabrikant niet aangemeld te worden. De sensor op de minpool leert hem vanzelf: start één keer en laat de auto daarna minstens 4 uur slapen, zonder lader. Enkel bij een accu van een andere soort of grootte kan het nuttig zijn het type in te stellen. AutoCAN maakt dan eerst een back-up van de oude gegevens en leest de nieuwe waarde terug. Voor jouw echte auto zijn de nummers nog niet bekend: neem de functie eerst eenmalig op via Leren.",
    "makes": [
     "alfa_romeo"
    ],
@@ -1360,7 +1363,8 @@
    "critical": false,
    "confidence": "onbevestigd",
    "sources": [
-    "repo:docs/research/competitors.md"
+    "repo:docs/research/competitors.md",
+    "https://static.nhtsa.gov/odi/tsbs/2024/MC-11002828-0001.pdf"
    ],
    "security": {
     "level": null,
@@ -1879,7 +1883,7 @@
    "category": "banden",
    "name_nl": "Bandensensoren aanleren",
    "what_nl": "De auto leert de vier bandenspanningssensoren opnieuw kennen.",
-   "explain_nl": "Na het wisselen van banden of sensoren moet de auto weten welke sensor op welk wiel zit. Deze functie start het aanleren. Dit mag alleen voor de banden, niet voor iets anders in de RF-hub. Voor jouw echte auto zijn de nummers nog niet bekend: neem de functie eerst eenmalig op via Leren.",
+   "explain_nl": "Na het wisselen van banden of sensoren moet de auto weten welke sensor op welk wiel zit. Deze functie start het aanleren. Dit mag alleen voor de banden, niet voor iets anders in de RF-hub. Meestal gaat het vanzelf: rijd tot 20 minuten sneller dan 24 km/u met de juiste bandenspanning. Voor jouw echte auto zijn de nummers nog niet bekend: neem de functie eerst eenmalig op via Leren.",
    "makes": [
     "alfa_romeo"
    ],
@@ -1903,7 +1907,8 @@
    "critical": false,
    "confidence": "onbevestigd",
    "sources": [
-    "repo:docs/research/features.md"
+    "repo:docs/research/features.md",
+    "https://vehicleinfo.mopar.com/assets/publications/en-us/Alfa_Romeo/2022/Giulia/P131342_22_GA_OM_EN_USC_Digital.pdf"
    ],
    "security": {
     "level": null,

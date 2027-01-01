@@ -41,7 +41,7 @@ render(html`<${MonitorScreen} />`, root);
 // table
 await ok('rows', () => rowsNow().length > 20);
 await ok('load', () => /OBD 3\/11\s*\d+ %/.test(id('can-load').text));
-const mirror = await ok('mirror row', () => rowsNow().find((n) => n.text.includes('3C0')));
+const mirror = await ok('mirror row', () => rowsNow().find((n) => /^\d3C0/.test(n.text)));
 mirror.fire('click');
 await ok('interval', () => /gemiddeld/.test(id('can-interval').text));
 btn('Toon alleen dit ID').fire('click');

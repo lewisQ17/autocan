@@ -69,7 +69,7 @@ def split_repo(name: str, names: set[str]) -> tuple[str, str | None, str]:
     return make_key(best), model, disp
 
 
-def build_obdb(src: Path, out: Path) -> dict:
+def build_obdb(src: Path, out: Path, fetched: str) -> dict:
     out.mkdir(parents=True, exist_ok=True)
     (out / "makes").mkdir(exist_ok=True)
     idx = json.loads((src / "_index.json").read_text())
@@ -81,15 +81,13 @@ def build_obdb(src: Path, out: Path) -> dict:
     for r in sorted(idx, key=lambda r: r["name"].lower()):
         if r["name"] in SKIP_REPOS:
             continue
-        if not r["files"]:
+        loaded = {f["name"][:-5]: json.loads((src / "raw" / r["name"] / f["name"]).read_text()) for f in r["files"]}
+        if not any(d.get("commands") for d in loaded.values()):              # a file without commands is an empty repository too
             empty.append(r["name"])
             ekey, emodel, edisp = split_repo(r["name"], names)
             empty_models.setdefault(ekey, {"name": edisp, "models": []})["models"].append(emodel or "")
             continue
-        sets: dict[str, dict] = {}
-        for f in r["files"]:
-            d = json.loads((src / "raw" / r["name"] / f["name"]).read_text())
-            sets[f["name"][:-5]] = d
+        sets: dict[str, dict] = loaded
         entry = {"repo": r["name"], "pushed": r["pushed"], "blobs": {f["name"][:-5]: f["blob"] for f in r["files"]},
                  "sets": sets}
         if r["name"] == GENERIC_REPO:
@@ -102,7 +100,7 @@ def build_obdb(src: Path, out: Path) -> dict:
             m["name"] = disp
         else:
             m["models"][model] = entry
-    index = {"source": "https://github.com/OBDb", "license": "CC-BY-SA-4.0", "fetched": "2026-11-08",
+    index = {"source": "https://github.com/OBDb", "license": "CC-BY-SA-4.0", "fetched": fetched,
              "makes": {}, "empty_repos": sorted(empty), "empty_models": empty_models, "generic": None}
     total = 0
     for key, m in sorted(makes.items()):
@@ -207,15 +205,18 @@ def build_dtc(src: Path, out: Path, kb_codes: set[str]) -> None:
 def main() -> None:
     ap = argparse.ArgumentParser()
     ap.add_argument("--obdb", type=Path, required=True)
-    ap.add_argument("--opendbc", type=Path, required=True)
-    ap.add_argument("--dtc", type=Path, required=True)
+    ap.add_argument("--fetched", required=True, help="the day the OBDb files were downloaded, YYYY-MM-DD")
+    ap.add_argument("--opendbc", type=Path, help="leave out to keep the DBC files as they are")
+    ap.add_argument("--dtc", type=Path, help="leave out to keep the fault code files as they are")
     ap.add_argument("--out", type=Path, required=True)
     ap.add_argument("--opendbc-commit", default="27fa1c5d8eed3238a0a78c52ff5abb6cdc807bd2")
     a = ap.parse_args()
     kb_codes = set(json.loads((HERE.parents[1] / "kb" / "data" / "dtc_generic.json").read_text()))
-    build_obdb(a.obdb, a.out / "obdb")
-    build_opendbc(a.opendbc, a.out / "opendbc", a.opendbc_commit)
-    build_dtc(a.dtc, a.out / "dtc", kb_codes)
+    build_obdb(a.obdb, a.out / "obdb", a.fetched)
+    if a.opendbc:
+        build_opendbc(a.opendbc, a.out / "opendbc", a.opendbc_commit)
+    if a.dtc:
+        build_dtc(a.dtc, a.out / "dtc", kb_codes)
 
 
 if __name__ == "__main__":

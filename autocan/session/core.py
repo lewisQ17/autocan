@@ -26,7 +26,6 @@ from ..kb import dtc as kb_dtc
 from ..kb import obd_info, pids as kb_pids, uds_info
 from ..kb import vin as kb_vin
 from ..protocols.obd import Obd
-from ..vehicles.commands import is_oem_diag_tx
 from ..kb import giulia
 from . import carinfo
 from . import recorder as rec_mod
@@ -1327,6 +1326,7 @@ class Session:
         if not allow_send and not is_diag_id(tx, ext):
             raise Blocked(_t("Zend-ID {tx} is geen standaard diagnose-adres (0x700-0x7FF of 0x18DA/0x18DB…). Zet 'CAN-berichten zenden' aan bij Instellingen als je weet wat je doet.", tx=format(tx, "X")))
         functional = is_functional_id(tx, ext)
+        from ..vehicles.commands import is_oem_diag_tx          # here, not above: that package needs this one to be loaded first
         if not is_diag_id(tx, ext) and (needs_write(payload, functional) or not is_oem_diag_tx(tx, ext)):
             # Outside the manufacturer diagnostic bands (or a changing service there): the request is a raw frame on an
             # ordinary id and gets the raw-frame limits. A read to an OEM band (0x6xx, 29-bit) stays an owner's choice.

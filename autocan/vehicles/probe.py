@@ -131,7 +131,8 @@ class Prober:
         skipped_unsupported = [c for c in commands if c.unsupported is not None]
         capped = len(sendable) > MAX_COMMANDS
         # Likely-real modules first: the gateway stop below must not fire on a car whose first addresses simply do not exist.
-        sendable = sorted(sendable, key=lambda c: (not _standard_address(c), c.address.extended, c.address.tx_id, c.service, c.pid))[:MAX_COMMANDS]
+        # Before that what is known for this very model: the long list of the make may leave a module "silent" before its real value is asked.
+        sendable = sorted(sendable, key=lambda c: (c.layer == "obdb_make", not _standard_address(c), c.address.extended, c.address.tx_id, c.service, c.pid))[:MAX_COMMANDS]
         result: dict = {"t": time.time(), "complete": False, "stopped": None, "capped": capped, "commands": {}, "counts": {}}
         for c in skipped_unsupported:
             result["commands"][c.key] = {"state": "overgeslagen", "reason": c.unsupported, "ecu": c.ecu_label()}

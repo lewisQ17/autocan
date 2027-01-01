@@ -96,6 +96,15 @@ async def jpost(c, path, body=None, method="post", headers=None):
 
 
 # ---- garage / maintenance ----------------------------------------------------------------------------------------------------------
+async def test_what_is_known_about_the_model_of_a_garage_car(client):
+    alfa = await (await client.post("/api/garage", json={"name": "Alfa", "make": "Alfa Romeo", "model": "Giulia", "year": 2024, "engine": "2.0"}, headers=UI)).json()
+    other = await (await client.post("/api/garage", json={"name": "Golf", "make": "Volkswagen", "model": "Golf"}, headers=UI)).json()
+    f = (await (await client.get(f"/api/garage/{alfa['id']}/facts", headers=UI)).json())["facts"]
+    assert f["model"] == "Giulia" and f["engine"] == "2.0 benzine" and any("24V510" in r["refs"].get("us", "") for r in f["recalls"])
+    assert (await (await client.get(f"/api/garage/{other['id']}/facts", headers=UI)).json())["facts"] is None
+    assert (await client.get("/api/garage/onbekend/facts", headers=UI)).status in (400, 404)
+
+
 async def test_garage_and_maintenance_http_roundtrip(client):
     s, car = await jpost(client, "/api/garage", {"name": "Giulia", "vin": "ZARFAEBN7J7000000", "km": 41000, "fuel_price_eur_l": 1.85})
     assert s == 200 and car["id"]

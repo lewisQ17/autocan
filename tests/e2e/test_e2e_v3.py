@@ -38,26 +38,27 @@ async def test_profile_and_probe_give_manufacturer_values_on_the_signal_bus(clie
     await scan(client)
     prof = await jok(await client.get("/api/vehicle/profile"))
     assert prof["make"] == "Alfa Romeo"
-    assert [s["kind"] for s in prof["source_chain"]] == ["obdb_make", "sae"]
+    assert [s["kind"] for s in prof["source_chain"]] == ["model_engine", "obdb_model", "obdb_make", "sae"]
     # before probing nothing claims to be available
     before = await jok(await client.get("/api/vehicle/values?limit=5000"))
-    assert before["total"] > 0 and all(i["available"] is None and i["value"] is None for i in before["items"])
+    assert before["total"] > 0 and all(i["available"] is not True and i["value"] is None for i in before["items"])
 
-    job = await jok(await client.post("/api/vehicle/probe", json={}))
+    own = [i["key"] for i in before["items"] if i["source"] != "obdb:Alfa-Romeo"]       # the model's own lists; the make list has over a thousand more
+    job = await jok(await client.post("/api/vehicle/probe", json={"keys": own}))
     assert job["kind"] == "probe"
     job = await wait_job(client, job["id"])
     assert job["state"] == "done", job
     values = await jok(await client.get("/api/vehicle/values?available=1&limit=5000"))
     keys = {i["key"] for i in values["items"]}
-    assert "mfr.alfaromeo_atf_t" in keys and len(keys) >= 10
+    assert "mfr.giulia_atf_t" in keys and len(keys) >= 10
     # a value that answered is never called verified: nobody has checked the formula on a real car
     assert not any(i["confidence"] == "verified" for i in values["items"])
 
-    await jok(await client.post("/api/vehicle/poll", json={"keys": ["mfr.alfaromeo_atf_t"]}))
-    sig = await wait_for(lambda: sess(client).bus.get("mfr.alfaromeo_atf_t"), 10.0, "fabrikantwaarde op de SignalBus")
+    await jok(await client.post("/api/vehicle/poll", json={"keys": ["mfr.giulia_atf_t"]}))
+    sig = await wait_for(lambda: sess(client).bus.get("mfr.giulia_atf_t"), 10.0, "fabrikantwaarde op de SignalBus")
     assert sig.source == "mfr" and isinstance(sig.value, (int, float))
     fetched = await jok(await client.get("/api/signals"))
-    assert "mfr.alfaromeo_atf_t" in fetched["values"]
+    assert "mfr.giulia_atf_t" in fetched["values"]
     await jok(await client.delete("/api/vehicle/poll"))
     await asyncio.sleep(0.1)
     assert not sess(client).vehicles.poller.running

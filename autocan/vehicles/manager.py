@@ -232,10 +232,12 @@ class VehicleManager:
                           "unit": (sig.unit if fresh else None) or (ss or {}).get("unit") or "", "value": sig.value if fresh else None,
                           "group": s.group_nl or "Overig", "source": s.source, "confidence": conf, "reason": s.reason,
                           "available": avail, "state": state, "command": c.key, "interval_s": c.interval(),
+                          "general": c.layer == "obdb_make",
                           "standard": c.service == 0x01,            # the same value the normal OBD list already shows (mode 01)
                           "age_s": round(now - sig.t, 1) if sig is not None else None})
         rank = {True: 0, None: 1, False: 2}
-        items.sort(key=lambda i: (rank[i["available"]], i["group"], i["label_nl"].lower()))
+        # what is known for this model or comes from the user stands before the long general list of the make, which the limit may cut off
+        items.sort(key=lambda i: (rank[i["available"]], i.pop("general"), i["group"], i["label_nl"].lower()))
         total = len(items)
         extra = [i for i in items if not i["standard"]]
         return {"items": items[:max(1, limit)], "total": total, "truncated": total > limit,

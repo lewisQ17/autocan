@@ -156,7 +156,7 @@ def knowledge(session: Any, app: Any = None) -> dict:
     except Exception:  # noqa: BLE001 - one area failing never hides the others
         log.exception("profiel niet leesbaar voor /api/car")
     chain = [c for c in (profile.get("source_chain") or []) if isinstance(c, dict)]
-    model_n = sum(int(c.get("commands") or 0) for c in chain if c.get("kind") == "obdb_model")
+    model_n = sum(int(c.get("commands") or 0) for c in chain if c.get("kind") in ("obdb_model", "model_engine"))
     make_n = sum(int(c.get("commands") or 0) for c in chain if c.get("kind") == "obdb_make")
     # the same counts the Live screen quotes (values that are not already in the normal OBD list), plus what the research found
     vals: dict = {}

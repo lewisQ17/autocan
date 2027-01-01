@@ -47,14 +47,14 @@ FAMILIES: list[FamilyInfo] = [
         key="bosch_med17", name="Bosch MED17 / MEDC17", supplier="Bosch", kind="motor",
         obd_read=None, obd_write=None, bench=True, boot=None,
         tools=["Commerciële bench-tools (leveranciersdocument, lage betrouwbaarheid)"],
-        vehicles=[],
+        vehicles=["Alfa Romeo Giulia en Stelvio Quadrifoglio 2.9 V6 (MED17.3.5, twee motorcomputers)"],
         autocan="lezen_importeren",
-        notes_nl=("Referentiefamilie, niet de motorcomputer van de Giulia 2.0 (één reseller, chiptuningreseller.com, noemt MED17 "
-                  "voor de Giulia, waarschijnlijk een vergissing). Tools beschrijven meerdere checksums (CRC32, ADD32, ADD16) en "
+        notes_nl=("Niet de motorcomputer van de Giulia 2.0. De Quadrifoglio 2.9 V6 heeft er wel twee: een voor cilinder 1 tot 3 en een "
+                  "voor cilinder 4 tot 6. De dealer programmeert eerst de eerste en dan de tweede, en beide horen bij elkaar. Tools beschrijven meerdere checksums (CRC32, ADD32, ADD16) en "
                   "RSA-controle; RSA neemt toe en maakt sommige computers ontunebaar. Welke auto's: onbekend in het onderzoek."),
         sources=["https://github.com/ConnorHowell/medc17-checksum-tool",
                  "https://chipsoft.com.ua/download/docs/EN_Module_%5B51%5D_Bosch_MEDC17_-_Bench.pdf",
-                 "https://www.evc.de:443/en/service/q1304.asp"],
+                 "https://www.evc.de:443/en/service/q1304.asp", "https://static.nhtsa.gov/odi/tsbs/2025/MC-11014159-0001.pdf"],
         confidence="laag",
         match={},
     ),
@@ -90,14 +90,14 @@ FAMILIES: list[FamilyInfo] = [
         tools=["Alientech KESS3 Upgrade 2.98 (OBD, ZF8HP50, Giulia/Stelvio vanaf 2016)",
                "Alientech KESS3 Upgrade 2.99 (OBD, ZF8HP75, Giulia/Stelvio Quadrifoglio vanaf 2016)",
                "Autotuner (ZF 8HP Gen1/2/3-pagina's; gevonden vermeldingen gaan over andere auto's)"],
-        vehicles=["Alfa Romeo Giulia/Stelvio (8HP50 volgens Wikipedia-tabel; Quadrifoglio 8HP75)"],
+        vehicles=["Alfa Romeo Giulia/Stelvio 2.0 (8HP50) en Quadrifoglio 2.9 (8HP75), volgens de fabrikant"],
         autocan="lezen_importeren",
-        notes_nl=("Of de 280 pk Q4 een 8HP50 heeft is onbekend; AutoCAN leest het type uit. De bronnen zeggen 'OBD-"
+        notes_nl=("De 2.0 heeft volgens de fabrikant een 8HP50 met eindoverbrenging 3,15, de 2.9 een 8HP75 met 3,09. De bronnen zeggen 'OBD-"
                   "ondersteuning' zonder te specificeren of dat lezen en schrijven is: onbekend. Open-source TCU-flash: "
                   "onbekend. Maximumkoppel uit een Wikipedia-tabel (8HP50: 500 Nm benzine) is geen ZF-document."),
         sources=["https://www.alientech-tools.com/?p=352757", "https://www.alientech-tools.com/?p=352940",
                  "https://autotuner.com/blogs/news/zf-8-gen-1-2-3", "https://www.autotuner.com/blogs/news/zf-8hp-gen3",
-                 "https://en.wikipedia.org/wiki/ZF_8HP_transmission"],
+                 "https://en.wikipedia.org/wiki/ZF_8HP_transmission", "https://www.alfaromeo.ca/documents/alfaromeo/specifications/2020-alfaromeo-giulia-specifications-en.pdf"],
         confidence="middel",
         match={},
     ),

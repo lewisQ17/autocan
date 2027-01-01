@@ -68,6 +68,8 @@ from typing import Any
 
 from aiohttp import web
 
+from ..kb import model_facts
+from ..kb import vin as kb_vin
 from ..session.errors import BadRequest, NotFound
 from . import dyno as dyno_mod, logfmt, purchase as purchase_mod
 from .manager import Deps, ExtrasManager
@@ -174,6 +176,20 @@ def add_routes(app: web.Application, session: Any, manager: ExtrasManager | None
     # ---- garage ------------------------------------------------------------------------------------------------------------------
     async def h_garage_get(_r):
         return ok(mgr.garage.list())
+
+    async def h_garage_facts(r):
+        """What is publicly known about this model (kb/model_facts.py). {facts: null} when that is nothing."""
+        car = mgr.garage.get(r.match_info["id"])
+        d = kb_vin.decode(car["vin"]) if car.get("vin") else {}
+        make, model, year = car.get("make") or d.get("manufacturer"), car.get("model") or d.get("model"), car.get("year") or d.get("model_year")
+        engine = " ".join(x for x in (car.get("engine"), car.get("fuel_type")) if x)
+        veh = getattr(session, "vehicles", None)
+        seen = veh.facts() if veh is not None else None
+        if seen is not None and (seen.vin == car["vin"] if car.get("vin") else len(mgr.garage.list()["cars"]) == 1 and not make):
+            # the car that is connected: what the person chose for it and what the engine computer says about itself
+            make, model, year = make or seen.make, model or seen.model, seen.year or year
+            engine = " ".join([engine, seen.engine or "", *seen.ecu_names])
+        return ok({"facts": model_facts.for_car(make, model, year, engine)})
 
     async def h_garage_post(r):
         return ok(mgr.garage.create(await body_json(r)))
@@ -431,6 +447,7 @@ def add_routes(app: web.Application, session: Any, manager: ExtrasManager | None
     R.add_get("/api/doctor/run", h_doctor_get)
     R.add_post("/api/doctor/run", h_doctor_run)
     R.add_get("/api/garage", h_garage_get)
+    R.add_get("/api/garage/{id}/facts", h_garage_facts)
     R.add_post("/api/garage", h_garage_post)
     R.add_put("/api/garage", h_garage_put)
     R.add_put("/api/garage/{id}", h_garage_put)

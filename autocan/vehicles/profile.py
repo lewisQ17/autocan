@@ -23,12 +23,30 @@ from .commands import Command, Signal
 from .dbcs import fingerprint
 from .labels import ECU_TYPE_NL, group_nl, is_engine_dependent, label_nl
 from .obdb import ObdbBundle
-from .packs import PackStore
+from .custom_pids import entry_to_command
+from .packs import PackStore, builtin_for, builtin_packs
 
 # Module / engine names from docs/research/datasources.md section 8 (Multiecuscan supported-vehicles list): diesel = EDC17C69,
 # petrol = IAW 10JA / MeD17.3.5. Only these two families are claimed.
 _DIESEL = re.compile(r"EDC\s?17\s?C\s?69", re.I)
 _PETROL = re.compile(r"IAW\s?10\s?JA|MED\s?17\.?3\.?5", re.I)
+
+
+ENGINE_TX = 0x18DA10F1                            # the engine computer of the cars the built-in packs are for
+
+
+def stated_fuel(engine: str | None) -> str | None:
+    """The fuel in what the person typed as engine ("2.0 benzine"); None when it does not say."""
+    t = (engine or "").lower()
+    diesel, petrol = bool(re.search(r"diesel|jtd", t)), bool(re.search(r"benzine|petrol|gasoline|turbo b\b", t))
+    return None if diesel == petrol else "diesel" if diesel else "benzine"
+
+
+def engine_fits(pack: dict, about: str) -> bool | None:
+    """True: what is known names this engine. False: nothing says which one. None: it names another one."""
+    if re.search(pack["engine_not"], about, re.I):
+        return None
+    return bool(re.search(pack["engine_is"], about, re.I))
 
 
 @dataclass(slots=True)
@@ -184,6 +202,7 @@ class ProfileResolver:
         self.packs = packs
         self._custom = custom_commands
         self._seen = seen_ids
+        self._builtin: list[dict] | None = None
 
     def resolve(self, facts: Facts) -> Profile:
         from .commands import commands_from_signalset
@@ -235,7 +254,7 @@ class ProfileResolver:
                 if c.key in pool:
                     # the user's own formula for a command that is already known (even one of the user's own, e.g. the
                     # three signals of one OBDb JSON command): one request, one more reading of the answer
-                    if c.layer in ("import", "pack", "verified"):
+                    if c.layer in ("import", "pack", "verified", "ingebouwd"):
                         for s in c.signals:
                             if s.id in seen_sig:
                                 s.id = f"{s.id}_{len(seen_sig)}"
@@ -265,16 +284,39 @@ class ProfileResolver:
                     (verified_cmds if all(s.confidence == "verified" for s in c.signals) else pack_cmds).append(c)
         if verified_cmds:
             p.source_chain.append({"name": "Eigen geverifieerde gegevens", "kind": "verified", "commands": add(verified_cmds)})
-        # 3+4. OBDb
+        # 3. the formulas AutoCAN itself keeps for this engine: they go before the model list, which mixes engines
+        if self._builtin is None:
+            self._builtin = builtin_packs()
+        fuel = facts.fuel or stated_fuel(facts.engine)
+        about = " ".join([facts.engine or "", facts.model or "", *facts.ecu_names])
+        own = [(pack, sure) for pack in builtin_for(self._builtin, p.make_name or facts.make, p.model_name or facts.model, fuel)
+               if (sure := engine_fits(pack, about)) is not None]
+        ours: set[tuple] = set()                           # by address, because the lists write the same module in different ways (DA10, 18DA10F1)
+        for pack, sure in own:
+            cmds = []
+            for e in pack["pids"]:
+                c = entry_to_command(e, layer="ingebouwd")
+                c.signals[0].group_nl = e["group"]
+                if not sure and c.signals[0].confidence == "likely":
+                    c.signals[0].confidence, c.signals[0].formula_doubt = "uncertain", True
+                    c.signals[0].reason = f"Deze formule hoort bij de motor '{pack['name']}'. Dat jouw auto die motor heeft, is nog niet zeker. Vul de motor in, dan weet AutoCAN het."
+                cmds.append(c)
+                ours.add((c.address.tx_id, c.service, c.pid))
+            p.source_chain.append({"name": pack["name"], "kind": "model_engine", "commands": add(cmds)})
+        # 4. OBDb
         selected, sel_notes = self.bundle.select(make_key, model, facts.year)
         notes.extend(sel_notes)
         for sel in selected:
             src = f"obdb:{sel.repo}" + ("" if sel.file == "default" else f"/{sel.file}")
             cmds = commands_from_signalset(sel.sset, year=facts.year, source=src, layer=sel.layer)
+            cmds = [c for c in cmds if c.address is None or (c.address.tx_id, c.service, c.pid) not in ours]
             for c in cmds:
                 for s in c.signals:
                     s.confidence, s.reason = _confidence(sel.layer, c, s, facts, has_year)
                     s.source = src
+                    if own and c.address is not None and c.address.tx_id == ENGINE_TX:
+                        s.confidence, s.formula_doubt = "uncertain", True
+                        s.reason = "Deze formule staat in een lijst die benzine en diesel door elkaar gebruikt. Voor jouw motor is ze niet bevestigd."
                     if c.ecu_type:
                         s.group_nl = s.group_nl or ECU_TYPE_NL.get(c.ecu_type, "")
             kind = sel.layer

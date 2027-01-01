@@ -36,6 +36,7 @@ code is compared with them in `tests/crosscheck/`. `tests/v8_can/data/cantools-s
 
 | Data | Where | Licence | Notes |
 |---|---|---|---|
+| [ObdMetrics](https://github.com/tzebrowski/ObdMetrics) (Copyright 2019-2026 Tomasz Żebrowski) | `autocan/vehicles/data/packs/ingebouwd/alfa-benzine-20.json` | Apache-2.0 | Formulas of values for the Alfa Romeo 2.0 petrol, from commit d5a2cfe. Changed: rewritten in AutoCAN's formula language, Dutch names, own limits; values that other sources contradict are left out or marked uncertain. The licence text is next to the file. |
 | OBDb signal sets (https://github.com/OBDb) | `autocan/vehicles/data/obdb/` | CC-BY-SA-4.0 | Bundled as separate data files, not mixed into the code. CC-BY-SA-4.0 may be combined with GPL-3.0 (one-way compatible, per the FSF and Creative Commons). Attribution in `obdb/NOTICE.md` and `GET /api/attribution`. Anyone who reuses or modifies these data files must keep them under CC-BY-SA-4.0 (or GPL-3.0). |
 | opendbc DBC files (https://github.com/commaai/opendbc) | `autocan/vehicles/data/opendbc/`, `autocan/dbc/` | MIT | `autocan/dbc/LICENSE-opendbc` |
 | OBDex generic fault codes (https://github.com/foerbsnavi/OBDex) | `autocan/vehicles/data/dtc/obdex_generic.json.gz` | CC0-1.0 | `dtc/LICENSE-OBDex-CC0` |

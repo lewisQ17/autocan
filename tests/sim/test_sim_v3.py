@@ -75,18 +75,20 @@ def bundled_alfa_commands() -> dict[tuple[str, str], dict]:
     return {(c["hdr"], c["cmd"]["22"]): c for c in data["fallback"]["sets"]["default"]["commands"] if "22" in c["cmd"]}
 
 
+def layout(fmt: dict) -> dict:
+    return {k: v for k, v in fmt.items() if k in ("bix", "len", "mul", "div", "add", "sign")}
+
+
 def test_obdb_table_matches_the_bundled_obdb_alfa_romeo_signalset():
-    """Every command, header and bit layout in obdb_alfa.py is the one OBDb publishes (guards against typos)."""
+    """Every command, header and bit layout in obdb_alfa.py is one that OBDb publishes (guards against typos)."""
     bundled = bundled_alfa_commands()
     assert len(obdb_alfa.COMMANDS) == 18
     for cmd in obdb_alfa.COMMANDS:
         ref = bundled.get((cmd.hdr, f"{cmd.did:04X}"))
         assert ref is not None, f"{cmd.hdr} {cmd.cmd} staat niet in OBDb Alfa-Romeo"
         assert ref["rax"] == cmd.rax
-        by_id = {s["id"]: s["fmt"] for s in ref["signals"]}
-        assert {s.id for s in cmd.signals} == set(by_id), cmd.cmd
-        for sig in cmd.signals:
-            assert sig.fmt == by_id[sig.id], sig.id
+        for sig in cmd.signals:                       # by layout: OBDb gives a signal another id when its list grows
+            assert layout(sig.fmt) in [layout(s["fmt"]) for s in ref["signals"]], (cmd.cmd, sig.id)
 
 
 async def test_the_sim_answers_every_obdb_command_and_the_values_match_the_truth():

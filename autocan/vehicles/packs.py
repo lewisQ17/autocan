@@ -32,6 +32,7 @@ MAX_LIST = 500
 _ID = re.compile(r"^[a-z0-9][a-z0-9_\-]{0,63}$")
 _DTC = re.compile(r"^[PBCU][0-9A-F]{4}$")
 EXAMPLE = Path(__file__).resolve().parent / "data" / "packs" / "voorbeeld-pack.json"
+BUILTIN = EXAMPLE.parent / "ingebouwd"
 _RANK = {"ja": 2, "misschien": 1, "nee": 0}
 
 
@@ -134,6 +135,20 @@ def pack_match(pack: dict, make: str | None, model: str | None, year: int | None
             e = engine.lower()
             verdicts.append("ja" if any(x.lower() in e or e in x.lower() for x in m["engines"]) else "nee")
     return min(verdicts, key=lambda v: _RANK[v])
+
+
+def builtin_packs() -> list[dict]:
+    """The packs AutoCAN brings itself (data/packs/ingebouwd): formulas that belong to one engine. Besides the usual fields they name the
+    `models`, the `fuel` and how that engine is recognised (`engine_is`, `engine_not`); they are only used for those cars."""
+    out = []
+    for p in sorted(BUILTIN.glob("*.json")):
+        raw = json.loads(p.read_text(encoding="utf-8"))
+        out.append({**validate_pack(raw), **{k: raw[k] for k in ("models", "fuel", "engine_is", "engine_not")}})
+    return out
+
+
+def builtin_for(packs: list[dict], make: str | None, model: str | None, fuel: str | None) -> list[dict]:
+    return [p for p in packs if make and model and fuel == p["fuel"] and norm(p["match"]["make"]) == norm(make) and norm(model) in {norm(m) for m in p["models"]}]
 
 
 class PackStore:

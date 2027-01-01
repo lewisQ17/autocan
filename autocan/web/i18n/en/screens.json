@@ -2326,5 +2326,21 @@
  "Kies een bestand met signalen: .dbc, .arxml, .kcd of .sym.": "Choose a file with signals: .dbc, .arxml, .kcd or .sym.",
  "Eigen bestand laden": "Load your own file",
  "Deze berichten konden niet mee: {names}.": "These messages could not be taken along: {names}.",
- "Wat je auto over zichzelf zegt": "What your car says about itself"
+ "Wat je auto over zichzelf zegt": "What your car says about itself",
+ "{a} tot {b}": "{a} to {b}",
+ "Bekend over de {name}": "Known about the {name}",
+ "Gekende problemen": "Known problems",
+ "Dit komt voor bij dit model. Het wil niet zeggen dat jouw auto het heeft.": "This occurs with this model. It does not mean that your car has it.",
+ "Terugroepacties": "Recalls",
+ "Of jouw auto erbij hoort, kan alleen de dealer opzoeken, met je chassisnummer. De herstelling is gratis.": "Only the dealer can look up whether your car is one of them, with your chassis number. The repair is free.",
+ "Vloeistoffen, banden en onderhoud": "Fluids, tyres and maintenance",
+ "Dit staat in de handleidingen van de fabrikant. Wijkt jouw boekje of de sticker in de deur af, volg dan die.": "This is in the handbooks of the manufacturer. If your booklet or the sticker in the door differs, follow that.",
+ "Zelf doen zonder gereedschap": "Do it yourself without tools",
+ "Europa": "Europe",
+ "Duitsland": "Germany",
+ "VS": "US",
+ "Canada": "Canada",
+ "Bekend bij de {models}": "Known on the {models}",
+ " en ": " and ",
+ "In een opname kan je chassisnummer staan. Denk daaraan als je ze met iemand deelt.": "A recording can contain your chassis number. Keep that in mind when you share it with someone."
 }

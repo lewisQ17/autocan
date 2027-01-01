@@ -20,14 +20,14 @@ def conf(profile, signal_id):
 
 
 def test_chain_for_an_alfa_with_empty_model_repo(tmp_path):
-    p = resolver(tmp_path).resolve(facts_from_vehicle(GIULIA, {"model": "Giulia"}))
+    p = resolver(tmp_path).resolve(facts_from_vehicle(GIULIA, {"model": "Tonale"}))
     kinds = [c["kind"] for c in p.source_chain]
-    assert kinds == ["obdb_make", "sae"]                         # Giulia repo is empty: make fallback only
-    assert p.source_chain[0]["commands"] == 28 and p.source_chain[0]["name"].startswith("OBDb Alfa-Romeo")
+    assert kinds == ["obdb_make", "sae"]                         # the Tonale repo is empty: make fallback only
+    assert p.source_chain[0]["commands"] > 1000 and p.source_chain[0]["name"].startswith("OBDb Alfa-Romeo")
     assert any("nog geen eigen waarden" in n for n in p.notes)
     j = p.to_json()
     assert set(j) >= {"make", "model", "year", "engine", "source_chain", "dbc", "notes"}
-    assert j["make"] == "Alfa Romeo" and j["model"] == "Giulia" and j["year"] == 2018 and j["dbc"] is None
+    assert j["make"] == "Alfa Romeo" and j["model"] == "Tonale" and j["year"] == 2018 and j["dbc"] is None
     assert all(set(e) == {"name", "kind", "commands"} for e in j["source_chain"])
 
 
@@ -115,7 +115,7 @@ def test_custom_commands_form_the_import_layer(tmp_path):
     cmd = command_from_expression(header="DA10F1", command_id="221935", expr_text="A-40", name="ATF eigen", unit="°C", vmin=None,
                                   vmax=None, source="eigen")
     p = resolver(tmp_path, lambda: [cmd]).resolve(facts_from_vehicle(GIULIA, {}))
-    assert [c["kind"] for c in p.source_chain] == ["obdb_make", "import", "sae"]
+    assert [c["kind"] for c in p.source_chain] == ["obdb_model", "obdb_make", "import", "sae"]
     assert next(s for _c, s in p.signals() if s.id == "atf_eigen").confidence == "unverified"
 
 
@@ -133,8 +133,8 @@ def test_users_own_formula_for_a_known_command_is_one_request_with_two_readings(
                                   source="eigen")
     p = resolver(tmp_path, lambda: [dup]).resolve(facts_from_vehicle(GIULIA, {}))
     cmd = next(c for c in p.commands if c.key == "7E1.7E9.2204FE")
-    assert [c.key for c in p.commands].count("7E1.7E9.2204FE") == 1 and cmd.layer == "obdb_make"
-    assert [s.id for s in cmd.signals] == ["alfaromeo_atf_t", "atf_eigen"]
+    assert [c.key for c in p.commands].count("7E1.7E9.2204FE") == 1 and cmd.layer == "obdb_model"
+    assert [s.id for s in cmd.signals] == ["giulia_atf_t", "atf_eigen"]
     assert cmd.signals[0].decode(b"\x5a").value == pytest.approx(50.0) and cmd.signals[1].decode(b"\x5a").value == 49.0
     assert cmd.signals[1].confidence == "unverified"
 

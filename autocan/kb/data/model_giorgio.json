@@ -1,0 +1,1610 @@
+{
+ "make": "Alfa Romeo",
+ "models": [
+  "Giulia",
+  "Stelvio"
+ ],
+ "collected": "2026-12-31",
+ "sources": {
+  "eu21": {
+   "name": "Handleiding Giulia 2021 (Europa)",
+   "url": "https://aftersales.fiat.com/eLumData/EN/83/620_GIULIA/83_620_GIULIA_603.93.765_EN_01_11.21_L_LG/83_620_GIULIA_603.93.765_EN_01_11.21_L_LG.pdf"
+  },
+  "us24": {
+   "name": "Handleiding Giulia 2024 (VS)",
+   "url": "https://vehicleinfo.mopar.com/assets/publications/en-us/Alfa_Romeo/2024/Giulia/5538899-24_GA_OM_EN_USC_DIGITAL_E1.pdf"
+  },
+  "us20": {
+   "name": "Handleiding Giulia 2020 (VS)",
+   "url": "https://vehicleinfo.mopar.com/assets/publications/en-us/Alfa_Romeo/2020/Giulia/P132134_20_GA_OM_EN_USC_DIGITAL.pdf"
+  },
+  "eu17": {
+   "name": "Handleiding Giulia 2017 (Europa)",
+   "url": "https://aftersales.fiat.com/eLumData/EN/83/620_GIULIA/83_620_GIULIA_603.93.005_EN_04_01.17_L_LG/83_620_GIULIA_603.93.005_EN_04_01.17_L_LG.pdf"
+  },
+  "us22": {
+   "name": "Handleiding Giulia 2022 (VS)",
+   "url": "https://vehicleinfo.mopar.com/assets/publications/en-us/Alfa_Romeo/2022/Giulia/P131342_22_GA_OM_EN_USC_Digital.pdf"
+  },
+  "us25": {
+   "name": "Handleiding Giulia 2025 (VS)",
+   "url": "https://vehicleinfo.mopar.com/assets/publications/en-us/Alfa_Romeo/2025/Giulia/104080_25_GA_OH_EN_USC_DIGITAL_E1_V1.pdf"
+  },
+  "au22": {
+   "name": "Handleiding Giulia 2022 (Australië)",
+   "url": "https://www.alfaromeo.com.au/content/dam/alfa/au/owners/my-22-guilia-owners-manual.pdf"
+  },
+  "st17": {
+   "name": "Handleiding Stelvio 2017 (Europa)",
+   "url": "https://aftersales.fiat.com/eLumData/IT/83/630_STELVIO/83_630_STELVIO_603.93.053_IT_01_03.17_L_LG/83_630_STELVIO_603.93.053_IT_01_03.17_L_LG.pdf"
+  },
+  "nhtsa": {
+   "name": "Berichten van de fabrikant aan de Amerikaanse overheid (NHTSA)",
+   "url": "https://www.nhtsa.gov/recalls"
+  },
+  "eu": {
+   "name": "Safety Gate van de Europese Commissie",
+   "url": "https://ec.europa.eu/safety-gate-alerts/"
+  },
+  "ca": {
+   "name": "Transport Canada",
+   "url": "https://recalls-rappels.canada.ca/"
+  },
+  "kba": {
+   "name": "Kraftfahrt-Bundesamt (Duitsland)",
+   "url": "https://www.kba.de/"
+  },
+  "eig": {
+   "name": "Ervaringen van eigenaars",
+   "url": null
+  },
+  "MC-11024035": {
+   "name": "Werkplaatsbericht MC-11024035",
+   "url": "https://static.nhtsa.gov/odi/tsbs/2025/MC-11024035-0001.pdf"
+  },
+  "MC-11041086": {
+   "name": "Werkplaatsbericht MC-11041086",
+   "url": "https://static.nhtsa.gov/odi/tsbs/2026/MC-11041086-0001.pdf"
+  },
+  "MC-11002828": {
+   "name": "Werkplaatsbericht MC-11002828",
+   "url": "https://static.nhtsa.gov/odi/tsbs/2024/MC-11002828-0001.pdf"
+  },
+  "MC-11018862": {
+   "name": "Werkplaatsbericht MC-11018862",
+   "url": "https://static.nhtsa.gov/odi/tsbs/2025/MC-11018862-0001.pdf"
+  },
+  "MC-11028893": {
+   "name": "Werkplaatsbericht MC-11028893",
+   "url": "https://static.nhtsa.gov/odi/tsbs/2026/MC-11028893-0001.pdf"
+  },
+  "MC-11013151": {
+   "name": "Werkplaatsbericht MC-11013151",
+   "url": "https://static.nhtsa.gov/odi/tsbs/2025/MC-11013151-0001.pdf"
+  },
+  "MC-11033309": {
+   "name": "Werkplaatsbericht MC-11033309",
+   "url": "https://static.nhtsa.gov/odi/tsbs/2026/MC-11033309-0001.pdf"
+  },
+  "MC-11025514": {
+   "name": "Werkplaatsbericht MC-11025514",
+   "url": "https://static.nhtsa.gov/odi/tsbs/2025/MC-11025514-0001.pdf"
+  },
+  "MC-11026549": {
+   "name": "Werkplaatsbericht MC-11026549",
+   "url": "https://static.nhtsa.gov/odi/tsbs/2025/MC-11026549-0001.pdf"
+  },
+  "MC-11001492": {
+   "name": "Werkplaatsbericht MC-11001492",
+   "url": "https://static.nhtsa.gov/odi/tsbs/2024/MC-11001492-0001.pdf"
+  },
+  "MC-11011713": {
+   "name": "Werkplaatsbericht MC-11011713",
+   "url": "https://static.nhtsa.gov/odi/tsbs/2024/MC-11011713-0001.pdf"
+  },
+  "MC-11030138": {
+   "name": "Werkplaatsbericht MC-11030138",
+   "url": "https://static.nhtsa.gov/odi/tsbs/2026/MC-11030138-0001.pdf"
+  },
+  "MC-11027645": {
+   "name": "Werkplaatsbericht MC-11027645",
+   "url": "https://static.nhtsa.gov/odi/tsbs/2026/MC-11027645-0001.pdf"
+  },
+  "MC-11032849": {
+   "name": "Werkplaatsbericht MC-11032849",
+   "url": "https://static.nhtsa.gov/odi/tsbs/2026/MC-11032849-0001.pdf"
+  }
+ },
+ "issues": [
+  {
+   "id": "brandstofpomp",
+   "title_nl": "Motor valt uit of start niet door de brandstofpomp",
+   "what_nl": "De pomp in de tank kan het begeven. De motor krijgt dan te weinig brandstof en kan tijdens het rijden uitvallen. Hiervoor loopt een terugroepactie.",
+   "check_nl": "Kijk of code P008A of P0087 opgeslagen is en vraag de dealer of de terugroepactie voor jouw auto geldt. Sommige eigenaars melden dat het na de herstelling terugkwam.",
+   "codes": [
+    "P008A",
+    "P0087"
+   ],
+   "years": [
+    2017,
+    2019
+   ],
+   "engines": [],
+   "models": [
+    "Giulia",
+    "Stelvio"
+   ],
+   "sources": [
+    "nhtsa"
+   ]
+  },
+  {
+   "id": "tankdamp",
+   "title_nl": "Motorlampje door de tankdampleiding",
+   "what_nl": "Vaak gaat het om een slangetje dat los of geknikt zit bij het luchtfilterhuis, of om oude software in de motorcomputer.",
+   "check_nl": "Kijk eerst de slangen tussen het luchtfilterhuis en de motor na, pas daarna onderdelen of software.",
+   "codes": [
+    "P1CEA",
+    "P0441"
+   ],
+   "years": [
+    2017,
+    2024
+   ],
+   "engines": [
+    "2.0"
+   ],
+   "models": [
+    "Giulia",
+    "Stelvio"
+   ],
+   "sources": [
+    "MC-11024035"
+   ]
+  },
+  {
+   "id": "p0440",
+   "title_nl": "Code P0440 blijft staan na het wissen",
+   "what_nl": "De blijvende code P0440 verdwijnt bij een deel van de auto's niet uit het geheugen, ook niet als alles in orde is. De oorzaak is software; de fabrikant werkt aan een oplossing.",
+   "check_nl": "Vervang geen onderdelen enkel voor een blijvende P0440. Kijk of er ook een gewone, actieve code is.",
+   "codes": [
+    "P0440"
+   ],
+   "years": [
+    2017,
+    2025
+   ],
+   "engines": [],
+   "models": [
+    "Giulia",
+    "Stelvio"
+   ],
+   "sources": [
+    "MC-11041086"
+   ]
+  },
+  {
+   "id": "accusensor",
+   "title_nl": "Start-stop werkt niet of accumelding na een nieuwe accu",
+   "what_nl": "De sensor op de minpool moet de accu opnieuw leren kennen. De sensor zelf is zelden stuk en een nieuwe accu hoeft volgens de fabrikant niet aangemeld te worden.",
+   "check_nl": "Start één keer en laat de auto daarna minstens 4 uur helemaal slapen, zonder lader. Na laden met een externe lader kan het tot 2 dagen duren. Laad nooit rechtstreeks op de minpool van de accu, wel op het massapunt ernaast.",
+   "codes": [
+    "B2193",
+    "U113E",
+    "P0514"
+   ],
+   "years": [
+    2017,
+    2026
+   ],
+   "engines": [],
+   "models": [
+    "Giulia",
+    "Stelvio"
+   ],
+   "sources": [
+    "MC-11002828"
+   ]
+  },
+  {
+   "id": "massakabel",
+   "title_nl": "Veel meldingen tegelijk en niet starten",
+   "what_nl": "Bij een aantal auto's was de massakabel vooraan of bij de versnellingsbak verroest of gesmolten. Computers vallen dan samen uit.",
+   "check_nl": "Kijk de massakabels na voordat je een computer laat vervangen. Meet het spanningsverlies terwijl iemand start.",
+   "codes": [],
+   "years": [
+    2018,
+    2020
+   ],
+   "engines": [],
+   "models": [
+    "Stelvio"
+   ],
+   "sources": [
+    "nhtsa",
+    "eig"
+   ]
+  },
+  {
+   "id": "distributiedeksel",
+   "title_nl": "Olie lekt langs het deksel van de distributie",
+   "what_nl": "De bouten van het deksel kunnen los zitten. Het bericht geldt voor auto's die tot 2 mei 2024 gebouwd zijn.",
+   "check_nl": "Kijk op een koude motor aan de kant van de riem of er verse olie zit.",
+   "codes": [],
+   "years": [
+    2020,
+    2024
+   ],
+   "engines": [],
+   "models": [
+    "Giulia",
+    "Stelvio"
+   ],
+   "sources": [
+    "MC-11018862"
+   ]
+  },
+  {
+   "id": "koelvloeistof",
+   "title_nl": "Koelvloeistof zakt of je ruikt ze",
+   "what_nl": "Waterpomp, slangen en koeler zijn de gekende plekken. Bij vroege auto's was het vaak de pakking van de thermostaat.",
+   "check_nl": "Controleer het peil bij een koude motor en kijk na of er lichte aanslag rond de waterpomp en slangen zit.",
+   "codes": [],
+   "years": [
+    2016,
+    2026
+   ],
+   "engines": [
+    "2.0"
+   ],
+   "models": [
+    "Giulia",
+    "Stelvio"
+   ],
+   "sources": [
+    "MC-11028893"
+   ]
+  },
+  {
+   "id": "bobine",
+   "title_nl": "Motor schokt: bobines",
+   "what_nl": "Bij een deel van de motoren zat de draad in de bobine dubbel. De fabrikant laat dan alle vier de bobines vervangen.",
+   "check_nl": "Kijk bij de misfiretellers welke cilinder het is en wissel die bobine met een andere. Verhuist de fout mee, dan is het de bobine.",
+   "codes": [
+    "P0301",
+    "P0302",
+    "P0303",
+    "P0304"
+   ],
+   "years": [
+    2021,
+    2022
+   ],
+   "engines": [
+    "2.0"
+   ],
+   "models": [
+    "Giulia",
+    "Stelvio"
+   ],
+   "sources": [
+    "nhtsa"
+   ]
+  },
+  {
+   "id": "bobinesoftware",
+   "title_nl": "Motor schokt door te zware belasting van de bobines",
+   "what_nl": "Auto's gebouwd tot 17 april 2023 kunnen nieuwe software voor de motorcomputer krijgen die de bobines spaart.",
+   "check_nl": "Vraag de dealer naar campagne 46A voordat je zelf bobines blijft vervangen.",
+   "codes": [
+    "P2300",
+    "P2303",
+    "P2306",
+    "P2309"
+   ],
+   "years": [
+    2022,
+    2023
+   ],
+   "engines": [
+    "2.0"
+   ],
+   "models": [
+    "Giulia",
+    "Stelvio"
+   ],
+   "sources": [
+    "nhtsa"
+   ]
+  },
+  {
+   "id": "motorsoftware",
+   "title_nl": "Motorlampje met wisselende codes: eerst de software",
+   "what_nl": "Voor de jaren 2017 tot 2020 bracht de fabrikant veel software-updates uit voor foute meldingen over sensoren, mengsel en turbodruk.",
+   "check_nl": "Lees het softwarenummer van de motorcomputer en vraag de dealer of er een nieuwer is, voordat je sensoren vervangt.",
+   "codes": [
+    "P0331",
+    "P0106",
+    "P013A",
+    "P015A",
+    "P026E",
+    "P0171",
+    "P0236",
+    "U1008",
+    "P0514"
+   ],
+   "years": [
+    2017,
+    2020
+   ],
+   "engines": [
+    "2.0"
+   ],
+   "models": [
+    "Giulia",
+    "Stelvio"
+   ],
+   "sources": [
+    "nhtsa"
+   ]
+  },
+  {
+   "id": "naflash",
+   "title_nl": "Foutcode meteen na een software-update van de motor",
+   "what_nl": "De fabrikant kent gevallen waarin P0299 of P0300 opduikt net na een update. Dat wijst dan niet op een kapotte turbo of bobine.",
+   "check_nl": "Vraag welke updates gedaan zijn voordat je een turbo of bobines laat vervangen.",
+   "codes": [
+    "P0299",
+    "P0300"
+   ],
+   "years": [
+    2017,
+    2020
+   ],
+   "engines": [
+    "2.0"
+   ],
+   "models": [
+    "Giulia",
+    "Stelvio"
+   ],
+   "sources": [
+    "nhtsa"
+   ]
+  },
+  {
+   "id": "turboklep",
+   "title_nl": "P0244 na een nieuwe turbo",
+   "what_nl": "De code over de overdrukklep van de turbo komt vooral voor nadat de turbo vervangen is.",
+   "check_nl": "Vergelijk bij Alle waarden de turbodruk met de gewenste druk en laat de klep opnieuw inleren.",
+   "codes": [
+    "P0244"
+   ],
+   "years": [
+    2017,
+    2021
+   ],
+   "engines": [
+    "2.0"
+   ],
+   "models": [
+    "Giulia",
+    "Stelvio"
+   ],
+   "sources": [
+    "nhtsa"
+   ]
+  },
+  {
+   "id": "remtrilling",
+   "title_nl": "Voorremmen trillen of klikken",
+   "what_nl": "Meestal zijn de blokken en schijven niet goed ingereden.",
+   "check_nl": "Rem op een lege weg 20 keer stevig af van 120 naar 80 km/u, en rijd daarna 80 seconden zonder te remmen. Doe dit alleen waar het mag en veilig is.",
+   "codes": [],
+   "years": [
+    2017,
+    2027
+   ],
+   "engines": [],
+   "models": [
+    "Giulia",
+    "Stelvio"
+   ],
+   "sources": [
+    "MC-11013151"
+   ]
+  },
+  {
+   "id": "koplampvocht",
+   "title_nl": "Vocht in een koplamp of achterlicht",
+   "what_nl": "Een beetje aanslag die na het rijden verdwijnt is normaal. Druppels of een plasje betekenen een barst in de naad.",
+   "check_nl": "Laat de lamp een tijd branden. Blijft er water staan, zoek dan de barst in de naad tussen glas en huis.",
+   "codes": [],
+   "years": [
+    2017,
+    2026
+   ],
+   "engines": [],
+   "models": [
+    "Giulia",
+    "Stelvio"
+   ],
+   "sources": [
+    "MC-11033309"
+   ]
+  },
+  {
+   "id": "telematica",
+   "title_nl": "Melding over de Uconnect-box",
+   "what_nl": "De box voor noodoproep en app kan codes opslaan zonder dat er iets stuk is. B1E21 gaat over de kleine reserveaccu van die box.",
+   "check_nl": "Kijk of de code actief is of enkel opgeslagen. Is ze niet actief, vervang dan niets.",
+   "codes": [
+    "B22A9",
+    "B1560",
+    "B1561",
+    "B1562",
+    "B1E21"
+   ],
+   "years": [
+    2019,
+    2026
+   ],
+   "engines": [],
+   "models": [
+    "Giulia",
+    "Stelvio"
+   ],
+   "sources": [
+    "MC-11025514",
+    "MC-11026549"
+   ]
+  },
+  {
+   "id": "radar",
+   "title_nl": "Waarschuwing van botswaarschuwing of adaptieve cruisecontrol",
+   "what_nl": "De radar vooraan staat scheef of is bedekt. Vuil en ijs geven dezelfde melding en die gaat vanzelf weg.",
+   "check_nl": "Maak de radar schoon en rijd opnieuw. Blijft C1417 of C1418 staan, dan moet de radar uitgelijnd worden.",
+   "codes": [
+    "C1409",
+    "C1417",
+    "C1418"
+   ],
+   "years": [
+    2019,
+    2025
+   ],
+   "engines": [],
+   "models": [
+    "Giulia",
+    "Stelvio"
+   ],
+   "sources": [
+    "MC-11001492"
+   ]
+  },
+  {
+   "id": "p0606",
+   "title_nl": "Noodprogramma met P0606",
+   "what_nl": "De fabrikant onderzoekt deze melding nog en zegt dat onderdelen vervangen meestal niet helpt.",
+   "check_nl": "Wis de code en kijk of ze terugkomt voordat je een motorcomputer laat vervangen.",
+   "codes": [
+    "P0606"
+   ],
+   "years": [
+    2021,
+    2024
+   ],
+   "engines": [
+    "2.9"
+   ],
+   "models": [
+    "Giulia",
+    "Stelvio"
+   ],
+   "sources": [
+    "MC-11011713"
+   ]
+  },
+  {
+   "id": "automaat",
+   "title_nl": "Automaat schakelt raar of blijft in één versnelling",
+   "what_nl": "De fabrikant noemt deze codes samen: eerst het kleppenblok nakijken. Een verbrande geur alleen is volgens hem nog geen fout.",
+   "check_nl": "Lees de codes uit de bak en het oliepeil bij de juiste temperatuur. Bij P1B13 en P1B14: kijk of de kabel van de noodontgrendeling niet klem zit.",
+   "codes": [
+    "P07E4",
+    "P1DB2",
+    "P0716",
+    "P1B14",
+    "P0733",
+    "P1D90",
+    "P1DB7",
+    "P1B13"
+   ],
+   "years": [
+    2017,
+    2026
+   ],
+   "engines": [],
+   "models": [
+    "Giulia",
+    "Stelvio"
+   ],
+   "sources": [
+    "MC-11030138"
+   ]
+  },
+  {
+   "id": "kabelboomv6",
+   "title_nl": "V6: kabelboom van de motorcomputer schuurt",
+   "what_nl": "Bij de Quadrifoglio kan de kabelboom van de motorcomputer verkeerd liggen en doorschuren.",
+   "check_nl": "Vraag de dealer naar campagne 64C.",
+   "codes": [],
+   "years": [
+    2017,
+    2025
+   ],
+   "engines": [
+    "2.9"
+   ],
+   "models": [
+    "Giulia"
+   ],
+   "sources": [
+    "MC-11027645"
+   ]
+  }
+ ],
+ "recalls": [
+  {
+   "date": "2025-12",
+   "text_nl": "De kabel van de koplampen kan verkeerd liggen en beschadigen. De koplampen kunnen dan uitvallen.",
+   "years": [
+    2024,
+    2024
+   ],
+   "models": [
+    "Giulia"
+   ],
+   "engines": [],
+   "refs": {
+    "us": "25V845",
+    "ca": "D4C"
+   }
+  },
+  {
+   "date": "2025-10",
+   "text_nl": "Het beeld van de achteruitrijcamera kan wegvallen door de radio of zijn software.",
+   "years": [
+    2020,
+    2025
+   ],
+   "models": [
+    "Giulia",
+    "Stelvio"
+   ],
+   "engines": [],
+   "refs": {
+    "us": "25V667",
+    "ca": "A2C"
+   }
+  },
+  {
+   "date": "2025-09",
+   "text_nl": "De brandstofpomp kan uitvallen, waardoor de motor onderweg stilvalt.",
+   "years": [
+    2017,
+    2019
+   ],
+   "models": [
+    "Giulia",
+    "Stelvio"
+   ],
+   "engines": [],
+   "refs": {
+    "us": "25V586",
+    "ca": "93C"
+   }
+  },
+  {
+   "date": "2024-12",
+   "text_nl": "De verbinding tussen rempedaal en rembekrachtiger kan los zitten.",
+   "years": [
+    2019,
+    2020
+   ],
+   "models": [
+    "Giulia",
+    "Stelvio"
+   ],
+   "engines": [],
+   "refs": {
+    "us": "24V943",
+    "ca": "E0B",
+    "eu": "SR/00789/25"
+   }
+  },
+  {
+   "date": "2024-07",
+   "text_nl": "De stekker van de gordelsensor voorin kan slecht vastzitten. De airbag gaat dan mogelijk niet goed af.",
+   "years": [
+    2017,
+    2025
+   ],
+   "models": [
+    "Giulia",
+    "Stelvio"
+   ],
+   "engines": [],
+   "refs": {
+    "us": "24V510",
+    "ca": "82B"
+   }
+  },
+  {
+   "date": "2024-07",
+   "text_nl": "Op de sticker met bandenmaat en bandenspanning staan verkeerde gegevens (Noord-Amerika).",
+   "years": [
+    2017,
+    2024
+   ],
+   "models": [
+    "Giulia",
+    "Stelvio"
+   ],
+   "engines": [],
+   "refs": {
+    "us": "24V512",
+    "ca": "81B"
+   }
+  },
+  {
+   "date": "2024-06",
+   "text_nl": "Het grootlicht van sommige koplampen staat te hoog. Gebouwd van 23 augustus 2023 tot 10 april 2024.",
+   "years": [
+    2023,
+    2024
+   ],
+   "models": [
+    "Giulia",
+    "Stelvio"
+   ],
+   "engines": [],
+   "refs": {
+    "kba": "13883R"
+   }
+  },
+  {
+   "date": "2023-05",
+   "text_nl": "Met keramische remschijven: de remschijf kan barsten door te veel remkracht.",
+   "years": [
+    2017,
+    2020
+   ],
+   "models": [
+    "Giulia",
+    "Stelvio"
+   ],
+   "engines": [],
+   "refs": {
+    "us": "23V382",
+    "ca": "68A"
+   }
+  },
+  {
+   "date": "2021-11",
+   "text_nl": "De sensor in de brandstofleiding kan barsten en brandstof lekken.",
+   "years": [
+    2020,
+    2021
+   ],
+   "models": [
+    "Giulia",
+    "Stelvio"
+   ],
+   "engines": [],
+   "refs": {
+    "us": "21V878, 24V306",
+    "ca": "Y91",
+    "eu": "A12/01833/21"
+   }
+  },
+  {
+   "date": "2021-05",
+   "text_nl": "Bij hard remmen kan het ABS uitvallen.",
+   "years": [
+    2019,
+    2021
+   ],
+   "models": [
+    "Giulia",
+    "Stelvio"
+   ],
+   "engines": [],
+   "refs": {
+    "us": "21V309",
+    "ca": "Y24",
+    "eu": "A12/01312/21"
+   }
+  },
+  {
+   "date": "2021-03",
+   "text_nl": "De zijairbag bij het dak kan onvolledig afgaan.",
+   "years": [
+    2021,
+    2021
+   ],
+   "models": [
+    "Stelvio"
+   ],
+   "engines": [],
+   "refs": {
+    "us": "21V221",
+    "ca": "Y15"
+   }
+  },
+  {
+   "date": "2020-11",
+   "text_nl": "De keramische remschijven achter kunnen breken.",
+   "years": [
+    2020,
+    2020
+   ],
+   "models": [
+    "Giulia",
+    "Stelvio"
+   ],
+   "engines": [],
+   "refs": {
+    "us": "20V714",
+    "ca": "W86",
+    "eu": "A12/00196/21"
+   }
+  },
+  {
+   "date": "2019-07",
+   "text_nl": "De brandstofmeter kan op een helling te veel aangeven.",
+   "years": [
+    2018,
+    2019
+   ],
+   "models": [
+    "Giulia",
+    "Stelvio"
+   ],
+   "engines": [],
+   "refs": {
+    "us": "19V551",
+    "ca": "V84"
+   }
+  },
+  {
+   "date": "2019-05",
+   "text_nl": "De stoelgeleiders kunnen niet goed zijn, waardoor de stoel verkeerd staat.",
+   "years": [
+    2016,
+    2019
+   ],
+   "models": [
+    "Giulia",
+    "Stelvio"
+   ],
+   "engines": [],
+   "refs": {
+    "eu": "A12/0688/19"
+   }
+  },
+  {
+   "date": "2019-03",
+   "text_nl": "De adaptieve cruisecontrol kan in zeldzame gevallen niet uitgezet worden.",
+   "years": [
+    2017,
+    2019
+   ],
+   "models": [
+    "Giulia",
+    "Stelvio"
+   ],
+   "engines": [],
+   "refs": {
+    "us": "19V148",
+    "ca": "V27",
+    "eu": "A12/0770/19"
+   }
+  },
+  {
+   "date": "2018-11",
+   "text_nl": "Een klem van de koelslang kan de remleiding beschadigen (vierwielaandrijving).",
+   "years": [
+    2017,
+    2018
+   ],
+   "models": [
+    "Giulia"
+   ],
+   "engines": [
+    "2.0"
+   ],
+   "refs": {
+    "us": "18V828",
+    "ca": "UB9",
+    "eu": "A12/0270/19"
+   }
+  },
+  {
+   "date": "2018-09",
+   "text_nl": "Door haperende ontsteking kan de katalysator te heet worden en kabels beschadigen.",
+   "years": [
+    2017,
+    2018
+   ],
+   "models": [
+    "Giulia",
+    "Stelvio"
+   ],
+   "engines": [
+    "2.0"
+   ],
+   "refs": {
+    "us": "18V636",
+    "ca": "UA4"
+   }
+  },
+  {
+   "date": "2018-09",
+   "text_nl": "Een koelslang van de Quadrifoglio kan lekken.",
+   "years": [
+    2018,
+    2019
+   ],
+   "models": [
+    "Stelvio"
+   ],
+   "engines": [
+    "2.9"
+   ],
+   "refs": {
+    "us": "18V635",
+    "ca": "U99"
+   }
+  },
+  {
+   "date": "2018-03",
+   "text_nl": "Water kan in de carrosseriecomputer en in de stekkers van de achterklep lopen.",
+   "years": [
+    2018,
+    2018
+   ],
+   "models": [
+    "Stelvio"
+   ],
+   "engines": [],
+   "refs": {
+    "us": "18V205, 18V203",
+    "ca": "U36, U34",
+    "eu": "A12/1184/18"
+   }
+  },
+  {
+   "date": "2018-03",
+   "text_nl": "De ruitenwissers kunnen enkel nog traag werken door de software.",
+   "years": [
+    2018,
+    2018
+   ],
+   "models": [
+    "Stelvio"
+   ],
+   "engines": [],
+   "refs": {
+    "us": "18V147",
+    "ca": "U24"
+   }
+  },
+  {
+   "date": "2017-12",
+   "text_nl": "De remvloeistof kan vervuild zijn en de remmen beschadigen. Gebouwd in november en december 2017.",
+   "years": [
+    2018,
+    2018
+   ],
+   "models": [
+    "Giulia",
+    "Stelvio"
+   ],
+   "engines": [],
+   "refs": {
+    "us": "17V823",
+    "ca": "T84",
+    "eu": "A12/0368/18"
+   }
+  }
+ ],
+ "specs": [
+  {
+   "group_nl": "Vloeistoffen",
+   "label_nl": "Motorolie",
+   "value_nl": "0W-30, ACEA C2, norm FCA 9.55535-GS1, 5,2 liter met filter",
+   "engines": [
+    "2.0"
+   ],
+   "models": [
+    "Giulia"
+   ],
+   "years": null,
+   "sources": [
+    "eu21"
+   ]
+  },
+  {
+   "group_nl": "Vloeistoffen",
+   "label_nl": "Motorolie",
+   "value_nl": "5W-40, ACEA C3, norm FCA 9.55535-GH2, 6,5 liter met filter",
+   "engines": [
+    "2.9"
+   ],
+   "models": [
+    "Giulia"
+   ],
+   "years": null,
+   "sources": [
+    "eu21"
+   ]
+  },
+  {
+   "group_nl": "Vloeistoffen",
+   "label_nl": "Motorolie",
+   "value_nl": "0W-20, norm FCA 9.55535-DSX, 3,6 liter (achterwielaandrijving) of 4,4 liter (Q4) met filter",
+   "engines": [
+    "2.2"
+   ],
+   "models": [
+    "Giulia"
+   ],
+   "years": null,
+   "sources": [
+    "eu21"
+   ]
+  },
+  {
+   "group_nl": "Vloeistoffen",
+   "label_nl": "Normaal olieverbruik",
+   "value_nl": "hoogstens ongeveer 400 gram per 1000 km",
+   "engines": [
+    "2.0"
+   ],
+   "models": [
+    "Giulia",
+    "Stelvio"
+   ],
+   "years": null,
+   "sources": [
+    "st17"
+   ]
+  },
+  {
+   "group_nl": "Vloeistoffen",
+   "label_nl": "Koelvloeistof",
+   "value_nl": "Paraflu UP (rood, norm 9.55523), half om half met water. Motor 8,6 liter, tussenkoeler 4,3 liter",
+   "engines": [
+    "2.0"
+   ],
+   "models": [
+    "Giulia"
+   ],
+   "years": null,
+   "sources": [
+    "eu21",
+    "us24"
+   ]
+  },
+  {
+   "group_nl": "Vloeistoffen",
+   "label_nl": "Olie automaat (ZF 8HP)",
+   "value_nl": "Tutela AS8, norm 9.55550-AV5, 9,4 liter (achterwielaandrijving) of 9,3 liter (Q4)",
+   "engines": [
+    "2.0"
+   ],
+   "models": [
+    "Giulia"
+   ],
+   "years": null,
+   "sources": [
+    "eu21",
+    "us24"
+   ]
+  },
+  {
+   "group_nl": "Vloeistoffen",
+   "label_nl": "Olie verdeelbak (Q4)",
+   "value_nl": "75W, norm 9.55550-DA11, 0,7 liter",
+   "engines": [],
+   "models": [
+    "Giulia"
+   ],
+   "years": null,
+   "sources": [
+    "eu21",
+    "us24"
+   ]
+  },
+  {
+   "group_nl": "Vloeistoffen",
+   "label_nl": "Olie voorste differentieel (Q4)",
+   "value_nl": "75W-80 GL-5, norm 9.55550-DA10, 0,5 liter",
+   "engines": [],
+   "models": [
+    "Giulia"
+   ],
+   "years": null,
+   "sources": [
+    "eu21",
+    "us24"
+   ]
+  },
+  {
+   "group_nl": "Vloeistoffen",
+   "label_nl": "Remvloeistof",
+   "value_nl": "DOT 4, norm 9.55597, elke 2 jaar vervangen",
+   "engines": [],
+   "models": [
+    "Giulia",
+    "Stelvio"
+   ],
+   "years": null,
+   "sources": [
+    "eu21"
+   ]
+  },
+  {
+   "group_nl": "Vloeistoffen",
+   "label_nl": "Tank",
+   "value_nl": "58 liter, waarvan 9 liter reserve",
+   "engines": [
+    "2.0"
+   ],
+   "models": [
+    "Giulia"
+   ],
+   "years": null,
+   "sources": [
+    "eu21",
+    "us24"
+   ]
+  },
+  {
+   "group_nl": "Banden",
+   "label_nl": "Bandenspanning, 18 inch rondom gelijk (225/45 R18)",
+   "value_nl": "2,2 voor en 2,4 achter. Volgeladen 2,7 en 3,0 bar",
+   "engines": [
+    "2.0",
+    "2.2"
+   ],
+   "models": [
+    "Giulia"
+   ],
+   "years": null,
+   "sources": [
+    "eu21"
+   ]
+  },
+  {
+   "group_nl": "Banden",
+   "label_nl": "Bandenspanning, 19 inch (225/40 R19 voor, 255/35 R19 achter)",
+   "value_nl": "2,4 voor en 2,3 achter. Volgeladen 2,7 en 2,9 bar",
+   "engines": [
+    "2.0",
+    "2.2"
+   ],
+   "models": [
+    "Giulia"
+   ],
+   "years": null,
+   "sources": [
+    "eu21"
+   ]
+  },
+  {
+   "group_nl": "Banden",
+   "label_nl": "Bandenspanning, 18 inch achter breder (225/45 R18 voor, 255/40 R18 achter)",
+   "value_nl": "2,0 voor en 2,2 achter. Volgeladen 2,4 en 2,6 bar",
+   "engines": [
+    "2.0",
+    "2.2"
+   ],
+   "models": [
+    "Giulia"
+   ],
+   "years": null,
+   "sources": [
+    "eu21"
+   ]
+  },
+  {
+   "group_nl": "Banden",
+   "label_nl": "Bandenspanning Quadrifoglio, 19 inch",
+   "value_nl": "2,4 voor en 2,2 achter. Volgeladen 2,9 rondom",
+   "engines": [
+    "2.9"
+   ],
+   "models": [
+    "Giulia"
+   ],
+   "years": null,
+   "sources": [
+    "eu21"
+   ]
+  },
+  {
+   "group_nl": "Banden",
+   "label_nl": "Warme banden",
+   "value_nl": "ongeveer 0,3 bar hoger dan koud is normaal",
+   "engines": [],
+   "models": [
+    "Giulia"
+   ],
+   "years": null,
+   "sources": [
+    "eu21"
+   ]
+  },
+  {
+   "group_nl": "Onderhoud",
+   "label_nl": "Beurt",
+   "value_nl": "elke 15.000 km of elk jaar, met verse olie",
+   "engines": [
+    "2.0",
+    "2.9"
+   ],
+   "models": [
+    "Giulia"
+   ],
+   "years": null,
+   "sources": [
+    "eu21"
+   ]
+  },
+  {
+   "group_nl": "Onderhoud",
+   "label_nl": "Beurt",
+   "value_nl": "elke 20.000 km of elk jaar, olie hoogstens 2 jaar",
+   "engines": [
+    "2.2"
+   ],
+   "models": [
+    "Giulia"
+   ],
+   "years": null,
+   "sources": [
+    "eu21"
+   ]
+  },
+  {
+   "group_nl": "Onderhoud",
+   "label_nl": "Bougies",
+   "value_nl": "elke 60.000 km, type NGK ILZKR7G",
+   "engines": [
+    "2.0"
+   ],
+   "models": [
+    "Giulia"
+   ],
+   "years": null,
+   "sources": [
+    "eu21"
+   ]
+  },
+  {
+   "group_nl": "Onderhoud",
+   "label_nl": "Luchtfilter",
+   "value_nl": "elke 45.000 km",
+   "engines": [
+    "2.0"
+   ],
+   "models": [
+    "Giulia"
+   ],
+   "years": null,
+   "sources": [
+    "eu21"
+   ]
+  },
+  {
+   "group_nl": "Onderhoud",
+   "label_nl": "Interieurfilter",
+   "value_nl": "elke 30.000 km",
+   "engines": [
+    "2.0"
+   ],
+   "models": [
+    "Giulia"
+   ],
+   "years": null,
+   "sources": [
+    "eu21"
+   ]
+  },
+  {
+   "group_nl": "Onderhoud",
+   "label_nl": "Olie verdeelbak (Q4)",
+   "value_nl": "elke 120.000 km",
+   "engines": [
+    "2.0",
+    "2.2"
+   ],
+   "models": [
+    "Giulia"
+   ],
+   "years": null,
+   "sources": [
+    "eu21"
+   ]
+  },
+  {
+   "group_nl": "Onderhoud",
+   "label_nl": "Distributieriem",
+   "value_nl": "hoogstens 120.000 km of 5 jaar",
+   "engines": [
+    "2.2"
+   ],
+   "models": [
+    "Giulia"
+   ],
+   "years": null,
+   "sources": [
+    "eu21"
+   ]
+  },
+  {
+   "group_nl": "Onderhoud",
+   "label_nl": "Hulpriem",
+   "value_nl": "hoogstens 60.000 km of 4 jaar",
+   "engines": [
+    "2.0",
+    "2.9"
+   ],
+   "models": [
+    "Giulia"
+   ],
+   "years": null,
+   "sources": [
+    "eu21"
+   ]
+  },
+  {
+   "group_nl": "Accu en zekeringen",
+   "label_nl": "Accu en starthulp",
+   "value_nl": "De accu zit achteraan. Gebruik de startpunten onder de motorkap en doe het kofferdeksel niet dicht terwijl de accu los is",
+   "engines": [],
+   "models": [
+    "Giulia"
+   ],
+   "years": null,
+   "sources": [
+    "eu21"
+   ]
+  },
+  {
+   "group_nl": "Accu en zekeringen",
+   "label_nl": "Zekeringen bij de voeten van de passagier",
+   "value_nl": "F33 en F34 ramen voor (25 A), F47 en F48 ramen achter (25 A), F38 sloten (20 A), F43 ruitensproeier (20 A), F36 radio, klimaat en alarm (15 A), F94 achterruitverwarming en aansteker (15 A)",
+   "engines": [],
+   "models": [
+    "Giulia"
+   ],
+   "years": null,
+   "sources": [
+    "eu21"
+   ]
+  },
+  {
+   "group_nl": "Accu en zekeringen",
+   "label_nl": "Lader tijdens een software-update",
+   "value_nl": "13,2 tot 13,5 volt, zonder onderbreking",
+   "engines": [],
+   "models": [
+    "Giulia",
+    "Stelvio"
+   ],
+   "years": null,
+   "sources": [
+    "nhtsa"
+   ]
+  }
+ ],
+ "do": [
+  {
+   "id": "olie",
+   "title_nl": "Oliemelding terugzetten",
+   "steps_nl": [
+    "Zet het contact aan zonder te remmen. De motor blijft uit.",
+    "Duw het gaspedaal binnen 10 seconden 3 keer langzaam helemaal in.",
+    "Zet het contact uit en start opnieuw."
+   ],
+   "sources": [
+    "us25",
+    "MC-11032849"
+   ],
+   "models": [
+    "Giulia",
+    "Stelvio"
+   ],
+   "years": null,
+   "engines": [],
+   "note_nl": "Blijft de melding staan, doe het dan met 5 keer. Een werkplaatsbericht van de fabrikant noemt 5 keer, de handleiding 3 keer."
+  },
+  {
+   "id": "parkeerrem",
+   "title_nl": "Parkeerrem open voor nieuwe remblokken achter",
+   "steps_nl": [
+    "Zet de auto op een vlakke plek.",
+    "Ga op het scherm naar Instellingen, Passieve veiligheid (soms Rijhulp) en kies bij Remservice Ja.",
+    "Kies na het werk Nee.",
+    "Pomp met het rempedaal tot het stevig aanvoelt en bedien dan de knop van de parkeerrem."
+   ],
+   "sources": [
+    "au22"
+   ],
+   "models": [
+    "Giulia",
+    "Stelvio"
+   ],
+   "years": null,
+   "engines": [],
+   "note_nl": "Niet elke auto heeft dit menu. Voor de voorste blokken is het niet nodig."
+  },
+  {
+   "id": "stuur",
+   "title_nl": "Stuurlampje na een losse accu",
+   "steps_nl": [
+    "Start de motor.",
+    "Draai het stuur binnen 30 seconden helemaal naar links, helemaal naar rechts en terug naar het midden."
+   ],
+   "sources": [
+    "eu17"
+   ],
+   "models": [
+    "Giulia",
+    "Stelvio"
+   ],
+   "years": null,
+   "engines": []
+  },
+  {
+   "id": "ramen",
+   "title_nl": "Ramen openen of sluiten niet meer vanzelf",
+   "steps_nl": [
+    "Sluit alle deuren.",
+    "Sluit elk raam met de knop tot het dicht is en houd de knop dan nog 3 seconden omhoog."
+   ],
+   "sources": [
+    "eu17"
+   ],
+   "models": [
+    "Giulia",
+    "Stelvio"
+   ],
+   "years": null,
+   "engines": []
+  },
+  {
+   "id": "koffer",
+   "title_nl": "Kofferdeksel reageert niet na een losse accu",
+   "steps_nl": [
+    "Sluit alle deuren en de koffer.",
+    "Druk op de sleutel op vergrendelen en daarna op ontgrendelen."
+   ],
+   "sources": [
+    "eu17"
+   ],
+   "models": [
+    "Giulia",
+    "Stelvio"
+   ],
+   "years": null,
+   "engines": []
+  },
+  {
+   "id": "bak",
+   "title_nl": "Automaat in noodprogramma (blijft in vierde)",
+   "steps_nl": [
+    "Stop op een veilige plek en zet de bak in P.",
+    "Houd de startknop ingedrukt tot de motor uit is.",
+    "Wacht ongeveer 10 seconden, start en kies een versnelling."
+   ],
+   "sources": [
+    "us22"
+   ],
+   "models": [
+    "Giulia",
+    "Stelvio"
+   ],
+   "years": null,
+   "engines": [],
+   "note_nl": "Komt het terug, laat de codes van de bak dan uitlezen en rijd er niet mee door."
+  },
+  {
+   "id": "banden",
+   "title_nl": "Bandenlampje na oppompen",
+   "steps_nl": [
+    "Zet de banden koud op de juiste druk.",
+    "Rijd tot 20 minuten sneller dan 24 km/u. Het lampje gaat dan vanzelf uit."
+   ],
+   "sources": [
+    "us20"
+   ],
+   "models": [
+    "Giulia",
+    "Stelvio"
+   ],
+   "years": null,
+   "engines": []
+  }
+ ],
+ "codes": {
+  "B1006": {
+   "title_nl": "Camera: interne elektronische fout",
+   "title_en": "Camera: internal electronic failure",
+   "source": "nhtsa"
+  },
+  "B1073": {
+   "title_nl": "Bewegingsmelder van het alarm defect",
+   "title_en": "Alarm volumetric sensor fault",
+   "source": "nhtsa"
+  },
+  "B10C8": {
+   "title_nl": "Ventilator van het interieur: signaal te traag",
+   "title_en": "Cabin fan: signal frequency too low",
+   "source": "nhtsa"
+  },
+  "B1560": {
+   "title_nl": "Antenne 1 van de mobiele verbinding: kortsluiting naar massa",
+   "title_en": "Cellular antenna 1: short to ground",
+   "source": "nhtsa"
+  },
+  "B1561": {
+   "title_nl": "Antenne 2 van de mobiele verbinding: kortsluiting naar massa",
+   "title_en": "Cellular antenna 2: short to ground",
+   "source": "nhtsa"
+  },
+  "B1562": {
+   "title_nl": "Gps-antenne: kortsluiting of onderbroken draad",
+   "title_en": "GPS antenna: short to ground or open",
+   "source": "nhtsa"
+  },
+  "B1603": {
+   "title_nl": "Draaiknop op de middenconsole: fout",
+   "title_en": "Rotary knob on the centre console: fault",
+   "source": "nhtsa"
+  },
+  "B1938": {
+   "title_nl": "Vochtsensor: fout op de LIN-draad",
+   "title_en": "Humidity sensor: LIN bus fault",
+   "source": "nhtsa"
+  },
+  "B1E21": {
+   "title_nl": "Reserveaccu van de Uconnect-box defect",
+   "title_en": "Backup battery of the Uconnect box failed",
+   "source": "nhtsa"
+  },
+  "B2193": {
+   "title_nl": "Accusensor: interne fout",
+   "title_en": "Battery sensor: internal fault",
+   "source": "nhtsa"
+  },
+  "B22A9": {
+   "title_nl": "Uconnect-box: interne fout",
+   "title_en": "Uconnect box: internal fault",
+   "source": "nhtsa"
+  },
+  "C1409": {
+   "title_nl": "Radar vooraan geblokkeerd of vuil",
+   "title_en": "Front radar blocked or dirty",
+   "source": "nhtsa"
+  },
+  "C1417": {
+   "title_nl": "Radar vooraan staat horizontaal scheef",
+   "title_en": "Front radar misaligned horizontally",
+   "source": "nhtsa"
+  },
+  "C1418": {
+   "title_nl": "Radar vooraan staat verticaal scheef",
+   "title_en": "Front radar misaligned vertically",
+   "source": "nhtsa"
+  },
+  "C141C": {
+   "title_nl": "Camera: eigen verbinding met de radar valt weg",
+   "title_en": "Camera: private CAN communication failure",
+   "source": "nhtsa"
+  },
+  "C1452": {
+   "title_nl": "Rijhulpcomputer: motorkoppel ongeldig",
+   "title_en": "Driver assistance computer: engine torque signal invalid",
+   "source": "nhtsa"
+  },
+  "C1999": {
+   "title_nl": "Camera: instellingen ongeldig",
+   "title_en": "Camera: data set failure",
+   "source": "nhtsa"
+  },
+  "P1066": {
+   "title_nl": "Olieklep van cilinder 1 (MultiAir) schakelt te traag uit",
+   "title_en": "Oil supply valve of cylinder 1 (MultiAir): switch-off time out of range",
+   "source": "nhtsa"
+  },
+  "P164E": {
+   "title_nl": "Relais van de aircokoppeling reageert niet goed",
+   "title_en": "A/C clutch relay control range or performance",
+   "source": "nhtsa"
+  },
+  "P1CEA": {
+   "title_nl": "Afvoer van tankdamp aan de turbokant werkt niet goed",
+   "title_en": "Boost side EVAP purge system performance",
+   "source": "nhtsa"
+  },
+  "P304A": {
+   "title_nl": "Druksensor 1 van de brandstofrail: waarde te hoog",
+   "title_en": "Fuel rail pressure sensor 1: out of range high",
+   "source": "nhtsa"
+  },
+  "P304E": {
+   "title_nl": "Druksensor 2 van de brandstofrail: waarde te hoog",
+   "title_en": "Fuel rail pressure sensor 2: out of range high",
+   "source": "nhtsa"
+  },
+  "U1008": {
+   "title_nl": "Storing op LIN-draad 1",
+   "title_en": "LIN bus 1 fault",
+   "source": "nhtsa"
+  },
+  "U113E": {
+   "title_nl": "Geen verbinding met de accusensor",
+   "title_en": "Lost communication with the battery sensor",
+   "source": "nhtsa"
+  },
+  "U148A": {
+   "title_nl": "Ongeldige gegevens van de rijhulpcomputer",
+   "title_en": "Implausible data received from the driver assistance module",
+   "source": "nhtsa"
+  },
+  "U1700": {
+   "title_nl": "Bericht van de carrosseriecomputer ontbreekt",
+   "title_en": "Body computer: missing message",
+   "source": "nhtsa"
+  },
+  "U1A18": {
+   "title_nl": "Bericht van de draaiknop voor de rijstand ontbreekt",
+   "title_en": "Drive mode selector: missing message",
+   "source": "nhtsa"
+  },
+  "U1A20": {
+   "title_nl": "Bericht van de draaiknop voor de rijstand ontbreekt (tweede)",
+   "title_en": "Drive mode selector: missing message (second)",
+   "source": "nhtsa"
+  },
+  "P1B13": {
+   "title_nl": "Storing in de automaat (precieze betekenis niet openbaar)",
+   "title_en": "Automatic gearbox fault (exact meaning not public)",
+   "source": "MC-11030138"
+  },
+  "P1B14": {
+   "title_nl": "Storing in de automaat (precieze betekenis niet openbaar)",
+   "title_en": "Automatic gearbox fault (exact meaning not public)",
+   "source": "MC-11030138"
+  },
+  "P1D90": {
+   "title_nl": "Storing in de automaat (precieze betekenis niet openbaar)",
+   "title_en": "Automatic gearbox fault (exact meaning not public)",
+   "source": "MC-11030138"
+  },
+  "P1DB2": {
+   "title_nl": "Storing in de automaat (precieze betekenis niet openbaar)",
+   "title_en": "Automatic gearbox fault (exact meaning not public)",
+   "source": "MC-11030138"
+  },
+  "P1DB7": {
+   "title_nl": "Storing in de automaat (precieze betekenis niet openbaar)",
+   "title_en": "Automatic gearbox fault (exact meaning not public)",
+   "source": "MC-11030138"
+  }
+ }
+}

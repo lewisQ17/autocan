@@ -1100,7 +1100,7 @@ def build_specs(car: "VirtualCar | None" = None) -> list[EcuSpec]:
                 spec.dids[proxi_did] = lambda e: bytes(e.car.proxi_copies[e.key])
         eps.dids[0x102A] = lambda e: getattr(e, "proxi_reason", b"\0\0\0")
     if car is not None and car.obdb_enabled:
-        specs += _obdb_specs(car, tcm, eps)
+        specs += _obdb_specs(car, ecm, tcm, eps, bcm)
     if car is not None and getattr(car, "service_enabled", False):
         car.service.extend_specs(specs)      # v6: EPB, RF hub, service DIDs, extra DTCs (sim/service_sim.py)
         from . import odo_tpms_sim
@@ -1108,14 +1108,23 @@ def build_specs(car: "VirtualCar | None" = None) -> list[EcuSpec]:
     return specs
 
 
-def _obdb_specs(car: "VirtualCar", tcm: EcuSpec, eps: EcuSpec) -> list[EcuSpec]:
+def _obdb_specs(car: "VirtualCar", ecm: EcuSpec, tcm: EcuSpec, eps: EcuSpec, bcm: EcuSpec) -> list[EcuSpec]:
     """Answers in the shape of a subset of OBDb's Alfa-Romeo signal set (see obdb_alfa.py). The TCM and EPS get extra
     DIDs; a 29-bit alias of the TCM (OBDb header DA18) exists when OBD itself runs on 11-bit ids; the RF hub (DAC7) is new."""
-    from . import obdb_alfa
+    from . import giorgio_petrol, obdb_alfa
     d = obdb_alfa.dids_for(car)
+    d["TCM29"].update(giorgio_petrol.GEARBOX)
+    d["RFHUB"].update(giorgio_petrol.TYRES)
+    bcm.dids.update(giorgio_petrol.BODY)
     tcm.dids.update(d["TCM"])
     eps.dids.update(d["EPS"])
     extra: list[EcuSpec] = []
+    if not car.diesel:                        # the values of the 2.0 petrol, on the address the real engine computer uses for them
+        if car.extended:
+            ecm.dids.update(giorgio_petrol.ENGINE)
+        else:
+            extra.append(EcuSpec(key="ECM29", name="Motorcomputer op 29-bit adres (simulatie)", address=0x10, latency=0.009,
+                                 dids={**_ident("ECM", "50557591AB", "SIMHW-ECM-01", "SIM 24.11.2", "MOTORREGELING SIMULATIE"), **giorgio_petrol.ENGINE}))
     if car.extended:
         tcm.dids.update(d["TCM29"])           # the TCM already is 0x18DA18F1
     else:

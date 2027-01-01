@@ -42,7 +42,7 @@ def is_oem_diag_tx(tx_id: int, extended: bool) -> bool:
 
 # Bundled, curated sources: their OEM headers are kept as they are (GM's 0x241 included). Everything typed or imported must
 # at least sit in a manufacturer diagnostic band.
-TRUSTED_LAYERS = frozenset({"verified", "obdb_model", "obdb_make"})    # packs can be uploaded: not trusted
+TRUSTED_LAYERS = frozenset({"verified", "obdb_model", "obdb_make", "ingebouwd"})    # packs can be uploaded: not trusted
 _critical_check: Callable[[int], bool] | None = None
 
 
