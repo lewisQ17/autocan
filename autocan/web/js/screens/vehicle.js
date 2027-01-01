@@ -5,6 +5,7 @@ import { get, post, del, api, attempt, appState } from '../api.js';
 import { useStore } from '../store.js';
 import { Card, Btn, AsyncBtn, ErrorNote, Note, JobCard, useLatestJob, useConfirm } from '../ui.js';
 import { listOf, PickFile } from './export.js';
+import { num } from '../format.js';
 import { t } from '../i18n.js';
 
 /** The probe button + progress. `onDone` runs when a probe finishes, so the lists reload. */
@@ -17,14 +18,18 @@ export function ProbeCard({ onDone }) {
   useEffect(() => {
     if (job && job.state === 'done' && seen !== job.id) { setSeen(job.id); if (onDone) onDone(); }
   }, [job && job.state, job && job.id]);
-  const start = async () => { await attempt(() => post('/api/vehicle/probe', {})); };
+  const start = async (body) => { await attempt(() => post('/api/vehicle/probe', body)); };
+  const [left, setLeft] = useState(0);          // questions of the make's long list that were not asked yet
+  useEffect(() => { if (!running) get('/api/vehicle/probe', { timeout: 8000 }).then((r) => setLeft((r.result && r.result.make_left) || 0)).catch(() => setLeft(0)); }, [running, job && job.id]);
   return html`<${Card} title=${t('Wat antwoordt mijn auto echt?')} icon="search"
     sub=${t('AutoCAN vraagt de auto één voor één naar de extra waarden en ziet wat hij werkelijk geeft. Het leest alleen; er wordt niets gewijzigd.')}>
     <div class="col" style="gap:10px">
       ${!connected && html`<${Note} level="info">${t('Verbind eerst een adapter en zet het contact aan.')} <a href="#connect">${t('Naar Verbinden ›')}</a><//>`}
       ${job && (running || job.state === 'error' || job.state === 'done') && html`<${JobCard} job=${job} title=${t('Onderzoek')} />`}
-      <div class="row"><${AsyncBtn} kind="ghost" icon="search" disabled=${!connected || running} onClick=${start}>${job && job.state === 'done' ? t('Opnieuw onderzoeken') : t('Onderzoek mijn auto')}<//>
+      <div class="row"><${AsyncBtn} kind="ghost" icon="search" disabled=${!connected || running} onClick=${() => start({})}>${job && job.state === 'done' ? t('Opnieuw onderzoeken') : t('Onderzoek mijn auto')}<//>
         <span class="small muted">${t('Dit duurt een paar minuten.')}</span></div>
+      ${left > 0 && html`<div class="row"><${AsyncBtn} sm kind="ghost" disabled=${!connected || running} onClick=${() => start({ part: 'merk' })}>${t('Zoek ook in de lijst van het merk')}<//>
+        <span class="small muted">${t('{n} extra vragen die voor andere modellen gemaakt zijn. Dat kan een kwartier duren.', { n: num(left) })}</span></div>`}
     </div>
   <//>`;
 }

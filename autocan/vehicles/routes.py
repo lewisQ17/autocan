@@ -7,7 +7,7 @@ Endpoints (docs/V3.md "Vehicle profile", plus the small additions marked +):
   GET  /api/vehicle/profile            profile of this car (`source_chain`, `dbc`, `notes`, + facts, models, packs)
   POST /api/vehicle/profile      +     {make?, model?, year?, engine?}: what the user says the car is (empty clears)
   GET  /api/vehicle/models       +     OBDb makes and models (for a "which model?" picker)
-  POST /api/vehicle/probe              Job kind "probe" (read-only); body {keys?: [..]}
+  POST /api/vehicle/probe              Job kind "probe" (read-only); body {keys?: [..]} or {part: "merk"} (the long list of the make)
   GET  /api/vehicle/probe        +     last probe result (per command: antwoordt / niet_ondersteund / ...)
   GET  /api/vehicle/values             {items:[{key,label_nl,label_en,ecu,unit,value,group,source,confidence,available,...}]}
                                        query: available=1, group=, q=, limit=

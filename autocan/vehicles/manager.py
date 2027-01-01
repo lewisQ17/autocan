@@ -32,13 +32,16 @@ from .labels import ECU_TYPE_NL
 from .obdb import ObdbBundle
 from .packs import PackStore
 from .poller import MfrPoller
-from .probe import Prober
+from .probe import Prober, _counts
 from .profile import Facts, Profile, ProfileResolver, facts_from_vehicle
 
 log = logging.getLogger("autocan.vehicles.manager")
 
 VALUE_MAX_AGE = 15.0
 _VIN_FILE = re.compile(r"[^A-Z0-9]")
+
+
+MODEL_ENOUGH = 30                       # so many questions known for the model itself: the long list of the make is then asked only on request
 
 
 class VehicleManager:
@@ -161,8 +164,12 @@ class VehicleManager:
         return self._probe
 
     def start_probe(self, body: dict | None = None) -> Job:
-        """Job kind 'probe'. Candidates = every sendable command of the profile (restricted by `groups` / `keys` when given)."""
+        """Job kind 'probe'. Candidates: `keys` when given, else what is known for this very model. The list of the make is over a thousand
+        questions long (minutes on a real car): it is asked along when little is known for the model, else only with part="merk"."""
         body = body or {}
+        part = body.get("part")
+        if part not in (None, "merk"):
+            raise BadRequest("'part' mag enkel 'merk' zijn.")
         prof = self.profile()
         cmds = [c for c in prof.commands]
         keys = body.get("keys")
@@ -171,12 +178,21 @@ class VehicleManager:
                 raise BadRequest("'keys' moet een lijst met waarde-sleutels zijn.")
             wanted = set(keys)
             cmds = [c for c in cmds if any(s.key in wanted for s in c.signals)]
+        general = [c for c in cmds if c.layer == "obdb_make"] if keys is None else []
+        left, earlier = 0, {}
+        if part == "merk":
+            cmds, earlier = general, dict((self.probe_result() or {}).get("commands") or {})
+        elif len(cmds) - len(general) >= MODEL_ENOUGH:
+            cmds, left = [c for c in cmds if c.layer != "obdb_make"], len(general)
         if not cmds:
             raise BadRequest("Er zijn geen waarden om te proberen. Kies eerst merk en model, of voeg eigen PID's toe.")
         vin = prof.facts.vin
 
         def save(result: dict) -> None:
-            result["vin"] = vin
+            result["vin"], result["make_left"] = vin, left
+            if earlier:
+                result["commands"] = {**earlier, **result["commands"]}
+                result["counts"] = _counts(result["commands"])
             self._probe, self._probe_vin = result, vin
             try:
                 self.dir.mkdir(parents=True, exist_ok=True)

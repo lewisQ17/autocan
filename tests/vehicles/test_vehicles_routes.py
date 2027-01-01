@@ -233,6 +233,21 @@ async def test_pack_upload_list_delete_and_via_import(env):
     assert ex["id"] == "voorbeeld-alfa-giulia"
 
 
+async def test_first_the_model_and_the_long_make_list_only_on_request(env):
+    job = await (await env.post("/api/vehicle/probe", json={})).json()
+    await wait_job(env, job["id"])
+    _st, pr = await jget(env, "/api/vehicle/probe")
+    own = pr["result"]
+    assert own["make_left"] > 1000 and len(own["commands"]) < 100 and "7E1.7E9.2204FE" in own["commands"]
+    assert (await env.post("/api/vehicle/probe", json={"part": "alles"})).status == 400
+    general = [c for c in env.mgr.profile().commands if c.layer == "obdb_make"]
+    env.mgr.profile().commands[:] = [c for c in env.mgr.profile().commands if c.layer != "obdb_make"] + general[:5]       # five are enough to see it work
+    job = await (await env.post("/api/vehicle/probe", json={"part": "merk"})).json()
+    await wait_job(env, job["id"])
+    both = env.mgr.probe_result()
+    assert both["make_left"] == 0 and set(own["commands"]) < set(both["commands"]) and both["counts"]["antwoordt"] >= 1     # the first answers stay
+
+
 async def test_attribution_endpoint(env):
     st, a = await jget(env, "/api/attribution")
     ids = {s["id"]: s for s in a["sources"]}
