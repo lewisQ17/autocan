@@ -61,7 +61,7 @@ jobs:
           docker logs proef
           [ "${ok:-}" = 1 ]
           # from outside the container: nothing without the pairing code
-          [ "$(curl -s -o /dev/null -w '%{http_code}' http://127.0.0.1:8742/api/state)" = 403 ]
+          [ "$(curl -s -o /dev/null -w '%{http_code}' http://127.0.0.1:8742/api/state)" = 401 ]
           docker logs proef 2>&1 | grep -q koppelcode
           [ "$(docker exec proef id -u)" != 0 ]
           docker stop -t 60 proef && [ "$(docker inspect proef --format '{{.State.ExitCode}}')" = 0 ]
