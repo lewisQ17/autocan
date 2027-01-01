@@ -113,7 +113,14 @@ for (const mode of ['eenvoudig', 'expert']) {
   ok(`[${mode}] Alle waarden: nothing is called "Spanning regeleenheid" or "Accuspanning"`, !/Spanning regeleenheid|Accuspanning/.test(await text()));
   const bar = await page.evaluate(() => { const i = document.querySelector('.b-stat [data-seg="accu"]'); /* v6 shell: the status bar at the bottom */ return i ? { title: i.getAttribute('title'), v: (i.querySelector('.num') || {}).textContent } : null; });
   ok(`[${mode}] status bar says the same battery level text`, !!bar && !!row && new RegExp(`^Accu: ${row.verdict}`).test(bar.title), JSON.stringify([bar, row]));
-  ok(`[${mode}] status bar and list show the same battery value`, !!bar && !!row && bar.v.replace(/\s*V$/, '') === row.value, JSON.stringify([bar, row]));
+  // both read in one go, and again when a new value has just reached only one of the two
+  const pair = () => page.evaluate(() => {
+    const r = [...document.querySelectorAll('.lv-row')].find((x) => /^Accu\b/.test(x.innerText.trim())), i = document.querySelector('.b-stat [data-seg="accu"] .num');
+    return [((i && i.textContent) || '').replace(/\s*V$/, ''), (/(\d+[.,]\d)\s*V/.exec(r ? r.innerText : '') || [])[1]];
+  });
+  let both = await pair();
+  for (let n = 0; n < 8 && both[0] !== both[1]; n++) { await page.waitForTimeout(150); both = await pair(); }
+  ok(`[${mode}] status bar and list show the same battery value`, !!both[0] && both[0] === both[1], JSON.stringify(both));
   await go('dash?tab=scherm');
   await page.waitForTimeout(1500);
   const tile = await page.evaluate(() => {
