@@ -47,7 +47,7 @@ def test_linux_download_is_pinned_and_every_package_is_smoke_tested():
     sh = read("packaging/build_linux.sh")
     assert len(re.findall(r"SHA=[0-9a-f]{64}", sh)) == 2 and "sha256sum -c" in sh and "RUNTIME_TAG=2" in sh
     wf = read(".github/workflows/packages.yml")
-    assert "smoke.sh autocan" in wf and "AppImage" in wf and "= 403" in wf and "ubuntu-22.04-arm" in wf
+    assert "smoke.sh autocan" in wf and "AppImage" in wf and "= 401" in wf and "ubuntu-22.04-arm" in wf
     assert "linux-arm64" in read(".github/workflows/release.yml")
 
 
