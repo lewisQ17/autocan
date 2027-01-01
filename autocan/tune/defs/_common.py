@@ -373,8 +373,10 @@ def protected(name: str, words: str, spans: list[tuple[int, int]], size: int) ->
         length = min(length, size - at) if size else length
         if at < 0 or length < 1 or length > MAX_CELLS * 8:
             raise DefError(_t("Kaart '{name}' mag nooit gewijzigd worden, maar haar plaats is niet te lezen. AutoCAN neemt dit bestand daarom niet over.", name=clip(name, 60)))
-        for part in range(0, length, MAX_AXIS):
-            n = min(MAX_AXIS, length - part)
-            out.append({"name": f"{name} ({len(out) + 1})" if out else name, "address": at + part, "rows": 1, "cols": n, "dtype": "u8", "big_endian": True,
+        whole = length // MAX_AXIS                          # as few tables as possible: blocks of whole rows and what is left
+        blocks = [(r * MAX_AXIS, min(MAX_CELLS // MAX_AXIS, whole - r), MAX_AXIS) for r in range(0, whole, MAX_CELLS // MAX_AXIS)]
+        blocks += [(whole * MAX_AXIS, 1, length % MAX_AXIS)] if length % MAX_AXIS else []
+        for part, rows, cols in blocks:
+            out.append({"name": f"{name} ({len(out) + 1})" if out else name, "address": at + part, "rows": rows, "cols": cols, "dtype": "u8", "big_endian": True,
                         "scale": "X", "unit": "", "category": hit[0], "description": words[:600]})
     return hit[0], out

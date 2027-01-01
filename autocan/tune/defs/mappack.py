@@ -150,8 +150,10 @@ def _closed(m: dict, name: str, made: dict | str) -> tuple[str, list[dict]] | No
     spans = (span(_place(m, "Fieldvalues.StartAddr"), "DataOrg", rows * cols) or [(-1, 0)]) if isinstance(made, str) else []
     for p, key, n in (("AxisX", "x_axis", cols), ("AxisY", "y_axis", rows)):
         if n > 1 and (isinstance(made, str) or key not in made):
-            spans += span(_place(m, f"{p}.DataAddr"), f"{p}.DataOrg", n)
-    return protected(name, " · ".join(_text(m, k) for k in ("Comment", "FolderName", "IdName")), spans, 0)
+            stated = _text(m, f"{p}.DataAddr") or _text(m, f"{p}.DataAddr.Cpu")
+            absent = not stated or _place(m, f"{p}.DataAddr") in _NONE or _text(m, f"{p}.DataSrc").lower().removeprefix("e") not in ("", "rom")
+            spans += [] if absent else span(_place(m, f"{p}.DataAddr"), f"{p}.DataOrg", n) or [(-1, 0)]
+    return protected(name, " · ".join(_text(m, k) for k in ("Comment", "FolderName", "IdName", "Name")), spans, 0)
 
 
 def parse_mappack(maps: list, data: bytes, name_hint: str = "") -> CalDef:
@@ -167,6 +169,8 @@ def parse_mappack(maps: list, data: bytes, name_hint: str = "") -> CalDef:
         closed = _closed(m, name or f"Kaart {i + 1}", made) if isinstance(m, dict) else None
         if closed is not None:
             tables += closed[1]
+            if len(tables) > MAX_TABLES:
+                raise DefError(_t("Te veel kaarten in de definitie."))
             if isinstance(made, dict):
                 made["category"] = closed[0]
         if isinstance(made, str):

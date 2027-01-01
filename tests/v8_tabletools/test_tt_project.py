@@ -171,6 +171,20 @@ def test_a_forbidden_table_that_cannot_be_read_still_keeps_its_bytes_closed():
     assert [(t.name, t.address, t.cols, is_forbidden(t)) for t in d.tables] == [("EGR doel", 0x100, 4, True), ("Ventilator", 0x100, 4, False)]
     with pytest.raises(DefError):
         load_def(json.dumps({"maps": [{**flat, "Fieldvalues.StartAddr": ""}, ok]}).encode(), "x.json")
+    with pytest.raises(DefError):                                          # an axis in the image whose place makes no sense
+        load_def(json.dumps({"maps": [{**flat, "AxisX.DataAddr": "ergens", "AxisX.DataOrg": "eByte"}, ok]}).encode(), "x.json")
+    long = {**ok, "Name": "x" * 130 + " odometer"}                         # the word that closes it stands behind what is shown
+    assert is_forbidden(load_def(json.dumps({"maps": [long]}).encode(), "x.json").tables[0])
+
+
+def test_a_large_forbidden_table_costs_few_entries_and_the_limit_counts_them(monkeypatch):
+    v = 503
+    big = record(v, "EGR doel", "A", 5, 1000, 1000, 0x100, size=0, flags=(1, 0, 0))
+    d = parse_json_def(pr.to_definition(pr.open_project(pack(v, [big])), "x")[0])
+    assert len(d.tables) <= 6 and sum(t.rows * t.cols for t in d.tables) == 1_000_000
+    monkeypatch.setattr(pr, "MAX_TABLES", 3)
+    with pytest.raises(DefError):
+        pr.to_definition(pr.Project(v, pr.open_project(pack(v, [big])).maps), "x")
 
 
 def test_a_hostile_file_ends_quickly(monkeypatch):

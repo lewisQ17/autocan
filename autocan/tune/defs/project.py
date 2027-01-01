@@ -342,9 +342,11 @@ def to_definition(p: Project, name: str) -> tuple[bytes, list[str]]:
         spans = [(m["start"], cells * m["width"])] if isinstance(made, str) else []
         spans += [(m[k]["address"], n * _ORG_WIDTH.get(m[k]["org"], 4)) for k, n in (("x", m["cols"]), ("y", m["rows"]))
                   if m[k]["source"] == _IN_IMAGE and n > 1 and (isinstance(made, str) or f"{k}_axis" not in made)]
-        closed = protected(_words(m["name"]) or _words(m["id"]) or f"Kaart {i + 1}", " · ".join((m["id"], m["note"])), spans, size)
+        closed = protected(_words(m["name"]) or _words(m["id"]) or f"Kaart {i + 1}", " · ".join((m["id"], m["note"], m["name"])), spans, size)
         if closed is not None:
             tables += closed[1]
+            if len(tables) > MAX_TABLES:
+                raise DefError(_t("Te veel kaarten in de definitie."))
             if isinstance(made, dict):
                 made["category"] = closed[0]
         if isinstance(made, str):
