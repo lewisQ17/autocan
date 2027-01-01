@@ -116,6 +116,10 @@ class FunctionsManager:
         for g in self._groups:
             for h in g["byte_hints"]:
                 self._hints.setdefault(h["byte"], []).append(h)
+        self._readings: dict[int, list[dict]] = {}
+        for g in self._groups:
+            for r in g["byte_readings"]:
+                self._readings.setdefault(r["byte"], []).append(r)
         self._group_info = {g["group"]: g for g in self._groups}
         self._register_bits()
 
@@ -511,6 +515,12 @@ class FunctionsManager:
                            "reading_nl": f["values"].get(masked), "state": "onbekend" if it["reading_only"] else st,
                            "confidence": it["confidence"], "sources": list(it["sources"]),
                            "source_note_nl": it["source_note_nl"], "safety_relevant": it["safety_relevant"],
+                           "applies_to": "Giulia/Stelvio"})
+            for r in self._readings.get(byte_no, []):
+                masked = value & r["mask"]
+                ms.append({"item_id": f"uitleg.{byte_no}.{r['mask']:02x}", "name_nl": r["name_nl"], "bits": px.mask_bits(r["mask"]), "label_nl": r["name_nl"],
+                           "reading_nl": r["values"].get(masked) or f"Waarde {masked:02X}: betekenis niet bekend", "state": "uitleg",
+                           "confidence": r["confidence"], "sources": [r["source"]], "source_note_nl": r["note_nl"], "safety_relevant": False,
                            "applies_to": "Giulia/Stelvio"})
             hs = [{"topic_nl": h["topic_nl"], "source": h["source"], "note_nl": "Alleen het onderwerp van deze byte is bekend, niet de bits."}
                   for h in self._hints.get(byte_no, [])]

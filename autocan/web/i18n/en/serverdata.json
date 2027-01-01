@@ -3539,5 +3539,8 @@
  "De as {letter} van '{name}' is niet overgenomen: AutoCAN kan de getallen van die as niet zeker lezen.": "The {letter} axis of '{name}' was not taken over: AutoCAN cannot read the numbers of that axis with certainty.",
  "een weergave als verschil": "a display as a difference",
  "een losse waarde met meer dan één getal": "a single value with more than one number",
- "een plaats buiten het beeld": "a place outside the image"
+ "een plaats buiten het beeld": "a place outside the image",
+ "Waarde {masked}: betekenis niet bekend": "Value {masked}: meaning not known",
+ "Byte 217 (piep bij verkeersborden) blijft met rust: bij de eigenaar die hem wijzigde kon de camera zich niet meer kalibreren.": "Byte 217 (beep for traffic signs) is left alone: for the owner who changed it, the camera could no longer calibrate.",
+ "twee bronnen noemen dit de race-stand van een auto die af fabriek op B4 staat": "two sources call this the race setting of a car that is on B4 from the factory"
 }

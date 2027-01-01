@@ -113,3 +113,35 @@ def test_bare_address_without_gutter_needs_enough_byte_columns_and_short_hex_sta
     assert parse_dump("0000  4f 55 54 50 55 54")["data"].hex() == "4f5554505554"
     assert parse_dump("4f55 5455 54")["data"].hex() == "4f55545554"          # a pasted solid-ish line is still data
     assert parse_dump("1234 5678")["data"].hex() == "12345678"
+
+
+# ---- what each setting means (recipes/alfa_romeo.json, byte_readings) ---------------------------------------------------------------
+# Values of a real 2024 Giulia 2.0 as its owner published them (forum.alfaholicy.org, thread 166807); every other byte is left at zero.
+REAL_2024 = {31: 0x40, 58: 0x43, 59: 0x58, 63: 0x8B, 66: 0x50, 74: 0xAF, 88: 0xCC, 90: 0x39, 107: 0x9D, 108: 0x07, 115: 0x1D, 118: 0x10, 132: 0xF9,
+             144: 0xD1, 148: 0x20, 156: 0x00, 157: 0x01, 159: 0xC0, 161: 0x03, 163: 0x18, 166: 0xAF, 167: 0x4D, 173: 0x01, 177: 0x40, 202: 0x01}
+
+
+def test_a_real_2024_giulia_is_explained_in_plain_words():
+    from autocan.functions.manager import FunctionsManager
+    block = bytearray(210)
+    block[11:21] = b"OUTPUT-SIT"
+    for byte, v in REAL_2024.items():
+        block[byte - 1] = v
+    view = FunctionsManager().import_proxi(block.hex(" "))
+    assert view["index_base"]["base"] == 1
+    said = {m["name_nl"]: m["reading_nl"] for r in view["rows"] for m in r["meanings"]}
+    assert said["Uitvoering van de auto"] == "Giulia, 2.0 benzine 280 pk, automaat, vierwielaandrijving, sperdifferentieel, Europa"
+    assert said["Type accu"] == "H8, AGM" and said["Losse versterker van de fabriek"] == "Ja"
+    assert said["Parkeersensoren"] == "Voor en achter" and said["Rijstrookhulp"] == "Waarschuwen en bijsturen"
+    assert said["Schakelpaddles"].startswith("Europees") and "betekenis niet bekend" in said["Land"]
+
+
+def test_a_reading_that_makes_no_sense_is_refused(tmp_path):
+    import json
+    from autocan.functions import recipes as rc
+    good = {"byte": 5, "mask": "0f", "name_nl": "x", "values": {"01": "a"}, "confidence": "een_bron", "source": "https://example.org/x"}
+    for bad in ({"mask": "00"}, {"values": {"10": "buiten het masker"}}, {"confidence": "zeker"}, {"source": "een vriend"}, {"values": {}}, {"byte": 0}):
+        p = tmp_path / "g.json"
+        p.write_text(json.dumps({"schema": 1, "items": [], "byte_readings": [{**good, **bad}]}), encoding="utf-8")
+        with pytest.raises(rc.RecipeError):
+            rc.load_group(p)

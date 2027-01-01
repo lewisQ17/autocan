@@ -26,6 +26,9 @@ MAX_MISSES = 10
 _NRC_BUSY = 0x21
 DEFAULT_FROM = 0x0100
 DEFAULT_TO = 0xEFFF
+# Looked at first, then the rest in order. 0x2023 holds a block with the same head (number, tool name, date) on the body computer of other cars of
+# the same group (https://github.com/prototux/PSA-RE, diag/FIAT, Apache-2.0). Not proven on this car: what stands there is judged like any other place.
+LIKELY_FIRST = (0x2023,)
 BODY_RE = re.compile(r"\bBCM\b|\bBODY\b|BODYCOMPUTER|BODY COMPUTER|CARROSSERIE|\bNBC\b|\bCBC\b")
 
 
@@ -131,7 +134,8 @@ class BlockFinder:
         found: list[dict] = []
         checked = 0
         job.update(0.0, "De carrosseriecomputer doorzoeken (alleen lezen)")
-        for n, did in enumerate(range(start, end + 1)):
+        order = [d for d in LIKELY_FIRST if start <= d <= end]
+        for n, did in enumerate([*order, *(d for d in range(start, end + 1) if d not in order)]):
             data = await self._read(uds, did, state)
             checked = n + 1
             if state["stopped"]:

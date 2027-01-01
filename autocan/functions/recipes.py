@@ -260,6 +260,21 @@ def _catalog_items(meta: dict) -> list[dict]:
     return out
 
 
+def _reading(r: Any, where: str) -> dict:
+    """What one setting in the block means: only to explain a read-out. Nothing here can be written."""
+    try:
+        byte, mask = r["byte"], int(r["mask"], 16)
+        values = {int(k, 16): str(v) for k, v in r["values"].items()}
+        good = (isinstance(byte, int) and not isinstance(byte, bool) and 1 <= byte <= 255 and 1 <= mask <= 0xFF and r["name_nl"] and values
+                and all(v & ~mask == 0 for v in values) and r["confidence"] in CONFIDENCE and _URL.match(str(r["source"])))
+    except (KeyError, TypeError, ValueError, AttributeError):
+        good = False
+    if not good:
+        raise RecipeError(f"{where}: ongeldige byte_reading {r!r}")
+    return {"byte": byte, "mask": mask, "name_nl": str(r["name_nl"]), "values": values, "confidence": r["confidence"], "source": r["source"],
+            "note_nl": str(r.get("note_nl") or "")}
+
+
 def load_group(path: Path) -> dict:
     """One recipe file. Raises RecipeError."""
     try:
@@ -270,12 +285,13 @@ def load_group(path: Path) -> dict:
         raise RecipeError(f"{path.name}: onbekend formaat")
     group = {"group": str(data.get("group") or path.stem), "label": str(data.get("label") or path.stem),
              "hardware_nl": str(data.get("hardware_nl") or ""),
-             "byte_hints": [], "items": []}
+             "byte_hints": [], "byte_readings": [], "items": []}
     for h in data.get("byte_hints") or []:
         if isinstance(h, dict) and isinstance(h.get("byte"), int) and h.get("topic_nl") and _URL.match(str(h.get("source"))):
             group["byte_hints"].append({"byte": h["byte"], "topic_nl": str(h["topic_nl"]), "source": h["source"]})
         else:
             raise RecipeError(f"{path.name}: ongeldige byte_hint {h!r}")
+    group["byte_readings"] = [_reading(r, path.name) for r in data.get("byte_readings") or []]
     items = [normalize_item(i, path.name) for i in data["items"]]
     if "catalog_meta" in data:
         items = _catalog_items(data["catalog_meta"]) + items

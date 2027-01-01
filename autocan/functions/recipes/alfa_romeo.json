@@ -5,30 +5,94 @@
   "research": "docs/research/features.md hoofdstuk 1 en 2; giuliatech-pagina zelf geopend op 2026-11-08",
   "hardware_nl": "Een adapter die ook de tweede CAN-bus van de auto bereikt. Voor Giulia en Stelvio is daar meestal de grijze verloopkabel voor nodig (niet bij de Vgate vLinker MS). Auto's vanaf 2018 vragen ook een Security Gateway-bypass. Afstemmen lukt volgens fora alleen met een bedrade adapter of de vLinker MS, niet met wifi.",
   "byte_hints": [
-    {"byte": 58, "topic_nl": "comfortramen", "source": "https://www.giuliaforums.com/threads/desirable-proxi-configurations.59285/page-14"},
-    {"byte": 59, "topic_nl": "koplampsproeiers, cornering lights, type sleutel", "source": "https://www.giuliaforums.com/threads/desirable-proxi-configurations.59285/page-14"},
-    {"byte": 60, "topic_nl": "alarmlichten bij harde remming, dagrijlicht als richtingaanwijzer", "source": "https://www.giuliaforums.com/threads/desirable-proxi-configurations.59285/page-14"},
-    {"byte": 62, "topic_nl": "verwarmde stoelen", "source": "https://www.giuliaforums.com/threads/desirable-proxi-configurations.59285/page-14"},
-    {"byte": 108, "topic_nl": "afstandsstart, twilight, tip-start", "source": "https://www.giuliaforums.com/threads/desirable-proxi-configurations.59285/page-14"},
-    {"byte": 118, "topic_nl": "parkeersensoren", "source": "https://www.giuliaforums.com/threads/desirable-proxi-configurations.59285/page-14"},
-    {"byte": 126, "topic_nl": "extra veeg na het sproeien, paniekknop", "source": "https://www.giuliaforums.com/threads/desirable-proxi-configurations.59285/page-14"},
-    {"byte": 146, "topic_nl": "spiegels inklappen", "source": "https://www.giuliaforums.com/threads/desirable-proxi-configurations.59285/page-14"},
-    {"byte": 148, "topic_nl": "menu-item voor automatisch comfort", "source": "https://www.giuliaforums.com/threads/desirable-proxi-configurations.59285/page-14"},
-    {"byte": 166, "topic_nl": "aanwezigheid rijhulpsystemen (ADAS)", "source": "https://www.giuliaforums.com/threads/desirable-proxi-configurations.59285/page-14"},
-    {"byte": 190, "topic_nl": "menu voor dagrijlicht", "source": "https://www.giuliaforums.com/threads/desirable-proxi-configurations.59285/page-14"}
+    {
+      "byte": 60,
+      "topic_nl": "alarmlichten bij harde remming, dagrijlicht als richtingaanwijzer",
+      "source": "https://www.giuliaforums.com/threads/desirable-proxi-configurations.59285/page-14"
+    },
+    {
+      "byte": 62,
+      "topic_nl": "verwarmde stoelen",
+      "source": "https://www.giuliaforums.com/threads/desirable-proxi-configurations.59285/page-14"
+    },
+    {
+      "byte": 72,
+      "topic_nl": "stoel naar achter bij het uitstappen: menu",
+      "source": "https://www.giuliaforums.com/threads/desirable-proxi-configurations.59285/page-14"
+    },
+    {
+      "byte": 75,
+      "topic_nl": "aantal onderhoudsbeurten",
+      "source": "https://www.giuliaforums.com/threads/desirable-proxi-configurations.59285/page-14"
+    },
+    {
+      "byte": 77,
+      "topic_nl": "luchtkwaliteitssensor",
+      "source": "https://www.giuliaforums.com/threads/desirable-proxi-configurations.59285/page-14"
+    },
+    {
+      "byte": 86,
+      "topic_nl": "soort cruisecontrol",
+      "source": "https://www.giuliaforums.com/threads/desirable-proxi-configurations.59285/page-14"
+    },
+    {
+      "byte": 101,
+      "topic_nl": "uitlaatgasreiniging met AdBlue",
+      "source": "https://www.giuliaforums.com/threads/desirable-proxi-configurations.59285/page-14"
+    },
+    {
+      "byte": 103,
+      "topic_nl": "actieve demping",
+      "source": "https://www.giuliaforums.com/threads/desirable-proxi-configurations.59285/page-14"
+    },
+    {
+      "byte": 108,
+      "topic_nl": "afstandsstart, twilight, tip-start",
+      "source": "https://www.giuliaforums.com/threads/desirable-proxi-configurations.59285/page-14"
+    },
+    {
+      "byte": 117,
+      "topic_nl": "hoelang de radio aan blijft",
+      "source": "https://www.giuliaforums.com/threads/desirable-proxi-configurations.59285/page-14"
+    },
+    {
+      "byte": 135,
+      "topic_nl": "logo in het instrumentenpaneel",
+      "source": "https://www.giuliaforums.com/threads/desirable-proxi-configurations.59285/page-14"
+    },
+    {
+      "byte": 144,
+      "topic_nl": "type regensensor",
+      "source": "https://www.giuliaforums.com/threads/desirable-proxi-configurations.59285/page-14"
+    },
+    {
+      "byte": 190,
+      "topic_nl": "menu voor dagrijlicht",
+      "source": "https://www.giuliaforums.com/threads/desirable-proxi-configurations.59285/page-14"
+    }
   ],
   "catalog_meta": {
     "filepiloot": {
-      "category": "rijhulp", "safety_relevant": true, "apply_mode": "autocan_catalog", "requires_alignment": true,
+      "category": "rijhulp",
+      "safety_relevant": true,
+      "apply_mode": "autocan_catalog",
+      "requires_alignment": true,
       "hardware_needed": "Camera/radar van het rijhulpsysteem moet aanwezig zijn. Dit is geen gewone instelling: er hangt hardware aan vast.",
       "confidence": "een_bron",
       "confidence_nl": "Eén eigenaar van een Giulia uit 2024 meldt dat alles werkt met byte 166 op AF, na afstemmen van alle modules. Met B7 (rijstrookhulp op stand 3) weigerde zijn stuurbekrachtiging.",
-      "sources": ["https://www.giuliaforums.com/threads/67657/", "https://www.giuliaforums.com/threads/desirable-proxi-configurations.59285/page-14", "https://forum.clubalfa.it/threads/installazione-traffic-jam-highway-assist-stelvio-my-2020-business.147089/page-14"],
+      "sources": [
+        "https://www.giuliaforums.com/threads/67657/",
+        "https://www.giuliaforums.com/threads/desirable-proxi-configurations.59285/page-14",
+        "https://forum.clubalfa.it/threads/installazione-traffic-jam-highway-assist-stelvio-my-2020-business.147089/page-14"
+      ],
       "source_note_nl": "AF = 0x8C plus rijstrookhulp op stand 2 en aandachtsbewaking. Zelf getest door AutoCAN is dit niet.",
       "reported_for": "Giulia modeljaar 2024 (Tributo Italiano)"
     },
     "verkeersborden": {
-      "category": "rijhulp", "safety_relevant": true, "apply_mode": "autocan_catalog", "requires_alignment": true,
+      "category": "rijhulp",
+      "safety_relevant": true,
+      "apply_mode": "autocan_catalog",
+      "requires_alignment": true,
       "hardware_needed": "Camera voor verkeersbordenherkenning moet aanwezig zijn.",
       "confidence": "een_bron",
       "confidence_nl": "Alleen de projectnotities van de eigenaar.",
@@ -37,7 +101,10 @@
       "reported_for": "Giulia (projectnotities eigenaar)"
     },
     "hand_op_stuur": {
-      "category": "rijhulp", "safety_relevant": true, "apply_mode": "autocan_catalog", "requires_alignment": true,
+      "category": "rijhulp",
+      "safety_relevant": true,
+      "apply_mode": "autocan_catalog",
+      "requires_alignment": true,
       "hardware_needed": "Een stuur met hand-op-stuur-sensor. Controleer dat eerst; zonder sensor doet de wijziging niets nuttigs.",
       "confidence": "een_bron",
       "confidence_nl": "Alleen de projectnotities van de eigenaar.",
@@ -46,7 +113,10 @@
       "reported_for": "Giulia (projectnotities eigenaar)"
     },
     "menu_intelligente_snelheid": {
-      "category": "rijhulp", "safety_relevant": true, "apply_mode": "autocan_catalog", "requires_alignment": true,
+      "category": "rijhulp",
+      "safety_relevant": true,
+      "apply_mode": "autocan_catalog",
+      "requires_alignment": true,
       "hardware_needed": "Het rijhulpsysteem moet aanwezig zijn.",
       "confidence": "een_bron",
       "confidence_nl": "Alleen de projectnotities van de eigenaar.",
@@ -55,7 +125,10 @@
       "reported_for": "Giulia (projectnotities eigenaar)"
     },
     "menu_bordafwijking": {
-      "category": "rijhulp", "safety_relevant": true, "apply_mode": "autocan_catalog", "requires_alignment": true,
+      "category": "rijhulp",
+      "safety_relevant": true,
+      "apply_mode": "autocan_catalog",
+      "requires_alignment": true,
       "hardware_needed": "Het rijhulpsysteem moet aanwezig zijn.",
       "confidence": "een_bron",
       "confidence_nl": "Alleen de projectnotities van de eigenaar.",
@@ -64,215 +137,928 @@
       "reported_for": "Giulia (projectnotities eigenaar)"
     },
     "race_stand": {
-      "category": "rijden", "safety_relevant": false, "apply_mode": "autocan_catalog", "requires_alignment": true,
+      "category": "rijden",
+      "safety_relevant": false,
+      "apply_mode": "autocan_catalog",
+      "requires_alignment": true,
       "hardware_needed": "Geen extra hardware.",
       "confidence": "meerdere_bronnen",
       "confidence_nl": "Projectnotities van de eigenaar en een forumpagina (giuliatech) noemen beide byte 88 met AC als fabriekswaarde en CC/EC als alternatieven. De forumpagina koppelt EC aan 'Type 3/DNA/Sport' en CC aan 'Type 2/DNA' in een ander programma, de notities noemen CC 'met weergave' en EC 'zonder weergave': die omschrijvingen komen niet overeen en zijn niet gecontroleerd.",
-      "sources": ["https://giuliatech.com/t/multiecuscan-mes-settings-for-alfa-romeo-giulia-stelvio-popular-tweaks-list/80"],
+      "sources": [
+        "https://giuliatech.com/t/multiecuscan-mes-settings-for-alfa-romeo-giulia-stelvio-popular-tweaks-list/80"
+      ],
       "source_note_nl": "Giuliatech-pagina geopend op 2026-11-08. De pagina beschrijft twee manieren met een ander programma, een oudere en een nieuwere.",
       "reported_for": "Giulia/Stelvio (giuliatech); notities: Giulia, ook een Stelvio 6d-temp met byte 88 = B4"
     },
     "afstandsstart": {
-      "category": "comfort", "safety_relevant": true, "apply_mode": "none", "requires_alignment": true,
+      "category": "comfort",
+      "safety_relevant": true,
+      "apply_mode": "none",
+      "requires_alignment": true,
       "hardware_needed": "Sleutelprocedures en de juiste hardware; AutoCAN voert dit niet uit.",
       "confidence": "een_bron",
       "confidence_nl": "Projectnotities van de eigenaar: twee eigenaars konden na deze wijziging niet meer starten. Een forumlijst noemt byte 108 ook als 'afstandsstart, twilight, tip-start'.",
-      "sources": ["https://www.giuliaforums.com/threads/desirable-proxi-configurations.59285/page-14"],
+      "sources": [
+        "https://www.giuliaforums.com/threads/desirable-proxi-configurations.59285/page-14"
+      ],
       "source_note_nl": "Waarschuwing komt uit de projectnotities van de eigenaar.",
       "reported_for": "Giulia (projectnotities eigenaar)"
     }
   },
   "items": [
     {
-      "id": "alfa_comfort_windows", "name_nl": "Comfortramen met de sleutel",
+      "id": "alfa_comfort_windows",
+      "name_nl": "Comfortramen met de sleutel",
       "what_nl": "Ramen openen of sluiten door de sleutel ingedrukt te houden.",
-      "category": "comfort", "makes": ["alfa_romeo"], "models": ["giulia", "stelvio"],
+      "category": "comfort",
+      "makes": [
+        "alfa_romeo"
+      ],
+      "models": [
+        "giulia",
+        "stelvio"
+      ],
       "reported_for": "Giulia/Stelvio; modeljaar niet vermeld in de bronnen",
       "confidence": "meerdere_bronnen",
       "confidence_nl": "Fora, meerdere threads (geen fabrikantbron). Werkt niet in alle markten: bij auto's voor Noord-Amerika wordt de bit gezet maar werkt de functie niet, tenzij de landcode naar EU wordt gewijzigd, met bijwerkingen (navigatie, comfortstoel).",
-      "sources": ["https://giuliatech.com/t/multiecuscan-mes-settings-for-alfa-romeo-giulia-stelvio-popular-tweaks-list/80", "https://www.alfaowner.com/attachments/proxiconfig-pdf.1040419/", "https://www.giuliaforums.com/threads/desirable-proxi-configurations.59285/page-14"],
+      "sources": [
+        "https://giuliatech.com/t/multiecuscan-mes-settings-for-alfa-romeo-giulia-stelvio-popular-tweaks-list/80",
+        "https://www.alfaowner.com/attachments/proxiconfig-pdf.1040419/",
+        "https://www.giuliaforums.com/threads/desirable-proxi-configurations.59285/page-14"
+      ],
       "hardware_needed": "Geen extra hardware gemeld.",
-      "tool": "AutoCAN (schrijft met back-up, daarna afstemmen)", "risk": "hoog", "safety_relevant": false, "apply_mode": "autocan_bits", "requires_alignment": true,
-      "fields": [{"byte": 58, "mask": "02", "aan": "02", "uit": "00", "label_nl": "bit 1: 1 = comfortramen aan, 0 = uit"}],
-      "steps_nl": ["Volgens de bron bestaat er een aan/uit-optie voor comfortramen in de carrosseriemodule.", "Bekend uit fora: byte 58, bit 1."],
-      "warnings_nl": ["Dit hoort bij de proxi-configuratie: zie de waarschuwing over de bytenummering en het risico."]
+      "tool": "AutoCAN (schrijft met back-up, daarna afstemmen)",
+      "risk": "hoog",
+      "safety_relevant": false,
+      "apply_mode": "autocan_bits",
+      "requires_alignment": true,
+      "fields": [
+        {
+          "byte": 58,
+          "mask": "02",
+          "aan": "02",
+          "uit": "00",
+          "label_nl": "bit 1: 1 = comfortramen aan, 0 = uit"
+        }
+      ],
+      "steps_nl": [
+        "Volgens de bron bestaat er een aan/uit-optie voor comfortramen in de carrosseriemodule.",
+        "Bekend uit fora: byte 58, bit 1."
+      ],
+      "warnings_nl": [
+        "Dit hoort bij de proxi-configuratie: zie de waarschuwing over de bytenummering en het risico."
+      ]
     },
     {
-      "id": "alfa_after_wipe", "name_nl": "Extra veeg na het sproeien",
+      "id": "alfa_after_wipe",
+      "name_nl": "Extra veeg na het sproeien",
       "what_nl": "De ruitenwissers vegen nog één keer na het sproeien van ruitenvloeistof.",
-      "category": "comfort", "makes": ["alfa_romeo"], "models": ["giulia", "stelvio"],
+      "category": "comfort",
+      "makes": [
+        "alfa_romeo"
+      ],
+      "models": [
+        "giulia",
+        "stelvio"
+      ],
       "reported_for": "Giulia/Stelvio; modeljaar niet vermeld",
       "confidence": "een_bron",
       "confidence_nl": "Eén forumpagina met recept (giuliatech, geopend). Een tweede forumlijst noemt byte 126 alleen als 'extra veeg/paniekknop', zonder waarden. Let op: bij dit item staat 0 voor AAN en 1 voor UIT, dat is omgekeerd aan de andere items; dat staat zo in de bron en is niet op een auto gecontroleerd.",
-      "sources": ["https://giuliatech.com/t/multiecuscan-mes-settings-for-alfa-romeo-giulia-stelvio-popular-tweaks-list/80", "https://www.giuliaforums.com/threads/desirable-proxi-configurations.59285/page-14"],
+      "sources": [
+        "https://giuliatech.com/t/multiecuscan-mes-settings-for-alfa-romeo-giulia-stelvio-popular-tweaks-list/80",
+        "https://www.giuliaforums.com/threads/desirable-proxi-configurations.59285/page-14"
+      ],
       "hardware_needed": "Geen extra hardware gemeld.",
-      "tool": "AutoCAN (schrijft met back-up, daarna afstemmen)", "risk": "hoog", "safety_relevant": false, "apply_mode": "autocan_bits", "requires_alignment": true,
-      "fields": [{"byte": 126, "mask": "20", "aan": "00", "uit": "20", "label_nl": "bit 5: 0 = extra veeg aan, 1 = uit (omgekeerd, zoals de bron het stelt)"}],
-      "steps_nl": ["Bekend uit fora: byte 126, bit 5, in het proxi-blok."]
+      "tool": "AutoCAN (schrijft met back-up, daarna afstemmen)",
+      "risk": "hoog",
+      "safety_relevant": false,
+      "apply_mode": "autocan_bits",
+      "requires_alignment": true,
+      "fields": [
+        {
+          "byte": 126,
+          "mask": "20",
+          "aan": "00",
+          "uit": "20",
+          "label_nl": "bit 5: 0 = extra veeg aan, 1 = uit (omgekeerd, zoals de bron het stelt)"
+        }
+      ],
+      "steps_nl": [
+        "Bekend uit fora: byte 126, bit 5, in het proxi-blok."
+      ]
     },
     {
-      "id": "alfa_auto_on_comfort", "name_nl": "Stoel- en stuurverwarming automatisch bij afstandsstart",
+      "id": "alfa_auto_on_comfort",
+      "name_nl": "Stoel- en stuurverwarming automatisch bij afstandsstart",
       "what_nl": "Verwarming van stoelen en stuur gaat vanzelf aan bij een afstandsstart.",
-      "category": "comfort", "makes": ["alfa_romeo"], "models": ["giulia", "stelvio"],
+      "category": "comfort",
+      "makes": [
+        "alfa_romeo"
+      ],
+      "models": [
+        "giulia",
+        "stelvio"
+      ],
       "reported_for": "Alleen de Noord-Amerikaanse lijst; 'ETM-menu-item modeljaar 2021 en later'",
       "confidence": "een_bron",
       "confidence_nl": "Eén forumbijlage (alfaowner, PROXICONFIG). Pagina niet zelf kunnen openen (doorverwijzing); de inhoud komt uit het onderzoeksverslag. Gemeld voor auto's van de Noord-Amerikaanse markt.",
-      "sources": ["https://www.alfaowner.com/attachments/proxiconfig-pdf.1040419/"],
+      "sources": [
+        "https://www.alfaowner.com/attachments/proxiconfig-pdf.1040419/"
+      ],
       "hardware_needed": "Afstandsstart en verwarmde stoelen/stuur moeten aanwezig zijn.",
-      "tool": "AutoCAN (schrijft met back-up, daarna afstemmen)", "risk": "hoog", "safety_relevant": false, "apply_mode": "tool", "requires_alignment": true,
+      "tool": "AutoCAN (schrijft met back-up, daarna afstemmen)",
+      "risk": "hoog",
+      "safety_relevant": false,
+      "apply_mode": "tool",
+      "requires_alignment": true,
       "why_not_autocan_nl": "AutoCAN schrijft dit niet zelf: de bron noemt twee bytes (78 en 148) en AutoCAN wijzigt per keer maar één ding. Bovendien is het alleen gemeld voor auto's uit Noord-Amerika.",
       "fields": [
-        {"byte": 78, "mask": "40", "aan": "40", "uit": "00", "label_nl": "bit 6: 1 = automatisch comfort aan"},
-        {"byte": 148, "mask": "20", "aan": "20", "uit": "00", "label_nl": "bit 5: 1 = menu-item zichtbaar"}
+        {
+          "byte": 78,
+          "mask": "40",
+          "aan": "40",
+          "uit": "00",
+          "label_nl": "bit 6: 1 = automatisch comfort aan"
+        },
+        {
+          "byte": 148,
+          "mask": "20",
+          "aan": "20",
+          "uit": "00",
+          "label_nl": "bit 5: 1 = menu-item zichtbaar"
+        }
       ],
-      "steps_nl": ["Wijzig byte 78 (bit 6 van 0 naar 1) en byte 148 (bit 5 van 0 naar 1)."]
+      "steps_nl": [
+        "Wijzig byte 78 (bit 6 van 0 naar 1) en byte 148 (bit 5 van 0 naar 1)."
+      ]
     },
     {
-      "id": "alfa_mirror_autofold", "name_nl": "Spiegels automatisch inklappen (menu)",
+      "id": "alfa_mirror_autofold",
+      "name_nl": "Spiegels automatisch inklappen (menu)",
       "what_nl": "Een menu-instelling waarmee de spiegels inklappen bij het vergrendelen.",
-      "category": "spiegels", "makes": ["alfa_romeo"], "models": ["giulia", "stelvio"],
+      "category": "spiegels",
+      "makes": [
+        "alfa_romeo"
+      ],
+      "models": [
+        "giulia",
+        "stelvio"
+      ],
       "reported_for": "Een auto van modeljaar 2016 (byte 146 van 00 naar 20)",
       "confidence": "een_bron",
       "confidence_nl": "Eén forumthread (alfisti.net). Werkt volgens de bron afhankelijk van de BCM-software en de radiogeneratie, en de spiegels klappen dan ook open bij ontgrendelen.",
-      "sources": ["https://alfisti.net/forum/thread/129996-mes-4-8-menu-mirrors-auto-folding-jemand-probiert/"],
+      "sources": [
+        "https://alfisti.net/forum/thread/129996-mes-4-8-menu-mirrors-auto-folding-jemand-probiert/"
+      ],
       "hardware_needed": "Elektrisch inklapbare spiegels.",
-      "tool": "AutoCAN (schrijft met back-up, daarna afstemmen)", "risk": "hoog", "safety_relevant": false, "apply_mode": "autocan_bits", "requires_alignment": true,
-      "fields": [{"byte": 146, "mask": "20", "aan": "20", "uit": "00", "label_nl": "bit 5: 1 = aan, 0 = uit"}],
-      "steps_nl": ["Wijzig byte 146, bit 5 (0 = uit, 1 = aan)."]
+      "tool": "AutoCAN (schrijft met back-up, daarna afstemmen)",
+      "risk": "hoog",
+      "safety_relevant": false,
+      "apply_mode": "autocan_bits",
+      "requires_alignment": true,
+      "fields": [
+        {
+          "byte": 146,
+          "mask": "20",
+          "aan": "20",
+          "uit": "00",
+          "label_nl": "bit 5: 1 = aan, 0 = uit"
+        }
+      ],
+      "steps_nl": [
+        "Wijzig byte 146, bit 5 (0 = uit, 1 = aan)."
+      ]
     },
     {
-      "id": "alfa_front_parking", "name_nl": "Parkeersensoren vooraan",
+      "id": "alfa_front_parking",
+      "name_nl": "Parkeersensoren vooraan",
       "what_nl": "Parkeerpiepers ook vooraan, niet alleen achteraan.",
-      "category": "comfort", "makes": ["alfa_romeo"], "models": ["giulia", "stelvio"],
+      "category": "comfort",
+      "makes": [
+        "alfa_romeo"
+      ],
+      "models": [
+        "giulia",
+        "stelvio"
+      ],
       "reported_for": "Niet vermeld; sommige auto's tonen na een radiowissel (modeljaar 2020) toch niets",
-      "confidence": "een_bron",
-      "confidence_nl": "Twee mensen op een forum noemen byte 118 maar met verschillende waarden (80 naar 90, en 00 naar 10). Pagina niet zelf kunnen openen (404).",
-      "sources": ["https://www.multiecuscan.net/forum/viewtopic.php?t=7738"],
+      "confidence": "meerdere_bronnen",
+      "confidence_nl": "Drie bronnen noemen byte 118, bit 4. Bij sommigen piepen de sensoren wel, maar toont het scherm niets, of blijft het afstemmen hangen.",
+      "sources": [
+        "https://forum.alfaholicy.org/en/threads/connecting-the-front-parking-sensors.179196/",
+        "https://www.multiecuscan.net/forum/viewtopic.php?t=7738"
+      ],
       "hardware_needed": "Sensoren vooraan en een module met 8 kanalen (anders heb je alleen de 4 achter).",
-      "tool": "AutoCAN (schrijft met back-up, daarna afstemmen)", "risk": "hoog", "safety_relevant": false, "apply_mode": "tool", "requires_alignment": true,
-      "why_not_autocan_nl": "AutoCAN schrijft dit niet zelf: twee posters op het forum noemen andere waarden (80 naar 90, en 00 naar 10), dus er is geen exacte waarde om te zetten. Zonder de extra sensoren en de module met 8 kanalen heeft het ook geen zin.",
-      "fields": [{"byte": 118, "values": {"80": "alleen 4 sensoren achter", "90": "voor en achter"}, "aan": "90", "uit": "80", "label_nl": "hele byte: 80 = alleen achter, 90 = voor + achter (één poster meldde 00 naar 10)"}],
-      "steps_nl": ["Wijzig byte 118 van 80 naar 90 (volgens één poster). Zonder de extra hardware heeft dit geen zin."]
+      "tool": "AutoCAN (schrijft met back-up, daarna afstemmen)",
+      "risk": "hoog",
+      "safety_relevant": false,
+      "apply_mode": "tool",
+      "requires_alignment": true,
+      "why_not_autocan_nl": "AutoCAN schrijft dit niet zelf: zonder de extra sensoren en de module met 8 kanalen mislukt het afstemmen.",
+      "fields": [
+        {
+          "byte": 118,
+          "mask": "10",
+          "aan": "10",
+          "uit": "00",
+          "label_nl": "bit 4: 1 = voor en achter, 0 = alleen achter"
+        }
+      ],
+      "steps_nl": [
+        "Byte 118, bit 4 op 1 (bijvoorbeeld 80 wordt 90). Zonder de extra hardware heeft dit geen zin."
+      ]
     },
     {
-      "id": "alfa_paddle_logic", "reading_only": true, "name_nl": "Schakelpaddles: Europese logica",
-      "what_nl": "Hoe de schakelpaddles werken (Europese of Amerikaanse logica).",
-      "category": "rijden", "makes": ["alfa_romeo"], "models": ["giulia", "stelvio"],
-      "reported_for": "Niet vermeld",
-      "confidence": "onbevestigd",
-      "confidence_nl": "Eén forumpagina (giuliatech) noemt de keuze Europees of Amerikaans. Het bytenummer en de waarden staan niet in onze onderzoeksnotities (docs/research/features.md), dus AutoCAN noemt ze niet en leest hier niets uit.",
-      "sources": ["https://giuliatech.com/t/multiecuscan-mes-settings-for-alfa-romeo-giulia-stelvio-popular-tweaks-list/80"],
+      "id": "alfa_paddle_logic",
+      "name_nl": "Schakelpaddles: Europese logica",
+      "what_nl": "Europees: beide paddles samen zet de bak in neutraal, en met de rechterpaddle ga je weer naar D. Amerikaans kan dat niet. Een Europese auto heeft dit af fabriek.",
+      "category": "rijden",
+      "makes": [
+        "alfa_romeo"
+      ],
+      "models": [
+        "giulia",
+        "stelvio"
+      ],
+      "reported_for": "Giulia en Stelvio, alle automaten; modeljaar niet vermeld. Bij één Giulia uit 2024 mislukte het afstemmen daarna",
+      "confidence": "meerdere_bronnen",
+      "confidence_nl": "Vier bronnen noemen byte 156, bit 4. Eén eigenaar van een auto uit 2024 meldt dat het afstemmen daarna mislukte. Zet dan de oude waarde terug.",
+      "sources": [
+        "https://www.alfaowner.com/attachments/proxiconfig-pdf.1040419/",
+        "https://giuliatech.com/t/multiecuscan-mes-settings-for-alfa-romeo-giulia-stelvio-popular-tweaks-list/80",
+        "https://www.giuliaforums.com/threads/added-neutral-to-paddle-shifters-eu-settings.56872/"
+      ],
       "hardware_needed": "Schakelpaddles.",
-      "tool": "AutoCAN (schrijft met back-up, daarna afstemmen)", "risk": "hoog", "safety_relevant": false, "apply_mode": "tool", "requires_alignment": true,
-      "fields": [],
-      "steps_nl": ["AutoCAN kan dit nog niet. Welke byte en waarde bij de schakelpaddles horen is niet vastgelegd; AutoCAN gokt dat niet. Zo kan het leren: laat een garage het één keer doen terwijl AutoCAN meeluistert (Meekijken en leren). Of vergelijk twee uitlezingen: een van vóór en een van na de wijziging."]
+      "tool": "AutoCAN (schrijft met back-up, daarna afstemmen)",
+      "risk": "hoog",
+      "safety_relevant": false,
+      "apply_mode": "autocan_bits",
+      "requires_alignment": true,
+      "fields": [
+        {
+          "byte": 156,
+          "mask": "10",
+          "aan": "00",
+          "uit": "10",
+          "label_nl": "bit 4: 0 = Europees, 1 = Amerikaans"
+        }
+      ],
+      "steps_nl": [
+        "Bekend uit vier bronnen: byte 156, bit 4. 0 is Europees."
+      ],
+      "warnings_nl": [
+        "Dit hoort bij de proxi-configuratie: zie de waarschuwing over de bytenummering en het risico."
+      ]
     },
     {
-      "id": "alfa_battery_type", "reading_only": true, "name_nl": "Type accu (alleen lezen)",
+      "id": "alfa_battery_type",
+      "reading_only": true,
+      "name_nl": "Type accu (alleen lezen)",
       "what_nl": "Welk type accu de auto denkt te hebben. Dit stelt de auto normaal zelf in; je hoeft hier niets aan te doen.",
-      "category": "info", "makes": ["alfa_romeo"], "models": ["giulia", "stelvio"],
+      "category": "info",
+      "makes": [
+        "alfa_romeo"
+      ],
+      "models": [
+        "giulia",
+        "stelvio"
+      ],
       "reported_for": "Niet vermeld ('historisch' in de bron)",
-      "confidence": "onbevestigd",
-      "confidence_nl": "Eén forumpagina (giuliatech) zegt dat de auto dit zelf instelt na een reset van de accusensor. Bytenummer en waarden staan niet in onze onderzoeksnotities (docs/research/features.md), dus AutoCAN leest hier niets uit.",
-      "sources": ["https://giuliatech.com/t/multiecuscan-mes-settings-for-alfa-romeo-giulia-stelvio-popular-tweaks-list/80"],
+      "confidence": "een_bron",
+      "confidence_nl": "Eén forumpagina (giuliatech) noemt byte 63, bits 0 tot 3, met zeven types. Een uitlezing van een Giulia uit 2024 past erbij. De bron zegt dat de auto dit zelf instelt na een reset van de accusensor.",
+      "sources": [
+        "https://giuliatech.com/t/multiecuscan-mes-settings-for-alfa-romeo-giulia-stelvio-popular-tweaks-list/80"
+      ],
       "hardware_needed": "Geen.",
-      "tool": "AutoCAN (schrijft met back-up, daarna afstemmen)", "risk": "hoog", "safety_relevant": false, "apply_mode": "none", "requires_alignment": null,
+      "tool": "AutoCAN (schrijft met back-up, daarna afstemmen)",
+      "risk": "hoog",
+      "safety_relevant": false,
+      "apply_mode": "none",
+      "requires_alignment": null,
       "fields": [],
-      "steps_nl": ["Dit wordt alleen getoond. De bron zegt dat de auto dit zelf instelt na een reset van de accusensor."],
-      "warnings_nl": ["AutoCAN stelt dit nooit in."]
+      "steps_nl": [
+        "Dit wordt alleen getoond. De bron zegt dat de auto dit zelf instelt na een reset van de accusensor."
+      ],
+      "warnings_nl": [
+        "AutoCAN stelt dit nooit in."
+      ]
     },
     {
-      "id": "alfa_cornering_lights", "name_nl": "Bochtverlichting (cornering lights)",
+      "id": "alfa_cornering_lights",
+      "name_nl": "Bochtverlichting (cornering lights)",
       "what_nl": "Extra lampje dat in een bocht meeschijnt.",
-      "category": "verlichting", "makes": ["alfa_romeo"], "models": ["giulia", "stelvio"],
+      "category": "verlichting",
+      "makes": [
+        "alfa_romeo"
+      ],
+      "models": [
+        "giulia",
+        "stelvio"
+      ],
       "reported_for": "Een reactie onder het artikel, niet het artikel zelf; de poster meldde dat het bij zijn auto niet werkte",
       "confidence": "onbevestigd",
       "confidence_nl": "Eén reactie die zegt dat het niet werkte, oorzaak onbekend (misschien basismodel of latere revisie). Niet gebruiken als recept.",
-      "sources": ["https://giuliatech.com/t/multiecuscan-mes-settings-for-alfa-romeo-giulia-stelvio-popular-tweaks-list/80"],
+      "sources": [
+        "https://giuliatech.com/t/multiecuscan-mes-settings-for-alfa-romeo-giulia-stelvio-popular-tweaks-list/80"
+      ],
       "hardware_needed": "Lampen die bochtverlichting kunnen geven.",
-      "tool": "AutoCAN (schrijft met back-up, daarna afstemmen)", "risk": "hoog", "safety_relevant": true, "apply_mode": "tool", "requires_alignment": null,
+      "tool": "AutoCAN (schrijft met back-up, daarna afstemmen)",
+      "risk": "hoog",
+      "safety_relevant": true,
+      "apply_mode": "tool",
+      "requires_alignment": null,
       "safety_note_nl": "Verlichting is wettelijk geregeld. Een fout of ongeschikte lamp kan een keuringsprobleem geven.",
       "fields": [],
-      "steps_nl": ["Een reactie noemt de optie 'Cornering Lights' op 'Present' en meldt dat het bij die auto niet werkte. Een bytenummer staat niet in onze onderzoeksnotities (docs/research/features.md); AutoCAN noemt er geen."]
+      "steps_nl": [
+        "Een reactie noemt de optie 'Cornering Lights' op 'Present' en meldt dat het bij die auto niet werkte. Een bytenummer staat niet in onze onderzoeksnotities (docs/research/features.md); AutoCAN noemt er geen."
+      ]
     },
     {
-      "id": "alfa_seatbelt_chime_off", "name_nl": "Gordelwaarschuwing uitzetten",
+      "id": "alfa_seatbelt_chime_off",
+      "name_nl": "Gordelwaarschuwing uitzetten",
       "what_nl": "De piep die zegt dat een gordel niet vast zit.",
-      "category": "veiligheid", "makes": ["alfa_romeo"], "models": ["giulia", "stelvio"],
+      "category": "veiligheid",
+      "makes": [
+        "alfa_romeo"
+      ],
+      "models": [
+        "giulia",
+        "stelvio"
+      ],
       "reported_for": "Niet vermeld",
       "confidence": "een_bron",
       "confidence_nl": "Eén forumpagina (giuliatech): een instelling in het instrumentenpaneel, zonder bytes. De pagina zegt zelf alleen 'zoek maar even'.",
-      "sources": ["https://giuliatech.com/t/multiecuscan-mes-settings-for-alfa-romeo-giulia-stelvio-popular-tweaks-list/80"],
+      "sources": [
+        "https://giuliatech.com/t/multiecuscan-mes-settings-for-alfa-romeo-giulia-stelvio-popular-tweaks-list/80"
+      ],
       "hardware_needed": "Geen.",
-      "tool": "AutoCAN (schrijft met back-up, daarna afstemmen)", "risk": "middel", "safety_relevant": true, "apply_mode": "tool", "requires_alignment": false,
+      "tool": "AutoCAN (schrijft met back-up, daarna afstemmen)",
+      "risk": "middel",
+      "safety_relevant": true,
+      "apply_mode": "tool",
+      "requires_alignment": false,
       "safety_note_nl": "Dit haalt een veiligheidsherinnering weg voor iedereen in de auto.",
-      "steps_nl": ["AutoCAN kan dit nog niet. Het is een instelling in het instrumentenpaneel. Geen proxi-uitlijning nodig volgens de bron. Zo kan het leren: laat een garage het één keer doen terwijl AutoCAN meeluistert (Meekijken en leren). Of vergelijk twee uitlezingen: een van vóór en een van na de wijziging."]
+      "steps_nl": [
+        "AutoCAN kan dit nog niet. Het is een instelling in het instrumentenpaneel. Geen proxi-uitlijning nodig volgens de bron. Zo kan het leren: laat een garage het één keer doen terwijl AutoCAN meeluistert (Meekijken en leren). Of vergelijk twee uitlezingen: een van vóór en een van na de wijziging."
+      ]
     },
     {
-      "id": "alfa_tpms_thresholds", "name_nl": "Drempels van de bandenspanningswaarschuwing",
+      "id": "alfa_tpms_thresholds",
+      "name_nl": "Drempels van de bandenspanningswaarschuwing",
       "what_nl": "Bij welke bandenspanning de auto waarschuwt.",
-      "category": "veiligheid", "makes": ["alfa_romeo"], "models": ["giulia", "stelvio"],
+      "category": "veiligheid",
+      "makes": [
+        "alfa_romeo"
+      ],
+      "models": [
+        "giulia",
+        "stelvio"
+      ],
       "reported_for": "Een forumschrijver (met een ander programma); gebruikte 32 voor en 34 achter (eenheid niet vermeld)",
       "confidence": "een_bron",
       "confidence_nl": "Eén forumpagina (giuliatech, geopend).",
-      "sources": ["https://giuliatech.com/t/multiecuscan-mes-settings-for-alfa-romeo-giulia-stelvio-popular-tweaks-list/80"],
+      "sources": [
+        "https://giuliatech.com/t/multiecuscan-mes-settings-for-alfa-romeo-giulia-stelvio-popular-tweaks-list/80"
+      ],
       "hardware_needed": "Geen.",
-      "tool": "AutoCAN kan dit nog niet", "risk": "middel", "safety_relevant": true, "apply_mode": "tool", "requires_alignment": false,
+      "tool": "AutoCAN kan dit nog niet",
+      "risk": "middel",
+      "safety_relevant": true,
+      "apply_mode": "tool",
+      "requires_alignment": false,
       "safety_note_nl": "Een verkeerde drempel kan een lage bandenspanning verbergen.",
-      "steps_nl": ["AutoCAN kan dit nog niet: het schrijft nooit in de sleutelmodule (RF-hub), waar de referentiedruk staat. Een garage kan die instellen."]
+      "steps_nl": [
+        "AutoCAN kan dit nog niet: het schrijft nooit in de sleutelmodule (RF-hub), waar de referentiedruk staat. Een garage kan die instellen."
+      ]
     },
     {
-      "id": "alfa_start_stop_off", "name_nl": "Start-stop permanent uit",
+      "id": "alfa_start_stop_off",
+      "name_nl": "Start-stop permanent uit",
       "what_nl": "Start-stop onthouden als 'uit' bij elke start.",
-      "category": "rijden", "makes": ["alfa_romeo"], "models": ["giulia", "stelvio"],
+      "category": "rijden",
+      "makes": [
+        "alfa_romeo"
+      ],
+      "models": [
+        "giulia",
+        "stelvio"
+      ],
       "reported_for": "Niet vermeld",
       "confidence": "onbevestigd",
       "confidence_nl": "Eén forumdraad noemt een keuze 'Absent/Present' voor Stop&Start, maar of dat werkt staat niet bevestigd in de thread. Als echte oplossingen worden daar alleen een adapter of een tune genoemd.",
-      "sources": ["https://www.giuliaforums.com/threads/is-it-a-way-to-disable-stop-start-option.58065/"],
+      "sources": [
+        "https://www.giuliaforums.com/threads/is-it-a-way-to-disable-stop-start-option.58065/"
+      ],
       "hardware_needed": "Om het te leren: een meekijkkabel of je eigen CAN-bordje.",
-      "tool": "AutoCAN kan dit nog niet", "risk": "hoog", "safety_relevant": false, "apply_mode": "tool", "requires_alignment": null,
-      "steps_nl": ["AutoCAN kan dit nog niet. Volgens een forumdraad is er een instelling Stop&Start met 'Absent/Present'. Of dat voor jouw auto werkt is niet bevestigd. Zo kan het leren: laat een garage het één keer doen terwijl AutoCAN meeluistert (Meekijken en leren). Of vergelijk twee uitlezingen: een van vóór en een van na de wijziging."]
+      "tool": "AutoCAN kan dit nog niet",
+      "risk": "hoog",
+      "safety_relevant": false,
+      "apply_mode": "tool",
+      "requires_alignment": null,
+      "steps_nl": [
+        "AutoCAN kan dit nog niet. Volgens een forumdraad is er een instelling Stop&Start met 'Absent/Present'. Of dat voor jouw auto werkt is niet bevestigd. Zo kan het leren: laat een garage het één keer doen terwijl AutoCAN meeluistert (Meekijken en leren). Of vergelijk twee uitlezingen: een van vóór en een van na de wijziging."
+      ]
     },
     {
-      "id": "alfa_adas_retrofit", "name_nl": "Rijhulpsystemen nabouwen (filepiloot, snelwegpiloot, achteruitrijcamera, automatisch grootlicht)",
+      "id": "alfa_adas_retrofit",
+      "name_nl": "Rijhulpsystemen nabouwen (filepiloot, snelwegpiloot, achteruitrijcamera, automatisch grootlicht)",
       "what_nl": "Rijhulp en camera's toevoegen aan een auto die ze niet vanuit de fabriek heeft.",
-      "category": "rijhulp", "makes": ["alfa_romeo"], "models": ["giulia", "stelvio"],
+      "category": "rijhulp",
+      "makes": [
+        "alfa_romeo"
+      ],
+      "models": [
+        "giulia",
+        "stelvio"
+      ],
       "reported_for": "Stelvio modeljaar 2020 (Business) in de ClubAlfa-thread",
       "confidence": "een_bron",
       "confidence_nl": "Eén thread (ClubAlfa). Er is volgens een poster buiten Stellantis geen volledige tabel: 'tutto nelle mani dei programmatori'.",
-      "sources": ["https://forum.clubalfa.it/threads/installazione-traffic-jam-highway-assist-stelvio-my-2020-business.147089/page-14"],
+      "sources": [
+        "https://forum.clubalfa.it/threads/installazione-traffic-jam-highway-assist-stelvio-my-2020-business.147089/page-14"
+      ],
       "hardware_needed": "Nieuwe hardware (camera, radar, extra modules) plus byte-wijzigingen.",
-      "tool": "AutoCAN (schrijft met back-up, daarna afstemmen)", "risk": "hoog", "safety_relevant": true, "apply_mode": "none", "requires_alignment": true,
+      "tool": "AutoCAN (schrijft met back-up, daarna afstemmen)",
+      "risk": "hoog",
+      "safety_relevant": true,
+      "apply_mode": "none",
+      "requires_alignment": true,
       "safety_note_nl": "Rijhulpsystemen horen bij de veiligheid van de auto. Zonder de juiste hardware en kalibratie werken ze niet of verkeerd.",
-      "steps_nl": ["AutoCAN geeft hier geen stappen: er is geen openbare, volledige tabel en de hardware moet gemonteerd en gekalibreerd worden."]
+      "steps_nl": [
+        "AutoCAN geeft hier geen stappen: er is geen openbare, volledige tabel en de hardware moet gemonteerd en gekalibreerd worden."
+      ]
     },
     {
-      "id": "alfa_needle_sweep", "name_nl": "Naaldenzwaai bij het starten",
+      "id": "alfa_needle_sweep",
+      "name_nl": "Naaldenzwaai bij het starten",
       "what_nl": "De wijzers van de toerenteller en snelheidsmeter schieten even naar de rand bij het aanzetten.",
-      "category": "comfort", "makes": ["alfa_romeo"], "models": ["giulia", "stelvio"],
+      "category": "comfort",
+      "makes": [
+        "alfa_romeo"
+      ],
+      "models": [
+        "giulia",
+        "stelvio"
+      ],
       "reported_for": "Niet gevonden",
       "confidence": "onbevestigd",
       "confidence_nl": "Voor de Giulia is geen bron gevonden. We weten niet of het kan.",
-      "sources": ["https://alfaobd.com/"],
+      "sources": [
+        "https://alfaobd.com/"
+      ],
       "hardware_needed": "Onbekend.",
-      "tool": "Onbekend", "risk": "middel", "safety_relevant": false, "apply_mode": "none", "requires_alignment": null,
-      "steps_nl": ["Onbekend: voor de Giulia is geen recept gevonden."]
+      "tool": "Onbekend",
+      "risk": "middel",
+      "safety_relevant": false,
+      "apply_mode": "none",
+      "requires_alignment": null,
+      "steps_nl": [
+        "Onbekend: voor de Giulia is geen recept gevonden."
+      ]
     },
     {
-      "id": "alfa_mirror_tilt_reverse", "name_nl": "Passagiersspiegel kantelt omlaag bij achteruit",
+      "id": "alfa_mirror_tilt_reverse",
+      "name_nl": "Passagiersspiegel kantelt omlaag bij achteruit",
       "what_nl": "De spiegel kantelt naar de stoeprand als je hem in zijn achteruit zet.",
-      "category": "spiegels", "makes": ["alfa_romeo"], "models": ["giulia", "stelvio"],
+      "category": "spiegels",
+      "makes": [
+        "alfa_romeo"
+      ],
+      "models": [
+        "giulia",
+        "stelvio"
+      ],
       "reported_for": "Giulia/Stelvio, 2017 tot 2025",
       "confidence": "onbevestigd",
       "confidence_nl": "Eerlijk antwoord: dit is volgens de meeste threads (2017 tot 2025) geen functie van de Giulia/Stelvio ('never had so called tilt-in-reverse side mirrors option'). Eén thread van augustus 2025 meldt een optie met die naam in een ander programma (gevonden met een ander programma); de thread zelf kon niet gelezen worden en of het werkt is niet bevestigd. Op een Ram wordt dezelfde functie wel met een ander programma aangezet, maar daar is extra hardware voor nodig (spiegels met geheugen).",
-      "sources": ["https://www.giuliaforums.com/threads/passenger-mirror-tilt-in-reverse.10913/", "https://www.giuliaforums.com/threads/noob-question-mirror-tilt-in-reverse.17521/", "https://www.stelvioforum.com/threads/reverse-tilt-mirrors.18029/", "https://www.giuliaforums.com/threads/change-mirrors-to-electric.67924/", "https://www.giuliaforums.com/tags/alfaobd/", "https://www.ramforum.com/threads/mirror-tilt-in-reverse.155679/"],
+      "sources": [
+        "https://www.giuliaforums.com/threads/passenger-mirror-tilt-in-reverse.10913/",
+        "https://www.giuliaforums.com/threads/noob-question-mirror-tilt-in-reverse.17521/",
+        "https://www.stelvioforum.com/threads/reverse-tilt-mirrors.18029/",
+        "https://www.giuliaforums.com/threads/change-mirrors-to-electric.67924/",
+        "https://www.giuliaforums.com/tags/alfaobd/",
+        "https://www.ramforum.com/threads/mirror-tilt-in-reverse.155679/"
+      ],
       "hardware_needed": "Waarschijnlijk spiegels met geheugen (tweede connector/extra draad), zoals bij de Ram; voor de Giulia niet bevestigd.",
-      "tool": "AutoCAN kan dit nog niet", "risk": "hoog", "safety_relevant": false, "apply_mode": "none", "requires_alignment": null,
+      "tool": "AutoCAN kan dit nog niet",
+      "risk": "hoog",
+      "safety_relevant": false,
+      "apply_mode": "none",
+      "requires_alignment": null,
       "steps_nl": [
         "Zo ver bekend bestaat er geen fabrieksfunctie. Een optie met die naam in een ander programma bewijst niet dat jouw auto het kan: de software van de carrosseriecomputer moet het ondersteunen.",
         "Workaround uit de fora, zonder coderen: sla in stoelgeheugen 2 of 3 een stand op met de gekantelde spiegel. Volgens een thread werken de geheugenknoppen niet boven ongeveer 11 km/u (7 mph).",
         "Zelf iets bouwen met AutoCAN (een geleerde actie en een script) is in theorie mogelijk, maar niet getest en de veiligheidsregels (snelheid, comfortbus, test door een mens) blijven gelden."
       ]
+    }
+  ],
+  "byte_readings": [
+    {
+      "byte": 31,
+      "mask": "40",
+      "name_nl": "Losse versterker van de fabriek",
+      "values": {
+        "40": "Ja",
+        "00": "Nee"
+      },
+      "confidence": "een_bron",
+      "source": "https://www.alfaowner.com/attachments/proxiconfig-pdf.1040419/"
+    },
+    {
+      "byte": 39,
+      "mask": "40",
+      "name_nl": "Versterkt motorgeluid in de auto",
+      "values": {
+        "40": "Aan",
+        "00": "Uit"
+      },
+      "confidence": "een_bron",
+      "source": "https://www.alfaowner.com/attachments/proxiconfig-pdf.1040419/"
+    },
+    {
+      "byte": 58,
+      "mask": "01",
+      "name_nl": "Start-stop",
+      "values": {
+        "01": "Aanwezig",
+        "00": "Niet aanwezig"
+      },
+      "confidence": "onbevestigd",
+      "source": "https://www.giuliaforums.com/threads/desirable-proxi-configurations.59285/page-14",
+      "note_nl": "Laat dit staan zoals het is. Iemand met ervaring op oudere modellen zegt dat de auto niet meer start als dit uit staat."
+    },
+    {
+      "byte": 59,
+      "mask": "04",
+      "name_nl": "Koplampsproeiers",
+      "values": {
+        "04": "Ja",
+        "00": "Nee"
+      },
+      "confidence": "meerdere_bronnen",
+      "source": "https://www.alfaowner.com/attachments/proxiconfig-pdf.1040419/"
+    },
+    {
+      "byte": 59,
+      "mask": "80",
+      "name_nl": "Mistlamp als bochtverlichting",
+      "values": {
+        "80": "Aan",
+        "00": "Uit"
+      },
+      "confidence": "een_bron",
+      "source": "https://www.giuliaforums.com/threads/desirable-proxi-configurations.59285/page-14"
+    },
+    {
+      "byte": 63,
+      "mask": "0f",
+      "name_nl": "Type accu",
+      "values": {
+        "01": "80 Ah, 680 A",
+        "02": "95 Ah, 800 A",
+        "03": "80 Ah, 680 A (diesel)",
+        "08": "H7, gewone accu",
+        "09": "H7, AGM",
+        "0a": "H8, gewone accu",
+        "0b": "H8, AGM"
+      },
+      "confidence": "een_bron",
+      "source": "https://giuliatech.com/t/multiecuscan-mes-settings-for-alfa-romeo-giulia-stelvio-popular-tweaks-list/80",
+      "note_nl": "Kies bij een nieuwe accu hetzelfde type. De auto laadt volgens dit type."
+    },
+    {
+      "byte": 63,
+      "mask": "80",
+      "name_nl": "Openen zonder sleutel in de hand",
+      "values": {
+        "80": "Ja",
+        "00": "Nee"
+      },
+      "confidence": "meerdere_bronnen",
+      "source": "https://www.giuliaforums.com/threads/desirable-proxi-configurations.59285/page-13"
+    },
+    {
+      "byte": 74,
+      "mask": "08",
+      "name_nl": "Stoel schuift naar achter bij het uitstappen",
+      "values": {
+        "08": "Aan",
+        "00": "Uit"
+      },
+      "confidence": "een_bron",
+      "source": "https://www.giuliaforums.com/threads/desirable-proxi-configurations.59285/page-11",
+      "note_nl": "Aanzetten lukte bij één eigenaar en niet bij twee andere."
+    },
+    {
+      "byte": 78,
+      "mask": "03",
+      "name_nl": "Standen van de luchtverdeling",
+      "values": {
+        "00": "7 standen",
+        "01": "5 standen"
+      },
+      "confidence": "een_bron",
+      "source": "https://forum.alfaholicy.org/en/threads/those-late-night-fun-with-proxi.174132/"
+    },
+    {
+      "byte": 87,
+      "mask": "c0",
+      "name_nl": "Remmen, eerste deel",
+      "values": {
+        "00": "305 mm",
+        "40": "Quadrifoglio, keramisch",
+        "80": "330 mm",
+        "c0": "Quadrifoglio, staal"
+      },
+      "confidence": "onbevestigd",
+      "source": "https://giuliatech.com/t/giulia-2-0-to-quadrifoglio-brake-upgrade-steel-rotors-parts-rear-calipers-proxi-alignment/225",
+      "note_nl": "Alleen om te lezen. Een verkeerde waarde past niet bij de remmen die erop zitten."
+    },
+    {
+      "byte": 90,
+      "mask": "ff",
+      "name_nl": "Uitvoering van de auto",
+      "values": {
+        "01": "Giulia, 2.2 diesel 150 pk, handgeschakeld, achterwielaandrijving, gewoon differentieel, Europa",
+        "02": "Giulia, 2.2 diesel 180 pk, handgeschakeld, achterwielaandrijving, gewoon differentieel, Europa",
+        "03": "Giulia, 2.2 diesel 180 pk, automaat, achterwielaandrijving, gewoon differentieel, Europa",
+        "04": "Giulia, 2.2 diesel 180 pk, automaat, achterwielaandrijving, gewoon differentieel, Azië en Australië",
+        "05": "Giulia, 2.2 diesel 180 pk, automaat, achterwielaandrijving, gewoon differentieel, Europa",
+        "06": "Giulia, 2.2 diesel 210 pk, automaat, vierwielaandrijving, gewoon differentieel, Europa",
+        "07": "Giulia, 2.0 benzine 280 pk, automaat, vierwielaandrijving, gewoon differentieel, Europa",
+        "08": "Giulia, 2.0 benzine 280 pk, automaat, vierwielaandrijving, gewoon differentieel, Noord-Amerika",
+        "09": "Giulia, 2.9 V6 510 pk, handgeschakeld, achterwielaandrijving, actief achterdifferentieel, Europa",
+        "0a": "Giulia, 2.9 V6 510 pk, handgeschakeld, achterwielaandrijving, actief achterdifferentieel, Noord-Amerika",
+        "0b": "Giulia, 2.9 V6 510 pk, automaat, achterwielaandrijving, actief achterdifferentieel, Europa",
+        "0c": "Giulia, 2.9 V6 510 pk, automaat, achterwielaandrijving, actief achterdifferentieel, Noord-Amerika",
+        "0d": "Giulia, 2.9 V6 510 pk, automaat, achterwielaandrijving, actief achterdifferentieel, Azië en Australië",
+        "0e": "Giulia, 2.0 benzine 200 pk, automaat, achterwielaandrijving, gewoon differentieel, Europa",
+        "0f": "Giulia, 2.0 benzine 200 pk, automaat, achterwielaandrijving, gewoon differentieel, Azië en Australië",
+        "10": "Giulia, 2.0 benzine 350 pk, automaat, vierwielaandrijving, sperdifferentieel, Noord-Amerika",
+        "11": "Giulia, 2.0 benzine 280 pk, automaat, achterwielaandrijving, gewoon differentieel, Europa",
+        "12": "Giulia, 2.0 benzine 280 pk, automaat, achterwielaandrijving, gewoon differentieel, Noord-Amerika",
+        "13": "Giulia, 2.2 diesel 180 pk, automaat, achterwielaandrijving, sperdifferentieel, Europa",
+        "17": "Giulia, 2.2 diesel 210 pk, automaat, achterwielaandrijving, gewoon differentieel, Azië en Australië",
+        "18": "Giulia, 2.2 diesel 210 pk, automaat, vierwielaandrijving, sperdifferentieel, Europa",
+        "19": "Giulia, 2.2 diesel 150 pk, automaat, achterwielaandrijving, gewoon differentieel, Europa",
+        "1a": "Giulia, 2.0 benzine 200 pk, automaat, achterwielaandrijving, sperdifferentieel, Azië en Australië",
+        "1d": "Stelvio, 2.2 diesel 180 pk, automaat, achterwielaandrijving, gewoon differentieel, Europa",
+        "1e": "Stelvio, 2.2 diesel 210 pk, automaat, vierwielaandrijving, gewoon differentieel, Azië en Australië",
+        "1f": "Stelvio, 2.2 diesel 180 pk, automaat, achterwielaandrijving, gewoon differentieel, Europa",
+        "20": "Stelvio, 2.2 diesel 210 pk, automaat, vierwielaandrijving, gewoon differentieel, Europa",
+        "21": "Stelvio, 2.2 diesel 150 pk, automaat, achterwielaandrijving, gewoon differentieel, Europa",
+        "22": "Stelvio, 2.0 benzine 280 pk, automaat, vierwielaandrijving, gewoon differentieel, Noord-Amerika",
+        "23": "Stelvio, 2.9 V6 510 pk, automaat, vierwielaandrijving, actief achterdifferentieel, Europa",
+        "24": "Stelvio, 2.9 V6 510 pk, automaat, vierwielaandrijving, actief achterdifferentieel, Noord-Amerika",
+        "25": "Stelvio, 2.9 V6 510 pk, automaat, vierwielaandrijving, actief achterdifferentieel, Azië en Australië",
+        "26": "Stelvio, 2.9 V6 510 pk, dubbele koppeling, vierwielaandrijving, actief achterdifferentieel, Europa",
+        "27": "Stelvio, 2.9 V6 510 pk, dubbele koppeling, vierwielaandrijving, actief achterdifferentieel, Noord-Amerika",
+        "28": "Stelvio, 2.9 V6 510 pk, dubbele koppeling, vierwielaandrijving, actief achterdifferentieel, Azië en Australië",
+        "29": "Stelvio, 2.0 benzine 350 pk, automaat, vierwielaandrijving, sperdifferentieel, Noord-Amerika",
+        "2a": "Stelvio, 2.0 benzine 200 pk, automaat, vierwielaandrijving, gewoon differentieel, Azië en Australië",
+        "2b": "Stelvio, 2.0 benzine 280 pk, automaat, vierwielaandrijving, gewoon differentieel, Azië en Australië",
+        "2c": "Stelvio, 2.0 benzine 280 pk, automaat, vierwielaandrijving, gewoon differentieel, Europa",
+        "2d": "Stelvio, 2.0 benzine 350 pk, automaat, vierwielaandrijving, sperdifferentieel, Azië en Australië",
+        "2e": "Stelvio, 2.2 diesel 180 pk, automaat, vierwielaandrijving, sperdifferentieel, Europa",
+        "2f": "Stelvio, 2.0 benzine 280 pk, automaat, achterwielaandrijving, gewoon differentieel, Noord-Amerika",
+        "30": "Stelvio, 2.2 diesel 150 pk, automaat, achterwielaandrijving, gewoon differentieel, Azië en Australië",
+        "31": "Stelvio, 2.2 diesel 180 pk, automaat, achterwielaandrijving, gewoon differentieel, Azië en Australië",
+        "32": "Giulia, 2.2 diesel 136 pk, handgeschakeld, achterwielaandrijving, gewoon differentieel, Europa",
+        "33": "Giulia, 2.2 diesel 180 pk, automaat, achterwielaandrijving, sperdifferentieel, Azië en Australië",
+        "34": "Giulia, 2.0 benzine 200 pk, automaat, achterwielaandrijving, sperdifferentieel, Europa",
+        "35": "Giulia, 2.0 benzine 280 pk, automaat, achterwielaandrijving, sperdifferentieel, Europa",
+        "37": "Giulia, 2.2 diesel 180 pk, automaat, achterwielaandrijving, sperdifferentieel, Europa",
+        "38": "Giulia, 2.2 diesel 150 pk, automaat, achterwielaandrijving, sperdifferentieel, Europa",
+        "39": "Giulia, 2.0 benzine 280 pk, automaat, vierwielaandrijving, sperdifferentieel, Europa",
+        "3a": "Giulia, 2.0 benzine 280 pk, automaat, achterwielaandrijving, sperdifferentieel, Noord-Amerika",
+        "3b": "Giulia, 2.2 diesel 136 pk, handgeschakeld, achterwielaandrijving, sperdifferentieel, Europa",
+        "3c": "Giulia, 2.2 diesel 136 pk, automaat, achterwielaandrijving, gewoon differentieel, Europa",
+        "3e": "Giulia, 2.2 diesel 150 pk, handgeschakeld, achterwielaandrijving, sperdifferentieel, Europa",
+        "3f": "Giulia, 2.2 diesel 180 pk, handgeschakeld, achterwielaandrijving, sperdifferentieel, Europa",
+        "40": "Giulia, 2.2 diesel 210 pk, automaat, achterwielaandrijving, sperdifferentieel, Azië en Australië",
+        "41": "Giulia, 2.0 benzine 280 pk, automaat, vierwielaandrijving, sperdifferentieel, Azië en Australië",
+        "42": "Giulia, 2.0 benzine 280 pk, automaat, vierwielaandrijving, gewoon differentieel, Azië en Australië",
+        "43": "Giulia, 2.0 benzine 280 pk, automaat, achterwielaandrijving, sperdifferentieel, Azië en Australië",
+        "44": "Giulia, 2.0 benzine 280 pk, automaat, achterwielaandrijving, gewoon differentieel, Azië en Australië",
+        "45": "Giulia, 2.0 benzine 280 pk, automaat, vierwielaandrijving, sperdifferentieel, Noord-Amerika",
+        "46": "Giulia, 2.0 benzine 350 pk, automaat, vierwielaandrijving, elektronisch sperdifferentieel, Noord-Amerika",
+        "47": "Giulia, 2.0 benzine 350 pk, automaat, vierwielaandrijving, gewoon differentieel, Noord-Amerika",
+        "48": "Giulia, 2.2 diesel 136 pk, automaat, achterwielaandrijving, sperdifferentieel, Europa",
+        "49": "Stelvio, 2.0 benzine 200 pk, automaat, vierwielaandrijving, gewoon differentieel, Europa",
+        "4a": "Stelvio, 2.0 benzine 200 pk, automaat, vierwielaandrijving, gewoon differentieel, Noord-Amerika",
+        "4b": "Stelvio, 2.0 benzine 350 pk, automaat, vierwielaandrijving, sperdifferentieel, Europa",
+        "4c": "Stelvio, 2.2 diesel 210 pk, automaat, achterwielaandrijving, gewoon differentieel, Azië en Australië",
+        "4d": "Stelvio, 2.0 benzine 280 pk, automaat, achterwielaandrijving, sperdifferentieel, Noord-Amerika",
+        "4e": "Stelvio, 2.2 diesel 210 pk, automaat, achterwielaandrijving, gewoon differentieel, Europa",
+        "4f": "Stelvio, 2.0 benzine 350 pk, automaat, vierwielaandrijving, elektronisch sperdifferentieel, Azië en Australië",
+        "50": "Stelvio, 2.0 benzine 350 pk, automaat, vierwielaandrijving, elektronisch sperdifferentieel, Europa",
+        "51": "Stelvio, 2.0 benzine 350 pk, automaat, vierwielaandrijving, elektronisch sperdifferentieel, Noord-Amerika",
+        "52": "Stelvio, 2.0 benzine 280 pk, automaat, vierwielaandrijving, sperdifferentieel, Europa",
+        "53": "Stelvio, 2.0 benzine 280 pk, automaat, vierwielaandrijving, sperdifferentieel, Azië en Australië",
+        "54": "Stelvio, 2.0 benzine 280 pk, automaat, vierwielaandrijving, sperdifferentieel, Noord-Amerika",
+        "55": "Stelvio, 2.0 benzine 200 pk, automaat, vierwielaandrijving, sperdifferentieel, Europa",
+        "56": "Stelvio, 2.0 benzine 200 pk, automaat, vierwielaandrijving, sperdifferentieel, Azië en Australië",
+        "57": "Stelvio, 2.0 benzine 200 pk, automaat, vierwielaandrijving, sperdifferentieel, Noord-Amerika",
+        "58": "Stelvio, 2.2 diesel 150 pk, automaat, achterwielaandrijving, sperdifferentieel, Azië en Australië",
+        "59": "Stelvio, 2.2 diesel 150 pk, automaat, achterwielaandrijving, sperdifferentieel, Europa",
+        "5a": "Stelvio, 2.2 diesel 180 pk, automaat, achterwielaandrijving, sperdifferentieel, Azië en Australië",
+        "5b": "Stelvio, 2.2 diesel 180 pk, automaat, achterwielaandrijving, sperdifferentieel, Europa",
+        "5c": "Stelvio, 2.2 diesel 210 pk, automaat, vierwielaandrijving, sperdifferentieel, Azië en Australië",
+        "5d": "Stelvio, 2.2 diesel 210 pk, automaat, vierwielaandrijving, sperdifferentieel, Europa",
+        "5e": "Stelvio, 2.2 diesel 210 pk, automaat, achterwielaandrijving, sperdifferentieel, Europa",
+        "5f": "Stelvio, 2.2 diesel 210 pk, automaat, achterwielaandrijving, sperdifferentieel, Azië en Australië"
+      },
+      "confidence": "meerdere_bronnen",
+      "source": "https://www.giuliaforums.com/threads/vehicle-family-configuration-proxi-settings-lsd-etc.64086/",
+      "note_nl": "De lijst loopt tot ongeveer modeljaar 2022; nieuwere codes kunnen ontbreken."
+    },
+    {
+      "byte": 107,
+      "mask": "ff",
+      "name_nl": "Land",
+      "values": {
+        "02": "Verenigde Staten",
+        "64": "Italië"
+      },
+      "confidence": "meerdere_bronnen",
+      "source": "https://forum.alfaholicy.org/en/threads/automatic-headlights-in-the-rain.166807/page-3",
+      "note_nl": "Een ander land kan de navigatiekaarten en het geheugen van de stoel laten wegvallen."
+    },
+    {
+      "byte": 115,
+      "mask": "08",
+      "name_nl": "Wifi in het multimediascherm",
+      "values": {
+        "08": "Ja",
+        "00": "Nee"
+      },
+      "confidence": "meerdere_bronnen",
+      "source": "https://www.giuliaforums.com/threads/desirable-proxi-configurations.59285/page-13"
+    },
+    {
+      "byte": 118,
+      "mask": "10",
+      "name_nl": "Parkeersensoren",
+      "values": {
+        "10": "Voor en achter",
+        "00": "Alleen achter, of geen"
+      },
+      "confidence": "meerdere_bronnen",
+      "source": "https://forum.alfaholicy.org/en/threads/connecting-the-front-parking-sensors.179196/"
+    },
+    {
+      "byte": 126,
+      "mask": "80",
+      "name_nl": "Paniekknop op de sleutel",
+      "values": {
+        "80": "Aan",
+        "00": "Uit"
+      },
+      "confidence": "meerdere_bronnen",
+      "source": "https://www.alfaowner.com/attachments/proxiconfig-pdf.1040419/"
+    },
+    {
+      "byte": 129,
+      "mask": "0f",
+      "name_nl": "Remmen, tweede deel",
+      "values": {
+        "01": "305 mm",
+        "02": "Stelvio diesel, 330 en 292 mm",
+        "03": "330 mm",
+        "04": "Quadrifoglio, staal",
+        "05": "Quadrifoglio, keramisch"
+      },
+      "confidence": "onbevestigd",
+      "source": "https://giuliatech.com/t/giulia-2-0-to-quadrifoglio-brake-upgrade-steel-rotors-parts-rear-calipers-proxi-alignment/225",
+      "note_nl": "Alleen om te lezen. Een verkeerde waarde past niet bij de remmen die erop zitten."
+    },
+    {
+      "byte": 132,
+      "mask": "01",
+      "name_nl": "Menu voor openen zonder sleutel",
+      "values": {
+        "01": "Zichtbaar",
+        "00": "Verborgen"
+      },
+      "confidence": "een_bron",
+      "source": "https://www.giuliaforums.com/threads/desirable-proxi-configurations.59285/page-13"
+    },
+    {
+      "byte": 132,
+      "mask": "02",
+      "name_nl": "Menu voor ontgrendelen op afstand",
+      "values": {
+        "02": "Zichtbaar",
+        "00": "Verborgen"
+      },
+      "confidence": "een_bron",
+      "source": "https://www.giuliaforums.com/threads/desirable-proxi-configurations.59285/page-13"
+    },
+    {
+      "byte": 156,
+      "mask": "10",
+      "name_nl": "Schakelpaddles",
+      "values": {
+        "00": "Europees: beide paddles samen is neutraal",
+        "10": "Amerikaans: paddles kiezen geen neutraal"
+      },
+      "confidence": "meerdere_bronnen",
+      "source": "https://www.alfaowner.com/attachments/proxiconfig-pdf.1040419/"
+    },
+    {
+      "byte": 157,
+      "mask": "01",
+      "name_nl": "CarPlay en Android Auto, eerste deel",
+      "values": {
+        "01": "Aan",
+        "00": "Uit"
+      },
+      "confidence": "meerdere_bronnen",
+      "source": "https://giuliatech.com/t/help-on-android-auto-enabling/147"
+    },
+    {
+      "byte": 161,
+      "mask": "03",
+      "name_nl": "CarPlay en Android Auto, tweede deel",
+      "values": {
+        "03": "Aan",
+        "00": "Uit"
+      },
+      "confidence": "meerdere_bronnen",
+      "source": "https://giuliatech.com/t/help-on-android-auto-enabling/147"
+    },
+    {
+      "byte": 163,
+      "mask": "18",
+      "name_nl": "Pagina met turbodruk en koppel",
+      "values": {
+        "18": "Aan",
+        "00": "Uit"
+      },
+      "confidence": "onbevestigd",
+      "source": "https://www.giuliaforums.com/threads/desirable-proxi-configurations.59285/page-4",
+      "note_nl": "De bronnen spreken elkaar hierover tegen."
+    },
+    {
+      "byte": 166,
+      "mask": "03",
+      "name_nl": "Waarschuwing bij vermoeidheid",
+      "values": {
+        "00": "Niet aanwezig",
+        "01": "Alleen een menu",
+        "02": "Alleen een melding",
+        "03": "Menu en melding"
+      },
+      "confidence": "een_bron",
+      "source": "https://www.alfaowner.com/attachments/proxiconfig-pdf.1040419/"
+    },
+    {
+      "byte": 166,
+      "mask": "30",
+      "name_nl": "Rijstrookhulp",
+      "values": {
+        "00": "Geen",
+        "10": "Alleen waarschuwen",
+        "20": "Waarschuwen en bijsturen",
+        "30": "Actief in de rijstrook houden"
+      },
+      "confidence": "meerdere_bronnen",
+      "source": "https://www.alfaowner.com/attachments/proxiconfig-pdf.1040419/",
+      "note_nl": "Stand \"actief\" wordt door nieuwere stuurbekrachtiging geweigerd."
+    },
+    {
+      "byte": 167,
+      "mask": "04",
+      "name_nl": "Koplampen aan met de ruitenwissers",
+      "values": {
+        "04": "Instelbaar",
+        "00": "Niet instelbaar"
+      },
+      "confidence": "een_bron",
+      "source": "https://forum.alfaholicy.org/en/threads/automatic-headlights-in-the-rain.166807/page-3"
+    },
+    {
+      "byte": 173,
+      "mask": "01",
+      "name_nl": "Dodehoekbewaking",
+      "values": {
+        "01": "Waarschuwt en stuurt bij",
+        "00": "Waarschuwt alleen"
+      },
+      "confidence": "meerdere_bronnen",
+      "source": "https://www.giuliaforums.com/threads/desirable-proxi-configurations.59285/page-13"
+    },
+    {
+      "byte": 217,
+      "mask": "08",
+      "name_nl": "Piep bij verkeersborden",
+      "values": {
+        "08": "Uit",
+        "00": "Aan"
+      },
+      "confidence": "een_bron",
+      "source": "https://www.giuliaforums.com/threads/desirable-proxi-configurations.59285/page-14",
+      "note_nl": "Niet wijzigen: bij de eigenaar die dit uitzette kon de camera zich niet meer kalibreren."
     }
   ]
 }

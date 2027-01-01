@@ -2325,5 +2325,6 @@
  "{countText} met bron en uitleg. AutoCAN kan dit merk nog niet uitlezen of aanpassen.": "{countText} with source and explanation. AutoCAN cannot read or change this make yet.",
  "Kies een bestand met signalen: .dbc, .arxml, .kcd of .sym.": "Choose a file with signals: .dbc, .arxml, .kcd or .sym.",
  "Eigen bestand laden": "Load your own file",
- "Deze berichten konden niet mee: {names}.": "These messages could not be taken along: {names}."
+ "Deze berichten konden niet mee: {names}.": "These messages could not be taken along: {names}.",
+ "Wat je auto over zichzelf zegt": "What your car says about itself"
 }

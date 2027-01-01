@@ -75,9 +75,8 @@ def test_alfa_recipes_follow_the_research(loaded):
     assert [x["byte"] for x in it["alfa_auto_on_comfort"]["fields"]] == [78, 148]
     assert it["alfa_mirror_autofold"]["fields"][0]["byte"] == 146
     park = it["alfa_front_parking"]["fields"][0]
-    assert park["on"] == [0x90] and park["off"] == [0x80]
-    # byte 156 / 63 / 149 are not in docs/research/features.md: the recipes name no byte for them (docs/V3.md: do not invent)
-    assert it["alfa_paddle_logic"]["fields"] == [] and it["alfa_battery_type"]["fields"] == [] and it["alfa_battery_type"]["apply_mode"] == "none"
+    assert (park["byte"], park["mask"], park["on"], park["off"]) == (118, 0x10, [0x10], [0x00])
+    assert it["alfa_battery_type"]["fields"] == [] and it["alfa_battery_type"]["apply_mode"] == "none"       # shown, never set
     assert it["alfa_cornering_lights"]["fields"] == []
 
 
@@ -85,7 +84,8 @@ def test_every_alfa_byte_number_can_be_traced_to_the_research_notes_or_the_catal
     import re
     from pathlib import Path
     from autocan.kb import coding_giulia as cat
-    notes = (Path(__file__).resolve().parents[2] / "docs" / "research" / "features.md").read_text(encoding="utf-8")
+    research = Path(__file__).resolve().parents[2] / "docs" / "research"
+    notes = "".join((research / n).read_text(encoding="utf-8") for n in ("features.md", "giulia-2027.md"))
     known = {int(n) for n in re.findall(r"\b(\d{2,3})\b", notes)} | {fn.byte for fn in cat.CATALOG}
     for item in loaded["items"].values():
         if "alfa_romeo" not in item["makes"]:

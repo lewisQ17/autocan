@@ -8,11 +8,12 @@ from __future__ import annotations
 
 from dataclasses import dataclass, field
 
-HIGHEST_BYTE = 202
+HIGHEST_BYTE = 202           # the highest byte the block must contain; a 2024 car is said to have more (217)
 RACE_VALUES = {0xAC: "fabriek", 0xCC: "race met weergave", 0xEC: "race zonder weergave"}
 # Byte 88 was read as B4 on a Stelvio 6d-temp in the notes: not every car starts at AC.
-OTHER_SEEN_BYTE_88 = {0xB4: "gezien op een Stelvio 6d-temp"}
-FORBIDDEN_BYTES = {66: "Byte 66 (Race op infotainment) blijft met rust: de uitlijning faalt dan en de kilometerteller knippert."}
+OTHER_SEEN_BYTE_88 = {0xB4: "gezien op een Stelvio 6d-temp", 0xD4: "twee bronnen noemen dit de race-stand van een auto die af fabriek op B4 staat"}
+FORBIDDEN_BYTES = {66: "Byte 66 (Race op infotainment) blijft met rust: de uitlijning faalt dan en de kilometerteller knippert.",
+                   217: "Byte 217 (piep bij verkeersborden) blijft met rust: bij de eigenaar die hem wijzigde kon de camera zich niet meer kalibreren."}
 
 AFTER_STEPS = [
     "Na elke wijziging moeten de andere modules dezelfde instellingen krijgen (proxi-uitlijning). Dat doet AutoCAN bij "

@@ -304,6 +304,15 @@ function FunctionRow({ fn, onChanged, hideStatus = false }) {
   </div>`;
 }
 
+// The block AutoCAN read in the car itself, in plain words. A pasted read-out has its own list, so that one is not shown twice.
+function OwnBlock() {
+  const [view, setView] = useState(null);
+  useEffect(() => { let off = false; api('/api/functions/proxi').then((r) => { if (!off) setView(r); }).catch(() => {}); return () => { off = true; }; }, []);
+  const rows = listOf(view, 'rows');
+  if (!view || !view.loaded || view.source === 'proxi_dump' || !rows.some((r) => (r.meanings || []).length)) return null;
+  return html`<${Disclosure} summary=${t('Wat je auto over zichzelf zegt')}><${BlockMeaning} rows=${rows} /><//>`;
+}
+
 function FindCard({ block, onChanged }) {
   const job = useLatestJob(['functions_scan']);
   const running = job && job.state === 'running';
@@ -347,6 +356,7 @@ function FindCard({ block, onChanged }) {
           <ul class="small" style="margin:0;padding-left:18px">${(found.reasons_nl || []).map((r, i) => html`<li key=${i} style="margin:2px 0">${r}</li>`)}</ul></div>
         ${!found.confirmed && html`<div class="row wrap" style="margin-top:4px"><${Btn} kind="primary" icon="check" onClick=${() => openConfirm(found, found.needs_base_choice)}>${t('Dit klopt, bevestigen…')}<//></div>`}
         ${found.confirmed && found.needs_base_choice && html`<div class="row wrap" style="margin-top:4px"><${Btn} kind="primary" icon="check" onClick=${() => openConfirm(found, true)}>${t('Kies de nummering…')}<//></div>`}
+        <${OwnBlock} key=${`${found.did}:${found.confirmed}`} />
       </div>`}
       ${cands.length > 0 && html`<div class="col" style="gap:6px">
         <div class="sec-h" style="margin:0">${found ? t('Ook gezien') : t('Mogelijke blokken')}</div>
@@ -427,6 +437,24 @@ export function AlignCard({ onChanged }) {
   <//>`;
 }
 
+// What the settings block of the car says, in plain words: only bytes something is known about. Used for a pasted read-out and for the block read in the car.
+function BlockMeaning({ rows }) {
+  const expert = useExpert();
+  const known = rows.filter((r) => (r.meanings || []).length || (r.hints || []).length || r.header_nl || r.candidates);
+  const named = known.flatMap((r) => (r.meanings || []).map((m) => ({ ...m, key: `${r.index}:${m.item_id}` })));
+  return html`
+    ${named.length > 0 && html`<div class="list" data-block-meaning>${named.map((m) => {
+      const st = m.state === 'uitleg' ? null : stateOf(m.state);
+      return html`<div class="li" key=${m.key} style="padding-left:0;padding-right:0;align-items:flex-start">
+        <span class="grow col" style="gap:1px"><span class="t small">${m.name_nl}</span>${st || m.source_note_nl ? html`<span class="s">${st ? m.reading_nl || m.label_nl || '' : m.source_note_nl}</span>` : null}</span>
+        ${st ? html`<${Status} level=${st.lvl} icon=${st.icon}>${st.text}<//>` : html`<span class="small" style="text-align:right;max-width:55%">${m.reading_nl}${m.confidence === 'onbevestigd' ? html` <span class="muted">(${t('onzeker')})</span>` : null}</span>`}
+      </div>`;
+    })}</div>`}
+    ${expert && known.length > 0 && html`<div style="overflow-x:auto"><table class="tbl small"><thead><tr><th>${t('Byte')}</th><th>${t('Waarde')}</th><th>${t('Bits')}</th><th>${t('Betekenis')}</th></tr></thead>
+      <tbody>${known.map((b) => html`<tr key=${b.index}><td class="num">${b.byte ?? `${b.index}?`}</td><td class="mono">${b.hex ?? DASH}</td><td class="mono tiny">${b.bits ?? DASH}</td>
+        <td>${[...(b.meanings || []).map((m) => `${m.label_nl || m.name_nl}${m.reading_nl ? `: ${m.reading_nl}` : ''}`), ...(b.hints || []).map((h) => t('{topic_nl} (alleen onderwerp)', { topic_nl: h.topic_nl })), b.header_nl].filter(Boolean).join(' · ') || t('Onbekend')}</td></tr>`)}</tbody></table></div>`}`;
+}
+
 function ProxiCard({ onImported }) {
   const expert = useExpert();
   const [hex, setHex] = useState('');
@@ -443,9 +471,6 @@ function ProxiCard({ onImported }) {
   const byHex = () => send({ body: { hex: hex.trim(), ...baseArg } });
   const byFile = (file) => { const form = new FormData(); form.append('file', file); if (base !== '') form.append('index_base', base); send({ form }); };
   const rows = listOf(res, 'rows');
-  // Only bytes something is known about; the rest stays unknown, and the summary says how many that is.
-  const known = rows.filter((r) => (r.meanings || []).length || (r.hints || []).length || r.header_nl || r.candidates);
-  const named = known.flatMap((r) => (r.meanings || []).map((m) => ({ ...m, key: `${r.index}:${m.item_id}` })));
   return html`<${Card} title=${t('Ik heb een uitlezing van een ander programma')} icon="doc" sub=${t('Plak de uitlezing van een ander diagnoseprogramma')}>
     <div class="col" style="gap:10px">
       <p class="small muted" style="margin:0">${t('AutoCAN leest alleen wat erin staat en schrijft niets naar de auto. Zo zie je welke functies aan of uit staan.')}</p>
@@ -459,16 +484,7 @@ function ProxiCard({ onImported }) {
       ${err && html`<${ErrorNote} title=${t('Lezen lukte niet')} error=${err} />`}
       ${res && html`<${Note} level=${res.index_base && res.index_base.base != null ? 'ok' : 'warn'} title=${t('{v} bytes gelezen', { v: res.length ?? rows.length })}>${res.summary_nl || t('Gelezen.')}${res.note_nl ? html`<div class="small" style="margin-top:6px">${res.note_nl}</div>` : ''}<//>`}
       ${(res && res.warnings || []).map((w, i) => html`<${Note} key=${i} level="warn">${w}<//>`)}
-      ${named.length > 0 && html`<div class="list">${named.map((m) => {
-        const st = stateOf(m.state);
-        return html`<div class="li" key=${m.key} style="padding-left:0;padding-right:0;align-items:flex-start">
-          <span class="grow col" style="gap:1px"><span class="t small">${m.name_nl}</span><span class="s">${m.reading_nl || m.label_nl || ''}</span></span>
-          <${Status} level=${st.lvl} icon=${st.icon}>${st.text}<//>
-        </div>`;
-      })}</div>`}
-      ${expert && known.length > 0 && html`<div style="overflow-x:auto"><table class="tbl small"><thead><tr><th>${t('Byte')}</th><th>${t('Waarde')}</th><th>${t('Bits')}</th><th>${t('Betekenis')}</th></tr></thead>
-        <tbody>${known.map((b) => html`<tr key=${b.index}><td class="num">${b.byte ?? `${b.index}?`}</td><td class="mono">${b.hex ?? DASH}</td><td class="mono tiny">${b.bits ?? DASH}</td>
-          <td>${[...(b.meanings || []).map((m) => `${m.label_nl || m.name_nl}${m.reading_nl ? `: ${m.reading_nl}` : ''}`), ...(b.hints || []).map((h) => t('{topic_nl} (alleen onderwerp)', { topic_nl: h.topic_nl })), b.header_nl].filter(Boolean).join(' · ') || t('Onbekend')}</td></tr>`)}</tbody></table></div>`}
+      <${BlockMeaning} rows=${rows} />
     </div>
   <//>`;
 }

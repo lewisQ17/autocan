@@ -114,9 +114,9 @@ def test_states_from_fabricated_dump_with_output_sit(base):
     assert items["alfa_mirror_autofold"]["state"] == "uit"
     assert items["alfa_front_parking"]["state"] == "uit"
     assert items["alfa_race_stand"]["state"] == "uit" and items["alfa_race_stand"]["reading_nl"] == "fabriek"
-    # bytes that are not in docs/research/features.md are not claimed, so nothing is read from them
+    # the battery type is explained in the view of the block (byte_readings); the recipe itself stays an explanation
     assert items["alfa_battery_type"]["reading_nl"] is None and items["alfa_battery_type"]["state"] == "onbekend"
-    assert items["alfa_paddle_logic"]["state"] == "onbekend" and "Europees" not in (items["alfa_paddle_logic"]["reading_nl"] or "")
+    assert items["alfa_paddle_logic"]["state"] == "aan"                  # byte 156 bit 4 = 0: European
     # nothing about a byte that is not in the dump or not described: still unknown
     assert items["alfa_mirror_tilt_reverse"]["state"] == "onbekend"
     assert items["alfa_needle_sweep"]["state"] == "onbekend"
@@ -186,8 +186,9 @@ def test_byte_view_has_bits_meaning_and_provenance():
     assert mean["sources"] and mean["confidence"] == "meerdere_bronnen" and mean["applies_to"] == "Giulia/Stelvio"
     row126 = view["rows"][126]
     assert row126["meanings"][0]["state"] == "uit"
-    assert view["rows"][59]["hints"][0]["topic_nl"].startswith("koplampsproeiers")       # topic only, no bits claimed
-    assert view["rows"][59]["hints"][0]["note_nl"]
+    assert view["rows"][60]["hints"][0]["topic_nl"].startswith("alarmlichten")           # topic only, no bits claimed
+    assert view["rows"][60]["hints"][0]["note_nl"]
+    assert [m["reading_nl"] for m in view["rows"][63]["meanings"]] == ["H8, AGM", "Nee"]
     assert view["rows"][12]["header_nl"] and view["rows"][12]["ascii"] == "O"
     assert view["rows"][100]["meanings"] == [] and view["rows"][100]["hints"] == []
     assert view["known_rows"] + view["unknown_rows"] == 210

@@ -93,14 +93,15 @@ def item(env, fid=FN, human=True):
 def test_only_recipes_with_exact_values_are_writable():
     items = rc.load_all()["items"]
     bits = {k: v for k, v in items.items() if v["apply_mode"] == "autocan_bits"}
-    assert set(bits) == {"alfa_comfort_windows", "alfa_after_wipe", "alfa_mirror_autofold"}
+    assert set(bits) == {"alfa_comfort_windows", "alfa_after_wipe", "alfa_mirror_autofold", "alfa_paddle_logic"}
     f = {k: (v["fields"][0]["byte"], v["fields"][0]["mask"], v["fields"][0]["on"], v["fields"][0]["off"]) for k, v in bits.items()}
     assert f["alfa_comfort_windows"] == (58, 0x02, [0x02], [0x00])
     assert f["alfa_after_wipe"] == (126, 0x20, [0x00], [0x20])         # inverted, as the source says
     assert f["alfa_mirror_autofold"] == (146, 0x20, [0x20], [0x00])
+    assert f["alfa_paddle_logic"] == (156, 0x10, [0x00], [0x10])          # "on" is European: the bit is 0
     assert not any(v["safety_relevant"] for v in bits.values())
     # contested or multi-byte recipes stay with another tool, and say why
-    assert items["alfa_front_parking"]["apply_mode"] == "tool" and "andere waarden" in items["alfa_front_parking"]["why_not_autocan_nl"]
+    assert items["alfa_front_parking"]["apply_mode"] == "tool" and "8 kanalen" in items["alfa_front_parking"]["why_not_autocan_nl"]
     assert items["alfa_auto_on_comfort"]["apply_mode"] == "tool" and "twee bytes" in items["alfa_auto_on_comfort"]["why_not_autocan_nl"]
 
 
@@ -363,7 +364,7 @@ def test_agent_policy_allows_a_comfort_recipe(env):
 # ---- why not -----------------------------------------------------------------------------------------------------------------
 def test_each_function_says_why_not_and_what_is_needed(env):
     it = item(env, "alfa_front_parking")
-    assert it["can_apply"] == "via_tool" and it["apply"]["button"] is False and "andere waarden" in it["apply"]["why_not_nl"]
+    assert it["can_apply"] == "via_tool" and it["apply"]["button"] is False and "8 kanalen" in it["apply"]["why_not_nl"]
     assert any("adapter" in n for n in it["apply"]["needs_nl"]) and any("Security Gateway-bypass" in n for n in it["apply"]["needs_nl"])
     env.sgw_state = "waarschijnlijk"
     it = item(env)
