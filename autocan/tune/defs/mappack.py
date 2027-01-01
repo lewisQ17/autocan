@@ -14,7 +14,7 @@ from typing import Any
 
 from ...i18n import t as _t
 from ..model import CalDef
-from ._common import MAX_CELLS, MAX_DEF_BYTES, MAX_TABLES, DefError, Warnings, clip, guess_category
+from ._common import MAX_CELLS, MAX_DEF_BYTES, MAX_TABLES, DefError, Warnings, clip, guess_category, protected
 from .json_def import FORMAT, VERSION, parse_json_def
 
 # DataOrg -> (bytes per number, high byte first, floating point)
@@ -136,6 +136,24 @@ def _table(m: dict, name: str, w: Warnings) -> dict | str:
     return out
 
 
+def _closed(m: dict, name: str, made: dict | str) -> tuple[str, list[dict]] | None:
+    """What policy T2 keeps closed in this table although AutoCAN cannot read it (see `protected`)."""
+    def span(place: int | None, org: str, n: float) -> list[tuple[int, int]]:
+        known = _ORG.get(_text(m, org).lower().removeprefix("e"))
+        ok = place is not None and place not in _NONE and 0 < n <= MAX_CELLS
+        return [(place, int(n) * (known[0] if known else 4))] if ok else []
+
+    try:
+        rows, cols = _number(m, "Rows", 1), _number(m, "Columns", 1)
+    except (ValueError, OverflowError):
+        rows = cols = 0
+    spans = (span(_place(m, "Fieldvalues.StartAddr"), "DataOrg", rows * cols) or [(-1, 0)]) if isinstance(made, str) else []
+    for p, key, n in (("AxisX", "x_axis", cols), ("AxisY", "y_axis", rows)):
+        if n > 1 and (isinstance(made, str) or key not in made):
+            spans += span(_place(m, f"{p}.DataAddr"), f"{p}.DataOrg", n)
+    return protected(name, " · ".join(_text(m, k) for k in ("Comment", "FolderName", "IdName")), spans, 0)
+
+
 def parse_mappack(maps: list, data: bytes, name_hint: str = "") -> CalDef:
     if len(data) > MAX_DEF_BYTES:
         raise DefError(_t("Het bestand is te groot (maximaal {v} MB).", v=MAX_DEF_BYTES // (1024 * 1024)))
@@ -146,6 +164,11 @@ def parse_mappack(maps: list, data: bytes, name_hint: str = "") -> CalDef:
     for i, m in enumerate(maps):
         name = clip(_text(m, "Name") or _text(m, "IdName"), 120) if isinstance(m, dict) else ""
         made = _table(m, name, w) if name else "geen naam"
+        closed = _closed(m, name or f"Kaart {i + 1}", made) if isinstance(m, dict) else None
+        if closed is not None:
+            tables += closed[1]
+            if isinstance(made, dict):
+                made["category"] = closed[0]
         if isinstance(made, str):
             w.add(f"Kaart '{name or i + 1}' is weggelaten: {made}.")
         else:

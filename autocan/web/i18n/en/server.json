@@ -1360,5 +1360,6 @@
  "Dit projectbestand is van een versie ({v}) die AutoCAN niet kent. Bewaar de tabellen als CSV, JSON of XDF en het beeld als BIN, en laad die twee bestanden.": "This project file has a version ({v}) that AutoCAN does not know. Save the tables as CSV, JSON or XDF and the image as BIN, and load those two files.",
  "In dit projectbestand staat het geheugenbeeld in stukken. Dat kan AutoCAN nog niet zeker samenvoegen. Bewaar de tabellen als CSV, JSON of XDF en het beeld als BIN, en laad die twee bestanden.": "In this project file the memory image is stored in pieces. AutoCAN cannot join those with certainty yet. Save the tables as CSV, JSON or XDF and the image as BIN, and load those two files.",
  "De tabellen in dit projectbestand passen niet bij het geheugenbeeld dat erin staat. AutoCAN neemt niets over.": "The tables in this project file do not fit the memory image in it. AutoCAN takes nothing over.",
- "Dit is een projectbestand met tabellen en beelden. Laad het bij Tunen > Overzicht > Mijn bestanden.": "This is a project file with tables and images. Load it at Tuning > Overview > My files."
+ "Dit is een projectbestand met tabellen en beelden. Laad het bij Tunen > Overzicht > Mijn bestanden.": "This is a project file with tables and images. Load it at Tuning > Overview > My files.",
+ "Kaart '{name}' mag nooit gewijzigd worden, maar haar plaats is niet te lezen. AutoCAN neemt dit bestand daarom niet over.": "Map '{name}' may never be changed, but its place cannot be read. That is why AutoCAN does not take this file over."
 }

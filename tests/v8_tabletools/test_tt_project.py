@@ -1,16 +1,21 @@
 """Map packs and tuning projects (tune/defs/project.py). The files are made here, record by record; the reader itself was checked against
 public files that may not be shipped (docs/research/projectbestanden.md)."""
 import io
+import json
 import struct
+import time
 import zipfile
 
+import aiohttp
 import pytest
+from aiohttp.test_utils import TestClient, TestServer
 
 from autocan.tune.defs import DefError, load_def
 from autocan.tune.defs import project as pr
 from autocan.tune.defs.json_def import parse_json_def
 from autocan.tune.tables import read_table
 from autocan.tune.model import CalImage
+from autocan.tune.policy import classify, is_forbidden
 
 I, D = (lambda *v: struct.pack(f"<{len(v)}i", *v)), (lambda *v: struct.pack(f"<{len(v)}d", *v))
 
@@ -146,3 +151,55 @@ def test_a_real_exporter_writes_an_attribute_twice_and_latin_text():
     assert (t.name, t.unit, t.address, t.dtype.value) == ("Ü-druk", "°C", 0x10, "s8")
     with pytest.raises(DefError):                                          # two different values: which one is meant is not known
         load_def((XDF % "0x02").encode("latin-1"), "a.xdf")
+
+
+def test_a_forbidden_table_that_cannot_be_read_still_keeps_its_bytes_closed():
+    """Left out with only a warning, another table over the same bytes would be a way round rule T2."""
+    v = 503
+    x = {"name": "Toerental", "source": 1, "address": 0x300, "org": 3, "width": 2, "reciprocal": 1}
+    recs = [record(v, "EGR doel", "A", 5, 4, 2, 0x100, flags=(1, 0, 0), x=x), record(v, "Kaart zonder betekenis", "B", 2, 1, 1, 0x200, note="odometer"),
+            record(v, "Over de EGR heen", "C", 3, 8, 1, 0x100)]
+    d = parse_json_def(pr.to_definition(pr.open_project(pack(v, recs)), "x")[0])
+    closed = {(t.address, t.cols * t.rows) for t in d.tables if is_forbidden(t)}
+    assert {(0x100, 8), (0x300, 8), (0x200, 1)} <= closed
+    assert classify(next(t for t in d.tables if t.address == 0x200))[0] == "verboden_kilometer"      # said only in the note
+    with pytest.raises(DefError):                                          # its place cannot be named: then nothing of the file
+        pr.to_definition(pr.open_project(pack(v, [record(v, "EGR doel", "A", 5, 40000, 40000, 0x100, size=0)])), "x")
+    flat = {"Name": "EGR doel", "DataOrg": "eByte", "Rows": 1, "Columns": 4, "Fieldvalues.StartAddr": "$100", "bReciprocal": "1"}
+    ok = {"Name": "Ventilator", "DataOrg": "eByte", "Rows": 1, "Columns": 4, "Fieldvalues.StartAddr": "$100"}
+    d = load_def(json.dumps({"maps": [flat, ok]}).encode(), "x.json")
+    assert [(t.name, t.address, t.cols, is_forbidden(t)) for t in d.tables] == [("EGR doel", 0x100, 4, True), ("Ventilator", 0x100, 4, False)]
+    with pytest.raises(DefError):
+        load_def(json.dumps({"maps": [{**flat, "Fieldvalues.StartAddr": ""}, ok]}).encode(), "x.json")
+
+
+def test_a_hostile_file_ends_quickly(monkeypatch):
+    """Nearly valid records on every byte would keep the reader busy for hours; the work per file is limited."""
+    monkeypatch.setattr(pr, "_MAX_WORK", 50_000)
+    began = time.perf_counter()
+    with pytest.raises(DefError):
+        pr.open_project(pack(330, [b"\0" * 400_000], stated=5))
+    assert time.perf_counter() - began < 5
+
+
+async def test_the_app_takes_a_whole_project_by_either_door(tmp_path, monkeypatch):
+    from autocan.server.app import UI_TOKEN_KEY, make_app
+    monkeypatch.setenv("AUTOCAN_HOME", str(tmp_path))
+
+    async def send(c, door, data, name):
+        f = aiohttp.FormData()
+        f.add_field("file", data, filename=name, content_type="application/octet-stream")
+        r = await c.post(f"/api/tune/{door}", data=f, headers={"X-AutoCAN-UI": c.app[UI_TOKEN_KEY], "Origin": str(c.make_url("/")).rstrip("/")})
+        return r.status, await r.json() if "json" in r.content_type else None
+
+    app = make_app()
+    async with TestClient(TestServer(app, host="127.0.0.1")) as c:
+        whole = project(597, maps(597), [image(), image(3)])
+        status, j = await send(c, "images", whole, "wagen.ols")
+        assert status == 200 and len(j["images"]) == 2 and j["definition"]["name"] and j["images"][0]["label"] == "wagen · versie 1"
+        status, j = await send(c, "defs", pack(292, maps(292)), "pakket.kp")
+        assert status == 200 and j["images"] == [] and j["definition"]["tables"]
+        status, _ = await send(c, "defs", head(597), "stuk.ols")
+        assert status == 400
+        status, _ = await send(c, "images", b"\xff" * (16 * 1024 * 1024 + 1), "groot.bin")
+        assert status == 413                                               # the larger limit is only for a file that is a project

@@ -21,7 +21,7 @@ from dataclasses import dataclass, field
 from typing import Any
 
 from ...i18n import t as _t
-from ._common import MAX_CELLS, MAX_TABLES, DefError, Warnings, clip, guess_category
+from ._common import MAX_CELLS, MAX_TABLES, DefError, Warnings, clip, guess_category, protected
 from .json_def import FORMAT, VERSION
 
 MAX_PROJECT_BYTES = 64 * 1024 * 1024
@@ -34,6 +34,7 @@ _IMAGE_MARK = struct.pack("<I", 0x98728833)   # right before the first image
 _MAPS_END = struct.pack("<I", 0x98638811)
 _MAX_GAP = 65536                               # between two records there is only view state (measured: at most a few hundred bytes)
 _SMALL_TEXT = 8192
+_MAX_WORK = 6_000_000                          # texts tried in one file (measured: at most a tenth of it); a hostile file cannot keep AutoCAN busy
 
 # DataOrg -> (number type without sign, high byte first)
 _ORG = {1: ("8", True), 2: ("16", True), 3: ("16", False), 4: ("32", True), 5: ("32", False), 6: ("f32", True), 7: ("f32", False)}
@@ -59,10 +60,10 @@ class Project:
 
 
 class _Reader:
-    __slots__ = ("b", "o", "v", "end")
+    __slots__ = ("b", "o", "v", "end", "work")
 
-    def __init__(self, b: bytes, o: int, v: int, end: int):
-        self.b, self.o, self.v, self.end = b, o, v, end
+    def __init__(self, b: bytes, o: int, v: int, end: int, work: list[int]):
+        self.b, self.o, self.v, self.end, self.work = b, o, v, end, work
 
     def take(self, n: int) -> bytes:
         if n < 0 or self.o + n > self.end:
@@ -87,6 +88,9 @@ class _Reader:
         return v
 
     def text(self) -> str:
+        self.work[0] -= 1
+        if self.work[0] < 0:
+            raise DefError(_t("Dit projectbestand is beschadigd of anders opgebouwd dan AutoCAN kent."))
         n = self.i32()
         if self.v >= 439:
             if -3 <= n < 0:
@@ -109,7 +113,7 @@ class _Reader:
         if self.v >= 345:
             self.take(8)
         n = self.u32()
-        if n > 4096:
+        if n > 64:                                           # one per language
             raise _Bad
         if self.v >= 345:
             for _ in range(n):
@@ -148,8 +152,8 @@ def _axis(r: _Reader) -> dict:
     return a
 
 
-def _record(b: bytes, at: int, v: int, end: int) -> tuple[dict, int]:
-    r = _Reader(b, at, v, end)
+def _record(b: bytes, at: int, v: int, end: int, work: list[int]) -> tuple[dict, int]:
+    r = _Reader(b, at, v, end, work)
     m: dict[str, Any] = {"name": r.titled()}
     m["type"], _view, m["org"], m["width"], radix = r.u32(), r.u32(), r.u32(), r.u32(), r.u32()
     if m["type"] not in (_SINGLE, _CURVE, _MAP, _MAP_INVERSE) or _ORG_WIDTH.get(m["org"]) != m["width"] or radix not in (2, 10, 16):
@@ -179,10 +183,10 @@ def _record(b: bytes, at: int, v: int, end: int) -> tuple[dict, int]:
 
 def _walk(b: bytes, at: int, end: int, v: int, want: int | None = None) -> list[dict]:
     out: list[dict] = []
-    quiet = 0
+    quiet, work = 0, [_MAX_WORK]
     while at + 64 < end and len(out) <= MAX_TABLES and (want is None or len(out) < want):
         try:
-            m, at = _record(b, at, v, end)
+            m, at = _record(b, at, v, end, work)
             out.append(m)
             quiet = 0
         except _Bad:
@@ -224,10 +228,10 @@ def _pack(data: bytes, v: int) -> list[dict]:
         maps = _walk(raw, 5, len(raw), v, stated) if 0 < stated <= MAX_TABLES else []
         ok = 0 < stated == len(maps)
     else:                                       # the oldest headers keep the records in the file itself, right after their number
-        maps, ok = [], False
+        maps, ok, work = [], False, [_MAX_WORK]
         for start in range(0x40, min(len(data) - 64, 0x4000)):
             try:
-                _record(data, start, v, len(data))
+                _record(data, start, v, len(data), work)
             except _Bad:
                 continue
             maps = _walk(data, start, len(data), v)
@@ -333,6 +337,16 @@ def to_definition(p: Project, name: str) -> tuple[bytes, list[str]]:
     size = len(p.images[0]) if p.images else next((m["image"] for m in p.maps if m["image"]), 0)
     for i, m in enumerate(p.maps):
         made = _table_json(m, size, w) if _words(m["name"]) or _words(m["id"]) else "geen naam"
+        # T2 looks at every word the file gives, before anything is cut off; of a refused table also the parts AutoCAN cannot read stay closed
+        cells = max(1, m["cols"]) * max(1, m["rows"])
+        spans = [(m["start"], cells * m["width"])] if isinstance(made, str) else []
+        spans += [(m[k]["address"], n * _ORG_WIDTH.get(m[k]["org"], 4)) for k, n in (("x", m["cols"]), ("y", m["rows"]))
+                  if m[k]["source"] == _IN_IMAGE and n > 1 and (isinstance(made, str) or f"{k}_axis" not in made)]
+        closed = protected(_words(m["name"]) or _words(m["id"]) or f"Kaart {i + 1}", " · ".join((m["id"], m["note"])), spans, size)
+        if closed is not None:
+            tables += closed[1]
+            if isinstance(made, dict):
+                made["category"] = closed[0]
         if isinstance(made, str):
             w.add(f"Kaart '{_words(m['name']) or i + 1}' is weggelaten: {made}.")
         else:

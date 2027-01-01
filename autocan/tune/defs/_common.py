@@ -356,3 +356,25 @@ def validate_scale(expr: str, dtype: DataType, variable: str = "X") -> str | Non
 
 def ensure_axis_count(ax: Axis | None, n: int) -> bool:
     return ax is None or ax.count == n or (ax.values is not None and len(ax.values) == n)
+
+
+def protected(name: str, words: str, spans: list[tuple[int, int]], size: int) -> tuple[str, list[dict]] | None:
+    """A table that cannot be read exactly is left out, but when policy T2 forbids touching it (emissions, odometer, immobiliser, VIN) its bytes
+    must stay out of reach of every other table that overlaps them. Those bytes stay in the definition as plain read-only numbers, with
+    the category that is always refused. None: nothing forbidden here. A forbidden table whose place is unknown refuses the file."""
+    from ..policy import forbidden_reason, _variants        # policy imports the model of this package: only when needed
+    hit = forbidden_reason(*_variants(f"{name} | {words}"))
+    if hit is None:
+        return None
+    out = []
+    for at, length in spans:
+        if size and at >= size:
+            continue                                        # nothing of it lies in the image
+        length = min(length, size - at) if size else length
+        if at < 0 or length < 1 or length > MAX_CELLS * 8:
+            raise DefError(_t("Kaart '{name}' mag nooit gewijzigd worden, maar haar plaats is niet te lezen. AutoCAN neemt dit bestand daarom niet over.", name=clip(name, 60)))
+        for part in range(0, length, MAX_AXIS):
+            n = min(MAX_AXIS, length - part)
+            out.append({"name": f"{name} ({len(out) + 1})" if out else name, "address": at + part, "rows": 1, "cols": n, "dtype": "u8", "big_endian": True,
+                        "scale": "X", "unit": "", "category": hit[0], "description": words[:600]})
+    return hit[0], out
