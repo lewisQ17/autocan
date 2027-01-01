@@ -58,7 +58,7 @@ def giorgio_checksum(address: int, data: bytes) -> int:
 GIORGIO_PERIOD_MS = {
     "EPS_1": 20, "ABS_1": 20, "ABS_2": 20, "ENGINE_1": 20, "EPS_2": 20, "EPS_3": 20,
     "ABS_3": 40, "ABS_6": 40, "ABS_4": 40, "ABS_7": 40, "ABS_5": 40, "NEW_MSG_AB": 40, "NEW_MSG_11A": 40,
-    "NEW_MSG_11C": 40, "LKA_COMMAND": 40,
+    "NEW_MSG_11C": 40, "GEARBOX_1": 40, "LKA_COMMAND": 40,
     "LKA_HUD_2": 500, "NEW_MSG_749": 500, "CAM_UNKNOWN_6": 1000,
 }
 DEFAULT_PERIOD_MS = 100
@@ -69,13 +69,14 @@ TRACK_HALF_M = 0.78
 
 def _giorgio_values(name: str, st: "DriveState") -> dict[str, float]:   # noqa: C901 - a plain table
     v = st.speed_kmh / 3.6
+    kmh = st.speed_kmh
     moving = 1 if v > 0.2 else 0
     if name == "EPS_1":
         return {"STEERING_ANGLE": st.steering_deg, "STEERING_RATE": st.steering_rate}
     if name == "ABS_1":
-        d = st.yaw_rate * TRACK_HALF_M
-        return {"WHEEL_SPEED_FL": max(0.0, v - d), "WHEEL_SPEED_FR": max(0.0, v + d),
-                "WHEEL_SPEED_RL": max(0.0, v - d * 0.97), "WHEEL_SPEED_RR": max(0.0, v + d * 0.97)}
+        d = st.yaw_rate * TRACK_HALF_M * 3.6
+        return {"WHEEL_SPEED_FL": max(0.0, kmh - d), "WHEEL_SPEED_FR": max(0.0, kmh + d),
+                "WHEEL_SPEED_RL": max(0.0, kmh - d * 0.97), "WHEEL_SPEED_RR": max(0.0, kmh + d * 0.97)}
     if name == "ABS_2":
         return {"LONG_ACCEL": st.accel_ms2, "LATERAL_ACCEL": st.lat_accel, "YAW_RATE": st.yaw_rate}
     if name == "ABS_7":
@@ -87,7 +88,7 @@ def _giorgio_values(name: str, st: "DriveState") -> dict[str, float]:   # noqa: 
         return {"BRAKE_PEDAL_SWITCH": 1 if st.brake_pct > 5 else 0,
                 "BRAKE_PRESSURE_THRESHOLD": 1 if st.brake_bar > 10 else 0}
     if name == "ABS_6":
-        return {"VEHICLE_SPEED": v, "BRAKE_PRESSURE_1": st.brake_bar * 12, "BRAKE_PRESSURE_2": st.brake_bar * 20,
+        return {"VEHICLE_SPEED": kmh, "BRAKE_PRESSURE_1": st.brake_bar * 12, "BRAKE_PRESSURE_2": st.brake_bar * 20,
                 "MAYBE_ACC_BRAKE": 0}
     if name == "ABS_4":
         return {"BRAKE_PRESSURE": st.brake_bar * 1.5}
@@ -103,8 +104,25 @@ def _giorgio_values(name: str, st: "DriveState") -> dict[str, float]:   # noqa: 
                 "LKA_STATUS": 0, "LKA_FAULT": 0, "UNKNOWN_STATUS": 1 if st.engine_running else 0}
     if name == "EPS_3":
         return {"EPS_TORQUE": st.steering_rate * 4.0}
-    if name == "NEW_MSG_11C":
-        return {"VEHICLE_SPEED": v}
+    if name == "ENGINE_2":
+        return {"COOLANT_TEMP": st.coolant_c}
+    if name == "ENGINE_3":                          # the code the car sends: 7 is reverse, 7th and 8th gear are 8 and 9, 15 is P
+        gear = 7 if st.reverse else {7: 8, 8: 9}.get(st.gear, st.gear) if st.gear else 0 if moving else 15
+        return {"GEAR": gear, "GEAR_TARGET": 15, "BOOST_PRESSURE": max(0.0, st.map_kpa - st.baro_kpa) * 10}
+    if name == "ENGINE_4":
+        return {"ENGINE_LOAD": st.load_pct, "PEDAL_SENSOR": 20 + st.pedal_pct * 0.7}      # about 20 released, 90 with the kickdown switch
+    if name == "ENGINE_5":
+        return {"INTAKE_AIR_TEMP": st.iat_c}
+    if name == "ENGINE_6":
+        return {"OIL_TEMP": st.oil_c, "OIL_PRESSURE": 1.4 + st.rpm / 3000 if st.engine_running else 0}
+    if name == "GEARBOX_1":
+        return {"TURBINE_SPEED": st.rpm * 0.98 if moving else st.rpm * 0.9}
+    if name == "PARK_BRAKE":
+        return {"PARK_BRAKE_ON": 0 if moving else 1}
+    if name == "DRIVE_MODE":
+        return {"DNA_MODE": {0: 4, 1: 0, 2: 2}.get(st.drive_mode, 0), "OUTSIDE_TEMP": st.ambient_c}
+    if name == "DAMPING":
+        return {"DAMPING_MODE": 2 if st.drive_mode == 2 else 0, "NEW_SIGNAL_1": 1 if st.engine_running else 0}
     if name == "NEW_MSG_11A":
         return {"NEW_SIGNAL_1": st.yaw_rate * 120.0 if v > 2.0 else 0.0}
     if name == "ACC_1":
@@ -112,7 +130,8 @@ def _giorgio_values(name: str, st: "DriveState") -> dict[str, float]:   # noqa: 
                 "TARGET_SPEED": st.cruise_set_kmh / 3.6 if st.cruise_active else 0,
                 "CRUISE_STATUS": 2 if st.cruise_active else 1, "MAYBE_TJA": 0}
     if name == "BCM_1":
-        return {"LEFT_TURN_STALK": 1 if st.turn_left else 0, "RIGHT_TURN_STALK": 1 if st.turn_right else 0}
+        return {"LEFT_TURN_STALK": 1 if st.turn_left else 0, "RIGHT_TURN_STALK": 1 if st.turn_right else 0,
+                "LEFT_TURN_LAMP": 1 if st.turn_left and st.t % 0.7 < 0.35 else 0, "RIGHT_TURN_LAMP": 1 if st.turn_right and st.t % 0.7 < 0.35 else 0}
     if name == "NEW_MSG_F1":
         return {"MAYBE_VOLTAGE": st.battery_v}
     if name == "LKA_COMMAND":

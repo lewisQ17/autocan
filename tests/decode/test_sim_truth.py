@@ -128,10 +128,10 @@ def test_counters_and_checksums_are_found(blind):
 
 
 def test_speed_is_linked_to_obd_with_the_right_scale(blind):
-    st, f = field(blind, "NEW_MSG_11C", "VEHICLE_SPEED")
+    st, f = field(blind, "ABS_6", "VEHICLE_SPEED")
     m = st.corr.get(f.run.key)
     assert m is not None and m.key == "speed", st.corr
-    assert m.scale == pytest.approx(0.017 * 3.6, rel=0.05)      # DBC scale in m/s, OBD speed in km/h
+    assert m.scale == pytest.approx(0.0625, rel=0.05)
     assert m.confidence >= 0.7
 
 
@@ -183,6 +183,6 @@ def test_known_messages_get_names_and_units(with_dbc):
 
 
 def test_estimated_scale_is_flagged(with_dbc):
-    r = with_dbc._render(with_dbc.ids[(0, 284, False)])
-    speed = next(f for f in r["fields"] if f["name"] == "VEHICLE_SPEED")
-    assert "schatting" in speed["meaning_nl"] and speed["confidence"] <= 0.6
+    r = with_dbc._render(with_dbc.ids[(0, 254, False)])
+    yaw = next(f for f in r["fields"] if f["name"] == "YAW_RATE")
+    assert "schatting" in yaw["meaning_nl"] and yaw["confidence"] <= 0.6

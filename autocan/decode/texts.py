@@ -10,7 +10,11 @@ import re
 _LABELS: tuple[tuple[str, str, bool], ...] = (
     ("WHEEL_SPEED", "wielsnelheid", False), ("WHEEL_IMPULSE", "wielpulsen", False), ("HUD_SPEED", "ingestelde snelheid", False),
     ("TARGET_SPEED", "ingestelde snelheid", False), ("VEHICLE_SPEED", "snelheid", True), ("SPEED", "snelheid", True),
-    ("RPM", "toerental", True),
+    ("RPM", "toerental", True), ("TURBINE_SPEED", "toerental in de versnellingsbak", False),
+    ("BOOST_PRESSURE", "turbodruk", False), ("OIL_PRESSURE", "oliedruk", False), ("OIL_TEMP", "olietemperatuur", False),
+    ("COOLANT_TEMP", "koelvloeistof", False), ("INTAKE_AIR_TEMP", "inlaatlucht", False), ("OUTSIDE_TEMP", "buitentemperatuur", False),
+    ("ENGINE_LOAD", "motorbelasting", False), ("GEAR_TARGET", "versnelling die klaargezet wordt", False), ("GEAR", "versnelling", True),
+    ("PARK_BRAKE", "handrem", False), ("DAMPING_MODE", "stand van de schokdempers", False), ("TURN_LAMP", "knipperlicht", False),
     ("STEERING_ANGLE", "stuurhoek", False), ("STEER_ANGLE", "stuurhoek", False), ("STEERING_RATE", "stuursnelheid", False),
     ("STEER_RATE", "stuursnelheid", False), ("STEERING_TORQUE", "stuurkracht", False), ("STEER_TORQUE", "stuurkracht", False),
     ("EPS_TORQUE", "stuurkracht", False),

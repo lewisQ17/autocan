@@ -1,6 +1,7 @@
 """Alfa Romeo Giulia (Type 952) 2.0 turbo petrol: gearbox ratios, drive constants and cockpit gauges.
 
-Nothing here has been checked against a real car. Everything that is a physical constant of the driveline is a *starting
+The gearing was checked against a public recording of a 2017 Giulia 2.0 Q4 automatic (autocan/dbc/SOURCES.md): engine speed per km/h in 2nd to
+8th gear is within 1.2% of this table. The rest has not been checked against a real car. Everything that is a physical constant of the driveline is a *starting
 point* the estimators label as "geschat" (estimated); DerivedSignals can calibrate the overall scale against PID 0xA4
 when the car reports its real gear.
 

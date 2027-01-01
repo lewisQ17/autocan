@@ -198,7 +198,7 @@ async def test_wheel_speeds_corner_and_match_the_broadcast_abs_message():
         b = Broadcast(car, seed=car.seed)
         abs1 = next(i for i in b.items if i.message.name == "ABS_1")
         frame = b.encode(abs1, car.state.t)
-        sig = {k: v * 3.6 for k, v in abs1.message.decode(frame.data, scaling=True).items()
+        sig = {k: v for k, v in abs1.message.decode(frame.data, scaling=True).items()
                if k.startswith("WHEEL_SPEED")}
         for w in ("FL", "FR", "RL", "RR"):
             assert abs(sig[f"WHEEL_SPEED_{w}"] - ws[w]) < 0.8, w         # same truth on the OBD side and the broadcast
@@ -363,7 +363,7 @@ def test_truth_table_shape_levels_and_export():
     rows = variety.truth_table()
     exact = [r for r in rows if r["truth"] == "exact"]
     from_dbc = [r for r in rows if r["truth"] == "dbc"]
-    assert len(exact) == len(variety.MESSAGES) and len(from_dbc) == 37 + 9
+    assert len(exact) == len(variety.MESSAGES) and len(from_dbc) == 44 + 9
     for r in rows:
         assert {"bus", "id", "extended", "name", "dlc", "period_ms", "truth", "source", "fields"} <= set(r)
         assert r["fields"], r["name"]

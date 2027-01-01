@@ -95,7 +95,7 @@ def test_broadcast_frames_decode_and_carry_drive_values():
     eng = giorgio.decode_message(0xFC, by_id[(0, 0xFC)].data)
     assert eng["ENGINE_RPM"] == pytest.approx(car.state.rpm, abs=1.0)
     spd = giorgio.decode_message(0x101, by_id[(0, 0x101)].data)["VEHICLE_SPEED"]
-    assert spd == pytest.approx(car.state.speed_kmh / 3.6, abs=0.05)
+    assert spd == pytest.approx(car.state.speed_kmh, abs=0.05)
     for name in ("EPS_1", "ABS_1", "ABS_2", "ENGINE_1", "EPS_2", "EPS_3"):
         msg = giorgio.get_message_by_name(name)
         data = by_id[(0, msg.frame_id)].data

@@ -7,7 +7,7 @@ BO_ 171 NEW_MSG_AB: 8 XXX
  SG_ NEW_SIGNAL_4 : 55|4@0+ (1,0) [0|15] "" XXX
 
 BO_ 222 EPS_1: 6 EPS
- SG_ STEERING_ANGLE : 5|14@0+ (0.1,-716.8) [0|16383] "deg" XXX
+ SG_ STEERING_ANGLE : 5|14@0+ (0.1,-720) [0|16383] "deg" XXX
  SG_ STEERING_RATE : 19|12@0+ (0.5,-1000) [0|4095] "deg/s" XXX
  SG_ UNKNOWN_1 : 20|1@0+ (1,0) [0|1] "" XXX
  SG_ UNKNOWN_2 : 23|1@0+ (1,0) [0|1] "" XXX
@@ -18,10 +18,10 @@ BO_ 228 NEW_MSG_E4: 6 XXX
  SG_ NEW_SIGNAL_1 : 13|1@0+ (1,0) [0|1] "" XXX
 
 BO_ 238 ABS_1: 8 ABS
- SG_ WHEEL_SPEED_FL : 7|13@0+ (0.017,0) [0|8191] "m/s" XXX
- SG_ WHEEL_SPEED_FR : 10|13@0+ (0.017,0) [0|8191] "m/s" XXX
- SG_ WHEEL_SPEED_RL : 29|13@0+ (0.017,0) [0|8191] "m/s" XXX
- SG_ WHEEL_SPEED_RR : 32|13@0+ (0.017,0) [0|8191] "m/s" XXX
+ SG_ WHEEL_SPEED_FL : 7|13@0+ (0.0625,0) [0|511.9375] "km/h" XXX
+ SG_ WHEEL_SPEED_FR : 10|13@0+ (0.0625,0) [0|511.9375] "km/h" XXX
+ SG_ WHEEL_SPEED_RL : 29|13@0+ (0.0625,0) [0|511.9375] "km/h" XXX
+ SG_ WHEEL_SPEED_RR : 32|13@0+ (0.0625,0) [0|511.9375] "km/h" XXX
  SG_ COUNTER : 51|4@0+ (1,0) [0|15] "" XXX
  SG_ CHECKSUM : 63|8@0+ (1,0) [0|255] "" XXX
 
@@ -51,8 +51,8 @@ BO_ 252 ENGINE_1: 8 ENGINE
  SG_ CHECKSUM : 63|8@0+ (1,0) [0|255] "" XXX
 
 BO_ 254 ABS_2: 8 ABS
- SG_ LONG_ACCEL : 7|12@0+ (0.01,-20.48) [0|4095] "m/s2" XXX
- SG_ LATERAL_ACCEL : 11|12@0+ (0.01,-20.48) [0|4095] "m/s2" XXX
+ SG_ LONG_ACCEL : 7|12@0+ (0.02,-40.96) [0|4095] "m/s2" XXX
+ SG_ LATERAL_ACCEL : 11|12@0+ (0.02,-40.96) [0|4095] "m/s2" XXX
  SG_ YAW_RATE : 31|12@0+ (-0.0014,2.86) [0|4095] "rad/s" XXX
  SG_ NEW_SIGNAL_1 : 47|9@0+ (1,0) [0|511] "" XXX
  SG_ COUNTER : 51|4@0+ (1,0) [0|15] "" XXX
@@ -60,7 +60,7 @@ BO_ 254 ABS_2: 8 ABS
 
 BO_ 257 ABS_6: 8 ABS
  SG_ MAYBE_ACC_BRAKE : 5|1@0+ (1,0) [0|1] "" XXX
- SG_ VEHICLE_SPEED : 15|11@0+ (0.017,0) [0|2047] "" XXX
+ SG_ VEHICLE_SPEED : 1|13@0+ (0.0625,0) [0|511.9375] "km/h" XXX
  SG_ BRAKE_PRESSURE_1 : 20|11@0+ (1,0) [0|2047] "" XXX
  SG_ BRAKE_PRESSURE_2 : 43|12@0+ (1,0) [0|4095] "" XXX
  SG_ CHECKSUM : 63|8@0+ (1,0) [0|255] "" XXX
@@ -84,8 +84,8 @@ BO_ 265 NEW_MSG_109: 8 XXX
  SG_ CHECKSUM : 63|8@0+ (1,0) [0|255] "" XXX
 
 BO_ 270 ABS_7: 7 XXX
- SG_ LONG_ACCEL_RAW : 7|12@0+ (0.01,-20.48) [0|4095] "" XXX
- SG_ LATERAL_ACCEL_RAW : 11|12@0+ (0.01,-20.48) [0|4095] "" XXX
+ SG_ LONG_ACCEL_RAW : 7|12@0+ (0.02,-40.96) [0|4095] "" XXX
+ SG_ LATERAL_ACCEL_RAW : 11|12@0+ (0.02,-40.96) [0|4095] "" XXX
  SG_ YAW_RATE_RAW : 31|12@0+ (-0.0014,2.86) [0|4095] "" XXX
  SG_ COUNTER : 43|4@0+ (1,0) [0|15] "" XXX
  SG_ CHECKSUM : 55|8@0+ (1,0) [0|255] "" XXX
@@ -120,7 +120,7 @@ BO_ 284 NEW_MSG_11C: 8 XXX
  SG_ NEW_SIGNAL_2 : 11|12@0+ (1,0) [0|4095] "" XXX
  SG_ NEW_SIGNAL_3 : 28|13@0+ (1,0) [0|8191] "" XXX
  SG_ NEW_SIGNAL_4 : 31|2@0+ (1,0) [0|3] "" XXX
- SG_ VEHICLE_SPEED : 47|12@0+ (0.017,0) [0|4095] "m/s" XXX
+ SG_ NEW_SIGNAL_5 : 47|12@0+ (1,0) [0|4095] "" XXX
  SG_ COUNTER : 51|4@0+ (1,0) [0|15] "" XXX
  SG_ CHECKSUM : 63|8@0+ (1,0) [0|255] "" XXX
 
@@ -147,19 +147,35 @@ BO_ 502 LKA_COMMAND: 8 CAMERA
  SG_ COUNTER : 51|4@0+ (1,0) [0|15] "" XXX
  SG_ CHECKSUM : 63|8@0+ (1,0) [0|255] "" XXX
 
-BO_ 508 NEW_MSG_1FC: 8 XXX
+BO_ 503 GEARBOX_1: 8 GEARBOX
+ SG_ TURBINE_SPEED : 39|16@0+ (0.5,0) [0|32767] "rev/min" XXX
+
+BO_ 508 DAMPING: 8 CDCM
  SG_ NEW_SIGNAL_1 : 6|1@0+ (1,0) [0|1] "" XXX
+ SG_ DAMPING_MODE : 5|2@0+ (1,0) [0|3] "" XXX
+
+BO_ 598 PARK_BRAKE: 8 ABS
+ SG_ PARK_BRAKE_ON : 3|1@0+ (1,0) [0|1] "" XXX
 
 BO_ 601 NEW_MSG_259: 8 XXX
  SG_ NEW_SIGNAL_1 : 47|8@0+ (1,0) [0|255] "" XXX
+
+BO_ 749 ENGINE_2: 8 ENGINE
+ SG_ COOLANT_TEMP : 7|8@0+ (1,-40) [-40|215] "degC" XXX
+
+BO_ 751 ENGINE_3: 8 ENGINE
+ SG_ GEAR : 7|4@0+ (1,0) [0|15] "" XXX
+ SG_ GEAR_TARGET : 3|4@0+ (1,0) [0|15] "" XXX
+ SG_ BOOST_PRESSURE : 31|9@0+ (15,0) [0|7665] "mbar" XXX
 
 BO_ 762 NEW_MSG_2FA: 3 XXX
  SG_ NEW_SIGNAL_1 : 7|8@0+ (1,0) [0|255] "" XXX
 
 BO_ 766 CAM_UNKNOWN_1: 4 CAMERA
 
-BO_ 900 NEW_MSG_384: 8 XXX
- SG_ NEW_SIGNAL_1 : 19|3@0+ (1,0) [0|7] "" XXX
+BO_ 900 DRIVE_MODE: 8 BCM
+ SG_ DNA_MODE : 14|5@0+ (1,0) [0|31] "" XXX
+ SG_ OUTSIDE_TEMP : 9|9@0+ (0.555556,-96.6667) [-40|85] "degC" XXX
 
 BO_ 1040 NEW_MSG_410: 8 XXX
  SG_ NEW_SIGNAL_3 : 7|8@0+ (1,0) [0|255] "" XXX
@@ -167,6 +183,10 @@ BO_ 1040 NEW_MSG_410: 8 XXX
  SG_ NEW_SIGNAL_2 : 49|1@0+ (1,0) [0|1] "" XXX
  SG_ COUNTER : 55|4@0+ (1,0) [0|15] "" XXX
  SG_ CHECKSUM : 63|8@0+ (1,0) [0|255] "" XXX
+
+BO_ 1042 ENGINE_4: 5 ENGINE
+ SG_ ENGINE_LOAD : 7|8@0+ (0.392157,0) [0|100] "percent" XXX
+ SG_ PEDAL_SENSOR : 31|8@0+ (0.392157,0) [0|100] "percent" XXX
 
 BO_ 1046 NEW_MSG_416: 8 XXX
  SG_ MUX M : 1|2@0+ (1,0) [0|3] "" XXX
@@ -192,6 +212,9 @@ BO_ 1046 NEW_MSG_416: 8 XXX
  SG_ UNKNOWN_M2_6 m2 : 55|8@0+ (1,0) [0|255] "" XXX
  SG_ UNKNOWN_M2_7 m2 : 63|8@0+ (1,0) [0|255] "" XXX
 
+BO_ 1047 ENGINE_5: 8 ENGINE
+ SG_ INTAKE_AIR_TEMP : 23|11@0+ (1,-40) [-40|215] "degC" XXX
+
 BO_ 1194 CAM_UNKNOWN_2: 8 CAMERA
 
 BO_ 1198 LKA_HUD_1: 8 CAMERA
@@ -202,6 +225,10 @@ BO_ 1198 LKA_HUD_1: 8 CAMERA
  SG_ NEW_SIGNAL_4 : 38|3@0+ (1,0) [0|7] "" XXX
  SG_ COUNTER : 51|4@0+ (1,0) [0|15] "" XXX
  SG_ CHECKSUM : 63|8@0+ (1,0) [0|255] "" XXX
+
+BO_ 1202 ENGINE_6: 8 ENGINE
+ SG_ OIL_PRESSURE : 0|8@0+ (0.1,0) [0|25.5] "bar" XXX
+ SG_ OIL_TEMP : 21|8@0+ (1,-40) [-40|215] "degC" XXX
 
 BO_ 1351 LKA_HUD_2: 8 CAMERA
  SG_ NEW_SIGNAL_1 : 51|3@0+ (1,0) [0|7] "" XXX
@@ -221,14 +248,16 @@ BO_ 1458 CAM_UNKNOWN_5: 4 CAMERA
 BO_ 1854 BCM_1: 4 BCM
  SG_ RIGHT_TURN_STALK : 16|1@0+ (1,0) [0|1] "" XXX
  SG_ LEFT_TURN_STALK : 17|1@0+ (1,0) [0|1] "" XXX
+ SG_ LEFT_TURN_LAMP : 15|1@0+ (1,0) [0|1] "" XXX
+ SG_ RIGHT_TURN_LAMP : 21|1@0+ (1,0) [0|1] "" XXX
 
 BO_ 1865 NEW_MSG_749: 8 XXX
  SG_ NEW_SIGNAL_1 : 23|2@0+ (1,0) [0|3] "" XXX
 
 BO_ 2654339102 CAM_UNKNOWN_6: 1 CAMERA
 
-CM_ SG_ 254 LONG_ACCEL "scale TBD";
-CM_ SG_ 254 LATERAL_ACCEL "scale TBD";
+CM_ SG_ 254 LONG_ACCEL "scale checked against the change of speed in public recordings";
+CM_ SG_ 254 LATERAL_ACCEL "scale estimated";
 CM_ SG_ 254 YAW_RATE "scale estimated";
 CM_ SG_ 257 MAYBE_ACC_BRAKE "may correlate with ACC-actuated braking";
 CM_ SG_ 278 FORWARD_1 "probably per-axle";
@@ -236,8 +265,10 @@ CM_ SG_ 278 REVERSE_1 "probably per-axle";
 CM_ SG_ 278 FORWARD_2 "probably per-axle";
 CM_ SG_ 278 REVERSE_2 "probably per-axle";
 CM_ SG_ 282 NEW_SIGNAL_1 "smoothed yaw rate with low speed cutoff, maybe active forward lighting target angle";
-CM_ SG_ 284 VEHICLE_SPEED "scale estimated";
 CM_ SG_ 502 HAPTIC_WARN_1 "correlates with steering wheel haptic";
 CM_ SG_ 502 HAPTIC_WARN_2 "correlates with steering wheel haptic";
 CM_ BO_ 1198 "Definite LKA activity, probably contains lane-line recognition and lane departure signals, indicator of LKA vs TJA, perhaps indicator of active assist in map-permitted areas";
 VAL_ 262 LKA_STATUS 0 "standby" 1 "lka_active";
+VAL_ 508 DAMPING_MODE 0 "mid" 1 "soft" 2 "firm";
+VAL_ 751 GEAR 0 "N" 1 "1" 2 "2" 3 "3" 4 "4" 5 "5" 6 "6" 7 "R" 8 "7" 9 "8" 10 "8" 15 "P";
+VAL_ 900 DNA_MODE 0 "natural" 2 "dynamic" 4 "advanced efficiency" 12 "race";

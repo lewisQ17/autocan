@@ -85,4 +85,4 @@ def test_default_catalog_has_giorgio_and_not_the_obd_answers():
 def test_estimated_scales_are_read_from_comments():
     cat = DbcCatalog()
     giorgio = next(e for e in cat.entries() if e.name == "fca_giorgio")
-    assert (284, "VEHICLE_SPEED") in cat.estimates(giorgio.path)
+    assert (254, "YAW_RATE") in cat.estimates(giorgio.path)

@@ -26,6 +26,9 @@ The layout of `.kp` and `.ols` project files (`autocan/tune/defs/project.py`, ow
 [xdfkit](https://github.com/nyetlabs/xdfkit) (LGPL-3.0-or-later) and [ols-parser](https://github.com/jinglinsen/ols-parser) (0BSD);
 how it was checked is in `docs/research/projectbestanden.md`. No file of those projects is included.
 
+`tests/decode/data/recan_giulia.csv` is 40 seconds cut from [ReCAN](https://github.com/Cyberdefence-Lab-Murcia/ReCAN) (MIT, Copyright (c) 2019
+Cyberdefence Lab @ University of Murcia; licence text next to the file). Only used by a test.
+
 Only for the tests, never shipped in the app: `can-isotp`, `udsoncan`, `doipclient` and `can-j1939` (all MIT). AutoCAN's own protocol
 code is compared with them in `tests/crosscheck/`. `tests/v8_can/data/cantools-system-4.2.arxml.gz` is a test file of cantools (MIT).
 

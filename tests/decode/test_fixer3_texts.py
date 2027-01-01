@@ -13,7 +13,7 @@ def test_look_alike_names_get_no_label(name):
 @pytest.mark.parametrize("name,label", [("VEHICLE_SPEED", "snelheid"), ("SPEED", "snelheid"), ("ENGINE_RPM", "toerental"),
                                         ("WHEEL_SPEED_FL", "wielsnelheid"), ("STEERING_ANGLE_SENSOR", "stuurhoek"),
                                         ("STEER_TORQUE_SENSOR", "stuurkracht"), ("LOW_BEAM", "verlichting"),
-                                        ("DOOR_FL", "deur"), ("COOLANT_TEMP", "temperatuur"), ("FAN_SPEED", "ventilator")])
+                                        ("DOOR_FL", "deur"), ("COOLANT_TEMP", "koelvloeistof"), ("CABIN_TEMP", "temperatuur"), ("FAN_SPEED", "ventilator")])
 def test_real_names_keep_their_label(name, label):
     assert label_nl(name) == label
 

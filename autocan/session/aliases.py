@@ -5,7 +5,7 @@ DerivedSignals, or DBC signals of the bundled DBCs (`dbc.<MESSAGE>.<SIGNAL>`, on
 monitor runs). A name whose target is never published simply reads as unknown: scripts treat that as "condition false".
 
 DBC-based names come from the community opendbc `fca_giorgio.dbc` (Alfa Romeo Giulia/Stelvio) as bundled in autocan/dbc;
-they are unverified on a real car and may be wrong (scale, bit positions).
+scales that were checked against public recordings of real cars are listed in autocan/dbc/SOURCES.md, the others may be wrong.
 """
 from __future__ import annotations
 
@@ -51,4 +51,7 @@ ALIASES_NL: dict[str, str] = {
     "lengteversnelling": "dbc.ABS_2.LONG_ACCEL",
     "knipperlicht_links": "dbc.BCM_1.LEFT_TURN_STALK",
     "knipperlicht_rechts": "dbc.BCM_1.RIGHT_TURN_STALK",
+    "oliedruk": "dbc.ENGINE_6.OIL_PRESSURE",
+    "handrem": "dbc.PARK_BRAKE.PARK_BRAKE_ON",
+    "rijstand": "dbc.DRIVE_MODE.DNA_MODE",
 }
