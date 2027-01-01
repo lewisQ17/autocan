@@ -1074,7 +1074,7 @@ details.disc-native summary { cursor: pointer; color: var(--text-2); }
 
 /* ---- toegankelijkheid (WCAG 2.2 AA, EN 301 549): nagekeken door tests/v9_health/a11y.mjs ---- */
 .disc-b, .help-link, .btn, button.verdict, input:not([type="checkbox"], [type="radio"], [type="range"], [type="file"]), select { min-height: 24px; }
-.btn, .tabsbtn, .b-ph button.b-pclose { min-width: 24px; }
+.btn.icon, .b-ph button.b-pclose { min-width: 24px; }          /* not on buttons with words: in a row that would let them shrink below their text */
 .b-ph button.b-pclose { min-height: 24px; }
 .ed-ta:focus-visible { outline: 2px solid var(--accent); outline-offset: -2px; }
 @media (max-width: 359px) { .seg { flex-wrap: wrap; } }

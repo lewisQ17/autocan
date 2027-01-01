@@ -42,7 +42,7 @@ ANSWERS = ("klopt", "klopt_niet", "weet_niet")
 QUESTIONS = {                            # asked after the round; free text, short
     "banden": "Welke bandenmaat staat op de zijkant van je voorbanden?",
     "sticker": "Welke bandenspanning staat op de sticker in de deur, voor en achter?",
-    "zekering": "Werkte de diagnosestekker meteen, of moest er eerst een zekering vervangen worden? Welke?",
+    "zekering": "Werkte de OBD-poort meteen, of moest er eerst een zekering vervangen worden? Welke?",
     "gateway": "Zit er een kabel of toestel tussen de stekker en de auto? Welk?",
 }
 

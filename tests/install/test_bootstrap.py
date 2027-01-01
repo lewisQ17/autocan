@@ -57,6 +57,7 @@ def test_every_python_problem_says_what_to_do_in_plain_dutch(found, needle, caps
     assert rc == bs.EXIT_PROBLEM and needle in out
     assert "AutoCAN kan nog niet starten" in out and ("python.org" in out or "apt install" in out)
     assert "Traceback" not in out
+    out = out.replace("'Add python.exe to PATH'", "")             # the words on the button of the Windows installer itself
     visible = [ln for ln in out.splitlines() if not ln.strip().startswith(("sudo", "Ubuntu", "Fedora"))]
     assert not JARGON.search("\n".join(visible)), out
 
@@ -177,7 +178,7 @@ def test_the_start_files_exist_have_the_right_line_endings_and_hand_over_to_the_
     for name in ("start.command", "start.sh", "start-telefoon.command", "start-telefoon.sh"):
         data = (ROOT / name).read_bytes()
         assert b"\r\n" not in data and data.startswith(b"#!/usr/bin/env bash"), name           # CRLF breaks a shell script
-        assert (ROOT / name).stat().st_mode & 0o111, f"{name} is niet uitvoerbaar (dubbelklikken werkt dan niet)"
+        assert sys.platform == "win32" or (ROOT / name).stat().st_mode & 0o111, f"{name} is niet uitvoerbaar (dubbelklikken werkt dan niet)"
     for name in ("start.bat", "start-telefoon.bat"):
         data = (ROOT / name).read_bytes()
         assert b"\r\n" in data and b"\n" not in data.replace(b"\r\n", b""), f"{name} moet CRLF-regeleinden hebben"

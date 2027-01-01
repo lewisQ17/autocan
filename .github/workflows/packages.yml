@@ -56,12 +56,12 @@ jobs:
         run: docker build -f deploy/Dockerfile -t autocan .
       - name: Rooktest
         run: |
-          docker run -d --name a -p 127.0.0.1:8742:8742 autocan
-          for i in $(seq 1 40); do sleep 1; docker exec a python -c "import urllib.request as u; u.urlopen('http://127.0.0.1:8742/api/state', timeout=3)" 2>/dev/null && ok=1 && break; done
-          docker logs a
+          docker run -d --name proef -p 127.0.0.1:8742:8742 autocan
+          for i in $(seq 1 40); do sleep 1; docker exec proef python -c "import urllib.request as u; u.urlopen('http://127.0.0.1:8742/api/state', timeout=3)" 2>/dev/null && ok=1 && break; done
+          docker logs proef
           [ "${ok:-}" = 1 ]
           # from outside the container: nothing without the pairing code
           [ "$(curl -s -o /dev/null -w '%{http_code}' http://127.0.0.1:8742/api/state)" = 403 ]
-          docker logs a 2>&1 | grep -q koppelcode
-          [ "$(docker exec a id -u)" != 0 ]
-          docker stop -t 60 a && [ "$(docker inspect a --format '{{.State.ExitCode}}')" = 0 ]
+          docker logs proef 2>&1 | grep -q koppelcode
+          [ "$(docker exec proef id -u)" != 0 ]
+          docker stop -t 60 proef && [ "$(docker inspect proef --format '{{.State.ExitCode}}')" = 0 ]

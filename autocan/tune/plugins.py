@@ -136,7 +136,7 @@ def _read_safe(path: Path) -> tuple[bytes | None, str | None]:
         return None, f"Plug-in {path.name} is niet leesbaar ({e})."
     if stat.S_ISLNK(st.st_mode) or not stat.S_ISREG(st.st_mode):
         return None, f"Plug-in {path.name} is geen gewoon bestand (bv. een snelkoppeling) en wordt niet geladen."
-    if st.st_mode & (stat.S_IWGRP | stat.S_IWOTH):
+    if os.name != "nt" and st.st_mode & (stat.S_IWGRP | stat.S_IWOTH):       # Windows has no such bits and always reports them as set
         return None, f"Plug-in {path.name} is schrijfbaar voor anderen en wordt niet geladen."
     if hasattr(os, "getuid") and st.st_uid != os.getuid():
         return None, f"Plug-in {path.name} is niet van jouw gebruiker en wordt niet geladen."

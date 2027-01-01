@@ -91,18 +91,17 @@ const ADAPTER_ADVICE = () => ([
   [t('Snel meten voor grafieken'), false, t('Meestal is de adapter de rem. Eigenaren melden veel hogere meetsnelheden met OBDLink-adapters dan met goedkope. Bij het onderzoek hierboven zie je wat jouw adapter haalt.')],
   [t('Alfa Romeo, Fiat of Jeep: alle modules lezen'), 'alfa-fiat-jeep', t('Volgens de maker van een ander programma kan de vLinker MS als enige ELM327-achtige op elke CAN-bus van deze auto\'s, zonder gekleurde verloopkabel. Anders heb je voor Giulia en Stelvio de grijze verloopkabel nodig; voor Giulietta en MiTo de gele. Goedkope kabels zijn vaak slecht.')],
   [t('Instellingen wijzigen bij FCA vanaf 2018'), 'fca', t('Die auto\'s laten wijzigingen alleen toe na aanmelding bij de fabrikant. Geen enkele adapter lost dat op, en AutoCAN kan zich niet aanmelden. Lezen gaat met elke goede adapter.')],
-  [t('Alfa Romeo Giulia: de adapter krijgt geen stroom'), 'alfa', t('Kijk eerst zekering F36 na (15 ampère, bij de voeten van de passagier): die voedt ook de diagnosestekker, de radio en de klimaatregeling. Werkt de radio wel, meet dan de spanning op pen 16 van de stekker. Eén eigenaar noemt zekering F53 (7,5 ampère) voor die pen, maar dat is niet bewezen.')],
   [t('Al het CAN-verkeer zien'), false, t('Neem een CAN-adapter met het GVRET-protocol (zoals ESP32RET of je eigen CAN-adapter). Een ELM327 is gemaakt om vragen te stellen, niet om alle verkeer mee te lezen.')],
   [t('Een iPhone-app gebruiken'), false, t('AutoCAN draait op je computer en de adapter verbindt met de computer: je telefoon kijkt mee. Wil je dezelfde adapter in een iPhone-app gebruiken, neem dan BLE: gewone Bluetooth werkt daar niet, op de OBDLink MX+ na. Koppel een BLE-adapter in de app, niet bij Instellingen van de iPhone.')],
 ]);
-// The second column marks advice that exists only for some makes: 'alfa-fiat-jeep' (the cable colours of AlfaOBD), 'alfa' (a fuse of the Giulia) and 'fca' (the secure gateway, FCA group);
+// The second column marks advice that exists only for some makes: 'alfa-fiat-jeep' (the cable colours of AlfaOBD) and 'fca' (the secure gateway, FCA group);
 // it is shown for those makes only.
 const NEUTRAL_BRAND_ADVICE = () => ([t('Hangt het van mijn merk af?'), t('Ja, soms. Sommige merken beveiligen de OBD-poort (Security Gateway) of hebben meer dan één bus. Lees eerst je auto (Thuis, Scan); dan zie je hier wat voor jouw merk geldt. AutoCAN meldt hier alleen iets over een merk als daar een bron voor is.')]);
 function AdapterAdvice() {
   const s = useStore(appState);
   const make = makeOf(s && s.vehicle);
   const fca = sgwMake(make) === true;
-  const rows = ADAPTER_ADVICE().filter(([, only]) => !only || (only === 'fca' ? fca : only === 'alfa' ? /alfa/i.test(make || '') : /alfa|fiat|jeep/i.test(make || ''))).map(([q, , a]) => [q, a]);
+  const rows = ADAPTER_ADVICE().filter(([, only]) => !only || (only === 'fca' ? fca : /alfa|fiat|jeep/i.test(make || ''))).map(([q, , a]) => [q, a]);
   if (!make) rows.splice(2, 0, NEUTRAL_BRAND_ADVICE());
   return html`<${Card} title=${t('Welke adapter past bij mij?')} icon="plug" sub=${t('Wat makers en eigenaren melden. Wij testten geen van deze adapters op een echte auto.')}>
     <div class="list" id="adapter-advice">${rows.map(([q, a]) => html`<div class="li" key=${q} style="padding-left:0;padding-right:0;align-items:flex-start"><span class="grow col" style="gap:2px;min-width:0"><span class="t">${q}</span><span class="s">${a}</span></span></div>`)}</div>

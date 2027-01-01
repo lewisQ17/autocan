@@ -1352,5 +1352,7 @@
  "Nog {n} test niet klaar": [
   "{n} test still not complete",
   "{n} tests still not complete"
- ]
+ ],
+ "gewone uitvoering: voor 2,35 bar, achter 2,15 bar. ECO-pakket: rondom 2,6 bar. Europa-pakket: voor 2,5 bar, achter 2,3 bar. De sticker in de deuropening zegt welke jij hebt": "standard version: front 2.35 bar, rear 2.15 bar. ECO pack: 2.6 bar all round. Europe pack: front 2.5 bar, rear 2.3 bar. The sticker in the door opening says which one you have",
+ "voor 2,35 bar, achter 2,15 bar. Eén uitvoering vraagt 2,6 bar: kijk op de sticker in de deuropening": "front 2.35 bar, rear 2.15 bar. One version needs 2.6 bar: check the sticker in the door opening"
 }

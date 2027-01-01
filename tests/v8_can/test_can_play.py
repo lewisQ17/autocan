@@ -79,7 +79,7 @@ async def test_on_a_real_car_the_recording_is_stretched_not_the_rules(client):
     await connect(client)
     as_real_car(client)
     p = await call(client, "POST", "/play/check", {"name": recording(), "ids": "3C1"})
-    assert p["stretched"] and p["seconds"] == pytest.approx(13 * 0.51, abs=0.2) and not p["simulation"]
+    assert p["stretched"] and p["seconds"] == pytest.approx(13 * 0.53, abs=0.2) and not p["simulation"]
     fast = await call(client, "POST", "/play/check", {"name": recording(), "ids": "3C1", "bus": 0})
     assert fast["will_send"] == 0 and "comfortbus" in fast["refused"][0]["reason"]
     await call(client, "POST", "/play/start", {"name": recording(), "ids": "3C1", "to_s": 0.1})

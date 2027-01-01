@@ -23,7 +23,7 @@ from ..session.guard import MAX_SENDS_PER_SECOND, simulator_traffic
 
 log = logging.getLogger("autocan.can.sending")
 
-CAR_GAP_S = 1.02 / MAX_SENDS_PER_SECOND     # on a real car the guard lets this many loose frames through per second
+CAR_GAP_S = 1.06 / MAX_SENDS_PER_SECOND     # on a real car the guard lets this many loose frames through per second; the clock of Windows ticks per 16 ms
 _QUIET: ContextVar[bool] = ContextVar("autocan_can_quiet", default=False)
 
 

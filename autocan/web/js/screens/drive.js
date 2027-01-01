@@ -290,7 +290,7 @@ export function DriveScreen() {
   return html`<div class="page cockpit">
     <div class="ck-head">
       <div class="grow"><h1>${t('Cockpit')}</h1>${!running && html`<${TripLine} auto=${s && s.settings && s.settings.auto_trip} />`}</div>
-      <div class="row">
+      <div class="row wrap">
         ${!running && html`<${AsyncBtn} sm kind="primary" icon="play" disabled=${!connected} onClick=${startTrip}>${t('Start rit')}<//>`}
         <${Btn} sm kind="ghost" icon=${focus ? 'x' : 'focus'} label=${focus ? t('Volledig scherm sluiten') : t('Volledig scherm')} title=${focus ? t('Sluiten') : t('Volledig scherm')} onClick=${toggleFocus} />
       </div>

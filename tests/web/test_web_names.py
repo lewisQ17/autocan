@@ -79,7 +79,7 @@ def test_retired_names_are_gone_from_visible_text() -> None:
 def _allowed(p: Path, line: str, m: re.Match) -> bool:
     w = m.group(0).lower()
     if w in ("accuspanning",):
-        return "opname-bij-lage-accuspanning" in line or '"accuspanning": ' in line or "log." in line or "batteriespannung" in line   # a script id, an alias a user may type, a log line, a CSV header alias (tune/logimport.py)
+        return "opname-bij-lage-accuspanning" in line or '"alfa_accuspanning_' in line or '"accuspanning": ' in line or "log." in line or "batteriespannung" in line   # a script id, the id of a measured value, an alias a user may type, a log line, a CSV header alias (tune/logimport.py)
     return False
 
 

@@ -197,7 +197,7 @@ async def test_a_real_car_keeps_all_rules(client):
     assert "2 losse berichten" in out["error"]
     await call(client, "POST", "/send/start", {"rows": [row(id="bus0", bus=0, can_id=0x3C0)]})
     assert "comfortbus" in (await ended(client, "bus0"))["reason"]
-    await call(client, "POST", "/send/start", {"rows": [row(id="ok", mode="count", count=3, every_ms=510)]})
+    await call(client, "POST", "/send/start", {"rows": [row(id="ok", mode="count", count=3, every_ms=530)]})
     got = await ended(client, "ok")
     assert got["state"] == "done", got
     await asyncio.sleep(1.1)

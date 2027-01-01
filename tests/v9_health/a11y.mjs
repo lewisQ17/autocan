@@ -55,6 +55,7 @@ function look({ small }) {
     if (!name(el)) say('naam', el);
     const r = el.getBoundingClientRect(), line = getComputedStyle(el).display === 'inline' && el.parentElement && el.parentElement.textContent.trim().length > el.textContent.trim().length;
     const box = el.matches('input') && el.closest('label') ? el.closest('label').getBoundingClientRect() : r;
+    if (el.closest('.cv-svg, .cv-sr')) continue;      // parts of the drawn car have the size of that part (WCAG 2.5.8: essential), and .cv-sr is the same list for screen readers only
     if (!line && !el.disabled && (box.width < 23.5 || box.height < 23.5) && !roomy(el, box)) say('klein', el, `${Math.round(box.width)}x${Math.round(box.height)} in ${el.parentElement.className}`);
   }
   for (const el of document.querySelectorAll('svg[role=img],img')) if (visible(el) && !(el.getAttribute('aria-label') || el.getAttribute('alt') != null || el.querySelector('title'))) say('naam', el, 'beeld');
