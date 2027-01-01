@@ -13,6 +13,7 @@ import { useExpert } from '../widgets.js';
 import { useBattery } from '../battery.js';
 import { GarageReportButton } from '../report.js';
 import { t, tn } from '../i18n.js';
+import { HealthCards } from './v9/health.js';
 
 export { startScan } from '../scanbuttons.js';   // kept for the screens that import it from here
 
@@ -107,6 +108,7 @@ export function ScanDetails({ go }) {
       <${AccuCard} />
     </div>
     <${Readiness} list=${v.readiness} />
+    <${HealthCards} />
     <${EcuList} ecus=${v.ecus || []} go=${go} />
     <${CheckupCards} />
     <div class="row"><${GarageReportButton} /></div>

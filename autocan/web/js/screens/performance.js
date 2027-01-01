@@ -11,9 +11,11 @@ import { loadPref, savePref } from '../store.js';
 import { useGpsShare, useRoute, RouteMap, MotecNote, downloadFile, routePath } from './trips.js';
 import { LiveChart } from '../charts.js';
 import { lapEvents } from './alerttap.js';
+import { LapImport, RouteFiles } from './v9/files-laps.js';
 import { Help } from '../help.js';
 import { t } from '../i18n.js';
 import { localeTag, decSep } from '../i18n-data.js';
+import { RangeInput, StartLight, RunDetails, SlipBtn, standing, rangeLabel, RANGE } from './v9/garage-drag.js';
 
 const TABS = () => ([{ value: 'dyno', label: t('Vermogen'), icon: 'engine' }, { value: 'perf', label: t('Optrekken'), icon: 'timer' }, { value: 'laps', label: t('Rondetijden'), icon: 'flag' }]);
 const when = (t) => (t ? dateTime(t) : DASH);
@@ -190,8 +192,9 @@ function DynoTab() {
 }
 
 // ================================================================ acceleration timers
-const KINDS = () => ([{ value: '0-100', label: '0–100' }, { value: '80-120', label: '80–120' }, { value: '100-0', label: '100–0' }, { value: 'kwartmijl', label: t('¼ mijl') }]);
-const KIND_NL = () => ({ '0-100': t('0 tot 100 km/u'), '80-120': t('80 tot 120 km/u'), '100-0': t('100 tot 0 km/u (remmen)'), kwartmijl: t('Kwart mijl (402 m)') });
+const KINDS = () => ([{ value: '0-100', label: '0–100' }, { value: '80-120', label: '80–120' }, { value: '100-0', label: '100–0' }, { value: 'achtste', label: t('⅛ mijl') }, { value: 'kwartmijl', label: t('¼ mijl') }, { value: 'eigen', label: t('Eigen') }]);
+const KIND_NL = () => ({ '0-100': t('0 tot 100 km/u'), '80-120': t('80 tot 120 km/u'), '100-0': t('100 tot 0 km/u (remmen)'), kwartmijl: t('Kwart mijl (402 m)'), achtste: t('Achtste mijl (201 m)') });
+const kindName = (r) => KIND_NL()[r.kind] || (RANGE.test(r.kind) ? rangeLabel(r.kind) : r.label || r.kind);
 
 /** THE acceleration timer (0-100, 80-120, 100-0, quarter mile): the Cockpit only links here. Same choice as before in loadPref('perfKind'). */
 export function AccelTimer() {
@@ -201,7 +204,17 @@ export function AccelTimer() {
   const [kind, setKind] = useState(() => loadPref('perfKind', '0-100'));
   const load = async () => { try { setPerf(await get('/api/perf')); setError(null); } catch (e) { setError(e); } };
   useEffect(() => { load(); const id = setInterval(load, 2500); return () => clearInterval(id); }, []);
-  const arm = async () => { if (await attempt(() => post('/api/perf/arm', { kind }))) load(); };
+  const [own, setOwn] = useState(() => loadPref('perfOwn', '60-140'));
+  const [light, setLight] = useState(false);
+  const [greenAt, setGreenAt] = useState(null);
+  const what = kind === 'eigen' ? own : kind;
+  const arm = async () => {
+    const react = light && standing(what);
+    const r = await attempt(() => (react ? post('/api/v9/garage/drag/arm', { kind: what, reaction: true }) : post('/api/perf/arm', { kind: what })));
+    if (!r) return;
+    setGreenAt(r.green_in_s != null ? performance.now() + r.green_in_s * 1000 : null);
+    load();
+  };
   if (error && !perf) return html`<${ErrorNote} error=${error} onRetry=${load} />`;
   if (!perf) return html`<${Card}><div class="prog ind"><i></i></div><//>`;
   const results = perf.results || (perf.last ? [perf.last] : []);
@@ -209,19 +222,22 @@ export function AccelTimer() {
   const best = {};
   for (const r of results) if (typeof r.seconds === 'number' && (!best[r.kind] || r.seconds < best[r.kind].seconds)) best[r.kind] = r;
   const la = perf.last_abort;
-  const abort = !la ? null : typeof la === 'string' ? la : la[kind] || Object.values(la).find((x) => typeof x === 'string') || null;
+  const abort = !la ? null : typeof la === 'string' ? la : la[what] || Object.values(la).find((x) => typeof x === 'string') || null;
   // the long safety and accuracy text lives behind the (i): the card itself keeps one short warning
   const warn = String(perf.warning_nl || '').replace(/^Alleen op een afgesloten terrein[^.]*\.\s*/, '');
   const accuracyText = [warn, perf.hint && perf.hint.uitleg_nl].filter(Boolean).join(' ');
   const accuracy = accuracyText ? { t: t('Hoe nauwkeurig is de tijd?'), x: accuracyText } : null;
-  const rows = () => results.map((r) => ({ meting: KIND_NL()[r.kind] || r.label || r.kind, 'tijd (s)': r.seconds, datum: r.t ? new Date(r.t * 1000).toLocaleString(localeTag()) : '', 'opmerking': r.note_nl || '' }));
+  const rows = () => results.map((r) => ({ meting: kindName(r), 'tijd (s)': r.seconds, datum: r.t ? new Date(r.t * 1000).toLocaleString(localeTag()) : '', 'opmerking': r.note_nl || '' }));
   return html`<div class="stack">
     <${Card} title=${t('Optrekken en remmen')} icon="timer" sub=${t('De tijd start vanzelf vanuit stilstand')}>
       <div class="col" style="gap:12px">
         <${Seg} label=${t('Soort meting')} value=${kind} onChange=${(v) => { setKind(v); savePref('perfKind', v); }} options=${KINDS()} />
+        ${kind === 'eigen' && html`<${RangeInput} value=${own || '60-140'} onChange=${(v) => { setOwn(v); if (v) savePref('perfOwn', v); }} />`}
+        ${what && standing(what) && html`<${Toggle} checked=${light} onChange=${setLight} title=${t('Met startlicht')} sub=${t('Meet ook hoe snel je reageert op groen')} />`}
+        ${armed && greenAt != null && html`<${StartLight} at=${greenAt} />`}
         <div class="row wrap">
           ${armed ? html`<${Status} level="info" icon="timer">${armed.uitleg_nl || t('Klaar om te meten')}<//>`
-            : html`<${AsyncBtn} kind="primary" icon="play" disabled=${!connected} onClick=${arm}>${t('Meting klaarzetten')}<//>`}
+            : html`<${AsyncBtn} kind="primary" icon="play" disabled=${!connected || !what} onClick=${arm}>${t('Meting klaarzetten')}<//>`}
           ${!connected && !armed && html`<span class="small muted">${t('Verbind eerst met de auto.')} <a href="#connect">${t('Naar Verbinden ›')}</a></span>`}
         </div>
         ${abort && html`<p class="small muted" style="margin:0">${abort}</p>`}
@@ -230,12 +246,12 @@ export function AccelTimer() {
     <//>
     <${Card} title=${t('Je beste tijden')} icon="star" actions=${results.length > 0 && html`<${ExportButton} rows=${rows} filename="autocan-optrekken" label=${t('Exporteren')} />`}>
       ${results.length === 0 ? html`<${Empty} icon="timer" title=${t('Nog geen metingen')}>${t('Zet een meting klaar, sta stil en rij weg waar het veilig en toegestaan is.')}<//>` : html`<div class="grid g2">
-        ${KINDS().filter((k) => best[k.value]).map((k) => html`<div class="col" style="gap:2px" key=${k.value}><span class="small muted">${KIND_NL()[k.value]}</span>
+        ${Object.values(best).map((r) => ({ value: r.kind, r })).map((k) => html`<div class="col" style="gap:2px" key=${k.value}><span class="small muted">${kindName(k.r)}</span>
           <span class="num" style="font:300 30px var(--display)">${num(best[k.value].seconds, 2)} s</span><span class="small muted">${best[k.value].t ? new Date(best[k.value].t * 1000).toLocaleDateString(localeTag()) : ''}</span></div>`)}
       </div>
       <div class="list" style="margin-top:12px">${results.slice(0, 20).map((r, i) => html`<div class="li" key=${i} style="padding-left:0;padding-right:0">
-        <div class="grow col" style="gap:1px"><span class="t">${KIND_NL()[r.kind] || r.label || r.kind}</span>${r.note_nl && html`<span class="s">${r.note_nl}</span>`}</div>
-        <b class="num">${num(r.seconds, 2)} s</b><span class="faint tiny num">${r.t ? new Date(r.t * 1000).toLocaleDateString(localeTag()) : ''}</span></div>`)}</div>`}
+        <div class="grow col" style="gap:1px"><span class="t">${kindName(r)}</span><${RunDetails} r=${r} />${r.note_nl && html`<span class="s">${r.note_nl}</span>`}</div>
+        <b class="num">${num(r.seconds, 2)} s</b><span class="faint tiny num">${r.t ? new Date(r.t * 1000).toLocaleDateString(localeTag()) : ''}</span>${r.splits && html`<${SlipBtn} r=${r} />`}</div>`)}</div>`}
     <//>
   </div>`;
 }
@@ -464,6 +480,7 @@ function LapsTab() {
         ${l.uncertain && html`<span class="tiny c-warn" title=${t('Weinig plaatsmetingen rond de lijn')}>${t('onzeker')}</span>`}</div>`)}</div>`}
     </div><//>`}
     <${Card} title=${t('Eerdere sessies')} icon="clock" sub=${laps.best_ever_s != null ? t('Beste ronde ooit: {lapText}', { lapText: lapText(laps.best_ever_s) }) : null}>
+      <${LapImport} onDone=${(id) => { load(); setOpen(id); }} />
       ${(laps.sessions || []).length === 0 ? html`<${Empty} icon="flag" title=${t('Nog geen sessies')}>${t('Een sessie wordt bewaard zodra ze minstens één volledige ronde heeft.')}<//>`
         : html`<div class="list">${[...laps.sessions].reverse().map((s) => html`<div key=${s.id}><button class="li btnlike" onClick=${() => setOpen(open === s.id ? null : s.id)} aria-expanded=${open === s.id}>
           <div class="grow col" style="gap:1px"><span class="t">${when(s.started)}</span><span class="s">${s.lap_count} ${s.lap_count === 1 ? 'ronde' : 'ronden'}${s.line && s.line.name ? ` · ${s.line.name}` : ''}</span></div>
@@ -476,6 +493,7 @@ function LapsTab() {
             <div class="row wrap"><${ExportButton} rows=${() => detail.laps.map((l) => ({ ronde: l.n, 'tijd (s)': l.time_s, 'verschil met beste (s)': l.delta_best_s, 'hoogste snelheid (km/u)': l.max_kmh, onzeker: l.uncertain ? 'ja' : 'nee' }))} filename="autocan-rondetijden" label=${t('Exporteren')} />
               <${AsyncBtn} sm kind="ghost" icon="download" disabled=${detail.has_track === false} title=${t('MoTeC-bestand van deze sessie')}
                 onClick=${() => downloadFile(`/api/laps/${encodeURIComponent(s.id)}/export.motec.csv`, `autocan-rondes-${String(s.id).replace(/[^\w-]/g, '_')}-motec.csv`)}>${t('MoTeC-bestand')}<//>
+              ${detail.has_track !== false && html`<${RouteFiles} id=${s.id} />`}
               <span class="grow"></span><${Btn} sm kind="ghost" icon="trash" onClick=${() => remove(s)}>${t('Verwijder')}<//></div>
             <${MotecNote} /></div>`}</div>`}</div>`)}</div>`}
     <//>

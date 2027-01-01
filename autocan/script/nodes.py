@@ -108,6 +108,7 @@ class Do(Node):
 class Notify(Node):
     level: str
     text: Template
+    to: str = ""                    # a receiver the human set up (v9/program/notify.py); "" = only on this screen
 
 
 @dataclass(frozen=True, slots=True)
@@ -312,6 +313,13 @@ class OnKey(Node):
 
 
 @dataclass(frozen=True, slots=True)
+class OnOutside(Node):
+    """`bij signaal van buiten "naam"`: a message from the user's own system. Such a script never reaches the car (Script.car_step)."""
+    name: str
+    body: tuple[Node, ...]
+
+
+@dataclass(frozen=True, slots=True)
 class OnTimer(Node):
     name: str
     body: tuple[Node, ...]
@@ -339,14 +347,15 @@ class FuncDef(Node):
     params: tuple[str, ...]
     body: tuple[Node, ...]
     locals: frozenset[str] = frozenset()
+    source: str = ""                # the script it was taken from with `gebruik`
 
 
-Trigger = Union[When, While, Every, OnDtc, OnTrip, OnFrame, OnChange, OnLink, OnEngine, OnTime, OnKey, OnTimer,
-                OnControl, TestBlock]
-_BODY_ONLY = (While, Every, OnDtc, OnTrip, OnFrame, OnChange, OnLink, OnEngine, OnTime, OnKey, OnTimer, OnControl,
+Trigger = Union[When, While, Every, OnDtc, OnTrip, OnFrame, OnChange, OnLink, OnEngine, OnTime, OnKey, OnOutside,
+                OnTimer, OnControl, TestBlock]
+_BODY_ONLY = (While, Every, OnDtc, OnTrip, OnFrame, OnChange, OnLink, OnEngine, OnTime, OnKey, OnOutside, OnTimer, OnControl,
               TestBlock, FuncDef)
 EVENT_LOCALS = {OnDtc: ("foutcode",), OnFrame: ("data", "lengte", "bericht", "busnummer"),
-                OnChange: ("waarde", "vorige"), OnControl: ("waarde",)}
+                OnChange: ("waarde", "vorige"), OnControl: ("waarde",), OnOutside: ("waarde",)}
 
 
 @dataclass(slots=True)
@@ -361,6 +370,7 @@ class Script:
     has_header: bool = False
     persisted: tuple[tuple[str, Node], ...] = ()                  # `onthoud naam = waarde`
     functions: dict[str, FuncDef] = field(default_factory=dict)
+    libs: tuple[tuple[str, str], ...] = ()                        # (name, text) of every `gebruik "naam"`
 
     def blocks(self) -> list[Node]:
         """Triggers and functions: everything that owns statements."""
@@ -371,6 +381,19 @@ class Script:
 
     def sends_frames(self) -> bool:
         return any(isinstance(s, SendFrame) for s in iter_statements(self))
+
+    def car_step(self) -> Node | None:
+        """The first step that puts anything on the car's wires, a question included."""
+        return next((s for s in iter_statements(self) if isinstance(s, (Do, SendFrame, ReadCar, ReadPid))), None)
+
+    def outside_names(self) -> list[str]:
+        return sorted({t.name for t in self.triggers if isinstance(t, OnOutside)})
+
+    def script_values(self) -> set[str]:
+        """Values of other scripts (`script.naam`) this one looks at, without the prefix."""
+        names = {n.name for _, root in iter_exprs(self) for n in walk_expr(root) if isinstance(n, Name)}
+        names |= {t.signal for t in self.triggers if isinstance(t, OnChange)}
+        return {n.lower()[7:] for n in names if n.lower().startswith("script.")}
 
     def actions_used(self) -> list[str]:
         seen: list[str] = []

@@ -2,6 +2,8 @@
 # AutoCAN als dienst op een Raspberry Pi (Raspberry Pi OS / Debian). Start vanzelf mee, ook zonder scherm.
 #
 # Gebruik, vanuit de map van AutoCAN:   sudo ./deploy/raspberrypi.sh
+# Vanzelf verbinden met een vaste adapter en alles opnemen:   sudo AUTOCAN_ARGS="--connect gvret:/dev/ttyACM0 --opname" ./deploy/raspberrypi.sh
+# (--connect last neemt de adapter waarmee je het laatst vanuit het scherm verbond; er wordt alleen gelezen)
 # Opnieuw draaien mag: dat werkt AutoCAN bij. Verwijderen:   sudo ./deploy/raspberrypi.sh --remove
 #
 # Wat dit doet: gebruiker 'autocan' aanmaken (rechten op USB-adapters en Bluetooth), AutoCAN naar /opt/autocan kopiëren, een
@@ -16,6 +18,8 @@ APP_DIR=/opt/autocan
 DATA_DIR=/var/lib/autocan
 UNIT=/etc/systemd/system/autocan.service
 PORT="${AUTOCAN_PORT:-8742}"
+ARGS="${AUTOCAN_ARGS:-}"
+case "$ARGS" in *[!A-Za-z0-9_/:.,\ =-]*) echo "AUTOCAN_ARGS bevat een teken dat niet mag." >&2; exit 1 ;; esac      # it ends up in a unit file
 SOURCE="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 
 if [ "$(id -u)" -ne 0 ]; then
@@ -100,7 +104,7 @@ Type=simple
 User=$NAME
 Group=$NAME
 Environment=AUTOCAN_HOME=$DATA_DIR
-ExecStart=$APP_DIR/.venv/bin/python -m autocan --lan --no-browser --port $PORT
+ExecStart=$APP_DIR/.venv/bin/python -m autocan --lan --no-browser --port $PORT $ARGS
 Restart=on-failure
 RestartSec=5
 TimeoutStopSec=120

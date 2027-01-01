@@ -31,7 +31,10 @@ export const TT = {
   logData: (id, o = {}) => get(`${B}/logs/${e(id)}/data?${q(o)}`, { timeout: 30000 }),
   csvUrl: (id) => `${B}/logs/${e(id)}/csv`,
   deleteLog: (id) => api(`${B}/logs/${e(id)}`, { method: 'DELETE' }),
-  importEcuLog: (file) => { const f = new FormData(); f.append('file', file); return api(`${B}/logs/import`, { method: 'POST', form: f, timeout: 120000 }); },
+  importFile: (file) => { const f = new FormData(); f.append('file', file, file.name); return api('/api/v9/files/logs/import', { method: 'POST', form: f, timeout: 600000 }); },
+  ldUrl: (id) => `/api/v9/files/logs/${e(id)}.ld`,
+  shiftOf: (a, b) => get(`/api/v9/files/logs/shift?${q({ a, b })}`, { timeout: 60000 }),
+  merge: (a, b, shift) => post('/api/v9/files/logs/merge', { a, b, shift }, { timeout: 120000 }),
   histogram: (body) => post(`${B}/histogram`, body, { timeout: 60000 }),
   correction: (body) => post(`${B}/correction`, body, { timeout: 60000 }),
 };

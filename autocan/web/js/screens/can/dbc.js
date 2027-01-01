@@ -2,9 +2,14 @@
 import { html, useState, useEffect, useRef } from '../../lib.js';
 import { Icon } from '../../icons.js';
 import { get, post, del, api, attempt, toast, errText } from '../../api.js';
-import { Card, Btn, AsyncBtn, ErrorNote } from '../../ui.js';
+import { Card, Btn, AsyncBtn, ErrorNote, Disclosure } from '../../ui.js';
 import { num } from '../../format.js';
 import { t } from '../../i18n.js';
+import { FileChoice, kindText } from '../v9/buses.js';
+import { Measure } from '../v9/buses-measure.js';
+import { SaveDbcAs } from '../v9/files-dbc.js';
+
+const ACCEPT = '.dbc,.arxml,.kcd,.sym,.ldf,.xml,.fibex,.eds,.dcf';
 
 export function DbcManager() {
   const [st, setSt] = useState({ data: null, error: null });
@@ -19,7 +24,7 @@ export function DbcManager() {
     const f = e.currentTarget.files && e.currentTarget.files[0];
     e.currentTarget.value = '';
     if (!f) return;
-    if (!/\.(dbc|arxml|kcd|sym)$/i.test(f.name)) { toast('error', t('Kies een bestand met signalen: .dbc, .arxml, .kcd of .sym.')); return; }
+    if (!ACCEPT.split(',').some((x) => f.name.toLowerCase().endsWith(x))) { toast('error', t('Kies een bestand met signalen: .dbc, .arxml, .kcd, .sym, .ldf, .xml, .eds of .dcf.')); return; }
     if (f.size > 20 * 1024 * 1024) { toast('error', t('Dit bestand is groter dan 20 MB.')); return; }
     const fd = new FormData();
     fd.append('file', f, f.name);
@@ -30,12 +35,15 @@ export function DbcManager() {
   const d = st.data;
   const loadedNames = new Set(((d && d.loaded) || []).map((x) => x.name));
   return html`<div class="stack">
-    <p class="small muted" style="margin:0">${t('Een DBC-bestand beschrijft welke signalen (snelheid, stuurhoek, deuren…) in welke CAN-berichten zitten. Daarmee worden ruwe bytes leesbare waarden.')}</p>
+    <p class="small muted" style="margin:0">${t('Een DBC-bestand beschrijft welke signalen (snelheid, stuurhoek, deuren…) in welke CAN-berichten zitten. Daarmee worden ruwe bytes leesbare waarden.')}
+      ${' '}${t('Ook LDF (LIN), FIBEX (FlexRay) en EDS of DCF (CANopen) kunnen.')}</p>
     ${st.error && html`<${ErrorNote} error=${st.error} onRetry=${load} />`}
     ${!d && !st.error && html`<div class="prog ind"><i></i></div>`}
     ${d && html`<${Card} title=${t('Geladen')} icon="checkCircle" flush>
       ${d.loaded && d.loaded.length ? html`<div class="list" style="margin-top:6px">${d.loaded.map((x) => html`<div class="li" key=${x.name}>
-          <div class="grow col" style="gap:0"><span class="t ellipsis">${x.name}</span><span class="s">${num(x.messages)} ${t('berichten')} · ${x.source === 'upload' ? t('zelf geladen') : x.source || 'meegeleverd'}</span></div>
+          <div class="grow col" style="gap:0"><span class="t ellipsis">${x.name}</span><span class="s">${kindText(x) ? `${kindText(x)} · ` : ''}${num(x.messages)} ${t('berichten')} · ${x.source === 'upload' ? t('zelf geladen') : x.source || 'meegeleverd'}</span>
+            <${FileChoice} x=${x} onDone=${load} /></div>
+          <${SaveDbcAs} name=${x.name} />
           <${Btn} sm kind="ghost" icon="trash" label=${t('{name} verwijderen', { name: x.name })} title=${t('Verwijderen')} onClick=${() => remove(x.name)} /></div>`)}</div>`
         : html`<div class="small muted" style="padding:0 16px 16px">${t('Nog geen DBC geladen.')}</div>`}
     <//>
@@ -45,7 +53,8 @@ export function DbcManager() {
           ${loadedNames.has(x.name) ? html`<span class="st ok small"><${Icon} name="check" size=${15} />${t('Geladen')}</span>` : html`<${AsyncBtn} sm onClick=${() => loadBundled(x.name)}>${t('Laad')}<//>`}</div>`)}</div>`
         : html`<div class="small muted" style="padding:0 16px 16px">${t('Geen meegeleverde DBC-bestanden.')}</div>`}
     <//>`}
-    <div class="row"><input type="file" accept=".dbc,.arxml,.kcd,.sym" class="sr" ref=${fileRef} onChange=${upload} aria-label=${t('DBC-bestand kiezen')} />
+    <div class="row"><input type="file" accept=${ACCEPT} class="sr" ref=${fileRef} onChange=${upload} aria-label=${t('DBC-bestand kiezen')} />
       <${Btn} icon="upload" onClick=${() => fileRef.current && fileRef.current.click()}>${t('Eigen bestand laden')}<//></div>
+    <div class="card"><${Disclosure} summary=${t('Meten in een module (XCP of CCP)')}><${Measure} /><//></div>
   </div>`;
 }

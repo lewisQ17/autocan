@@ -1,0 +1,132 @@
+{
+ "id": "geen_verbinding",
+ "title_nl": "Een module antwoordt niet",
+ "intro_nl": "Zoekt of het aan spanning, aan de netwerkdraden of aan één module ligt.",
+ "concepts": [
+  "comm",
+  "gauge"
+ ],
+ "codes": [
+  "U0001-U0003",
+  "U0010-U0012",
+  "U0028-U0030",
+  "U0073-U0075",
+  "U0100-U0199"
+ ],
+ "fuel": "",
+ "steps": {
+  "start": {
+   "read": {
+    "v": "ecu_voltage"
+   },
+   "text": "Zet het contact aan, de motor blijft uit.",
+   "seconds": 3,
+   "if": [
+    [
+     [
+      [
+       "v",
+       "<",
+       11.5
+      ]
+     ],
+     "accu"
+    ]
+   ],
+   "else": "werk",
+   "unknown": "werk"
+  },
+  "accu": {
+   "end": "waarschijnlijk",
+   "text": "De spanning is laag. Modules vallen dan uit en geven deze codes zonder dat ze stuk zijn.",
+   "next": [
+    "Laad de accu op, wis de codes en lees opnieuw."
+   ]
+  },
+  "werk": {
+   "ask": "Is er pas aan de auto gewerkt, of was de accu los?",
+   "yes": "naderhand",
+   "no": "hoeveel"
+  },
+  "naderhand": {
+   "end": "waarschijnlijk",
+   "text": "Deze codes blijven vaak staan nadat de accu los was of een stekker open lag.",
+   "next": [
+    "Wis de codes en lees na een rit opnieuw.",
+    "Kijk anders de stekkers na waar gewerkt is."
+   ]
+  },
+  "hoeveel": {
+   "ask": "Zijn er meerdere modules die niet antwoorden?",
+   "yes": "bus",
+   "no": "een"
+  },
+  "bus": {
+   "ask": "Kun je met het contact uit en de accu los de weerstand tussen pin 6 en pin 14 van de OBD-poort meten?",
+   "help": "Zo meet je beide eindweerstanden van het netwerk samen. Hoe het moet staat bij Stekker en draden nameten.",
+   "yes": "ohm",
+   "no": "busonb"
+  },
+  "ohm": {
+   "ask": "Meet je ongeveer 60 ohm?",
+   "yes": "busgoed",
+   "no": "ohm2"
+  },
+  "ohm2": {
+   "ask": "Meet je ongeveer 120 ohm?",
+   "yes": "einde",
+   "no": "kort"
+  },
+  "einde": {
+   "end": "waarschijnlijk",
+   "text": "Er is één van de twee eindweerstanden weg: een draad is onderbroken of een module aan het eind is los.",
+   "next": [
+    "Zoek de module aan het eind van het netwerk en kijk zijn stekker na."
+   ]
+  },
+  "kort": {
+   "end": "waarschijnlijk",
+   "text": "De netwerkdraden raken elkaar, een draad is los of een module trekt het netwerk plat.",
+   "next": [
+    "Trek module per module los en meet telkens opnieuw. Springt de waarde terug, dan heb je de plek."
+   ]
+  },
+  "busgoed": {
+   "end": "mogelijk",
+   "text": "Het netwerk zelf is in orde. Dan missen de modules samen hun voeding of massa.",
+   "next": [
+    "Kijk welke zekering ze delen.",
+    "Kijk massapunten na op roest."
+   ]
+  },
+  "busonb": {
+   "end": "mogelijk",
+   "text": "Meerdere modules weg wijst op het netwerk of op een gedeelde zekering.",
+   "next": [
+    "Kijk eerst de zekeringen na.",
+    "Laat daarna de netwerkdraden meten."
+   ]
+  },
+  "een": {
+   "ask": "Werken de dingen die bij die module horen nog wel (bijvoorbeeld remhulp, airco of stoel)?",
+   "yes": "alleenlezen",
+   "no": "voeding"
+  },
+  "voeding": {
+   "end": "waarschijnlijk",
+   "text": "De module krijgt geen voeding of massa, of is stuk.",
+   "next": [
+    "Kijk zijn zekering na.",
+    "Meet voeding en massa op de stekker voor je een module vervangt. Een nieuwe moet meestal aan de auto geleerd worden."
+   ]
+  },
+  "alleenlezen": {
+   "end": "mogelijk",
+   "text": "De module werkt maar antwoordt niet altijd. Een losse stekker of een tweede netwerk is dan waarschijnlijk.",
+   "next": [
+    "Beweeg met de motor uit aan de stekker en lees opnieuw.",
+    "Sommige adapters bereiken niet elk netwerk van de auto."
+   ]
+  }
+ }
+}

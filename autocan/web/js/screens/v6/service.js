@@ -6,6 +6,10 @@ import { t, tn, tc } from '../../i18n.js';
 import { groupRecipes, moduleForRecipe, recipeBadge, CATEGORY_NL, KIND_NL, RISK_NL, tm } from './model.js';
 import { useGet, Sec, PageHead, Badge, ErrorLine, enc, go } from './common.js';
 import { Wizard } from './wizard.js';
+import { useStore } from '../../store.js';
+import { vehicle } from '../../api.js';
+import { makeOf } from '../../format.js';
+import { CalibrationList, Procedures } from '../v9/knowledge_help.js';
 
 const explain = () => t('Dit zijn de klusjes die een werkplaatstablet kan: onderhoud terugzetten, remmen in servicemodus, kalibreren, onderdelen testen. Elk recept zegt hoe zeker het is: "Klaar" (getest op de simulator), "Onbevestigd" (de nummers zijn niet bewezen voor jouw auto), "Leren nodig" (AutoCAN kan dit nog niet: laat een garage het één keer doen terwijl AutoCAN meeluistert) of "Eigen recept" (door jou geleerd).');
 const statusFilters = () => [['', t('Alle')], ['klaar', tc('recept', 'Klaar')], ['onbevestigd', t('Onbevestigd')], ['leren_nodig', t('Leren nodig')], ['eigen', t('Eigen')]];
@@ -18,6 +22,8 @@ export function ServiceScreen() {
   return html`<${Catalogue} />`;
 }
 
+const key = (x) => String(x || '').toLowerCase().replace(/[^a-z]/g, '');
+
 function Catalogue() {
   const cat = NAV.useHashParam('cat') || '';
   const kind = NAV.useHashParam('kind') || '';
@@ -29,7 +35,12 @@ function Catalogue() {
   const res = useGet(`/api/v6/recipes${qs.toString() ? `?${qs}` : ''}`);
   const topo = useGet('/api/v6/topology');
   const modules = (topo.data && topo.data.modules) || [];
-  const all = (res.data && res.data.items) || [];
+  const every = (res.data && res.data.items) || [];
+  // a recipe of another make can never run here: only on request, and only when we know which make this is
+  const make = key(makeOf(useStore(vehicle)));
+  const [others, setOthers] = useState(false);
+  const own = make ? every.filter((r) => r.source === 'eigen' || !(r.makes || []).length || r.makes.some((m) => make.startsWith(key(m)))) : every;
+  const all = others ? every : own;
   const items = status ? all.filter((r) => recipeBadge(r).kind === status) : all;
   const groups = groupRecipes(items);
   const r = all.find((x) => x.id === sel) || null;
@@ -59,7 +70,9 @@ function Catalogue() {
         <option value="">${t('Alle')}</option>${Object.entries(CATEGORY_NL).map(([k, l]) => html`<option key=${k} value=${k}>${t(l)}</option>`)}</select></label>
       <label class="b-field inline"><span>${t('Status')}</span><select value=${status} onChange=${(e) => setStatus(e.currentTarget.value)}>
         ${statusFilters().map(([k, l]) => html`<option key=${k} value=${k}>${l}</option>`)}</select></label>
+      ${own.length < every.length && html`<label class="b-field inline"><input type="checkbox" checked=${others} onChange=${(e) => setOthers(e.currentTarget.checked)} /><span>${t('Ook andere merken')}</span></label>`}
     </div>
+    ${!kind && html`<${Procedures} /><${CalibrationList} />`}
     <${ErrorLine} err=${res.err} />
     ${res.data && res.data.disclaimer_nl ? html`<div class="b-note info">${res.data.disclaimer_nl}</div>` : null}
     ${res.loading && !res.data ? html`<div class="b-empty">${t('Catalogus laden…')}</div>`

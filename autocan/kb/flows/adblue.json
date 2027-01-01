@@ -1,0 +1,81 @@
+{
+ "id": "adblue",
+ "title_nl": "AdBlue of NOx melding",
+ "intro_nl": "Kijkt peil, kwaliteit en sensoren van het systeem dat stikstofoxiden opruimt.",
+ "concepts": [
+  "adblue",
+  "emissions_up",
+  "no_start"
+ ],
+ "codes": [
+  "P20E8-P20EF",
+  "P203B-P203F",
+  "P204F",
+  "P2200-P2229",
+  "P202D-P202F",
+  "P207F",
+  "P208A-P208E",
+  "P20BA-P20BF"
+ ],
+ "fuel": "diesel",
+ "steps": {
+  "start": {
+   "ask": "Toont het dashboard hoeveel kilometer je nog kunt rijden?",
+   "yes": "aftellen",
+   "no": "peil"
+  },
+  "aftellen": {
+   "end": "waarschijnlijk",
+   "text": "De auto telt af. Op nul start hij niet meer. Dat is wettelijk zo voorzien.",
+   "next": [
+    "Plan de herstelling voor de teller op nul staat.",
+    "Zet de motor niet uit ver van huis als de teller bijna op nul staat."
+   ]
+  },
+  "peil": {
+   "ask": "Is er genoeg AdBlue bijgevuld, minstens vijf tot tien liter?",
+   "yes": "kwaliteit",
+   "no": "vul"
+  },
+  "vul": {
+   "end": "waarschijnlijk",
+   "text": "Het peil is te laag of er is te weinig bijgevuld om gemeten te worden.",
+   "next": [
+    "Vul verse AdBlue bij en rij een kwartier met contact en motor aan."
+   ]
+  },
+  "kwaliteit": {
+   "ask": "Is de AdBlue ouder dan een jaar, of kan er water of diesel bij gekomen zijn?",
+   "yes": "slecht",
+   "no": "kristal"
+  },
+  "slecht": {
+   "end": "waarschijnlijk",
+   "text": "De vloeistof is niet goed meer.",
+   "next": [
+    "Laat de tank leegmaken en vul verse AdBlue.",
+    "Diesel in de AdBlue tank: niet starten."
+   ]
+  },
+  "kristal": {
+   "ask": "Zie je witte korsten bij de verstuiver of de tank?",
+   "yes": "korst",
+   "no": "nox"
+  },
+  "korst": {
+   "end": "waarschijnlijk",
+   "text": "Kristallen blokkeren de verstuiver of wijzen op een lek.",
+   "next": [
+    "Los ze op met warm water en laat de verstuiver nakijken."
+   ]
+  },
+  "nox": {
+   "end": "mogelijk",
+   "text": "Dan zijn een NOx sensor, de verwarming van de tank of de pomp de gewone verdachten.",
+   "next": [
+    "Lees welke code precies genoemd wordt: voor of na de katalysator.",
+    "Laat de sensor testen voor je hem vervangt. Het systeem uitschakelen mag niet."
+   ]
+  }
+ }
+}

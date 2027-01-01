@@ -1,0 +1,79 @@
+{
+ "id": "wielsensor",
+ "title_nl": "ABS lampje of wielsensor",
+ "intro_nl": "Zoekt de oorzaak van een code over een wielsnelheid.",
+ "concepts": [
+  "abs_lamp",
+  "esc",
+  "brake_lamp"
+ ],
+ "codes": [
+  "C0031-C0051",
+  "C0035-C0050",
+  "C0221-C0237",
+  "C1095",
+  "C0200-C0210"
+ ],
+ "fuel": "",
+ "steps": {
+  "start": {
+   "ask": "Brandt ook het rode remlampje of voelt het pedaal anders?",
+   "yes": "stop",
+   "no": "werk"
+  },
+  "stop": {
+   "end": "waarschijnlijk",
+   "text": "Dan kan er meer mis zijn dan een sensor.",
+   "next": [
+    "Rij niet verder voor het remvloeistofpeil en de remmen zijn nagekeken."
+   ]
+  },
+  "werk": {
+   "ask": "Is er pas gewerkt aan remmen, wiellagers of aandrijfassen?",
+   "yes": "gewerkt",
+   "no": "band"
+  },
+  "gewerkt": {
+   "end": "waarschijnlijk",
+   "text": "Een sensor die niet goed zit of een lager dat verkeerd om is gemonteerd past hier het best bij.",
+   "next": [
+    "Kijk of de sensor helemaal in zijn gat zit.",
+    "Bij een lager met magneetring moet de ring naar de sensor wijzen."
+   ]
+  },
+  "band": {
+   "ask": "Heeft één wiel een andere bandenmaat of een noodwiel?",
+   "yes": "maat",
+   "no": "live"
+  },
+  "maat": {
+   "end": "waarschijnlijk",
+   "text": "Een andere maat geeft een andere wielsnelheid. Dat zien de computers als een fout.",
+   "next": [
+    "Zet rondom gelijke banden en wis de code."
+   ]
+  },
+  "live": {
+   "ask": "Blijft bij langzaam rijden de snelheid van één wiel achter of op nul?",
+   "help": "Kijk bij Alle waarden of bij de module van de remmen. Laat een ander rijden terwijl jij kijkt.",
+   "yes": "sensor",
+   "no": "kabel"
+  },
+  "sensor": {
+   "end": "waarschijnlijk",
+   "text": "De sensor, zijn kabel of de tandkrans van dat wiel is de oorzaak.",
+   "next": [
+    "Maak de sensor en de tandkrans schoon van roest en metaalslijpsel.",
+    "Meet de kabel bij bewegend stuur of veer. Vervang daarna de sensor."
+   ]
+  },
+  "kabel": {
+   "end": "mogelijk",
+   "text": "Alle wielen lijken te meten. Dan is een draad die soms breekt waarschijnlijk.",
+   "next": [
+    "Kijk de kabel na waar hij meebeweegt met het wiel.",
+    "Wis de code en kijk na welke rit hij terugkomt."
+   ]
+  }
+ }
+}

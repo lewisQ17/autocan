@@ -1,0 +1,126 @@
+{
+ "id": "katalysator",
+ "title_nl": "Katalysator werkt niet goed",
+ "intro_nl": "Kijkt of de katalysator echt versleten is, of dat een lek of een sensor de code geeft.",
+ "concepts": [
+  "emission",
+  "emissions_up",
+  "smell",
+  "catalyst_risk"
+ ],
+ "codes": [
+  "P0420-P0424",
+  "P0430-P0434"
+ ],
+ "fuel": "benzine",
+ "steps": {
+  "start": {
+   "codes": [
+    "P0300-P0312",
+    "P0171-P0175",
+    "P0130-P0167"
+   ],
+   "yes": "eerst",
+   "no": "lek"
+  },
+  "eerst": {
+   "end": "waarschijnlijk",
+   "text": "Er staan ook codes over missers, het mengsel of een zuurstofsensor. Die moeten eerst weg, want ze geven ook deze code en maken een nieuwe katalysator weer stuk.",
+   "next": [
+    "Los eerst de andere codes op.",
+    "Kijk daarna of de katalysatorcode terugkomt."
+   ]
+  },
+  "lek": {
+   "ask": "Hoor je een blazend of tikkend geluid bij de uitlaat, vooral bij een koude motor?",
+   "help": "Een lek voor of bij de sensor zuigt lucht aan en verstoort de meting.",
+   "yes": "uitlaat",
+   "no": "test"
+  },
+  "uitlaat": {
+   "end": "waarschijnlijk",
+   "text": "Een lek in de uitlaat kan deze code geven.",
+   "next": [
+    "Herstel het lek en wis de code.",
+    "Rij enkele dagen voor je een oordeel over de katalysator velt."
+   ]
+  },
+  "test": {
+   "mode06": [
+    [
+     33,
+     36
+    ]
+   ],
+   "text": "We lezen de eigen test van de katalysator uit de motorcomputer.",
+   "fails": "sensor",
+   "passes": "bijna",
+   "unknown": "sensor"
+  },
+  "bijna": {
+   "end": "mogelijk",
+   "text": "De laatste test van de katalysator slaagt met ruimte. De code is dan van eerder of komt af en toe.",
+   "next": [
+    "Wis de code en kijk of hij binnen een paar weken terugkomt.",
+    "Kijk of er een software update voor je auto bestaat."
+   ]
+  },
+  "sensor": {
+   "read": {
+    "achter": "o2_s2_voltage"
+   },
+   "text": "Laat de motor goed warm worden en hou hem op ongeveer 2000 toeren.",
+   "seconds": 10,
+   "if": [
+    [
+     [
+      [
+       "achter.swing",
+       ">",
+       0.4
+      ]
+     ],
+     "versleten"
+    ]
+   ],
+   "else": "stil",
+   "unknown": "leeftijd"
+  },
+  "versleten": {
+   "end": "waarschijnlijk",
+   "text": "De sensor achter de katalysator schommelt sterk mee. De katalysator bewaart dan te weinig zuurstof en is versleten.",
+   "next": [
+    "Laat eerst een lek in de uitlaat uitsluiten.",
+    "Laat de werkplaats het bevestigen met een uitlaatgasmeting voor je vervangt.",
+    "Zoek waarom hij stuk ging: missers of olieverbruik maken ook een nieuwe stuk."
+   ]
+  },
+  "stil": {
+   "end": "mogelijk",
+   "text": "De achterste sensor is rustig. Dat past bij een katalysator die nog werkt.",
+   "next": [
+    "Meet opnieuw als de motor helemaal warm is.",
+    "Kijk de stekker van de achterste sensor na."
+   ]
+  },
+  "leeftijd": {
+   "ask": "Heeft de auto meer dan 200.000 km gereden of verbruikt hij olie?",
+   "yes": "oud",
+   "no": "onb"
+  },
+  "oud": {
+   "end": "mogelijk",
+   "text": "Op die leeftijd of met olieverbruik is slijtage van de katalysator goed mogelijk, maar het is niet gemeten.",
+   "next": [
+    "Laat de werkplaats de uitlaatgassen voor en na de katalysator meten."
+   ]
+  },
+  "onb": {
+   "end": "onbekend",
+   "text": "De auto geeft de waarden niet die nodig zijn.",
+   "next": [
+    "Vind je niets, laat de werkplaats dan verder meten met deze uitslag erbij."
+   ]
+  }
+ }
+}

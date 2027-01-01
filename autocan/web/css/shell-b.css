@@ -109,7 +109,7 @@ body { overflow: hidden; }
 .b-crumb button:hover { color: var(--ink); text-decoration: underline; text-underline-offset: 3px; }
 .b-crumb button:focus-visible { outline: 2px solid var(--acc); outline-offset: 0; }
 .b-crumb .cur { color: var(--ink); font-weight: 600; }
-.b-c { flex: 1; min-height: 0; overflow: auto; overscroll-behavior: contain; }
+.b-c { position: relative; flex: 1; min-height: 0; overflow: auto; overscroll-behavior: contain; }
 .b-c > main { padding: 0 24px 32px; min-height: 100%; }
 .b-c > main:has(> .b-full) { padding: 0; }
 

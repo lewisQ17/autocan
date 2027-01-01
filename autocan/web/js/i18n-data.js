@@ -2,7 +2,7 @@
 // be called yet (docs/I18N.md rule 5). tx(TABLE) gives back the same table, but every string you read from it goes through t() at the
 // moment of reading, so a screen that renders `NAMES.scan` shows the language that is active now. Dutch stays the fallback.
 // Keys named in SKIP (ids, icons, addresses, search keywords) are technical tokens and are never translated.
-import { t, getLang } from './i18n.js';
+import { t, getLang, langInfo } from './i18n.js';
 
 const SKIP = new Set(['id', 'icon', 'hash', 'navHash', 'action', 'kind', 'route', 'tab', 'key', 'data', 'keywords', 'type', 'level', 'items', 'expert', 'hidden']);
 const cache = new WeakMap();
@@ -36,6 +36,6 @@ export function tx(table, extraSkip = null) {
 }
 
 /** Locale for dates, times and numbers shown to the viewer ('nl-BE' by default). */
+export const localeTag = () => langInfo(getLang()).locale;
 /** Decimal sign for numbers that are formatted by hand. */
-export const decSep = () => (getLang() === 'en' ? '.' : ',');
-export const localeTag = () => (getLang() === 'en' ? 'en-GB' : 'nl-BE');
+export const decSep = () => (1.5).toLocaleString(localeTag()).replace(/\d/g, '') || '.';

@@ -100,6 +100,7 @@ export function MenuBar({ ctx }) {
     ]} />
     <${Menu} label=${t('Venster')} cls="wide" items=${docs.docs.length ? docs.docs.map((d) => ({ label: t(d.title), checked: d.id === docs.active, run: () => go(d.hash) })) : [{ label: t('Geen open tabs'), run: () => {}, disabled: true }]} />
     <${Menu} label=${t('Help')} cls="keep" items=${[
+      { label: t('Hulp bij dit scherm'), run: () => window.dispatchEvent(new CustomEvent('autocan:help')) },
       { label: t('Woordenlijst'), run: () => go('woorden') },
       { label: t('Rondleiding'), run: () => setTour(true) },
       { label: `AutoCAN ${s && s.version ? s.version : ''}`, run: () => {}, disabled: true },

@@ -3,6 +3,7 @@ import { html, render } from './lib.js';
 import { App } from './app.js';
 import { startClient, toast } from './api.js';
 import { initI18n, t } from './i18n.js';
+import { applyTextSize } from './screens/v9/health-text.js';
 import { hasOwnTheme, getTheme, applyThemeToPage } from './shell/theme.js';
 
 let lastUiError = 0;
@@ -19,6 +20,7 @@ export async function start(el) {
   window.addEventListener('error', (e) => reportUiError('UI-fout', e.error || e.message));
   window.addEventListener('unhandledrejection', (e) => reportUiError('Onafgehandelde fout', e.reason));
   if (hasOwnTheme()) applyThemeToPage(getTheme());   // the viewer's own theme before the first paint of the app
+  applyTextSize();
   await initI18n();   // English: the catalogs are loaded before the first paint (a failure leaves Dutch)
   el.textContent = '';
   render(html`<${App} />`, el);

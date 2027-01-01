@@ -1,0 +1,181 @@
+{
+ "make": "Toyota",
+ "models": [
+  "Corolla"
+ ],
+ "collected": "2027-01-01",
+ "sources": {
+  "corolla": {
+   "name": "Handleiding Corolla hybride (Engels, Europa)",
+   "url": "https://s3.amazonaws.com/cd-content.cd-1.prod.tweddle.com/670d9cf0-b4fa-4e43-ada7-343e1f7c22ad/html/en_gb/GUID_047BE0E0_B82F_44D6_B4E7_A1801D0466E7.html"
+  }
+ },
+ "issues": [],
+ "recalls": [],
+ "specs": [
+  {
+   "group_nl": "Vloeistoffen",
+   "label_nl": "Motorolie 1.8 hybride (2ZR-FXE)",
+   "value_nl": "0W-16, 4,2 liter met filter",
+   "engines": [],
+   "models": [
+    "Corolla"
+   ],
+   "years": [
+    2019,
+    2022
+   ],
+   "sources": [
+    "corolla"
+   ]
+  },
+  {
+   "group_nl": "Vloeistoffen",
+   "label_nl": "Motorolie 2.0 hybride (M20A-FXS)",
+   "value_nl": "0W-16, 4,6 liter met filter",
+   "engines": [],
+   "models": [
+    "Corolla"
+   ],
+   "years": [
+    2019,
+    2022
+   ],
+   "sources": [
+    "corolla"
+   ]
+  },
+  {
+   "group_nl": "Vloeistoffen",
+   "label_nl": "Koelsysteem motor 1.8 hybride",
+   "value_nl": "5,5 liter, Super Long Life Coolant",
+   "engines": [],
+   "models": [
+    "Corolla"
+   ],
+   "years": [
+    2019,
+    2022
+   ],
+   "sources": [
+    "corolla"
+   ]
+  },
+  {
+   "group_nl": "Vloeistoffen",
+   "label_nl": "Koelsysteem motor 2.0 hybride",
+   "value_nl": "6,1 liter, Super Long Life Coolant",
+   "engines": [],
+   "models": [
+    "Corolla"
+   ],
+   "years": [
+    2019,
+    2022
+   ],
+   "sources": [
+    "corolla"
+   ]
+  },
+  {
+   "group_nl": "Vloeistoffen",
+   "label_nl": "Koelsysteem vermogenselektronica",
+   "value_nl": "1,5 liter (1.8) of 1,6 liter (2.0)",
+   "engines": [],
+   "models": [
+    "Corolla"
+   ],
+   "years": [
+    2019,
+    2022
+   ],
+   "sources": [
+    "corolla"
+   ]
+  },
+  {
+   "group_nl": "Vloeistoffen",
+   "label_nl": "Hybride transmissie",
+   "value_nl": "e-Transaxle fluid TE, 3,0 liter (1.8) of 3,7 liter (2.0)",
+   "engines": [],
+   "models": [
+    "Corolla"
+   ],
+   "years": [
+    2019,
+    2022
+   ],
+   "sources": [
+    "corolla"
+   ]
+  },
+  {
+   "group_nl": "Vloeistoffen",
+   "label_nl": "Remvloeistof",
+   "value_nl": "DOT 3 of DOT 4",
+   "engines": [],
+   "models": [
+    "Corolla"
+   ],
+   "years": [
+    2019,
+    2022
+   ],
+   "sources": [
+    "corolla"
+   ]
+  },
+  {
+   "group_nl": "Banden en wielen",
+   "label_nl": "Wielmoeren",
+   "value_nl": "103 Nm",
+   "engines": [],
+   "models": [
+    "Corolla"
+   ],
+   "years": [
+    2019,
+    2022
+   ],
+   "sources": [
+    "corolla"
+   ]
+  },
+  {
+   "group_nl": "Banden en wielen",
+   "label_nl": "Bandenspanning 225/45 R17, tot 160 km per uur",
+   "value_nl": "voor 2,3 bar, achter 2,1 bar",
+   "engines": [],
+   "models": [
+    "Corolla"
+   ],
+   "years": [
+    2019,
+    2022
+   ],
+   "sources": [
+    "corolla"
+   ]
+  },
+  {
+   "group_nl": "Banden en wielen",
+   "label_nl": "Bandenspanning 225/40 R18, tot 160 km per uur",
+   "value_nl": "voor 2,3 bar, achter 2,1 bar",
+   "engines": [],
+   "models": [
+    "Corolla"
+   ],
+   "years": [
+    2019,
+    2022
+   ],
+   "sources": [
+    "corolla"
+   ]
+  }
+ ],
+ "do": [],
+ "dealer": [],
+ "codes": {},
+ "intervals": []
+}

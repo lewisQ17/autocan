@@ -8,6 +8,10 @@ UDP and TCP port 13400.
 
 Addressing: DiagRequest.tx_id is the logical address of one ECU; None is the functional address (option
 "functional_address", default 0xE400; which value a car uses is maker specific). Tester address: option "tester" (0x0E00).
+An answer carries the logical address of the module that sent it, also after a functional question.
+Logical address ranges (ISO 13400-2 table of logical addresses, as quoted in the public iso13400-2 and python-doipclient
+documentation): 0001-0DFF and 1000-7FFF maker specific, 0E00-0FFF testers, E400-EFFF functional groups. Which of them exist is
+found by asking (`probe_addresses`): a gateway refuses an unknown target with a negative acknowledge (code 03) at once.
 Reading only: DoIP logical addresses are maker specific, so the guard cannot tell the engine, the brakes or a functional
 address from a harmless module. Until that is known every service outside READ_SIDS is refused here, whoever asks.
 Not tried on a real car: only against a small server on this computer.
@@ -21,8 +25,8 @@ import socket
 import struct
 
 from ..core.adapter import Adapter, register
-from ..core.model import (AdapterError, AdapterInfo, AdapterTimeout, Blocked, Capability, DiagRequest, DiagResponse, NoData,
-                          NotConnected)
+from ..core.model import (READ_SESSIONS, READ_SIDS, AdapterError, AdapterInfo, AdapterTimeout, Blocked, Capability,  # noqa: F401
+                          DiagRequest, DiagResponse, NoData, NotConnected, is_reading)
 from ..i18n import t as _t
 
 log = logging.getLogger("autocan.adapters.doip")
@@ -33,14 +37,30 @@ MAX_PAYLOAD = 1 << 20
 NACK, VEHICLE_REQ, VEHICLE_RES, ACTIVATE_REQ, ACTIVATE_RES = 0x0000, 0x0001, 0x0004, 0x0005, 0x0006
 ALIVE_REQ, ALIVE_RES, DIAG, DIAG_ACK, DIAG_NACK = 0x0007, 0x0008, 0x8001, 0x8002, 0x8003
 ACTIVATION_OK = 0x10
-READ_SIDS = frozenset({0x01, 0x02, 0x03, 0x06, 0x07, 0x09, 0x0A, 0x19, 0x1A, 0x21, 0x22, 0x23, 0x3E})
-READ_SESSIONS = frozenset({0x01, 0x03})      # default and extended; never the programming or a maker's session
+ACK_WAIT = 0.4               # an accepted question may take this long in the car's own networks
+MAX_TYPED = 0x1000           # addresses a person may ask for in one go
 
 
-def is_reading(payload: bytes) -> bool:
-    if payload and payload[0] == 0x10:
-        return len(payload) == 2 and payload[1] & 0x7F in READ_SESSIONS
-    return bool(payload) and payload[0] in READ_SIDS
+def is_module_address(a: int) -> bool:
+    return 0x0001 <= a <= 0x0DFF or 0x1000 <= a <= 0x7FFF
+
+
+def parse_addresses(text: str | None) -> list[int]:
+    """"1000-10FF, 4010" -> the addresses, in that order. Hexadecimal, as every car maker writes them."""
+    out: dict[int, None] = {}
+    for part in str(text or "").replace(";", ",").split(","):
+        if not part.strip():
+            continue
+        try:
+            lo, _, hi = part.partition("-")
+            a = int(lo.strip(), 16)
+            b = int(hi.strip(), 16) if hi else a
+        except ValueError:
+            a, b = 1, 0
+        if a > b or not (is_module_address(a) and is_module_address(b)) or b - a + len(out) >= MAX_TYPED:
+            raise AdapterError(_t("Moduleadressen zijn hexadecimaal, bijvoorbeeld 4010 of 1000-10FF. '{deel}' past niet.", deel=part.strip()[:40]))
+        out.update(dict.fromkeys(range(a, b + 1)))
+    return [a for a in out if is_module_address(a)]
 
 
 async def own_network(host: str, port: int) -> str:
@@ -118,6 +138,9 @@ class DoipAdapter(Adapter):
         o = self.options
         self.tester = int(o.get("tester", 0x0E00))
         self.functional = int(o.get("functional_address", 0xE400))
+        self.typed = parse_addresses(o.get("addresses"))
+        self.known: list[int] = []            # found on this car before (session.scan fills it in)
+        self._asked = self._refused = 0       # how many addresses were asked and how many the gateway refused at once
         self.entity: int | None = None
         self._reader: asyncio.StreamReader | None = None
         self._writer: asyncio.StreamWriter | None = None
@@ -179,6 +202,17 @@ class DoipAdapter(Adapter):
             except (OSError, TimeoutError):
                 pass
 
+    def probe_addresses(self, wide: bool = False) -> list[int]:
+        """Likely module addresses: known and typed ones, the gateway's own block, and the blocks where addresses usually start.
+        `wide`: all of 1000-1FFF and 4000-40FF, only when this gateway says no quickly."""
+        if wide:
+            quick = self._asked >= 64 and self._refused >= 0.8 * self._asked
+            return [*range(0x1000, 0x2000), *range(0x4000, 0x4100)] if quick else []
+        self._asked = self._refused = 0
+        block = (self.entity or 0) & 0xFF00
+        plan = [*self.known, *self.typed, *range(block, block + 0x100), *range(0x0001, 0x0100), *range(0x1000, 0x1100)]
+        return [a for a in dict.fromkeys(plan) if is_module_address(a)]
+
     async def _write(self, kind: int, payload: bytes) -> None:
         if self._writer is None:
             raise NotConnected(_t("Geen adapter verbonden."))
@@ -195,7 +229,7 @@ class DoipAdapter(Adapter):
                 kind, payload = await self._read()
                 if kind == ALIVE_REQ:
                     await self._write(ALIVE_RES, self.tester.to_bytes(2, "big"))
-                elif kind in (DIAG, DIAG_NACK, NACK):
+                elif kind in (DIAG, DIAG_ACK, DIAG_NACK, NACK):
                     if self._inbox.full():
                         self._inbox.get_nowait()
                     self._inbox.put_nowait((kind, payload))
@@ -209,6 +243,8 @@ class DoipAdapter(Adapter):
         target = self.functional if req.tx_id is None else int(req.tx_id)
         if not 0 <= target <= 0xFFFF:
             raise AdapterError(_t("Bij DoIP is een moduleadres een getal tot FFFF."))
+        if req.tx_id is not None and target != self.functional and not is_module_address(target):       # other testers and groups of modules
+            raise Blocked(_t("Kies het eigen adres van één module, niet het adres voor alle modules tegelijk."))
         if not is_reading(req.payload):
             raise Blocked(_t("Via de netwerkkabel (DoIP) leest AutoCAN alleen: het is niet zeker welke module achter een adres zit."))
         sid = req.payload[0]
@@ -222,14 +258,20 @@ class DoipAdapter(Adapter):
                 raise NotConnected(_t("Geen adapter verbonden.")) from e
             loop = asyncio.get_running_loop()
             deadline = loop.time() + req.timeout
+            self._asked += req.tx_id is not None
             out: list[DiagResponse] = []
             while (left := deadline - loop.time()) > 0:
                 try:
                     kind, p = await asyncio.wait_for(self._inbox.get(), left)
                 except TimeoutError:
                     break
-                if kind == NACK or (kind == DIAG_NACK and p[:2] == target.to_bytes(2, "big")):
+                about_this = p[:2] == target.to_bytes(2, "big")
+                if kind == NACK or (kind == DIAG_NACK and about_this):
+                    self._refused += req.tx_id is not None
                     break
+                if kind == DIAG_ACK and about_this:
+                    deadline = max(deadline, loop.time() + ACK_WAIT)
+                    continue
                 if kind != DIAG or len(p) < 5 or p[2:4] != self.tester.to_bytes(2, "big"):
                     continue
                 source, data = int.from_bytes(p[:2], "big"), bytes(p[4:])
@@ -240,8 +282,7 @@ class DoipAdapter(Adapter):
                     continue
                 if data[0] not in ((sid + 0x40) & 0xFF, 0x7F) or (data[0] == 0x7F and data[1] != sid):
                     continue                  # a late answer to an earlier question
-                # a functional answer has no CAN id the OBD screens could use as an address
-                out.append(DiagResponse(None if req.tx_id is None else source, data))
+                out.append(DiagResponse(source, data))
                 if req.tx_id is not None or not req.expect_multiple:
                     break
                 deadline = min(deadline, loop.time() + 0.15)

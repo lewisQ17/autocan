@@ -48,7 +48,7 @@ BASE_ALIASES: dict[str, str] = {
 EVENT_NAMES = frozenset({"start_rit", "einde_rit", "foutcode_gezien"})
 DTC_LOCAL = "foutcode"
 # "mfr." = manufacturer values published by autocan/vehicles/poller.py (docs/V3.md); added so the linter does not call them dead names.
-DOTTED_PREFIXES = ("dbc.", "geleerd.", "afgeleid.", "mfr.", "script.")
+DOTTED_PREFIXES = ("dbc.", "geleerd.", "afgeleid.", "mfr.", "script.", "plug.")
 
 FUNCTIONS: dict[str, tuple[str, str]] = {
     "gem": ("gem(signaal, 10s)", "Gemiddelde van een signaal over de laatste periode."),
@@ -75,11 +75,14 @@ SNIPPETS: list[dict] = [
     {"label": "bediening", "text": 'bij schakelaar "Meten"\n  als waarde\n    start opname "Meten"\n  anders\n    stop opname\n'},
     {"label": "test", "text": 'test "Motor draait"\n  verwacht toerental > 500 binnen 10s "Motor loopt"\n'},
     {"label": "lees uds", "text": 'bij start rit\n  lees uds 0x7E0 "22 F1 90" als antwoord\n  log "Antwoord: {antwoord}"\n'},
+    {"label": "melding naar", "text": 'als koelvloeistof > 110\n  melding alarm "Motor te heet: {koelvloeistof}" naar "telefoon"\n'},
+    {"label": "signaal van buiten", "text": 'bij signaal van buiten "starten"\n  start opname "Van buiten"\n'},
+    {"label": "gebruik", "text": 'gebruik "Rekenhulp"\n'},
     {"label": "bij start rit", "text": 'bij start rit\n  start opname "Rit"\n'},
     {"label": "bij einde rit", "text": "bij einde rit\n  stop opname\n"},
 ]
 
-_TRIGGER_WORDS = ("script", "als", "zolang", "elke", "bij", "cooldown", "max", "verouderd", "onthoud", "functie", "test")
+_TRIGGER_WORDS = ("script", "als", "zolang", "elke", "bij", "cooldown", "max", "verouderd", "onthoud", "functie", "test", "gebruik")
 _STATEMENT_WORDS = ("doe", "melding", "log", "lees", "vraag", "start", "stop", "markeer", "wacht", "zet", "als",
                     "herhaal", "roep", "geef", "stuur", "antwoord", "verwacht", "schrijf", "publiceer", "zeg")
 # every other word of the grammar, for the editor's completion and highlighting
@@ -87,7 +90,7 @@ GRAMMAR_WORDS = frozenset({"foutcode", "nieuw", "rit", "einde", "opname", "tot",
                            "onthoud", "functie", "test", "herhaal", "keer", "met", "roep", "geef", "stuur", "antwoord",
                            "bericht", "bus", "uitgebreid", "verwacht", "binnen", "schrijf", "publiceer", "zeg", "uds",
                            "obd", "foutcodes", "van", "stap", "timer", "verandering", "verbonden", "verbroken", "motor",
-                           "tijd", "toets", "knop", "schakelaar", "schuif"})
+                           "tijd", "toets", "knop", "schakelaar", "schuif", "gebruik", "signaal", "buiten", "naar"})
 
 
 def load_aliases() -> dict[str, str]:

@@ -68,7 +68,7 @@ from typing import Any
 
 from aiohttp import web
 
-from ..kb import model_facts
+from ..kb import model_facts, vin_models
 from ..kb import vin as kb_vin
 from ..session.errors import BadRequest, NotFound
 from . import dyno as dyno_mod, logfmt, purchase as purchase_mod
@@ -182,7 +182,7 @@ def add_routes(app: web.Application, session: Any, manager: ExtrasManager | None
         car = mgr.garage.get(r.match_info["id"])
         d = kb_vin.decode(car["vin"]) if car.get("vin") else {}
         make, model, year = car.get("make") or d.get("manufacturer"), car.get("model") or d.get("model"), car.get("year") or d.get("model_year")
-        engine = " ".join(x for x in (car.get("engine"), car.get("fuel_type")) if x)
+        engine = " ".join(x for x in (car.get("engine"), car.get("fuel_type")) if x) or (vin_models.giorgio_details(car.get("vin")) or {}).get("engine") or ""
         veh = getattr(session, "vehicles", None)
         seen = veh.facts() if veh is not None else None
         if seen is not None and (seen.vin == car["vin"] if car.get("vin") else len(mgr.garage.list()["cars"]) == 1 and not make):

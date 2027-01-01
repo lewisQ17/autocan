@@ -79,7 +79,7 @@ async def test_stn_identification():
     a = await connect(fake)
     assert "OBDLink MX+" in a.info.name and "STN2255" in a.info.name
     assert Capability.MULTI_BUS in a.info.capabilities
-    assert [b.name for b in a.info.buses] == ["OBD 6/14 (HS-CAN)", "OBD 3/11 (MS-CAN)"]
+    assert [b.name for b in a.info.buses] == ["OBD 6/14 (HS-CAN)", "OBD 3/11 (MS-CAN)", "OBD 1 (SW-CAN)"]
     await a.close()
 
 
@@ -444,7 +444,7 @@ async def test_stn_ms_can_bus_switch():
     await a.request(DiagRequest(b"\x01\x0c", bus=0))
     assert "ATSP0" in fake.sent[n:]                  # back to HS-CAN with auto search
     with pytest.raises(Unsupported):
-        await a.request(DiagRequest(b"\x01\x0c", bus=2))
+        await a.request(DiagRequest(b"\x01\x0c", bus=3))
     await a.close()
 
 

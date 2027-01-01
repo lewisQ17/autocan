@@ -12,6 +12,7 @@ import logging
 import hmac
 import re
 import secrets
+import traceback
 from pathlib import Path
 
 from aiohttp import web
@@ -68,7 +69,9 @@ _UI_ONLY_WORKSHOP = re.compile(r"^/api/tune/workshop(/(?!vehicles/[^/]+/history$
 # method, reads included, is the human's: loading one of these runs his code or changes what verify/fix/flash use.
 _UI_ONLY_V7 = re.compile(r"^/api/(v7/owner(/.*)?|v7/community/(?!info$).+|tune/checksums/(find|owner))$")
 # v8 (docs/V8.md): every changing request of the v8 areas is the human's; reads stay open to agents.
-_UI_ONLY_V8 = re.compile(r"^/api/v8/.+$")
+_UI_ONLY_V8 = re.compile(r"^/api/v[89]/.+$")
+# v9 (docs/V9.md): customers, invoices and back-ups of everything are private: every method is the human's.
+_UI_ONLY_V9 = re.compile(r"^/api/v9/(garage|program/backup)(/.*)?$")
 _UI_ONLY_AGENT = re.compile(r"^/api/agent/(level|tokens(/[^/]+)?)$")
 # Changing these settings unlocks sending/writing: only the UI itself may do that.
 _SENSITIVE_SETTINGS = re.compile(r"^/api/settings$")
@@ -149,6 +152,7 @@ def _split_host(hostport: str) -> tuple[str, int | None]:
 
 # v8 areas (docs/V8.md): module name -> add_routes(app, session, tune_mgr). One failing area must not take the app down.
 V8_AREAS = ("can", "analyse", "tabletools", "flashtools", "obdx", "scripttools")
+V9_AREAS = ("giulia", "networks", "buses", "files", "knowledge", "garage", "health", "program")
 
 
 def _add_v8_routes(app: web.Application, sess: Any, tune_mgr: Any) -> None:
@@ -158,6 +162,11 @@ def _add_v8_routes(app: web.Application, sess: Any, tune_mgr: Any) -> None:
             importlib.import_module(f"autocan.{area}.routes").add_routes(app, sess, tune_mgr)
         except Exception:  # noqa: BLE001 - its screens show the 404
             log.exception("v8-onderdeel %s kon niet starten", area)
+    for area in V9_AREAS:
+        try:
+            importlib.import_module(f"autocan.v9.{area}.routes").add_routes(app, sess, tune_mgr)
+        except Exception:  # noqa: BLE001 - its screens show the 404
+            log.exception("v9-onderdeel %s kon niet starten", area)
 
 
 @web.middleware
@@ -222,10 +231,13 @@ async def guard_mw(request: web.Request, handler):
         if request.method not in ("GET", "HEAD") and _UI_ONLY_V8.match(request.path):
             if not ui_ok or origin is None:
                 return jerr(403, "blocked", _UI_ONLY_MSG)
-        if _UI_ONLY_WORKSHOP.match(request.path):
+        if _UI_ONLY_WORKSHOP.match(request.path) or _UI_ONLY_V9.match(request.path):
             if not ui_ok or (request.method not in ("GET", "HEAD") and origin is None):
                 return jerr(403, "blocked", _UI_ONLY_MSG)
     return await handler(request)
+
+
+_PRIVATE = ("/api/v9/garage", "/api/tune/workshop")
 
 
 @web.middleware
@@ -235,8 +247,9 @@ async def error_mw(request: web.Request, handler):
     except AdapterError as e:
         status, code = error_for(e)
         msg = str(e) or _t("Er ging iets mis.")
+        # the log is open to other programs and goes along with a bug report: no sentence of the customer files in it, they name people
         (log.info if status < 500 else log.warning)("%s %s -> %d %s: %s", request.method, request.path, status,
-                                                     code, msg)
+                                                     code, "(tekst weggelaten)" if request.path.startswith(_PRIVATE) else msg)
         extra = error_extra(e)
         if extra:
             return web.json_response({"error": msg, "code": code, **extra}, status=status, dumps=safe_dumps)
@@ -250,7 +263,10 @@ async def error_mw(request: web.Request, handler):
     except asyncio.CancelledError:
         raise
     except Exception as e:  # noqa: BLE001 - unexpected bug: full traceback in the log, short Dutch message out
-        log.exception("Interne fout bij %s %s", request.method, request.path)
+        if request.path.startswith(_PRIVATE):
+            log.error("Interne fout bij %s %s: %s\n%s", request.method, request.path, type(e).__name__, "".join(traceback.format_tb(e.__traceback__)))
+        else:
+            log.exception("Interne fout bij %s %s", request.method, request.path)
         return jerr(500, "internal", f"Er ging iets mis in AutoCAN ({type(e).__name__}). Bekijk het logboek.")
 
 
@@ -321,7 +337,7 @@ async def h_scan(r):
     deep = body.get("deep", False)
     if not isinstance(deep, bool):
         raise BadRequest(_t("deep moet true of false zijn."))
-    return ok(_s(r).start_scan(deep))
+    return ok(_s(r).start_scan(deep, human=ui_token_ok(r)))
 
 
 async def h_vehicle(r):
@@ -365,7 +381,7 @@ async def h_live_stop(r):
 
 
 async def h_ecus_scan(r):
-    return ok(_s(r).start_ecu_scan(await body_json(r)))
+    return ok(_s(r).start_ecu_scan(await body_json(r), human=ui_token_ok(r)))
 
 
 async def h_uds(r):

@@ -16,6 +16,7 @@ from typing import TYPE_CHECKING, Callable
 
 from .ecus import (ST_CONFIRMED, ST_PENDING, ST_TFSLC, ST_WIR, Dtc, EcuSpec, SimEcu, _freeze_values, _snapshot, ascii_bytes,
                    u8, u16)
+from .health_sim import battery_dids, focus_dids, golf_dids, misfire_mode06
 
 if TYPE_CHECKING:  # pragma: no cover
     from .car import VirtualCar
@@ -110,7 +111,7 @@ def _golf(car: "VirtualCar") -> list[EcuSpec]:
     t = "GOLF"
     ecm = EcuSpec(
         key="ECM", name="Motorregeling 2.0 TDI (simulatie)", address=0x10, obd=True, tx11=0x7E0, ext=False, latency=0.005,
-        dids={**_ident(t, "ECM", "SIM04L906021", "SIMHW-EDC17", "SIM 0021", "MOTORREGELING DIESEL SIMULATIE"), **_ecm_dids()},
+        dids={**_ident(t, "ECM", "SIM04L906021", "SIMHW-EDC17", "SIM 0021", "MOTORREGELING DIESEL SIMULATIE"), **_ecm_dids(), **golf_dids()},
         dtcs=[Dtc("P2002", 0x00, ST_CONFIRMED | ST_TFSLC | ST_WIR, snapshot=_snap(2150, 96, 88)),     # DPF efficiency
               Dtc("P0401", 0x00, ST_PENDING | ST_TFSLC, snapshot=_snap(1900, 71, 87)),                # EGR flow
               Dtc("P0299", 0x00, 0x00)],                                                              # turbo underboost, history
@@ -176,11 +177,11 @@ def _focus(car: "VirtualCar") -> list[EcuSpec]:
     t = "FOCU"
     ecm = EcuSpec(
         key="ECM", name="Motorregeling 1.0 EcoBoost (simulatie)", address=0x10, obd=True, tx11=0x7E0, ext=False, latency=0.005,
-        dids={**_ident(t, "ECM", "SIMGV61-12A650", "SIMHW-PCM", "SIM PCM 12.1", "MOTORREGELING SIMULATIE"), **_ecm_dids()},
+        dids={**_ident(t, "ECM", "SIMGV61-12A650", "SIMHW-PCM", "SIM PCM 12.1", "MOTORREGELING SIMULATIE"), **_ecm_dids(), **focus_dids()},
         dtcs=[Dtc("P0171", 0x00, ST_CONFIRMED | ST_TFSLC | ST_WIR, snapshot=_snap(1750, 58, 90)),
               Dtc("P0106", 0x00, ST_PENDING | ST_TFSLC, snapshot=_snap(2100, 77, 91)),
               Dtc("P0128", 0x00, 0x00)],
-        mode01=set(FOCUS_PIDS), mode09=_mode09("PCM", "SIMFOCUS10ECO0001", "6E0F4410"))
+        mode01=set(FOCUS_PIDS), mode09=_mode09("PCM", "SIMFOCUS10ECO0001", "6E0F4410"), mode06=misfire_mode06(car))
     return [
         ecm,
         _uds("ABS", "ABS/ESP (simulatie)", t, tx11=0x760, rx11=0x768, ext=False, part="SIMGV61-2C405", hw="SIMHW-ABS",
@@ -222,6 +223,19 @@ def _ev(car: "VirtualCar") -> list[EcuSpec]:
              hw="SIMHW-IPC", sw="SIM IPC 6.6", system="INSTRUMENTENPANEEL SIMULATIE", dids=_ipc_dids(None), latency=0.010),
         _uds("BCM", "Bodycomputer (simulatie)", t, tx11=0x743, ext=False, part="SIMBCM-0001", hw="SIMHW-BCM",
              sw="SIM BCM 2.9", system="BODYCOMPUTER SIMULATIE", dids=_bcm_dids(), latency=0.012),
+    ]
+
+
+def _kona(car: "VirtualCar") -> list[EcuSpec]:
+    t = "KONA"
+    return [
+        EcuSpec(key="ECM", name="Voertuigcomputer VCU (simulatie)", address=0x10, obd=True, tx11=0x7E0, ext=False, latency=0.006,
+                dids={**_ident(t, "VCU", "SIM36601-0001", "SIMHW-VCU", "SIM VCU 1.9", "VOERTUIGCOMPUTER SIMULATIE"), 0xF40D: lambda e: u8(e.st.speed_kmh)},
+                mode01=set(EV_PIDS) - {0xB2}, mode09=_mode09("VCU", "SIMKONAVCU000001", "51B20E77")),
+        _uds("BMS", "Hoogspanningsaccu BMS (simulatie)", t, tx11=0x7E4, rx11=0x7EC, ext=False, part="SIM375K4-0001", hw="SIMHW-BMS", sw="SIM BMS 2.3",
+             system="BATTERIJBEHEER SIMULATIE", dids=battery_dids(), latency=0.010),
+        _uds("ABS", "ABS/ESP (simulatie)", t, tx11=0x7D1, rx11=0x7D9, ext=False, part="SIM58900-0001", hw="SIMHW-ESP", sw="SIM ESP 3.0",
+             system="ABS ESP SIMULATIE", dids=_abs_dids(), latency=0.007),
     ]
 
 
@@ -268,7 +282,7 @@ def _x29(car: "VirtualCar") -> list[EcuSpec]:
     ]
 
 
-_BUILDERS = {"golf": _golf, "corolla": _corolla, "focus": _focus, "ev": _ev, "oude": _oude, "x29": _x29}
+_BUILDERS = {"golf": _golf, "corolla": _corolla, "focus": _focus, "ev": _ev, "oude": _oude, "x29": _x29, "kona": _kona}
 
 
 def build_profile_specs(car: "VirtualCar") -> list[EcuSpec]:

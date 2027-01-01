@@ -69,6 +69,10 @@ met dezelfde veiligheidsregels.
 
 Wie Python heeft kan het venster ook zonder bouwen starten: `pip install -e '.[desktop]'` en dan `autocan-desktop`. Je gegevens staan net als bij de startbestanden in `.autocan` in je persoonlijke map.
 
+5. **Linux.** Kies het `.deb`-bestand (Ubuntu, Debian, Raspberry Pi OS 64-bit): `sudo apt install ./AutoCAN-Linux-x64.deb`, daarna staat AutoCAN in je menu of
+   typ je `autocan`. Of neem de `.AppImage`: rechtermuisknop, *Eigenschappen*, *Uitvoeren toestaan*, en openen. Het programma opent je browser. Nodig: Ubuntu 22.04,
+   Debian 12 of nieuwer.
+
 ## Op je telefoon meekijken
 
 Dubbelklik **`start-telefoon`** (`.command`, `.bat` of `.sh`) in plaats van `start`. Op *Thuis* verschijnt dan een adres en een koppelcode.
@@ -93,6 +97,8 @@ Het startbestand zegt in gewone taal wat er mis is. De meest voorkomende melding
 | *Poort is niet beschikbaar* | Draait AutoCAN al ergens? Sluit het andere venster, of start met `start.sh --port 8743` (of dezelfde toevoeging bij `start.bat`). |
 | Het venster sluit meteen | Start het bestand vanuit een terminal, dan blijft de melding staan. |
 
+Draait AutoCAN wel, maar doet het iets raars? *Instellingen > Logboek > Logboek opslaan* geeft een bestand zonder chassisnummers dat je bij een melding kunt voegen.
+
 Blijft het misgaan? De melding bevat het logboek (`install.log` in de map `.autocan` in je persoonlijke map). Stuur die door.
 
 ## Zonder internet installeren
@@ -105,6 +111,12 @@ python scripts/download-onderdelen.py
 
 Kopieer daarna de hele AutoCAN-map (met `install/wheels` erin) naar de andere computer en dubbelklik daar op het startbestand. Het
 gebruikt die map en heeft geen internet nodig. (Een computer met een andere Python of een ander systeem heeft andere onderdelen nodig.)
+
+## Je gegevens bewaren of meenemen
+
+Bij *Exporteren* onderaan: **Maak een reservekopie**. Alles wat je in AutoCAN maakte zit dan in één bestand. Sla het op een andere schijf op en schrijf de herstelcode op
+als die erbij staat. Op een andere computer kies je daar *Terugzetten uit een reservekopie*, sluit je AutoCAN en start je het opnieuw. Wachtwoorden en toestemmingen zitten er
+niet in.
 
 ## Bijwerken en verwijderen
 

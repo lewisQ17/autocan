@@ -1,0 +1,231 @@
+{
+ "id": "misfire",
+ "title_nl": "De motor mist of loopt onrustig",
+ "intro_nl": "Zoekt uit of een cilinder niet meedoet en of dat door de ontsteking, de brandstof, valse lucht of de motor zelf komt.",
+ "concepts": [
+  "misfire",
+  "rough_idle",
+  "jerk",
+  "vibration",
+  "hesitation"
+ ],
+ "codes": [
+  "P0300-P0312",
+  "P0316",
+  "P0350-P0362"
+ ],
+ "fuel": "",
+ "steps": {
+  "start": {
+   "ask": "Knippert het motorlampje terwijl de motor draait?",
+   "help": "Knipperen betekent dat er onverbrande brandstof in de uitlaat komt. Die kan de katalysator smelten.",
+   "yes": "knipper",
+   "no": "water"
+  },
+  "knipper": {
+   "end": "waarschijnlijk",
+   "text": "De motor mist nu zo hard dat de katalysator gevaar loopt.",
+   "next": [
+    "Rij niet verder dan nodig is en geef weinig gas.",
+    "Zet de motor uit en doe deze zoektocht opnieuw als de motor is afgekoeld.",
+    "Laat de auto slepen als het lampje blijft knipperen."
+   ]
+  },
+  "water": {
+   "ask": "Kwam de klacht na regen, na het wassen van de motor of bij vochtig weer?",
+   "help": "Vocht op bobines, bougiekabels of stekkers laat de vonk weglekken.",
+   "yes": "vocht",
+   "no": "one"
+  },
+  "vocht": {
+   "end": "waarschijnlijk",
+   "text": "Vocht bij de ontsteking is de eerste verdachte.",
+   "next": [
+    "Laat alles drogen en kijk of de klacht verdwijnt.",
+    "Kijk bij uitgeschakelde motor of er water in de bougieputten staat.",
+    "Vervang een bobine of kabel met barstjes of brandsporen."
+   ]
+  },
+  "one": {
+   "codes": [
+    "P0301-P0312",
+    "P0351-P0362"
+   ],
+   "yes": "wissel",
+   "no": "trim"
+  },
+  "wissel": {
+   "ask": "Heb je de bobine van de cilinder met de code al met een andere cilinder gewisseld?",
+   "help": "Doe dit alleen met de motor uit en het contact uit. Aan een bobine staat tijdens het draaien een gevaarlijke spanning.",
+   "yes": "verhuist",
+   "no": "doewissel"
+  },
+  "doewissel": {
+   "end": "mogelijk",
+   "text": "De code noemt één cilinder. Wisselen toont snel of de bobine of de bougie stuk is.",
+   "next": [
+    "Zet de motor uit en laat hem afkoelen.",
+    "Wissel de bobine van de genoemde cilinder met die van een andere cilinder, wis de code en rij een stukje.",
+    "Verhuist de code mee, dan is de bobine stuk. Doe anders hetzelfde met de bougie.",
+    "Begin daarna deze zoektocht opnieuw."
+   ]
+  },
+  "verhuist": {
+   "ask": "Verhuisde de code mee naar de andere cilinder?",
+   "yes": "bobine",
+   "no": "bougie"
+  },
+  "bobine": {
+   "end": "waarschijnlijk",
+   "text": "De gewisselde bobine is stuk.",
+   "next": [
+    "Vervang de bobine.",
+    "Zijn de bougies oud, vervang ze dan meteen mee.",
+    "Wis de code en rij om te controleren."
+   ]
+  },
+  "bougie": {
+   "ask": "Is de bougie van die cilinder nat, zwart, gebarsten of heel versleten?",
+   "yes": "bougiestuk",
+   "no": "inj"
+  },
+  "bougiestuk": {
+   "end": "waarschijnlijk",
+   "text": "De bougie van die cilinder is versleten of vervuild.",
+   "next": [
+    "Vervang alle bougies door het type dat in het boekje staat.",
+    "Is de bougie nat van olie, laat dan ook de compressie meten."
+   ]
+  },
+  "inj": {
+   "end": "mogelijk",
+   "text": "Bobine en bougie lijken goed. Dan blijven de verstuiver, zijn stekker en de compressie van die cilinder over.",
+   "next": [
+    "Kijk de stekker en de draden van de verstuiver na.",
+    "Vergelijk de compressie tijdens het starten bij Thuis, Details van de scan, of laat ze in de werkplaats meten.",
+    "Wissel bij indirecte inspuiting de verstuiver met een andere cilinder."
+   ]
+  },
+  "trim": {
+   "read": {
+    "trim": {
+     "sum": [
+      "stft_b1",
+      "ltft_b1"
+     ]
+    },
+    "trim2": {
+     "sum": [
+      "stft_b2",
+      "ltft_b2"
+     ]
+    }
+   },
+   "text": "Zet de auto buiten of in een goed geventileerde ruimte, laat de motor warm worden en daarna stationair draaien.",
+   "seconds": 5,
+   "if": [
+    [
+     [
+      [
+       "trim",
+       ">",
+       12
+      ]
+     ],
+     "arm"
+    ],
+    [
+     [
+      [
+       "trim2",
+       ">",
+       12
+      ]
+     ],
+     "arm"
+    ],
+    [
+     [
+      [
+       "trim",
+       "<",
+       -12
+      ]
+     ],
+     "rijk"
+    ],
+    [
+     [
+      [
+       "trim2",
+       "<",
+       -12
+      ]
+     ],
+     "rijk"
+    ]
+   ],
+   "else": "tel",
+   "unknown": "tel"
+  },
+  "arm": {
+   "end": "waarschijnlijk",
+   "text": "De motor krijgt te veel lucht of te weinig brandstof. Daardoor missen meerdere cilinders.",
+   "next": [
+    "Zoek eerst naar valse lucht: losse slangen, een gescheurde inlaatrubber, de ontluchting van het carter.",
+    "Doe daarna de zoektocht Mengsel te arm."
+   ]
+  },
+  "rijk": {
+   "end": "waarschijnlijk",
+   "text": "De motor krijgt te veel brandstof. Natte bougies laten hem missen.",
+   "next": [
+    "Kijk of een verstuiver lekt en of de brandstofdruk te hoog is.",
+    "Doe de zoektocht Mengsel te rijk."
+   ]
+  },
+  "tel": {
+   "mode06": [
+    [
+     161,
+     173
+    ]
+   ],
+   "text": "De computer telt de missers per cilinder. Laat de motor warm stationair draaien terwijl we die telling lezen.",
+   "fails": "telt",
+   "passes": "telniet",
+   "unknown": "telniet"
+  },
+  "telt": {
+   "end": "waarschijnlijk",
+   "text": "De computer telt missers. De cilinder met een afgekeurde test is de eerste om na te kijken.",
+   "next": [
+    "Vergelijk de cilinders bij Thuis, Details van de scan. Daar zie je welke het vaakst overslaat.",
+    "Kijk bougie en bobine van die cilinder na.",
+    "Zijn het alle cilinders, kijk dan bougies, brandstofdruk en valse lucht na."
+   ]
+  },
+  "telniet": {
+   "ask": "Voel je de trilling alleen bij stilstaan en niet bij wat meer gas?",
+   "yes": "steun",
+   "no": "brandstof"
+  },
+  "steun": {
+   "end": "mogelijk",
+   "text": "Er worden nu geen missers geteld. Een trilling bij stilstand kan ook van een versleten motorsteun of een vervuilde gasklep komen.",
+   "next": [
+    "Laat iemand licht gas geven en kijk of de motor ver kantelt.",
+    "Kijk de gasklep na op aanslag."
+   ]
+  },
+  "brandstof": {
+   "end": "onbekend",
+   "text": "Nu is er niets te meten. De klacht is er misschien alleen onder belasting of bij een koude motor.",
+   "next": [
+    "Neem een rit op terwijl de klacht er is.",
+    "Bougies ouder dan het interval zijn een goede eerste stap.",
+    "Vind je niets, laat de werkplaats dan verder meten met deze uitslag erbij."
+   ]
+  }
+ }
+}

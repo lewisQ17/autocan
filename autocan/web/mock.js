@@ -593,6 +593,13 @@ try {
   if (typeof fn === 'function') routesV31.unshift((method, p, seg, body, query) => fn(method, p, seg, body, query));
 } catch (e) { console.debug('geen mock_v7_community', e && e.message); }
 
+// v8 and v9: recorded answers of the real program on the simulated car. Last in the row: a demo file of an area itself may answer first.
+try {
+  const m = await import('./mock_v8.js');
+  const fn = m.install({ ...mockCtx });
+  routesV31.push((method, p, seg) => fn(method, p, seg));
+} catch (e) { console.debug('geen mock_v8', e && e.message); }
+
 const realFetch = window.fetch.bind(window);
 window.fetch = async (input, init = {}) => {
   const url = new URL(typeof input === 'string' ? input : input.url, location.href);

@@ -14,6 +14,7 @@ below is compatible with GPL-3.0 for the way it is used here. Full licence texts
 | VW_Flash checksum algorithms, re-implemented in Python (Brian Ledbetter and contributors) | `autocan/tune/pro/checksum_vwflash*.py` | BSD-2-Clause | yes | notice in `docs/research/tune-pro-bronnen.md` |
 | motronic-checksum, re-implemented (Matiss Kiris) | `autocan/tune/pro/checksum_motronic.py` | MIT | yes | notice in `docs/research/tune-pro-bronnen.md` |
 | medc17-checksum-tool, re-implemented, read-only (Connor Howell) | `autocan/tune/pro/checksum_medc17.py` | MIT | yes | notice in `docs/research/tune-pro-bronnen.md` |
+| Sample files used only by tests (mdf4-converters, cantools, odxtools) | `tests/v9_files/data/` | MIT | yes | `LICENSE.txt` per folder, list in `tests/v9_files/data/SOURCES.md` |
 
 Python dependencies (`aiohttp`, `pyserial`, `bleak`, `python-can`, `cantools`, `pywebview`, `PyInstaller`) are installed from PyPI, not
 copied into this repository. Note for the desktop build: the PyInstaller bundle contains them; `python-can` is LGPL-3.0, `cantools` MIT,
@@ -32,6 +33,9 @@ Cyberdefence Lab @ University of Murcia; licence text next to the file). Only us
 Only for the tests, never shipped in the app: `can-isotp`, `udsoncan`, `doipclient` and `can-j1939` (all MIT). AutoCAN's own protocol
 code is compared with them in `tests/crosscheck/`. `tests/v8_can/data/cantools-system-4.2.arxml.gz` is a test file of cantools (MIT).
 
+The Linux AppImage starts with the runtime of https://github.com/AppImage/type2-runtime (MIT), release 20251108, pinned by sha256 in
+`packaging/build_linux.sh`, downloaded when the package is built and not copied into this repository.
+
 ## Data
 
 | Data | Where | Licence | Notes |
@@ -40,7 +44,11 @@ code is compared with them in `tests/crosscheck/`. `tests/v8_can/data/cantools-s
 | OBDb signal sets (https://github.com/OBDb) | `autocan/vehicles/data/obdb/` | CC-BY-SA-4.0 | Bundled as separate data files, not mixed into the code. CC-BY-SA-4.0 may be combined with GPL-3.0 (one-way compatible, per the FSF and Creative Commons). Attribution in `obdb/NOTICE.md` and `GET /api/attribution`. Anyone who reuses or modifies these data files must keep them under CC-BY-SA-4.0 (or GPL-3.0). |
 | opendbc DBC files (https://github.com/commaai/opendbc) | `autocan/vehicles/data/opendbc/`, `autocan/dbc/` | MIT | `autocan/dbc/LICENSE-opendbc` |
 | OBDex generic fault codes (https://github.com/foerbsnavi/OBDex) | `autocan/vehicles/data/dtc/obdex_generic.json.gz` | CC0-1.0 | `dtc/LICENSE-OBDex-CC0` |
+| [CANboat](https://github.com/canboat/canboat) PGN descriptions (Kees Verruijt and contributors) | `autocan/v9/buses/data/nmea2000.json.gz` | Apache-2.0 | Commit 9b9a9ae135649e9e. Changed: reduced to names, bit positions, scales and word lists by `make_n2k.py` in the same folder. Licence text: `autocan/v9/buses/data/LICENSE-canboat-Apache-2.0` |
 | Wal33D dtc-database, Chrysler/Dodge/Jeep codes | `autocan/vehicles/data/dtc/wal33d_fca.json.gz` | MIT | `dtc/LICENSE-Wal33D-MIT` |
+| Complaint index built from OBDex (https://github.com/foerbsnavi/OBDex) | `autocan/kb/data/symptom_index.json.gz` | CC0-1.0 | Built by `autocan/kb/data/build_symptoms.py` |
+| Facts from public handbooks and workshop cards | `autocan/kb/data/model_*.json` | Facts only, own wording | Every item names its source and address in the file |
+| Recall registers of RDW and NHTSA | not bundled, asked on request | Public domain | `autocan/v9/knowledge/recalls.py` |
 
 Details and revisions: `autocan/vehicles/data/SOURCES.md`.
 

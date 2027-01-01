@@ -5,7 +5,7 @@ from typing import Iterable
 
 from .errors import Diagnostic
 from .names import DOTTED_PREFIXES, did_you_mean
-from .nodes import (Bool, Do, Every, FuncDef, Name, Node, Num, OnKey, OnTimer, Script, SendFrame, SetVar, StartTimer,
+from .nodes import (Bool, Do, Every, FuncDef, Name, Node, Notify, Num, OnKey, OnTimer, Script, SendFrame, SetVar, StartTimer,
                     TestBlock, CallStmt, UserCall, When, While, iter_exprs, iter_statements, trigger_bodies, walk_block,
                     walk_expr)
 
@@ -27,7 +27,7 @@ def _doe_lines(block: Iterable[Node]) -> list[Do]:
     return [s for s in walk_block(tuple(block)) if isinstance(s, Do)]
 
 
-def lint(script: Script, actions: Iterable[str] = (), signals: Iterable[str] = ()) -> list[Diagnostic]:
+def lint(script: Script, actions: Iterable[str] = (), signals: Iterable[str] = (), receivers: Iterable[str] | None = None) -> list[Diagnostic]:
     known_actions = set(actions)
     known_signals = set(signals)
     out: list[Diagnostic] = []
@@ -36,6 +36,11 @@ def lint(script: Script, actions: Iterable[str] = (), signals: Iterable[str] = (
         if isinstance(s, Do) and s.action not in known_actions:
             hint, found = did_you_mean(s.action, known_actions)
             out.append(_w(s.line, s.col, f'Actie "{s.action}" is nog niet geleerd. Tot dan wordt ze geweigerd (zie Ontdekken: knop "Dit was ik").{hint}', found))
+
+        if isinstance(s, Notify) and s.to and receivers is not None and s.to not in receivers:
+            out.append(_w(s.line, s.col, f'Er is geen ontvanger "{s.to}". Voeg hem toe bij Instellingen, Koppelingen.'))
+    if not script.triggers:
+        out.append(_w(1, 1, 'Dit script heeft alleen functies. Een ander script gebruikt ze met: gebruik "naam van dit script"', level="info"))
 
     names = _names_in(script)
     read = {n.name for n in names}
@@ -54,7 +59,7 @@ def lint(script: Script, actions: Iterable[str] = (), signals: Iterable[str] = (
     used = {s.fn for s in iter_statements(script) if isinstance(s, CallStmt)}
     used |= {n.fn for _, root in iter_exprs(script) for n in walk_expr(root) if isinstance(n, UserCall)}
     for f in script.functions.values():
-        if f.name not in used:
+        if f.name not in used and not f.source and script.triggers:
             out.append(_w(f.line, f.col, f'Functie "{f.name}" wordt nergens gebruikt.', level="info"))
     for t in script.triggers:
         if isinstance(t, OnTimer) and t.name not in started:

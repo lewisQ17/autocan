@@ -3,13 +3,17 @@ search over all bit ranges. Every time in and out is in seconds since the start 
 """
 from __future__ import annotations
 
+import re
 import struct
+from itertools import islice
 from typing import Any
 
 from ..decode.bits import byte_bit, make_run, swapped, to_signed
 from ..i18n import t as _t
 from ..session import recorder
+from ..session.dbcman import j1939_gap
 from ..session.errors import BadRequest
+from ..v9.files.align import onto
 from .index import TX, Index, Track
 
 SCAN_MAX = 2_000_000            # frames one graph reads; more than that is sampled evenly
@@ -17,6 +21,9 @@ SAMPLE = 600                    # payloads per id in a search
 SAMPLE_EQUALS = 5000
 MAX_HITS = 100
 MAX_SERIES = 8
+FORMULA_MAX = 200_000           # measurements per signal a formula or a plot of two signals reads
+XY_POINTS = 4000
+XY_ROWS = 12
 SPARK = 40
 VALUE_LIST = 8
 
@@ -87,10 +94,12 @@ def _extractor(spec: dict, dbc: Any):
     """data -> value or None, for a DBC signal (spec['signal']) or a raw bit range (start, length, order, ...)."""
     name = spec.get("signal")
     mux = None
+    gaps = False
     is_float = False
     if name:
         m = dbc.message(spec["id"], spec["x"]) if dbc is not None else None
         sig = next((s for s in m.signals if s.name == name), None) if m is not None else None
+        gaps = sig is not None and not sig.is_signed and getattr(dbc, "has_gaps", lambda *_a: False)(spec["id"], spec["x"])
         if sig is None:
             raise BadRequest(_t("Signaal {name} staat niet in de geladen DBC's.", name=name))
         start, length = sig.start, sig.length
@@ -125,6 +134,8 @@ def _extractor(spec: dict, dbc: Any):
         if mux and (sel is None or sel.raw(big, little) not in mux[3]):
             return None
         raw = run.raw(big, little)
+        if gaps and j1939_gap(raw, length):
+            return None
         if is_float and length in (32, 64):
             v = struct.unpack("<f" if length == 32 else "<d", raw.to_bytes(length // 8, "little"))[0]
             if v != v or v in (float("inf"), float("-inf")):
@@ -136,60 +147,140 @@ def _extractor(spec: dict, dbc: Any):
     return value, label, unit
 
 
-def series(idx: Index, dbc: Any, specs: list[dict], t0: float | None = None, t1: float | None = None, points: int = 600) -> dict:
-    """One decimated line per spec: per time bucket the lowest and highest value, in the order they happened."""
-    if not isinstance(specs, list) or not 1 <= len(specs) <= MAX_SERIES:
+def points_of(idx: Index, dbc: Any, spec: dict, lo: float, hi: float, cap: int = SCAN_MAX) -> dict:
+    """The line of one spec: {"label", "unit", "id", "x", "bus", "sampled", "points": iterator of (seconds since the start, value)}."""
+    if not isinstance(spec, dict):
         raise BadRequest(_t("Kies 1 tot {n} signalen.", n=MAX_SERIES))
-    points = max(50, min(2000, int(points)))
-    lo = 0.0 if t0 is None else max(0.0, float(t0))
-    hi = idx.duration if t1 is None else min(idx.duration, float(t1))
-    hi = max(hi, lo + 1e-6)
-    width = (hi - lo) / (points // 2)
-    out = []
-    for spec in specs:
-        if not isinstance(spec, dict):
-            raise BadRequest(_t("Kies 1 tot {n} signalen.", n=MAX_SERIES))
-        n = idx.find(int(spec.get("bus", 0)), int(spec.get("id", -1)), bool(spec.get("x")))
-        if n is None:
-            raise BadRequest(_t("Dit ID komt niet voor in de opname."))
-        value, label, unit = _extractor({**spec, "id": idx.ids[n]["id"], "x": idx.ids[n]["x"]}, dbc)
-        tr = idx.track(n)
-        a, b = tr.span(idx.start + lo, idx.start + hi)
-        step = max(1, -(-(b - a) // SCAN_MAX))
-        ts: list[float] = []
-        vs: list[float] = []
-        bucket = None
-        low = high = None
+    n = idx.find(int(spec.get("bus", 0)), int(spec.get("id", -1)), bool(spec.get("x")))
+    if n is None:
+        raise BadRequest(_t("Dit ID komt niet voor in de opname."))
+    e = idx.ids[n]
+    value, label, unit = _extractor({**spec, "id": e["id"], "x": e["x"]}, dbc)
+    tr = idx.track(n)
+    a, b = tr.span(idx.start + lo, idx.start + hi)
+    step = max(1, -(-(b - a) // cap))
 
-        def emit() -> None:
-            if low is None:
-                return
-            first, second = (low, high) if low[0] <= high[0] else (high, low)
-            ts.append(first[0])
-            vs.append(first[1])
-            if second[0] != first[0]:
-                ts.append(second[0])
-                vs.append(second[1])
-
+    def points():
         for i in range(a, b, step):
             when, _flags, data = tr.frame(i)
             v = value(data)
-            if v is None:
-                continue
-            rel = when - idx.start
-            k = int((rel - lo) / width)
-            if k != bucket:
-                emit()
-                bucket, low, high = k, (rel, v), (rel, v)
-            elif v < low[1]:
-                low = (rel, v)
-            elif v > high[1]:
-                high = (rel, v)
-        emit()
-        out.append({"label": label, "unit": unit, "id": idx.ids[n]["id"], "x": idx.ids[n]["x"], "bus": idx.ids[n]["bus"],
-                    "t": [round(x, 4) for x in ts], "v": [round(x, 6) if isinstance(x, float) else x for x in vs],
-                    "sampled": step > 1})
+            if v is not None:
+                yield when - idx.start, v
+
+    return {"label": label, "unit": unit, "id": e["id"], "x": e["x"], "bus": e["bus"], "sampled": step > 1, "points": points()}
+
+
+def _thin(points, lo: float, width: float) -> tuple[list[float], list[float]]:
+    """Per time bucket the lowest and highest value, in the order they happened."""
+    ts: list[float] = []
+    vs: list[float] = []
+    bucket = None
+    low = high = None
+
+    def emit() -> None:
+        if low is None:
+            return
+        first, second = (low, high) if low[0] <= high[0] else (high, low)
+        ts.append(first[0])
+        vs.append(first[1])
+        if second[0] != first[0]:
+            ts.append(second[0])
+            vs.append(second[1])
+
+    for rel, v in points:
+        k = int((rel - lo) / width)
+        if k != bucket:
+            emit()
+            bucket, low, high = k, (rel, v), (rel, v)
+        elif v < low[1]:
+            low = (rel, v)
+        elif v > high[1]:
+            high = (rel, v)
+    emit()
+    return ts, vs
+
+
+LETTER = re.compile(r"[A-Ha-h]")
+
+
+def _formula(idx: Index, dbc: Any, spec: dict, inputs: dict[str, dict], lo: float, hi: float) -> dict:
+    """A calculated line: the other lines by their letter, on the moments of the busiest one that is used."""
+    from ..tune.scaling import ScaleError, compile_formula
+    try:
+        fn = compile_formula(spec.get("formula"), inputs)
+    except ScaleError as e:
+        raise BadRequest(str(e)) from None
+    if not fn.names:
+        raise BadRequest(_t("Gebruik in de formule minstens één letter van een grafiek, bv. A * B."))
+    got = {}
+    sampled = False
+    for name in fn.names:
+        line = points_of(idx, dbc, inputs[name], lo, hi, cap=FORMULA_MAX)
+        pts = list(line["points"])
+        got[name] = ([p[0] for p in pts], [p[1] for p in pts])
+        sampled = sampled or line["sampled"]
+    axis = max((t for t, _v in got.values()), key=len)
+    cols = {n: onto(axis, t, v) for n, (t, v) in got.items()}
+    calc = ((x, fn({n: c[i] for n, c in cols.items()})) for i, x in enumerate(axis))
+    return {"label": str(spec.get("label") or spec["formula"])[:60], "unit": str(spec.get("unit") or "")[:12], "id": None, "x": False,
+            "bus": None, "sampled": sampled, "points": (p for p in calc if p[1] is not None)}
+
+
+def _lines(idx: Index, dbc: Any, specs: Any, lo: float, hi: float) -> list[dict]:
+    if not isinstance(specs, list) or not 1 <= len(specs) <= MAX_SERIES or not all(isinstance(s, dict) for s in specs):
+        raise BadRequest(_t("Kies 1 tot {n} signalen.", n=MAX_SERIES))
+    inputs = {str(s["key"]).lower(): s for s in specs if "formula" not in s and LETTER.fullmatch(str(s.get("key") or ""))}
+    return [_formula(idx, dbc, s, inputs, lo, hi) if "formula" in s else points_of(idx, dbc, s, lo, hi) for s in specs]
+
+
+def _range(idx: Index, t0: float | None, t1: float | None) -> tuple[float, float]:
+    lo = 0.0 if t0 is None else max(0.0, float(t0))
+    hi = idx.duration if t1 is None else min(idx.duration, float(t1))
+    return lo, max(hi, lo + 1e-6)
+
+
+def series(idx: Index, dbc: Any, specs: list[dict], t0: float | None = None, t1: float | None = None, points: int = 600) -> dict:
+    """One decimated line per spec: per time bucket the lowest and highest value, in the order they happened."""
+    points = max(50, min(2000, int(points)))
+    lo, hi = _range(idx, t0, t1)
+    out = []
+    for line in _lines(idx, dbc, specs, lo, hi):
+        ts, vs = _thin(line.pop("points"), lo, (hi - lo) / (points // 2))
+        out.append({**line, "t": [round(x, 4) for x in ts], "v": [round(x, 6) if isinstance(x, float) else x for x in vs]})
     return {"series": out, "t0": lo, "t1": hi}
+
+
+def against(idx: Index, dbc: Any, specs: list[dict], x: int, y: int, t0: float | None = None, t1: float | None = None) -> dict:
+    """Two lines against each other: points for a scatter plot and a small table (y per stretch of x)."""
+    lo, hi = _range(idx, t0, t1)
+    if not isinstance(specs, list) or not (0 <= x < len(specs) and 0 <= y < len(specs)):
+        raise BadRequest(_t("Kies twee grafieken."))
+    lines = _lines(idx, dbc, specs, lo, hi)
+    cols = []
+    for k in (x, y):
+        pts = list(islice(lines[k]["points"], FORMULA_MAX)) if k != y or x != y else cols[0][2]
+        cols.append((lines[k]["label"], lines[k]["unit"], pts))
+    axis = [p[0] for p in max((c[2] for c in cols), key=len)]
+    xs, ys = (onto(axis, [p[0] for p in c[2]], [p[1] for p in c[2]]) for c in cols)
+    pairs = [(a, b) for a, b in zip(xs, ys) if a is not None and b is not None]
+    rows = []
+    if pairs:
+        low, high = min(p[0] for p in pairs), max(p[0] for p in pairs)
+        values = sorted({p[0] for p in pairs})
+        edges = values if len(values) <= XY_ROWS else None        # a gear or a switch: one row per value instead of stretches
+        width = (high - low) / XY_ROWS or 1.0
+        bins: dict[int, list[float]] = {}
+        where = {v: i for i, v in enumerate(values)} if edges else {}
+        for a, b in pairs:
+            bins.setdefault(where[a] if edges else min(XY_ROWS - 1, int((a - low) / width)), []).append(b)
+        for k in sorted(bins):
+            v = bins[k]
+            a, b = (edges[k], edges[k]) if edges else (low + k * width, low + (k + 1) * width)
+            rows.append({"from": round(a, 6), "to": round(b, 6), "n": len(v), "min": round(min(v), 6), "mean": round(sum(v) / len(v), 6),
+                         "max": round(max(v), 6)})
+    step = max(1, -(-len(pairs) // XY_POINTS))
+    return {"x": {"label": cols[0][0], "unit": cols[0][1]}, "y": {"label": cols[1][0], "unit": cols[1][1]}, "total": len(pairs),
+            "points": [[round(a, 6), round(b, 6)] for a, b in pairs[::step]], "rows": rows}
 
 
 # ---- compare ------------------------------------------------------------------------------------------------------------

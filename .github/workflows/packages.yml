@@ -1,0 +1,67 @@
+# The Linux packages and the container: build them, then prove that each one installs, starts, answers and stops. No car involved.
+# Runs when something changes that can break a package, and by hand.
+name: Pakketten voor Linux
+on:
+  push:
+    branches: [main, test]
+    paths: ['packaging/**', 'deploy/**', 'native/**', 'pyproject.toml', 'constraints.txt', '.github/workflows/packages.yml']
+  pull_request:
+    branches: [main, test]
+    paths: ['packaging/**', 'deploy/**', 'native/**', 'pyproject.toml', 'constraints.txt', '.github/workflows/packages.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: ${{ github.ref != 'refs/heads/main' }}
+
+jobs:
+  linux:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-22.04, ubuntu-22.04-arm]      # old on purpose: a program runs on the glibc it was built with or newer
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065 # v5.6.0
+        with:
+          python-version: '3.12'
+      - name: Bouwen
+        run: |
+          rustup toolchain install stable --profile minimal && rustup default stable
+          sudo apt-get update -q && sudo apt-get install -y -q squashfs-tools
+          bash packaging/build_linux.sh
+      - name: Rooktest AppImage
+        run: APPIMAGE_EXTRACT_AND_RUN=1 deploy/smoke.sh ./dist/AutoCAN-*.AppImage
+      - name: Rooktest .deb
+        run: |
+          sudo apt-get install -y -q ./dist/autocan_*.deb
+          deploy/smoke.sh autocan
+          systemd-analyze verify /lib/systemd/system/autocan@.service
+          sudo apt-get remove -y -q autocan
+          test ! -e /opt/autocan
+
+  container:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
+        with:
+          persist-credentials: false
+      - name: Bouwen
+        run: docker build -f deploy/Dockerfile -t autocan .
+      - name: Rooktest
+        run: |
+          docker run -d --name a -p 127.0.0.1:8742:8742 autocan
+          for i in $(seq 1 40); do sleep 1; docker exec a python -c "import urllib.request as u; u.urlopen('http://127.0.0.1:8742/api/state', timeout=3)" 2>/dev/null && ok=1 && break; done
+          docker logs a
+          [ "${ok:-}" = 1 ]
+          # from outside the container: nothing without the pairing code
+          [ "$(curl -s -o /dev/null -w '%{http_code}' http://127.0.0.1:8742/api/state)" = 403 ]
+          docker logs a 2>&1 | grep -q koppelcode
+          [ "$(docker exec a id -u)" != 0 ]
+          docker stop -t 60 a && [ "$(docker inspect a --format '{{.State.ExitCode}}')" = 0 ]

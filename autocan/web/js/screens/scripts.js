@@ -14,6 +14,7 @@ import { ControlTiles } from './script/tiles.js';
 import { ScriptPanel } from './script/panel.js';
 import { ScriptConsole } from './script/console.js';
 import { highlight, toggleLine } from './script/logic.js';
+import { ScriptHelp, insertExample } from './script/help.js';
 import { t } from '../i18n.js';
 
 // The example scripts that used to be a gallery here live in the Bibliotheek now (one place for ready-made scripts);
@@ -329,6 +330,7 @@ export function ScriptsScreen() {
           </div>
           <p class="tiny faint" style="margin:0">${t('Droogtest voert het script uit op de cijfers, maar verstuurt niets naar de auto.')}</p>
           <${DryRunResult} result=${dry} onClose=${() => setDry(null)} />
+          <${ScriptHelp} onInsert=${(ex, kind) => { setText(insertExample(text, caret, ex, kind)); toast('ok', t('Ingevoegd in je script.')); }} />
         </div>
       <//>
     </div>

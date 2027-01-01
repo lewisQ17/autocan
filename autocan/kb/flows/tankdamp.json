@@ -1,0 +1,124 @@
+{
+ "id": "tankdamp",
+ "title_nl": "Tankdampsysteem lekt",
+ "intro_nl": "Zoekt een lek of een klep in het systeem dat benzinedamp opvangt.",
+ "concepts": [
+  "fuel_smell",
+  "refuel",
+  "emission"
+ ],
+ "codes": [
+  "P0440-P0459",
+  "P0496-P0499",
+  "P2400-P2422"
+ ],
+ "fuel": "benzine",
+ "steps": {
+  "start": {
+   "ask": "Sluit de tankdop goed en is het rubber heel?",
+   "help": "Dit is de meest voorkomende oorzaak.",
+   "yes": "klep",
+   "no": "dop"
+  },
+  "dop": {
+   "end": "waarschijnlijk",
+   "text": "Een dop die niet sluit geeft precies deze code.",
+   "next": [
+    "Draai de dop vast tot hij klikt of vervang hem.",
+    "Het lampje gaat pas uit na een paar ritten met een koude start."
+   ]
+  },
+  "klep": {
+   "ask": "Is tanken moeilijk of slaat het pistool steeds af?",
+   "yes": "ontluchting",
+   "no": "slang"
+  },
+  "ontluchting": {
+   "end": "waarschijnlijk",
+   "text": "De tank kan niet ontluchten. De ontluchtingsklep of het koolstoffilter is verstopt.",
+   "next": [
+    "Kijk de klep bij het koolstoffilter na.",
+    "Tank niet door nadat het pistool is afgeslagen: vloeibare benzine maakt het filter stuk."
+   ]
+  },
+  "slang": {
+   "ask": "Ruik je benzine bij de tank of zie je een losse of poreuze slang?",
+   "yes": "slangstuk",
+   "no": "purge"
+  },
+  "slangstuk": {
+   "end": "waarschijnlijk",
+   "text": "Er is een lek bij een slang of bij de tank.",
+   "next": [
+    "Herstel dit snel: benzinedamp kan branden.",
+    "Rook niet en gebruik geen open vuur bij de auto."
+   ]
+  },
+  "purge": {
+   "read": {
+    "purge": "evap_purge",
+    "trim": {
+     "sum": [
+      "stft_b1",
+      "ltft_b1"
+     ]
+    }
+   },
+   "text": "Zet de auto buiten of in een goed geventileerde ruimte, laat de motor warm worden en daarna stationair draaien.",
+   "seconds": 4,
+   "if": [
+    [
+     [
+      [
+       "purge",
+       "<",
+       1
+      ],
+      [
+       "trim",
+       "<",
+       -12
+      ]
+     ],
+     "lekklep"
+    ]
+   ],
+   "else": "test",
+   "unknown": "test"
+  },
+  "lekklep": {
+   "end": "waarschijnlijk",
+   "text": "De klep hoort dicht te zijn, maar er komt toch damp in de motor.",
+   "next": [
+    "Vervang de klep van het tankdampsysteem."
+   ]
+  },
+  "test": {
+   "mode06": [
+    [
+     57,
+     61
+    ]
+   ],
+   "text": "We lezen de laatste eigen lektest van de auto.",
+   "fails": "lektest",
+   "passes": "onb",
+   "unknown": "onb"
+  },
+  "lektest": {
+   "end": "waarschijnlijk",
+   "text": "De eigen lektest van de auto zakt: er is echt een lek.",
+   "next": [
+    "Laat een rooktest doen. Die toont binnen een kwartier waar het lek zit."
+   ]
+  },
+  "onb": {
+   "end": "mogelijk",
+   "text": "Dop en slangen lijken goed en we zien nu geen lek.",
+   "next": [
+    "Wis de code en kijk of hij terugkomt.",
+    "Laat anders een rooktest doen."
+   ]
+  }
+ }
+}

@@ -20,6 +20,7 @@ import time
 from pathlib import Path
 from typing import Callable
 
+from ..i18n import t as _t
 from ..session.durable import write_text_durable
 from ..session.errors import BadRequest, NotFound
 from .common import JsonStore, new_id, nl, num, text
@@ -32,6 +33,7 @@ MIN_LAP_S = 15.0
 DEFAULT_WIDTH_M = 30.0
 MAX_SESSIONS = 50
 MAX_LAPS = 500
+MAX_IMPORT_POINTS = 100_000     # a file of another logger, often 10 or 20 fixes per second
 MAX_TRACK_POINTS = 20_000       # about five and a half hours at one fix per second
 PRIVACY_NL = ("Terwijl een sessie loopt houdt AutoCAN de gereden route in het geheugen. Een sessie met minstens één ronde bewaart die "
               "route op deze computer (voor de kaart en de MoTeC-export); een sessie zonder ronde wordt niet bewaard. De route gaat nooit "
@@ -264,6 +266,41 @@ def compare_laps(a: dict, b: dict, line: dict | None = None) -> dict:
             "delta_help_nl": f"Boven de nul ligt {name_a} voor, onder de nul {name_b}. Hoe verder van de nul, hoe groter de voorsprong."}
 
 
+def _heading(p0: dict, p1: dict) -> float:
+    x, y = _proj(p0["lat"], p0["lon"])(p1)
+    return math.degrees(math.atan2(x, y)) % 360
+
+
+def _line_through(fixes: list[dict], i: int) -> dict | None:
+    a, b = fixes[i], fixes[min(i + 1, len(fixes) - 1)]
+    if (a["lat"], a["lon"]) == (b["lat"], b["lon"]):
+        return None
+    mid = ((a["lat"] + b["lat"]) / 2, (a["lon"] + b["lon"]) / 2)
+    return {**line_from_heading(*mid, _heading(a, b), DEFAULT_WIDTH_M), "name": None}
+
+
+def _line_at_lap(fixes: list[dict], numbers: list | None) -> dict | None:
+    """The line where the file itself starts a new lap."""
+    if not numbers:
+        return None
+    for i in range(1, min(len(fixes), len(numbers))):
+        if numbers[i - 1] is not None and numbers[i] is not None and numbers[i] > numbers[i - 1]:
+            return _line_through(fixes, i - 1)
+    return None
+
+
+def _guess_lines(fixes: list[dict]) -> list[dict]:
+    """Lines at the fastest place and at places spread over the route: the one with the most regular laps wins (_regular)."""
+    spots = [max(range(len(fixes)), key=lambda i: fixes[i].get("spd") or 0.0)] + [len(fixes) * k // 12 for k in range(1, 12)]
+    return [x for x in (_line_through(fixes, i) for i in spots) if x is not None]
+
+
+def _regular(session: dict) -> tuple[int, float]:
+    """More laps first; then the ones that look most alike."""
+    times = [x["time_s"] for x in session["laps"]]
+    return len(times), -(max(times) / min(times)) if times else 0.0
+
+
 def _line_mid(line: dict | None) -> dict | None:
     if not line or not line.get("a") or not line.get("b"):
         return None
@@ -381,6 +418,45 @@ class LapTimer:
             self._store.save()
         return {**self.status(), "finished": {k: v for k, v in s.items() if k != "laps"} | {"lap_count": len(s["laps"])},
                 "summary": self.summary(s)}
+
+    def import_session(self, fixes: list[dict], *, line: dict | None = None, lap_numbers: list | None = None, source: str = "") -> dict:
+        """Laps out of a route driven with another logger (v9/files/trackfiles.py). `fixes` carry absolute times. The line comes from the
+        file, else it is your own line when this route crosses it, else the place where the lap number of the file goes up, else a
+        place the route passes again and again. The own line and a running session stay as they are."""
+        fixes = fixes[:MAX_IMPORT_POINTS]
+        options = [(x, how) for x, how in ((line, "bestand"), (self.line, "eigen lijn"), (_line_at_lap(fixes, lap_numbers), "rondenummers"))
+                   if x is not None]
+        done = None
+        for x, how in options:
+            done = self._time(fixes, x)
+            if done["laps"]:
+                break
+        if not done or not done["laps"]:
+            how = "zelf gekozen"
+            done = max((self._time(fixes, x) for x in _guess_lines(fixes)), key=_regular, default=None)
+        if not done or not done["laps"]:
+            raise BadRequest(_t("Deze route komt nergens twee keer voorbij dezelfde plek. Er zijn dus geen rondes in te tellen."))
+        done["note"] = _t("Ingelezen uit {naam}", naam=source[:80]) if source else None
+        done["imported"] = how
+        track = [[round(f["t"], 3), round(f["lat"], 7), round(f["lon"], 7), None if f.get("spd") is None else round(f["spd"], 2), None] for f in fixes]
+        done["has_track"] = self._save_track(done["id"], track)
+        sess = self._store.data["sessions"]
+        sess.append(done)
+        for old in sess[:-MAX_SESSIONS]:
+            self._drop_track(old["id"])
+        del sess[:-MAX_SESSIONS]
+        self._store.save()
+        return {**done, "summary": self.summary(done)}
+
+    def _time(self, fixes: list[dict], line: dict) -> dict:
+        """The laps of a route over one line, with the same rules as a live session; nothing is saved."""
+        timer = object.__new__(LapTimer)
+        timer.__dict__.update(self.__dict__, _on_lap=None, _track=[], _prev=None, _lap_start=None, _lap_max_kmh=0.0, _side=expected_side(line))
+        timer.session = s = {"id": new_id(), "started": fixes[0]["t"], "ended": fixes[-1]["t"], "line": line, "laps": [], "note": None,
+                             "timed_from": None, "has_track": False}
+        for f in fixes:
+            timer.feed(f)
+        return s
 
     def get_session(self, sid: str) -> dict:
         for s in self._store.data["sessions"]:

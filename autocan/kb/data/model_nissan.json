@@ -1,0 +1,162 @@
+{
+ "make": "Nissan",
+ "models": [
+  "Juke",
+  "Qashqai"
+ ],
+ "collected": "2027-01-01",
+ "sources": {
+  "juke": {
+   "name": "Handleiding Juke F16 2022",
+   "url": "https://libs-europe.nissan-cdn.net/nissan-prod-iom/ie/en/juke-om_f16_en6_2019-present/pdf/juke-om_f16_en6_november-2022.pdf"
+  },
+  "qq": {
+   "name": "Handleiding Qashqai J12 2022",
+   "url": "https://libs-europe.nissan-cdn.net/nissan-prod-iom/ie/en/qashqai-om_j12_en6_2021-present/pdf/qashqai-om_j12_en6_november-2022.pdf"
+  }
+ },
+ "issues": [],
+ "recalls": [],
+ "specs": [
+  {
+   "group_nl": "Vloeistoffen",
+   "label_nl": "Motorolie 1.0 DIG-T (HR10DDT)",
+   "value_nl": "ACEA C5, 0W-20, 4,1 liter met filter",
+   "engines": [],
+   "models": [
+    "Juke"
+   ],
+   "years": [
+    2020,
+    2023
+   ],
+   "sources": [
+    "juke"
+   ]
+  },
+  {
+   "group_nl": "Vloeistoffen",
+   "label_nl": "Koelsysteem 1.0 DIG-T, schakelbak",
+   "value_nl": "6,26 liter, koelvloeistof L255N",
+   "engines": [],
+   "models": [
+    "Juke"
+   ],
+   "years": [
+    2020,
+    2023
+   ],
+   "sources": [
+    "juke"
+   ]
+  },
+  {
+   "group_nl": "Aanhaalmomenten",
+   "label_nl": "Aftapplug van de olie (HR10DDT)",
+   "value_nl": "25 Nm",
+   "engines": [],
+   "models": [
+    "Juke"
+   ],
+   "years": [
+    2020,
+    2023
+   ],
+   "sources": [
+    "juke"
+   ]
+  },
+  {
+   "group_nl": "Aanhaalmomenten",
+   "label_nl": "Dop van het oliefilter (HR10DDT)",
+   "value_nl": "32 Nm",
+   "engines": [],
+   "models": [
+    "Juke"
+   ],
+   "years": [
+    2020,
+    2023
+   ],
+   "sources": [
+    "juke"
+   ]
+  },
+  {
+   "group_nl": "Banden en wielen",
+   "label_nl": "Wielbouten",
+   "value_nl": "113 Nm",
+   "engines": [],
+   "models": [
+    "Juke"
+   ],
+   "years": [
+    2020,
+    2023
+   ],
+   "sources": [
+    "juke"
+   ]
+  },
+  {
+   "group_nl": "Vloeistoffen",
+   "label_nl": "Motorolie 1.3 DIG-T (HR13DDT)",
+   "value_nl": "5W-30 ACEA C3 RN17 of 0W-20 ACEA C5 RN17 FE, 5,4 liter met filter",
+   "engines": [],
+   "models": [
+    "Qashqai"
+   ],
+   "years": [
+    2021,
+    2024
+   ],
+   "sources": [
+    "qq"
+   ]
+  },
+  {
+   "group_nl": "Vloeistoffen",
+   "label_nl": "Koelvloeistof",
+   "value_nl": "L255N of gelijkwaardig",
+   "engines": [],
+   "models": [
+    "Qashqai"
+   ],
+   "years": [
+    2021,
+    2024
+   ],
+   "sources": [
+    "qq"
+   ]
+  }
+ ],
+ "do": [
+  {
+   "id": "service",
+   "title_nl": "Herinnering voor olie of filter terugzetten",
+   "steps_nl": [
+    "Zet het contact aan.",
+    "Ga op het dashboard naar Instellingen en kies Onderhoud.",
+    "Kies Service (olie en filter) en zet de afstand terug."
+   ],
+   "sources": [
+    "juke",
+    "qq"
+   ],
+   "models": [
+    "Juke",
+    "Qashqai"
+   ],
+   "years": [
+    2020,
+    2023
+   ],
+   "engines": [],
+   "note_nl": "Meldt het oliesysteem van de auto zelf een verversing, dan is het interval niet te wijzigen, alleen terug te zetten."
+  }
+ ],
+ "dealer": [],
+ "codes": {},
+ "intervals": []
+}

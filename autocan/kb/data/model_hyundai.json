@@ -1,0 +1,455 @@
+{
+ "make": "Hyundai",
+ "models": [
+  "Kona",
+  "i20"
+ ],
+ "collected": "2027-01-01",
+ "sources": {
+  "kona": {
+   "name": "Handleiding Kona 2019 (Europa)",
+   "url": "https://www.hyundai.com/content/dam/hyundai/bh/en/data/marketing/manual/kona/2019/Kona-OS-Euro-2019.pdf"
+  },
+  "i20": {
+   "name": "Handleiding i20 (Europa)",
+   "url": "https://dmassets.hyundai.com/is/content/hyundaiautoever/i20+GBpdf"
+  }
+ },
+ "issues": [],
+ "recalls": [],
+ "specs": [
+  {
+   "group_nl": "Vloeistoffen",
+   "label_nl": "Motorolie 1.0 T-GDi",
+   "value_nl": "ACEA C2, 3,6 liter met filter",
+   "engines": [],
+   "models": [
+    "Kona"
+   ],
+   "years": [
+    2018,
+    2022
+   ],
+   "sources": [
+    "kona"
+   ]
+  },
+  {
+   "group_nl": "Vloeistoffen",
+   "label_nl": "Motorolie 1.6 T-GDi",
+   "value_nl": "4,5 liter met filter",
+   "engines": [],
+   "models": [
+    "Kona"
+   ],
+   "years": [
+    2018,
+    2022
+   ],
+   "sources": [
+    "kona"
+   ]
+  },
+  {
+   "group_nl": "Vloeistoffen",
+   "label_nl": "Motorolie 1.6 diesel",
+   "value_nl": "ACEA C5, C2 of C3, 4,4 liter met filter",
+   "engines": [],
+   "models": [
+    "Kona"
+   ],
+   "years": [
+    2018,
+    2022
+   ],
+   "sources": [
+    "kona"
+   ]
+  },
+  {
+   "group_nl": "Vloeistoffen",
+   "label_nl": "Koelsysteem 1.0 T-GDi",
+   "value_nl": "6,8 liter",
+   "engines": [],
+   "models": [
+    "Kona"
+   ],
+   "years": [
+    2018,
+    2022
+   ],
+   "sources": [
+    "kona"
+   ]
+  },
+  {
+   "group_nl": "Vloeistoffen",
+   "label_nl": "Koelsysteem 1.6 T-GDi",
+   "value_nl": "7,1 liter",
+   "engines": [],
+   "models": [
+    "Kona"
+   ],
+   "years": [
+    2018,
+    2022
+   ],
+   "sources": [
+    "kona"
+   ]
+  },
+  {
+   "group_nl": "Vloeistoffen",
+   "label_nl": "Koelsysteem 1.6 diesel",
+   "value_nl": "7,8 liter",
+   "engines": [],
+   "models": [
+    "Kona"
+   ],
+   "years": [
+    2018,
+    2022
+   ],
+   "sources": [
+    "kona"
+   ]
+  },
+  {
+   "group_nl": "Vloeistoffen",
+   "label_nl": "Remvloeistof",
+   "value_nl": "DOT 3 of DOT 4",
+   "engines": [],
+   "models": [
+    "Kona"
+   ],
+   "years": [
+    2018,
+    2022
+   ],
+   "sources": [
+    "kona"
+   ]
+  },
+  {
+   "group_nl": "Banden en wielen",
+   "label_nl": "Wielmoeren",
+   "value_nl": "107 tot 127 Nm",
+   "engines": [],
+   "models": [
+    "i20"
+   ],
+   "years": [
+    2015,
+    2020
+   ],
+   "sources": [
+    "i20"
+   ]
+  },
+  {
+   "group_nl": "Banden en wielen",
+   "label_nl": "Bandenspanning 185/65 R15, normaal beladen",
+   "value_nl": "gewone uitvoering: voor 2,35 bar, achter 2,15 bar. ECO-pakket: rondom 2,6 bar. Europa-pakket: voor 2,5 bar, achter 2,3 bar. De sticker in de deuropening zegt welke jij hebt",
+   "engines": [],
+   "models": [
+    "i20"
+   ],
+   "years": [
+    2015,
+    2020
+   ],
+   "sources": [
+    "i20"
+   ]
+  },
+  {
+   "group_nl": "Banden en wielen",
+   "label_nl": "Bandenspanning 195/55 R16, normaal beladen",
+   "value_nl": "voor 2,35 bar, achter 2,15 bar. Eén uitvoering vraagt 2,6 bar: kijk op de sticker in de deuropening",
+   "engines": [],
+   "models": [
+    "i20"
+   ],
+   "years": [
+    2015,
+    2020
+   ],
+   "sources": [
+    "i20"
+   ]
+  },
+  {
+   "group_nl": "Vloeistoffen",
+   "label_nl": "Motorolie 1.0",
+   "value_nl": "ACEA C2, 3,6 liter met filter",
+   "engines": [],
+   "models": [
+    "i20"
+   ],
+   "years": [
+    2015,
+    2020
+   ],
+   "sources": [
+    "i20"
+   ]
+  },
+  {
+   "group_nl": "Vloeistoffen",
+   "label_nl": "Motorolie 1.25 en 1.4",
+   "value_nl": "ACEA A5/B5, 3,5 liter met filter",
+   "engines": [],
+   "models": [
+    "i20"
+   ],
+   "years": [
+    2015,
+    2020
+   ],
+   "sources": [
+    "i20"
+   ]
+  },
+  {
+   "group_nl": "Vloeistoffen",
+   "label_nl": "Koelsysteem 1.0",
+   "value_nl": "6,4 liter",
+   "engines": [],
+   "models": [
+    "i20"
+   ],
+   "years": [
+    2015,
+    2020
+   ],
+   "sources": [
+    "i20"
+   ]
+  },
+  {
+   "group_nl": "Vloeistoffen",
+   "label_nl": "Koelsysteem 1.25 en 1.4",
+   "value_nl": "4,3 liter",
+   "engines": [],
+   "models": [
+    "i20"
+   ],
+   "years": [
+    2015,
+    2020
+   ],
+   "sources": [
+    "i20"
+   ]
+  },
+  {
+   "group_nl": "Vloeistoffen",
+   "label_nl": "Remvloeistof",
+   "value_nl": "DOT 3 of DOT 4",
+   "engines": [],
+   "models": [
+    "i20"
+   ],
+   "years": [
+    2015,
+    2020
+   ],
+   "sources": [
+    "i20"
+   ]
+  }
+ ],
+ "do": [
+  {
+   "id": "service",
+   "title_nl": "Servicemelding terugzetten",
+   "steps_nl": [
+    "Zet het contact aan en ga naar de service op het dashboard.",
+    "Hou RESET meer dan 5 seconden ingedrukt.",
+    "Als de kilometers en dagen knipperen, hou je RESET nog een keer langer dan 1 seconde ingedrukt."
+   ],
+   "sources": [
+    "kona"
+   ],
+   "models": [
+    "Kona"
+   ],
+   "years": [
+    2018,
+    2022
+   ],
+   "engines": []
+  },
+  {
+   "id": "service_i20",
+   "title_nl": "Servicemelding terugzetten",
+   "steps_nl": [
+    "Zet het contact aan en ga met de knoppen op het stuur naar de service op het dashboard.",
+    "Hou OK langer dan 1 seconde ingedrukt."
+   ],
+   "sources": [
+    "i20"
+   ],
+   "models": [
+    "i20"
+   ],
+   "years": [
+    2015,
+    2020
+   ],
+   "engines": []
+  }
+ ],
+ "dealer": [],
+ "codes": {},
+ "intervals": [
+  {
+   "preset": "olie",
+   "title_nl": "Motorolie en oliefilter",
+   "km": 15000,
+   "months": 12,
+   "engine_nl": "1.0 en 1.6 T-GDi",
+   "fuel": "benzine",
+   "models": [
+    "Kona"
+   ],
+   "years": [
+    2018,
+    2022
+   ],
+   "sources": [
+    "kona"
+   ]
+  },
+  {
+   "preset": "olie",
+   "title_nl": "Motorolie en oliefilter",
+   "km": 30000,
+   "months": 24,
+   "engine_nl": "1.6 diesel",
+   "fuel": "diesel",
+   "models": [
+    "Kona"
+   ],
+   "years": [
+    2018,
+    2022
+   ],
+   "sources": [
+    "kona"
+   ],
+   "note_nl": "Met olie van een andere soort: om de 20.000 km of 12 maanden."
+  },
+  {
+   "preset": "bougies",
+   "title_nl": "Bougies",
+   "km": 75000,
+   "months": 60,
+   "engine_nl": "1.0 en 1.6 T-GDi",
+   "fuel": "benzine",
+   "models": [
+    "Kona"
+   ],
+   "years": [
+    2018,
+    2022
+   ],
+   "sources": [
+    "kona"
+   ]
+  },
+  {
+   "preset": "luchtfilter",
+   "title_nl": "Luchtfilter",
+   "km": 60000,
+   "months": 48,
+   "engine_nl": "",
+   "fuel": "",
+   "models": [
+    "Kona"
+   ],
+   "years": [
+    2018,
+    2022
+   ],
+   "sources": [
+    "kona"
+   ],
+   "note_nl": "Na 30.000 km nakijken."
+  },
+  {
+   "preset": "interieurfilter",
+   "title_nl": "Interieurfilter (pollenfilter)",
+   "km": 30000,
+   "months": 24,
+   "engine_nl": "",
+   "fuel": "benzine",
+   "models": [
+    "Kona"
+   ],
+   "years": [
+    2018,
+    2022
+   ],
+   "sources": [
+    "kona"
+   ]
+  },
+  {
+   "preset": "remvloeistof",
+   "title_nl": "Rem- en koppelingsvloeistof",
+   "km": 30000,
+   "months": 24,
+   "engine_nl": "",
+   "fuel": "",
+   "models": [
+    "Kona"
+   ],
+   "years": [
+    2018,
+    2022
+   ],
+   "sources": [
+    "kona"
+   ]
+  },
+  {
+   "preset": "koelvloeistof",
+   "title_nl": "Koelvloeistof, eerste keer",
+   "km": 210000,
+   "months": 120,
+   "engine_nl": "",
+   "fuel": "",
+   "models": [
+    "Kona"
+   ],
+   "years": [
+    2018,
+    2022
+   ],
+   "sources": [
+    "kona"
+   ],
+   "note_nl": "Daarna om de 30.000 km of 24 maanden."
+  },
+  {
+   "preset": "distributie",
+   "title_nl": "Distributieriem, met spanner en rol",
+   "km": 240000,
+   "months": null,
+   "engine_nl": "1.6 diesel",
+   "fuel": "diesel",
+   "models": [
+    "Kona"
+   ],
+   "years": [
+    2018,
+    2022
+   ],
+   "sources": [
+    "kona"
+   ],
+   "note_nl": "Om de 120.000 km nakijken."
+  }
+ ]
+}

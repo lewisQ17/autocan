@@ -20,6 +20,7 @@ import { ZonePanel, useWide, useRevealCar } from './zonepanel.js';
 import { StatusMark } from '../shell/marks.js';
 import { t } from '../i18n.js';
 import { HelpAsk } from './v7/helpmee.js';
+import { DueBanner } from './v9/garage-fleet.js';
 
 const MARK_OF = { ok: 'ok', warn: 'warn', crit: 'err', info: 'unknown', none: 'unknown' };
 
@@ -172,6 +173,7 @@ export function HomeScreen({ go }) {
       ${!empty && html`<div class="actions"><${ExportButton} rows=${rows} filename="autocan-thuis" /></div>`}
     </div>
     <${DemoNote} />
+    <${DueBanner} />
     <${HelpAsk} />
     ${s && s.lan && s.lan.enabled && s.lan.code && html`<${Note} level="ok" title=${t('Telefoon koppelen')}>${t('Open')} <b class="mono">${s.lan.url || t('het adres van deze computer')}</b> ${t('op je telefoon en typ koppelcode')} <b class="mono">${s.lan.code}</b>.<//>`}
 
@@ -185,17 +187,16 @@ export function HomeScreen({ go }) {
         ${wide && panel}
         ${!empty && html`<${DriveVerdictCard} variant="kort" />
 
-        <${Tiles} v=${v} dtcs=${dtcs} codes=${codes} />
-
-        <section class="card home-details" id="scan-details" ref=${detailsRef}><div class="disc">
-          <button type="button" class="disc-b" aria-expanded=${open} onClick=${() => setOpen(!open)}>
-            <span class=${`chev ${open ? 'open' : ''}`}><${Icon} name="chevRight" size=${15} /></span><b>${t('Details van de scan')}</b>
-            <span class="small muted disc-sub">${t('Chassisnummer, accu, keuringstests, modules en geschiedenis')}</span>
-          </button>
-          ${open && html`<div class="disc-c" style="margin-top:12px"><${ScanDetails} go=${go} /></div>`}
-        </div></section>`}
+        <${Tiles} v=${v} dtcs=${dtcs} codes=${codes} />`}
       </div>
     </div>
+    ${!empty && html`<section class="card home-details" id="scan-details" ref=${detailsRef}><div class="disc">
+      <button type="button" class="disc-b" aria-expanded=${open} onClick=${() => setOpen(!open)}>
+        <span class=${`chev ${open ? 'open' : ''}`}><${Icon} name="chevRight" size=${15} /></span><b>${t('Details van de scan')}</b>
+        <span class="small muted disc-sub">${t('Chassisnummer, accu, keuringstests, slijtage, modules en geschiedenis')}</span>
+      </button>
+      ${open && html`<div class="disc-c" style="margin-top:12px"><${ScanDetails} go=${go} /></div>`}
+    </div></section>`}
     ${!wide && panel}
 
     <p class="tiny faint" style="margin:0 2px">${t('Dit is een inschatting op basis van wat de auto zelf meldt. AutoCAN is nog nooit op een echte auto getest. Waarschuwingslampjes op je dashboard en je eigen gevoel gaan altijd voor.')}</p>

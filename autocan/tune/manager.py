@@ -40,7 +40,7 @@ from .flash import (PHASES, FlashAborted, FlashError, FlashJob, blocks_of, dismi
                     interrupted_flash)
 from .ident import identify, ident_json
 from .image import ImageError, ImageStore, apply_editset, diff_images
-from .logimport import parse_csv, save_import
+from .logimport import MAX_IMPORT_BYTES, parse_csv, save_import
 from .model import ROLES, AxisEdit, CalDef, CalImage, Edit, EcuIdent, EditSet, LimitIssue
 from . import policy
 from .policy import Limits, OIL_ADVICE, blocking, check_editset, classify
@@ -1503,7 +1503,8 @@ class TuneManager:
     def _annot_logger(self) -> TuneLogger:
         return self._logger_or_none() or TuneLogger(None, self.home)  # type: ignore[arg-type]  (stored logs only)
 
-    def import_log(self, data: bytes | str, filename: str, fields: dict, *, human: Any, author: str = "") -> dict:
+    def import_log(self, data: bytes | str, filename: str, fields: dict, *, human: Any, author: str = "",
+                   started: float | None = None, max_bytes: int = MAX_IMPORT_BYTES) -> dict:
         def obj(v: Any, what: str) -> dict | None:
             if v is None or v == "":
                 return None
@@ -1533,10 +1534,10 @@ class TuneManager:
             self.sessions.check_writable(sid0)               # before anything is stored (a retry must not duplicate)
         try:
             res = parse_csv(data, mapping=obj(fields.get("mapping"), "mapping"), units=obj(fields.get("units"), "units"),
-                            time_column=str(tc)[:120] if tc else None, hz=hz_n)
+                            time_column=str(tc)[:120] if tc else None, hz=hz_n, max_bytes=max_bytes)
             who = "mens" if human is True else f"agent:{author or 'onbekend'}"
             meta = save_import(res, name=str(fields.get("name") or "")[:80], home=self.home, filename=filename,
-                               role=role, author=who, clock=self._clock)
+                               role=role, author=who, clock=self._clock, started=started)
         except DatalogError as e:
             raise _wrap(e) from None
         old = fields.get("replace")

@@ -800,8 +800,27 @@ class TripRecorder:
 # Performance timers
 # ===================================================================================================================
 QUARTER_MILE_M = 402.336
+EIGHTH_MILE_M = QUARTER_MILE_M / 2
+# distances from standstill whose time is kept with a run: 1 foot (where a drag strip starts its clock), 60 feet, 1/8 mile, 1/4 mile
+SPLITS_M = (0.3048, 18.288, EIGHTH_MILE_M, QUARTER_MILE_M)
 PERF_LABELS = {"0-100": "0 tot 100 km/u", "80-120": "80 tot 120 km/u", "100-0": "100 tot 0 km/u (remmen)",
-               "kwartmijl": "Kwart mijl (402 m)"}
+               "kwartmijl": "Kwart mijl (402 m)", "achtste": "Achtste mijl (201 m)"}
+RANGE_RE = re.compile(r"^(\d{1,3})-(\d{1,3})$")
+
+
+def perf_range(kind: str) -> tuple[int, int] | None:
+    """(from, to) in km/h of a kind like "60-140", or None. To 0 is braking; from 0 is a standing start."""
+    m = RANGE_RE.match(kind) if isinstance(kind, str) else None
+    a, b = (int(m.group(1)), int(m.group(2))) if m else (0, 0)
+    ok = m and max(a, b) <= 350 and (b >= 20 if a == 0 else a >= 20 if b == 0 else a >= 20 and b - a >= 10)
+    return (a, b) if ok else None
+
+
+def perf_label(kind: str) -> str:
+    a_b = perf_range(kind)
+    return PERF_LABELS.get(kind) or (f"{a_b[0]} tot {a_b[1]} km/u" + (" (remmen)" if a_b[1] == 0 else "") if a_b else kind)
+
+
 PERF_WARNING_NL = ("Alleen op een afgesloten terrein of circuit gebruiken, nooit in het verkeer. De tijd komt uit de "
                    "snelheid die de auto via OBD meldt (hele km/u, enkele keren per seconde) en is dus een indicatie, "
                    "geen officiële meting.")
@@ -817,6 +836,8 @@ class _Run:
     vmax: float = 0.0
     max_gap: float = 0.0
     n: int = 0
+    splits: list = field(default_factory=list)     # [{m, s, kmh}] from a standing start
+    green: float | None = None                     # reaction mode: when the light turns green
 
 
 class PerfTimers:
@@ -828,6 +849,7 @@ class PerfTimers:
         self._prev: tuple[float, float] | None = None
         self._results: list[dict] = []
         self._last_abort: dict[str, str] = {}
+        self.context: Callable[[dict], dict] | None = None    # adds what other parts know about a run (slope of the road)
         self._load()
         self._off = bus.subscribe(self._on_signal)
 
@@ -844,12 +866,24 @@ class PerfTimers:
     def arm(self, kind: str = "0-100") -> dict:
         kinds = list(PERF_LABELS) if kind == "alle" else [kind]
         for k in kinds:
-            if k not in PERF_LABELS:
-                raise BadRequest(_t("Onbekende meting. Kies 0-100, 80-120, 100-0, kwartmijl of alle."))
+            if k not in PERF_LABELS and perf_range(k) is None:
+                raise BadRequest(_t("Onbekende meting. Kies 0-100, 80-120, 100-0, kwartmijl, achtste, alle of een eigen bereik zoals 60-140."))
         for k in kinds:
             self._runs[k] = _Run(k)
             self._last_abort.pop(k, None)
         return self.status()
+
+    def set_reaction(self, kind: str, green_t: float) -> dict:
+        """Reaction mode: the light turns green at `green_t`; only for a run from standstill that has not started yet."""
+        run = self._runs.get(kind)
+        if run is None or run.phase != "wacht" or not self._standing(kind):
+            raise BadRequest(_t("Reactietijd kan alleen bij een meting vanuit stilstand."))
+        run.green = green_t
+        return self.status()
+
+    @staticmethod
+    def _standing(kind: str) -> bool:
+        return kind in ("kwartmijl", "achtste") or (perf_range(kind) or (1, 0))[0] == 0
 
     def disarm(self, kind: str | None = None) -> dict:
         if kind is None or kind == "alle":
@@ -860,7 +894,7 @@ class PerfTimers:
 
     def status(self) -> dict:
         now_s = self.bus.get("speed")
-        return {"armed": [{"kind": k, "label": PERF_LABELS[k], "phase": r.phase,
+        return {"armed": [{"kind": k, "label": perf_label(k), "phase": r.phase,
                            "uitleg_nl": self._wait_text(k, r)} for k, r in self._runs.items()],
                 "last": self._results[0] if self._results else None, "last_abort": dict(self._last_abort),
                 "speed": now_s.value if now_s is not None else None,
@@ -878,11 +912,12 @@ class PerfTimers:
     def _wait_text(kind: str, r: _Run) -> str:
         if r.phase == "bezig":
             return "Bezig met meten..."
-        if kind in ("0-100", "kwartmijl"):
+        if PerfTimers._standing(kind):
             return "Sta stil; de tijd start zodra je wegrijdt." if not r.stood else "Klaar: geef gas wanneer je wil starten."
-        if kind == "80-120":
-            return "Rijd onder 80 km/u en versnel door tot 120: de tijd start bij 80."
-        return "Rijd boven 100 km/u en rem dan tot stilstand: de tijd start bij 100."
+        a, b = perf_range(kind)
+        if b:
+            return f"Rijd onder {a} km/u en versnel door tot {b}: de tijd start bij {a}."
+        return f"Rijd boven {a} km/u en rem dan tot stilstand: de tijd start bij {a}."
 
     # ---- state machine ------------------------------------------------------------------------------------------------------
     def _on_signal(self, sig: Signal) -> None:
@@ -916,18 +951,29 @@ class PerfTimers:
                     continue
                 run.max_gap = max(run.max_gap, gap)
                 run.n += 1
-            getattr(self, "_k_" + kind.replace("-", "_"))(run, pt, pv, t, v, gap)
+            if kind in ("kwartmijl", "achtste"):
+                self._standing_start(run, pt, pv, t, v, None, QUARTER_MILE_M if kind == "kwartmijl" else EIGHTH_MILE_M)
+                continue
+            a, b = perf_range(kind)
+            if a == 0:
+                self._standing_start(run, pt, pv, t, v, float(b), None)
+            elif b == 0:
+                self._brake(run, pt, pv, t, v, gap, float(a))
+            else:
+                self._rolling(run, pt, pv, t, v, gap, float(a), float(b))
 
     def _abort(self, kind: str, why: str) -> None:
         self._runs[kind] = _Run(kind)
         self._last_abort[kind] = why
         self._emit("perf", self.status())
 
-    def _k_0_100(self, run: _Run, pt, pv, t, v, gap) -> None:
-        self._standing_start(run, pt, pv, t, v, 100.0, None)
-
-    def _k_kwartmijl(self, run: _Run, pt, pv, t, v, gap) -> None:
-        self._standing_start(run, pt, pv, t, v, None, QUARTER_MILE_M)
+    @staticmethod
+    def _split(run: _Run, d_prev: float, pt: float, pv: float, t: float, v: float) -> None:
+        for m in SPLITS_M[len(run.splits):]:
+            if run.dist < m:
+                break
+            f = (m - d_prev) / (run.dist - d_prev) if run.dist > d_prev else 1.0
+            run.splits.append({"m": m, "s": round(pt + f * (t - pt) - run.t0, 2), "kmh": round(pv + f * (v - pv), 1)})
 
     def _standing_start(self, run: _Run, pt, pv, t, v, target_v: float | None, target_d: float | None) -> None:
         if run.phase == "wacht":
@@ -940,6 +986,8 @@ class PerfTimers:
                 run.max_gap = t - pt
                 run.n = 1
                 run.dist = (1.0 + v) / 2.0 / 3.6 * (t - run.t0)
+                run.splits = []
+                self._split(run, 0.0, run.t0, 1.0, t, v)
                 self._last_abort.pop(run.kind, None)
                 self._emit("perf", self.status())
             return
@@ -953,6 +1001,7 @@ class PerfTimers:
             return
         d_prev = run.dist
         run.dist += (pv + v) / 2.0 / 3.6 * (t - pt)
+        self._split(run, d_prev, pt, pv, t, v)
         if target_v is not None and v >= target_v:
             f = (target_v - pv) / (v - pv) if v > pv else 1.0
             d_at = d_prev + (pv + target_v) / 2.0 / 3.6 * f * (t - pt)
@@ -961,43 +1010,43 @@ class PerfTimers:
             f = (target_d - d_prev) / (run.dist - d_prev) if run.dist > d_prev else 1.0
             self._finish(run, pt + f * (t - pt), pv + f * (v - pv), target_d)
 
-    def _k_80_120(self, run: _Run, pt, pv, t, v, gap) -> None:
+    def _rolling(self, run: _Run, pt, pv, t, v, gap, lo: float, hi: float) -> None:
         if run.phase == "wacht":
-            if pv < 80.0 <= v and pv >= 60.0:
+            if pv < lo <= v and pv >= lo - 20.0:
                 run.phase = "bezig"
-                run.t0 = pt + (80.0 - pv) / (v - pv) * (t - pt)
+                run.t0 = pt + (lo - pv) / (v - pv) * (t - pt)
                 run.vmax = v
                 run.max_gap = gap
                 run.n = 1
                 self._last_abort.pop(run.kind, None)
                 self._emit("perf", self.status())
-                if v >= 120.0:       # absurdly coarse sampling: do not report
+                if v >= hi:       # absurdly coarse sampling: do not report
                     self._abort(run.kind, "snelheid kwam te traag binnen")
             return
         run.vmax = max(run.vmax, v)
-        if v < 78.0 or v < run.vmax - 4.0:
+        if v < lo - 2.0 or v < run.vmax - 4.0:
             self._abort(run.kind, "gas losgelaten of snelheid gezakt")
             return
         if t - run.t0 > 40.0:
             self._abort(run.kind, "meting duurde te lang")
             return
-        if v >= 120.0:
-            f = (120.0 - pv) / (v - pv) if v > pv else 1.0
-            self._finish(run, pt + f * (t - pt), 120.0, None)
+        if v >= hi:
+            f = (hi - pv) / (v - pv) if v > pv else 1.0
+            self._finish(run, pt + f * (t - pt), hi, None)
 
-    def _k_100_0(self, run: _Run, pt, pv, t, v, gap) -> None:
+    def _brake(self, run: _Run, pt, pv, t, v, gap, top: float) -> None:
         if run.phase == "wacht":
-            if pv >= 100.0 > v:
+            if pv >= top > v:
                 run.phase = "bezig"
-                run.t0 = pt + (pv - 100.0) / (pv - v) * (t - pt)
-                run.vmax = 100.0
+                run.t0 = pt + (pv - top) / (pv - v) * (t - pt)
+                run.vmax = top
                 run.max_gap = gap
                 run.n = 1
-                run.dist = (100.0 + v) / 2.0 / 3.6 * (t - run.t0)
+                run.dist = (top + v) / 2.0 / 3.6 * (t - run.t0)
                 self._last_abort.pop(run.kind, None)
                 self._emit("perf", self.status())
             return
-        if v > pv + 4.0 or v > 102.0:
+        if v > pv + 4.0 or v > top + 2.0:
             self._abort(run.kind, "gas gegeven tijdens het remmen")
             return
         if t - run.t0 > 40.0:
@@ -1007,18 +1056,25 @@ class PerfTimers:
         run.dist += (pv + v) / 2.0 / 3.6 * (t - pt)
         if v <= 0.5:
             f = (pv - 0.5) / (pv - v) if pv > v else 1.0
-            self._finish(run, pt + f * (t - pt), 100.0, d_prev + (run.dist - d_prev) * f)
+            self._finish(run, pt + f * (t - pt), top, d_prev + (run.dist - d_prev) * f)
 
     def _finish(self, run: _Run, t_end: float, speed: float, dist: float | None) -> None:
         secs = t_end - run.t0
-        res = {"kind": run.kind, "label": PERF_LABELS[run.kind], "seconds": round(secs, 2),
+        res = {"kind": run.kind, "label": perf_label(run.kind), "seconds": round(secs, 2),
                "date": datetime.fromtimestamp(t_end).astimezone().isoformat(timespec="seconds"), "t": t_end,
                "speed_kmh": round(speed, 1), "distance_m": round(dist, 1) if dist is not None else None,
                "resolution_s": round(run.max_gap, 2), "samples": run.n,
-               "note_nl": ""}
-        if run.kind == "kwartmijl":
+               "note_nl": "", "splits": run.splits}
+        if run.green is not None:
+            res["reaction_s"] = round(run.t0 - run.green, 2)
+        if self.context is not None:
+            try:
+                res.update(self.context({**res, "t0": run.t0}))
+            except Exception:  # noqa: BLE001 - an extra must not cost the run
+                log.exception("extra gegevens bij de meting ontbreken")
+        if run.kind in ("kwartmijl", "achtste"):
             res["note_nl"] = f"Eindsnelheid {advice.n(speed, 0, 'km/u')}."
-        if run.kind == "100-0":
+        if (perf_range(run.kind) or (0, 1))[1] == 0:
             res["note_nl"] = f"Remweg ongeveer {advice.n(dist, 0, 'm')}."
         if run.max_gap > 0.3:
             res["note_nl"] = (res["note_nl"] + " " if res["note_nl"] else "") + (

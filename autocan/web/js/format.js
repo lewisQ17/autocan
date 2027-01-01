@@ -159,7 +159,7 @@ export const TIP = tx({
   wifi: 'WiFi-adapter: verbind eerst met het wifi-netwerk van de adapter (vaak “WiFi_OBDII”), adres 192.168.0.10:35000.',
   bitrate: 'Ruwe CAN: de OBD-poort draait meestal op 500 kbit/s. Een verkeerde snelheid geeft busfouten.',
   pins: 'Eigen adapter: CAN-High = pin 6, CAN-Low = pin 14 van de OBD-poort.',
-  sgw: 'Bij sommige auto\'s vanaf ±2018 (vooral van de FCA-groep) zit een Security Gateway: uitlezen lukt meestal, maar wissen en sommige modules worden geblokkeerd. Dan is een bypasskabel nodig.',
+  sgw: 'Bij sommige auto\'s vanaf ±2018 (vooral van de FCA-groep) zit een Security Gateway: uitlezen lukt meestal, maar wissen en sommige modules worden geblokkeerd. Dat kan alleen een garage met een toestel dat bij de fabrikant is aangemeld.',
   clone: 'Goedkope ELM327-klonen zijn traag of missen commando’s; een vLinker, OBDLink of STN-adapter is betrouwbaarder.',
   busy: 'AutoCAN is nog bezig met een andere taak. Wacht tot die klaar is of annuleer ze.',
   settings: 'Dit staat uit voor je veiligheid. Zet het aan bij Instellingen als je weet wat je doet.',

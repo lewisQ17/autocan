@@ -19,7 +19,7 @@ log = logging.getLogger("autocan.extras.garage")
 
 VIN_RE = re.compile(r"^[A-HJ-NPR-Z0-9]{17}$")
 FUELS = ("benzine", "diesel", "lpg", "cng", "hybride", "elektrisch", "andere")
-MAX_CARS = 50
+MAX_CARS = 500                 # a fleet; customers of a garage have their own private list (v9/garage/books.py)
 
 
 class Garage:
@@ -27,6 +27,7 @@ class Garage:
                  on_activate: Callable[[dict | None, str | None], None] | None = None):
         self._clock = clock
         self._on_activate = on_activate
+        self.on_delete: list[Callable[[str], None]] = []     # other parts that keep something per car clean up after themselves
         self._store = JsonStore(Path(home) / "garage.json", lambda: {"version": 1, "active": None, "cars": []})
         d = self._store.data
         if not isinstance(d, dict) or not isinstance(d.get("cars"), list):
@@ -150,6 +151,11 @@ class Garage:
         if was_active:
             self._d["active"] = self._d["cars"][0]["id"] if self._d["cars"] else None
         self._store.save()
+        for fn in self.on_delete:
+            try:
+                fn(car["id"])
+            except Exception:  # noqa: BLE001 - the car is gone either way
+                log.exception("opruimen na verwijderen van een auto faalde")
         if was_active:
             self._notify(self.active(), car["id"])
         return {"ok": True, "deleted": car["id"], "active": self._d.get("active")}

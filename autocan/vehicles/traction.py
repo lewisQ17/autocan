@@ -8,6 +8,7 @@ from __future__ import annotations
 
 import asyncio
 import logging
+import re
 import time
 from typing import Any, Callable
 
@@ -34,8 +35,11 @@ def candidates(profile: Any) -> list[Any]:
     return out[:MAX_COMMANDS]
 
 
+AUX = re.compile(r"\b(aux\w*|12 ?v\w*|starter|low voltage)\b", re.I)          # the small battery has a state of health too
+
+
 def _wanted(s: Any) -> bool:
-    return s.suggested == METRIC and not s.hidden
+    return s.suggested == METRIC and not s.hidden and not AUX.search(s.name or "")
 
 
 def judge(found: list[float]) -> dict:

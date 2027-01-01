@@ -95,7 +95,7 @@ export function RecordScreen({ go }) {
         </div>`}
     <//>
     <${Card} title=${t('Opgeslagen opnames')} icon="doc" flush sub=${list.items ? t('{length} bestand{v}', { length: list.items.length, v: list.items.length === 1 ? '' : 'en' }) : null}
-      actions=${html`<input type="file" class="sr" ref=${fileRef} accept=".asc,.log,.csv,.crtd,.blf,.jsonl,.trc,.pcap,.pcapng,.txt" onChange=${importFile} aria-label=${t('Logbestand kiezen')} />
+      actions=${html`<input type="file" class="sr" tabindex="-1" ref=${fileRef} accept=".asc,.log,.csv,.crtd,.blf,.jsonl,.trc,.pcap,.pcapng,.txt,.mf4,.mdf,.dat,.bz2,.zst,.rlog,.qlog" onChange=${importFile} aria-label=${t('Logbestand kiezen')} />
         <${Btn} sm icon="upload" busy=${importing} onClick=${() => fileRef.current && fileRef.current.click()}>${t('Importeren')}<//>
         ${list.items && list.items.length > 0 && html`<${Btn} sm onClick=${() => setOpen({ compare: list.items[0].name })}>${t('Vergelijken')}<//>`}
         <${Btn} sm kind="ghost" icon="refresh" label=${t('Vernieuwen')} title=${t('Vernieuwen')} onClick=${load} />`}>

@@ -27,3 +27,11 @@
 - `kb/ranges.py`: alle getallen komen uit teksten die al in de kb staan (`_pid_texts.py`: SAE J1979-uitleg na Wikipedia "OBD-II PIDs"; `advice.py`: drempels met bronvermelding; woordenlijst "Accu"). Het zijn richtwaarden voor een gezonde benzineauto, geen fabrieksgrenzen. Een uitspraak bestaat alleen met een gedocumenteerd bereik en een bekende situatie (motor draait/warm/stationair), anders "onbekend". Niets hiervan is op een echte auto getest.
 - `kb/not_meaning.py`: algemene werkplaatskennis, door AutoCAN geschreven, zonder fabrieksbron. Bevat nooit een diagnose, geen onderdeel om te vervangen en geen veiligheidsbelofte.
 - DPF/regeneratie: algemene uitleg; welke PID's een Giulia 2.2 daarvoor echt antwoordt is niet geverifieerd (docs/research/wishes.md sectie 10) en er worden dus geen waarden verzonnen.
+
+## Klacht zoeken, stap voor stap uitzoeken, modelkennis (V9, 2027-01)
+- `symptom_index.json.gz`: omgekeerde index van klacht naar code, gebouwd door `build_symptoms.py` uit het OBDex-pakket (zie `autocan/vehicles/data/SOURCES.md`). De Nederlandse klachten en zoekwoorden staan in `kb/symptoms.py` en zijn zelf geschreven.
+- `kb/flows/*.json`: zelf geschreven zoektochten met algemene werkplaatskennis. De getallen zijn vuistregels, geen fabrieksgrenzen.
+- `model_<merk>.json` (behalve `model_giorgio.json`): alleen feiten (hoeveelheid, norm, interval, handeling) uit openbare handleidingen en werkplaatskaarten, in eigen woorden. Elk gegeven noemt zijn bron met adres. Opgezocht op 2026-12-31 en 2027-01-01. Geen tekst of tekening overgenomen. BMW, Mercedes, Ford en Volvo ontbreken: er was geen leesbare openbare bron.
+- `adas.json`: zelf geschreven lijst, algemene werkplaatskennis.
+- Keuring per land (`autocan/v9/knowledge/inspection.py`): Richtlijn 2014/45/EU, APK-handboek van de RDW, StVZO bijlage VIIIa, MOT inspection manual (Open Government Licence v3.0), EPA420-R-01-015 (publiek domein). Voor België vonden we geen officiële bladzijde over het uitlezen.
+- Terugroepacties worden niet meegeleverd maar op verzoek opgehaald: open data van de RDW (publiek domein) en NHTSA (publiek domein). Het weekrapport van de EU Safety Gate kan als bestand geladen worden.

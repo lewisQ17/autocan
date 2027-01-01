@@ -7,13 +7,18 @@ Facts used (all from docs/research/datasources.md and the OBDb schema https://gi
   reply is `18DAF118`. `DB33` is the functional address (`18DB33F1`): any module may answer. A `rax` of 3 to 6 digits is
   the low part of the reply id under the command's priority; 8 digits is the whole reply id. `pri` / `tst` override
   priority and tester address.
+- OBDb `eax` is the address byte in front of every frame (BMW `hdr` 6F1 `eax` 12, Toyota 750 with 40). A BMW module answers on
+  600 + its own address, and its answers start with the tester (F1). Callers must ask for these with `allow_ext`, because the
+  request is only right when `DiagRequest.address_ext` is filled in too.
 - Torque and Car Scanner write the 29-bit header as 6 hex digits: `DA10F1` = `18DA10F1`; the reply is `18DAF110`.
 Nothing here transmits: it is pure arithmetic. Unknown or unsupported forms raise `AddressError` with a Dutch reason.
 """
 from __future__ import annotations
 
 import re
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
+
+from ..core.model import TESTER_ID_EXT, ext_reply_id
 
 _HEX = re.compile(r"^[0-9A-Fa-f]+$")
 DEFAULT_PRI = 0x18
@@ -30,11 +35,13 @@ class Address:
     rx_id: int | None        # None = any module may answer (functional request)
     extended: bool           # 29-bit
     functional: bool = False
+    address_ext: int | None = None
 
     def label(self) -> str:
         w = 8 if self.extended else 3
         rx = "*" if self.rx_id is None else f"{self.rx_id:0{w}X}"
-        return f"{self.tx_id:0{w}X}>{rx}"
+        byte = "" if self.address_ext is None else f":{self.address_ext:02X}"
+        return f"{self.tx_id:0{w}X}{byte}>{rx}"
 
 
 def _hexint(text: str, what: str) -> int:
@@ -44,8 +51,14 @@ def _hexint(text: str, what: str) -> int:
 
 
 def resolve_obdb(hdr: str, rax: str | None = None, pri: str | None = None, tst: str | None = None,
-                 eax: str | None = None) -> Address:
+                 eax: str | None = None, allow_ext: bool = False) -> Address:
     """OBDb command addressing -> Address. 11-bit for 3 digits, 29-bit shorthand for 4, whole id for 8."""
+    if eax and allow_ext:
+        byte = _hexint(eax, "Adresbyte (eax)")
+        base = resolve_obdb(hdr, rax, pri, tst)
+        if byte > 0xFF or base.extended or base.functional:
+            raise AddressError(f"Adresbyte (eax) '{eax}' past niet bij header {hdr}.")
+        return replace(base, rx_id=base.rx_id if rax else ext_reply_id(base.tx_id, byte), address_ext=byte)
     if eax:
         raise AddressError("Uitgebreide adressering (eax) wordt nog niet ondersteund; deze waarde wordt overgeslagen.")
     hdr = (hdr or "").strip().upper()
@@ -114,7 +127,7 @@ def resolve_text(header: str | None) -> Address:
 def short_form(addr: Address) -> str:
     """The shorthand a human would write (`7E0`, `DA18`)."""
     if not addr.extended:
-        return f"{addr.tx_id:03X}"
+        return f"{addr.tx_id:03X}" + ("" if addr.address_ext is None else f":{addr.address_ext:02X}")
     return f"DA{(addr.tx_id >> 8) & 0xFF:02X}" if (addr.tx_id >> 16) & 0xFF == 0xDA else f"{addr.tx_id:08X}"
 
 
@@ -132,4 +145,4 @@ def with_reply(addr: Address, rax: str | None) -> Address:
         return Address(addr.tx_id, int(r, 16) & 0x1FFFFFFF, True, False)
     if len(r) != 3 or int(r, 16) > 0x7FF:
         raise AddressError(f"Het antwoord-adres van een 11-bit module heeft 3 tekens, hoogstens 7FF (bijvoorbeeld 7E8); '{rax}' past niet.")
-    return Address(addr.tx_id, int(r, 16), False, False)
+    return Address(addr.tx_id, int(r, 16), False, False, addr.address_ext)

@@ -151,6 +151,7 @@ def test_every_library_autocan_imports_is_declared_in_pyproject():
     optional = tomllib.loads((ROOT / "pyproject.toml").read_text(encoding="utf-8"))["project"]["optional-dependencies"]
     desktop = {re.split(r"[<>=!~\s\[;(]", d, maxsplit=1)[0].lower().replace("_", "-") for d in optional.get("desktop", [])}
     dists = packages_distributions()
+    newer_python = {"compression"}                                   # in the standard library from 3.14; its user falls back without it
     developer_scripts = {"build_dtc_nl", "nl_glossary"}              # data-building scripts next to their data, not part of the app
     missing = {}
     for p in (ROOT / "autocan").rglob("*.py"):
@@ -162,7 +163,7 @@ def test_every_library_autocan_imports_is_declared_in_pyproject():
             else:
                 continue
             for m in mods:
-                if m in sys.stdlib_module_names or m == "autocan" or m in developer_scripts:
+                if m in sys.stdlib_module_names or m == "autocan" or m in developer_scripts | newer_python:
                     continue
                 owners = {d.lower().replace("_", "-") for d in dists.get(m, [])} | ({"pywebview"} if m == "webview" else set())   # extra, often not installed
                 owners |= {"bleak"} if m == "CoreBluetooth" else set()    # macOS only: bleak itself installs it there

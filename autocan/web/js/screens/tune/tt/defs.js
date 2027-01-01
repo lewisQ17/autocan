@@ -2,11 +2,12 @@
 import { html, useState, useEffect, useRef } from '../../../lib.js';
 import { Btn, AsyncBtn, Seg, Note, Field, Disclosure, useConfirm } from '../../../ui.js';
 import { toast, errText } from '../../../api.js';
+import { fetchFile } from '../../v9/files-get.js';
 import { TT } from './api.js';
 import { parseAddress, hexAddr, toNumber } from './logic.js';
 import { setSel, refreshTune, imageLabel } from '../common.js';
 import { categoryName, CATEGORY_NL, fmt, decimalsFor, heatT, heatMix, minMax } from '../pure.js';
-import { t, tc } from '../../../i18n.js';
+import { t, tc, tn } from '../../../i18n.js';
 
 const VIEWS = [{ value: 'hex', label: 'hex' }, { value: 'u8', label: 'u8' }, { value: 's8', label: 'i8' }, { value: 'u16', label: 'u16' }, { value: 's16', label: 'i16' }, { value: 'u32', label: 'u32' }, { value: 'f32', label: 'float' }];
 const PAGE_ROWS = 16;
@@ -243,6 +244,10 @@ export function DefEditor({ sel }) {
   const act = async (fn, next) => {
     try { const r = await fn(); await refreshTune(); if (next !== undefined) setSel({ def: next }); else if (r && r.id) { setSel({ def: r.id }); if (r.id === def) await load(); } } catch (e) { toast('error', errText(e)); }
   };
+  const saveAs = async (fmt) => {
+    const left = Number(await fetchFile(TT.exportUrl(def, fmt), `${detail.name}.${{ romraider: 'xml', mappack: 'json' }[fmt] || fmt}`, 'X-AutoCAN-Skipped')) || 0;
+    if (left) toast('warn', tn('{n} tabel past niet in dit formaat en is weggelaten.', '{n} tabellen passen niet in dit formaat en zijn weggelaten.', left));
+  };
   const removeDef = async () => {
     if (!(await ask({ title: t('Definitie verwijderen?'), body: t('Je eigen definitie “{naam}” wordt verwijderd.', { naam: detail.name }), confirmText: t('Verwijderen'), danger: true }))) return;
     await act(() => TT.deleteDef(def), (base.defs.find((x) => x.id !== def) || {}).id || null);
@@ -252,9 +257,9 @@ export function DefEditor({ sel }) {
     ${err && html`<${Note} level="warn">${errText(err)}<//>`}
     ${detail && html`<div class="row wrap" style="gap:8px">
       <${Btn} sm onClick=${() => act(() => TT.copyDef(def))}>${t('Kopie maken')}<//>
-      <a class="btn sm" href=${TT.exportUrl(def, 'xdf')} download>${t('Als XDF')}</a>
-      <a class="btn sm" href=${TT.exportUrl(def, 'romraider')} download>${t('Als RomRaider-XML')}</a>
-      <a class="btn sm" href=${TT.exportUrl(def, 'csv')} download>${t('Als CSV')}</a>
+      <select class="inp" style="width:auto;height:32px" value="" aria-label=${t('Opslaan als')} onChange=${(e) => { const fmt = e.currentTarget.value; e.currentTarget.value = ''; if (fmt) saveAs(fmt); }}>
+        <option value="">${t('Opslaan als')}</option><option value="xdf">XDF</option><option value="romraider">RomRaider XML</option><option value="a2l">A2L (ASAP2)</option>
+        <option value="mappack">${t('Tabellenlijst (JSON)')}</option><option value="csv">CSV</option></select>
       <span class="grow"></span>
       ${mine && html`<${Btn} sm kind="ghost" icon="trash" onClick=${removeDef}>${t('Verwijderen')}<//>`}
     </div>`}

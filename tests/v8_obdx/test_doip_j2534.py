@@ -72,7 +72,7 @@ async def test_doip_discovery_activation_diag_and_alive_check(car):
     assert info.extra["logical_address"] == 0x1010
     one = await ad.request(DiagRequest(payload=b"\x22\xf1\x90", tx_id=0x1010, timeout=1.0))
     assert one[0].payload[3:].decode() == VIN and one[0].rx_id == 0x1010
-    assert (await Obd(ad).read_pid(0x0C)) == {None: b"\x0b\xb8"}
+    assert (await Obd(ad).read_pid(0x0C)) == {0x1010: b"\x0b\xb8"}
     with pytest.raises(NoData):
         await ad.request(DiagRequest(payload=b"\x22\x00\x01", tx_id=0x1010, timeout=0.2))
     assert fake.alive == [b"\x0e\x00"]

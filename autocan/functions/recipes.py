@@ -17,11 +17,13 @@ import unicodedata
 from pathlib import Path
 from typing import Any, Iterable
 
+from .. import ownfiles
 from ..kb import coding_giulia as giulia_cat
 
 log = logging.getLogger("autocan.functions.recipes")
 
 RECIPE_DIR = Path(__file__).resolve().parent / "recipes"
+KB_DATA = RECIPE_DIR.parent.parent / "kb" / "data"
 CONFIDENCE = ("fabrikant", "meerdere_bronnen", "een_bron", "onbevestigd")
 CONFIDENCE_LABEL_NL = {"fabrikant": "Fabrikant of handleiding", "meerdere_bronnen": "Meerdere bronnen",
                        "een_bron": "Eén bron", "onbevestigd": "Niet bevestigd"}
@@ -275,6 +277,17 @@ def _reading(r: Any, where: str) -> dict:
             "note_nl": str(r.get("note_nl") or "")}
 
 
+def _own_readings(group: str) -> dict:
+    """What bytes mean, from the person's own folder (ownfiles): text only. Recipes never come from there, they go through the import with its checks."""
+    f = ownfiles.path(KB_DATA / f"readings_{group}.json")
+    try:
+        d = json.loads(f.read_text(encoding="utf-8")) if f.is_file() else {}
+        return {k: d[k] for k in ("byte_hints", "byte_readings") if isinstance(d.get(k), list)}
+    except (OSError, ValueError, AttributeError):
+        log.exception("eigen uitleg bij %s niet leesbaar", group)
+        return {}
+
+
 def load_group(path: Path) -> dict:
     """One recipe file. Raises RecipeError."""
     try:
@@ -286,6 +299,7 @@ def load_group(path: Path) -> dict:
     group = {"group": str(data.get("group") or path.stem), "label": str(data.get("label") or path.stem),
              "hardware_nl": str(data.get("hardware_nl") or ""),
              "byte_hints": [], "byte_readings": [], "items": []}
+    data = {**data, **_own_readings(group["group"])}
     for h in data.get("byte_hints") or []:
         if isinstance(h, dict) and isinstance(h.get("byte"), int) and h.get("topic_nl") and _URL.match(str(h.get("source"))):
             group["byte_hints"].append({"byte": h["byte"], "topic_nl": str(h["topic_nl"]), "source": h["source"]})

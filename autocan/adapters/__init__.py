@@ -10,7 +10,7 @@ import logging
 
 log = logging.getLogger("autocan.adapters")
 
-for _name in ("elm327", "gvret", "pythoncan", "simulator", "j2534", "doip"):
+for _name in ("elm327", "gvret", "pythoncan", "simulator", "j2534", "doip", "kline"):
     try:
         importlib.import_module(f"{__name__}.{_name}")
     except ImportError as _e:

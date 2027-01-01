@@ -1,0 +1,244 @@
+{
+ "make": "Seat",
+ "models": [
+  "Leon",
+  "Ibiza",
+  "Arona"
+ ],
+ "collected": "2027-01-01",
+ "sources": {
+  "leon21": {
+   "name": "Handleiding Leon 2021",
+   "url": "https://www.seat.co.uk/datamanual-manual/leon/my21_w05/en-uk/New_LEON_01_20_EN.pdf"
+  },
+  "leon18": {
+   "name": "Handleiding Leon 2018",
+   "url": "https://www.seat.co.uk/datamanual-manual/leon/my18_w22/en-uk/LEON_05_17_EN.pdf"
+  },
+  "ibiza18": {
+   "name": "Handleiding Ibiza 2018",
+   "url": "https://www.seat.co.uk/datamanual-manual/ibiza/my18_w22/en-uk/IBIZA250_05_17_EN.pdf"
+  },
+  "arona23": {
+   "name": "Handleiding Arona 2023",
+   "url": "https://www.seat.com/datamanual-manual/arona/my23_w45/en-uk/ARONA_11_22_EN.pdf"
+  }
+ },
+ "issues": [],
+ "recalls": [],
+ "specs": [
+  {
+   "group_nl": "Vloeistoffen",
+   "label_nl": "Motorolie benzine, vast interval",
+   "value_nl": "VW 502 00 of VW 504 00",
+   "engines": [],
+   "models": [
+    "Ibiza"
+   ],
+   "years": [
+    2018,
+    2021
+   ],
+   "sources": [
+    "ibiza18"
+   ]
+  },
+  {
+   "group_nl": "Vloeistoffen",
+   "label_nl": "Motorolie benzine, flexibel interval",
+   "value_nl": "VW 504 00",
+   "engines": [],
+   "models": [
+    "Ibiza"
+   ],
+   "years": [
+    2018,
+    2021
+   ],
+   "sources": [
+    "ibiza18"
+   ]
+  },
+  {
+   "group_nl": "Vloeistoffen",
+   "label_nl": "Motorolie diesel met roetfilter",
+   "value_nl": "VW 507 00",
+   "engines": [],
+   "models": [
+    "Ibiza"
+   ],
+   "years": [
+    2018,
+    2021
+   ],
+   "sources": [
+    "ibiza18"
+   ]
+  },
+  {
+   "group_nl": "Vloeistoffen",
+   "label_nl": "Motorolie diesel met roetfilter",
+   "value_nl": "VW 509 00",
+   "engines": [],
+   "models": [
+    "Leon"
+   ],
+   "years": [
+    2020,
+    2022
+   ],
+   "sources": [
+    "leon21"
+   ]
+  },
+  {
+   "group_nl": "Vloeistoffen",
+   "label_nl": "Koelvloeistof",
+   "value_nl": "G12evo (VW TL 774 J), minstens 40 procent, niet mengen met oudere soorten",
+   "engines": [],
+   "models": [
+    "Leon"
+   ],
+   "years": [
+    2020,
+    2022
+   ],
+   "sources": [
+    "leon21"
+   ]
+  },
+  {
+   "group_nl": "Vloeistoffen",
+   "label_nl": "Koelvloeistof",
+   "value_nl": "G12evo (VW TL 774 L), minstens 40 procent",
+   "engines": [],
+   "models": [
+    "Arona"
+   ],
+   "years": [
+    2022,
+    2024
+   ],
+   "sources": [
+    "arona23"
+   ]
+  },
+  {
+   "group_nl": "Banden en wielen",
+   "label_nl": "Wielbouten",
+   "value_nl": "120 Nm",
+   "engines": [],
+   "models": [
+    "Leon"
+   ],
+   "years": [
+    2013,
+    2020
+   ],
+   "sources": [
+    "leon18"
+   ]
+  },
+  {
+   "group_nl": "Banden en wielen",
+   "label_nl": "Wielbouten",
+   "value_nl": "120 Nm",
+   "engines": [],
+   "models": [
+    "Ibiza"
+   ],
+   "years": [
+    2018,
+    2021
+   ],
+   "sources": [
+    "ibiza18"
+   ]
+  },
+  {
+   "group_nl": "Vloeistoffen",
+   "label_nl": "Koelvloeistof",
+   "value_nl": "G13 of G12 plus-plus (VW TL 774 G), minstens 40 procent",
+   "engines": [],
+   "models": [
+    "Ibiza"
+   ],
+   "years": [
+    2018,
+    2021
+   ],
+   "sources": [
+    "ibiza18"
+   ]
+  }
+ ],
+ "do": [
+  {
+   "id": "service",
+   "title_nl": "Servicemelding terugzetten (dashboard met wijzers)",
+   "steps_nl": [
+    "Zet het contact uit en hou de terugzetknop in het dashboard ingedrukt.",
+    "Zet het contact aan.",
+    "Laat de knop los en druk binnen 20 seconden nog een keer."
+   ],
+   "sources": [
+    "leon18",
+    "ibiza18"
+   ],
+   "models": [
+    "Leon",
+    "Ibiza"
+   ],
+   "years": [
+    2017,
+    2020
+   ],
+   "engines": [],
+   "note_nl": "Na handmatig terugzetten rekent de auto met een vast interval."
+  },
+  {
+   "id": "service21",
+   "title_nl": "Servicemelding terugzetten (menu Service)",
+   "steps_nl": [
+    "Zet het contact aan.",
+    "Wijzers: hou in het menu Actieradius de OK knop op het stuur ongeveer 4 seconden ingedrukt. Digitaal dashboard: open het menu Service.",
+    "Kies de service of de olieservice en bevestig met OK."
+   ],
+   "sources": [
+    "leon21"
+   ],
+   "models": [
+    "Leon"
+   ],
+   "years": [
+    2020,
+    2022
+   ],
+   "engines": [],
+   "note_nl": "Zet de melding niet terug tussen twee beurten in."
+  },
+  {
+   "id": "banden",
+   "title_nl": "Bandenspanning opnieuw opslaan",
+   "steps_nl": [
+    "Zet alle banden op de juiste druk terwijl ze koud zijn.",
+    "Zet het contact aan, de auto staat stil.",
+    "Ga op het scherm naar de voertuigstatus of de instellingen, kies Banden en sla de nieuwe druk op."
+   ],
+   "sources": [
+    "arona23"
+   ],
+   "models": [
+    "Arona"
+   ],
+   "years": [
+    2022,
+    2024
+   ],
+   "engines": []
+  }
+ ],
+ "dealer": [],
+ "codes": {},
+ "intervals": []
+}

@@ -8,6 +8,9 @@ Every channel gets its own receive thread (bus.recv(0.1)); frames are handed to 
 
 Listen-only support per backend (python-can 4.6 source): slcan/vector/nixnet `listen_only=True`, kvaser
 `driver_mode=False` (silent), seeedstudio `operation_mode="silent"`, pcan/systec `state=BusState.PASSIVE`.
+CAN FD and unusual bitrates (python-can 4.6 source): pcan and slcan want a BitTimingFd instead of fd + data_bitrate, and pcan
+quietly takes 500 kbit/s for a bitrate it does not know, so an unknown one is refused here. "socketcand" (a CAN port of another
+computer) needs host and port, only on the own network.
 Other backends (socketcan, gs_usb, virtual, ...) cannot do it from here: AutoCAN then refuses to transmit on that bus
 (software listen-only), but the controller still ACKs frames. That is noted in AdapterInfo.extra.
 """
@@ -22,6 +25,7 @@ import time
 from ..core.adapter import register
 from ..core.model import (AdapterError, AdapterInfo, BusError, BusInfo, CanFrame, Capability, NotConnected,
                           Unsupported)
+from ..core.transport import check_port_address
 from .raw_base import RawCanAdapter
 
 log = logging.getLogger("autocan.adapters.pythoncan")
@@ -63,6 +67,32 @@ def dutch_error(e: BaseException, interface: str, channel: str) -> str:
     if "bitrate" in low or "baud" in low or "timing" in low:
         return f"Bitrate wordt niet aanvaard door '{interface}': {text}"
     return f"Kon '{interface}' op '{channel}' niet openen: {text or name}"
+
+
+SOCKETCAND_PORT = 29536
+# What a caller may pass on to the backend besides interface, channel and speed. Everything else is refused: some backends take the path of a
+# library or a file, or another interface, and this request needs no human.
+EXTRA_OPTIONS = {"host": str, "port": int, "serial": int, "unique_hardware_id": int, "f_clock": int, "sjw": int, "tseg1": int, "tseg2": int,
+                 "poll_interval": (int, float), "rx_queue_size": int, "tty_baudrate": int, "ttyBaudrate": int, "sleep_after_open": (int, float), "rtscts": bool}
+# names of slow bus speeds in python-can: the driver writes 33.3 kbit/s as 33000, slcan writes 83.3 as 83300
+_SLOW = {"pcan": {33333: 33000, 83333: 83000, 95238: 95000}, "slcan": {83333: 83300}}
+
+
+def bus_speed(interface: str, bitrate: int, fd: bool, data_bitrate: int | None) -> dict:
+    """The speed arguments this backend understands."""
+    import can
+    if fd:
+        data = int(data_bitrate or 2_000_000)
+        if interface in ("pcan", "slcan"):
+            return {"timing": can.BitTimingFd.from_sample_point(f_clock=80_000_000, nom_bitrate=bitrate, nom_sample_point=80.0,
+                                                                data_bitrate=data, data_sample_point=80.0)}
+        return {"bitrate": bitrate, "fd": True, "data_bitrate": data}
+    bitrate = _SLOW.get(interface, {}).get(bitrate, bitrate)
+    if interface == "pcan":
+        from can.interfaces.pcan.basic import PCAN_BITRATES
+        if bitrate not in PCAN_BITRATES:
+            raise AdapterError(_t("Deze adapter kent de snelheid {speed} kbit/s niet.", speed=f"{bitrate / 1000:g}"))
+    return {"bitrate": bitrate}
 
 
 class _Channel:
@@ -109,20 +139,23 @@ class PythonCanAdapter(RawCanAdapter):
         import can
         cfg = ch.cfg
         iface = str(cfg["interface"])
+        more = cfg.get("bus_kwargs") or {}
+        for k, v in more.items():
+            if k not in EXTRA_OPTIONS or not isinstance(v, EXTRA_OPTIONS[k]):
+                raise AdapterError(_t("De extra optie '{name}' kent AutoCAN niet.", name=str(k)[:40]))
+        check_port_address(str(cfg["channel"]))
         kw = {"interface": iface, "channel": cfg["channel"], "receive_own_messages": False}
-        if cfg.get("bitrate"):
-            kw["bitrate"] = int(cfg["bitrate"])
-        if cfg.get("fd"):
-            kw["fd"] = True
-            if cfg.get("data_bitrate"):
-                kw["data_bitrate"] = int(cfg["data_bitrate"])
+        if cfg.get("bitrate") or cfg.get("fd"):
+            kw.update(bus_speed(iface, int(cfg.get("bitrate") or 500_000), bool(cfg.get("fd")), cfg.get("data_bitrate")))
         if ch.listen_only:
             extra = _listen_only_kwargs(iface)
             if extra:
                 kw.update(extra)
                 ch.hw_listen_only = True
         kw.update(cfg.get("bus_kwargs") or {})
-        if iface in ("socketcan", "virtual", "udp_multicast"):
+        if iface == "socketcand":
+            kw.setdefault("port", SOCKETCAND_PORT)
+        if iface in ("socketcan", "socketcand", "virtual", "udp_multicast"):
             kw.pop("bitrate", None)        # socketcan: bitrate is set with `ip link`; virtual ignores it
         try:
             return can.Bus(**kw)
@@ -178,11 +211,22 @@ class PythonCanAdapter(RawCanAdapter):
         notes: list[str] = []
         for i, cfg in enumerate(self._channel_cfgs()):
             ch = _Channel(i, cfg)
+            if cfg["interface"] == "socketcand":
+                from .doip import own_network
+                more = cfg["bus_kwargs"]
+                if not str(more.get("host") or "").strip():
+                    raise AdapterError(_t("Vul het adres in van de computer waar de CAN-adapter aan hangt."))
+                try:
+                    cfg["bus_kwargs"] = {**more, "host": await own_network(str(more["host"]).strip(), int(more.get("port") or SOCKETCAND_PORT))}
+                except OSError as e:
+                    raise AdapterError(_t("Dit adres bestaat niet op je netwerk: {host}", host=str(more["host"])[:80])) from e
             try:
                 async with asyncio.timeout(OPEN_TIMEOUT):
                     ch.bus = await asyncio.to_thread(self._open_bus, ch)
             except TimeoutError as e:
                 raise AdapterError(_t("'{v}' op '{v2}' reageert niet bij openen.", v=cfg['interface'], v2=cfg['channel'])) from e
+            except AdapterError:
+                raise
             except Exception as e:
                 log.warning("python-can open faalde (%s %s): %r", cfg["interface"], cfg["channel"], e)
                 raise AdapterError(dutch_error(e, str(cfg["interface"]), str(cfg["channel"]))) from e

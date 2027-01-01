@@ -68,6 +68,24 @@ export function sparkPath(values, w, h) {
   return values.map((v, i) => `${i ? 'L' : 'M'}${((i / (values.length - 1)) * w).toFixed(1)} ${(1 + (1 - (v - lo) / span) * (h - 2)).toFixed(1)}`).join('');
 }
 
+/** Graphs are named A to H so that a formula can use them. */
+export const LETTERS = ['A', 'B', 'C', 'D', 'E', 'F', 'G', 'H'];
+const lettersIn = (formula) => (String(formula).match(/[A-Za-z_][A-Za-z_0-9]*/g) || []).filter((w) => w.length === 1).map((w) => w.toUpperCase());
+
+/** The list with one graph more: the first free letter, and the oldest one makes room when there are eight. */
+export function addSpec(specs, spec) {
+  const list = specs.length >= 8 ? dropSpec(specs, 0) : specs;
+  if (spec.formula) return list.concat([spec]);
+  const used = new Set(list.map((s) => s.key));
+  return list.concat([{ ...spec, key: LETTERS.find((l) => !used.has(l)) }]);
+}
+
+/** The list without graph i; a calculated graph that used it goes along. */
+export function dropSpec(specs, i) {
+  const gone = specs[i];
+  return specs.filter((s, n) => n !== i && !(s.formula && gone.key && lettersIn(s.formula).includes(gone.key)));
+}
+
 /** Index of the point closest to x in a sorted list, or -1. */
 export function nearest(xs, x) {
   if (!xs.length) return -1;

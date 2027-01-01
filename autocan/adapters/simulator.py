@@ -26,6 +26,7 @@ class SimulatorAdapter(RawCanAdapter):
     def __init__(self, address: str = "giulia", options: dict | None = None):
         super().__init__(address or "giulia", options)
         self.car = None
+        self._extras = None                  # modules of docs/V9.md area networks (TP2.0, address byte, GMLAN)
         self._loop: asyncio.AbstractEventLoop | None = None
         self._errors = 0
 
@@ -72,12 +73,15 @@ class SimulatorAdapter(RawCanAdapter):
             car = VirtualCar.from_options({**self.options, "buses": nbus})
         except (TypeError, ValueError) as e:
             raise AdapterError(_t("Ongeldige simulatie-instelling: {e}", e=e)) from e
+        from ..v9.networks.sim import add_modules
+        self._extras = add_modules(car, self.options)
         nbus = min(nbus, car.buses)          # an older or simpler simulated car has fewer buses than the default three
         car.attach(self._from_car)
         self.car = car
         try:
             async with asyncio.timeout(5.0):
                 await car.start()
+                await self._extras.start()
         except TimeoutError as e:
             raise AdapterError(_t("De virtuele auto start niet op.")) from e
         buses = [BusInfo(index=i, name=n, bitrate=r, listen_only=False) for i, (n, r) in enumerate(SIM_BUSES[:nbus])]
@@ -88,6 +92,9 @@ class SimulatorAdapter(RawCanAdapter):
 
     async def _close(self) -> None:
         car, self.car = self.car, None
+        extras, self._extras = self._extras, None
+        if extras is not None:
+            await extras.stop()
         if car is not None:
             try:
                 async with asyncio.timeout(3.0):

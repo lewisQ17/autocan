@@ -23,6 +23,11 @@ log = logging.getLogger("autocan.script.state")
 FILE_NAME = re.compile(r"[a-z][a-z0-9_]{0,31}\.csv")
 
 
+def script_hash(script: Any) -> str:
+    """What a human approves: this text, and the text of every script it takes functions from."""
+    return text_hash(script.text + "".join(f"\n#gebruik {name}\n{text}" for name, text in script.libs))
+
+
 def text_hash(text: str) -> str:
     """The exact text a human approved: any change, one space included, is another hash."""
     return hashlib.sha256(text.encode("utf-8", errors="surrogatepass")).hexdigest()

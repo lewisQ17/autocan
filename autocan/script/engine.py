@@ -28,13 +28,33 @@ from .lint import lint
 from .names import canonical, known_names, resolve_pid
 from .nodes import OnControl, OnEngine, OnFrame, OnKey, ReadCar, ReadPid, Script, TestBlock, iter_exprs, iter_statements, walk_expr
 from .parser import parse, parse_syntax
-from .state import Approvals, Outputs, ValueStore, text_hash
+from .state import Approvals, Outputs, ValueStore, script_hash
 from .store import ScriptStore, list_examples
 
 log = logging.getLogger("autocan.script.engine")
 
+_WORDS = {"aan": True, "ja": True, "true": True, "on": True, "uit": False, "nee": False, "false": False, "off": False}
+
+
+def outside_value(v: Any) -> Any:
+    """What came in as text becomes a number, yes/no or a short text."""
+    if isinstance(v, (bool, int, float)) and v == v:
+        return v if isinstance(v, bool) else float(v)
+    s = "".join(c for c in str(v) if c.isprintable()).strip()[:200]
+    if s.lower() in _WORDS:
+        return _WORDS[s.lower()]
+    try:
+        f = float(s)
+        return f if abs(f) < 1e15 else s
+    except ValueError:
+        return s
+
+
 Notify = Callable[[str, str, str], Any]    # level ("info"|"ok"|"warn"|"error"), text, script name
 Record = Callable[[str, str], Any]          # op ("start"|"stop"|"mark"), note; may be async
+
+
+_ON_THE_WIRES = frozenset({"doe", "stuur", "lees", "lees_uds", "lees_obd", "lees_foutcodes"})
 
 
 @dataclass(slots=True)
@@ -49,6 +69,8 @@ class ActionPort:
     dtcs: Callable[[], Awaitable[Any]] | None = None            # -> fault codes
     send_frame: Callable[..., Awaitable[Any]] | None = None     # (sid, hash, id, data, bus, extended, answer)
     say: Callable[[str, str], Any] | None = None                # (text, script)
+    push: Callable[[str, str, str, str], Awaitable[Any]] | None = None      # (receiver, level, text, script)
+    receivers: Callable[[], Iterable[str]] | None = None        # names a human set up for `melding ... naar "naam"`
 
 
 class _BusView:
@@ -69,6 +91,8 @@ class _LivePort:
 
     def perform(self, rt: ScriptRuntime, act: Act, now: float) -> Pending:
         k = act.kind
+        if k in _ON_THE_WIRES and self.e.from_outside(rt):
+            return self._refuse(rt, str(act.arg) if k == "doe" else k, "dit script rekent met een waarde van buiten AutoCAN. Zo'n waarde stuurt nooit iets naar de auto.", act.line, now)
         if k == "doe":
             return self._doe(rt, act, now)
         if k == "melding":
@@ -90,11 +114,14 @@ class _LivePort:
         return self._record(rt, act, op, now)
 
     def _melding(self, rt: ScriptRuntime, act: Act, now: float) -> Pending:
-        level, text = act.arg
+        level, text, to = act.arg
         p = Pending()
         try:
             self.e.notify(level, text, rt.label)
             self.e._log(now, rt, "melding", text, act.line)
+            port = self.e.actions
+            if to and port is not None and port.push is not None:
+                return self.e._spawn(rt, p, f"melding naar {to}", port.push(to, level, text, rt.label), act.line, abort=False, timeout=L.PUSH_TIMEOUT)
             p.finish(True)
         except Exception as e:  # noqa: BLE001 - the UI side failing must not stop the script engine
             log.exception("Melding van script %r mislukt", rt.label)
@@ -170,7 +197,7 @@ class _LivePort:
             return self._refuse(rt, name, "de noodstop is actief.", act.line, now)
         if e.actions is None or e.actions.send_frame is None:
             return self._refuse(rt, name, "zenden is niet beschikbaar.", act.line, now)
-        digest = text_hash(rt.script.text)
+        digest = script_hash(rt.script)
         if e.approvals.get(rt.script_id) != digest:
             return self._refuse(rt, name, "jij hebt het versturen door deze scripttekst nog niet goedgekeurd.", act.line, now)
         try:
@@ -203,6 +230,8 @@ class _LivePort:
                 e.outputs.append(rt.script_id, name, tuple("" if not isinstance(v, (bool, int, float, str, tuple)) else v
                                                            for v in values), now)
             else:
+                if e.from_outside(rt):
+                    e._outside.add(act.arg[0])
                 e.publish(*act.arg, now=now)
             p.finish(True)
         except BadRequest as err:
@@ -293,6 +322,8 @@ class ScriptEngine:
         self._frame_ids: frozenset[int] = frozenset()
         self._frames: deque = deque(maxlen=L.MAX_FRAME_QUEUE)
         self._published: set[str] = set()
+        self._outside: set[str] = set()                          # published values that (partly) come from outside AutoCAN
+        self._outside_times: deque[float] = deque(maxlen=L.OUTSIDE_PER_MINUTE)
         self._saved_at = 0.0
         self.on_log = on_log
         self.tick_s = tick_s
@@ -405,6 +436,26 @@ class ScriptEngine:
             rt.event_key(key)
         return sum(1 for rt in self._runtimes.values() if any(type(t) is OnKey and t.key == key for t in rt.script.triggers))
 
+    def outside(self, name: str, value: Any) -> int:
+        """A message from the user's own system (integrations). It can start a `bij signaal van buiten` block and nothing else."""
+        now = self.clock()
+        if self.estop_active or (len(self._outside_times) == L.OUTSIDE_PER_MINUTE and now - self._outside_times[0] < 60):
+            return 0
+        self._outside_times.append(now)
+        n = 0
+        for sid, rt in self._runtimes.items():
+            if sid not in self._paused and name in rt.script.outside_names():
+                rt.event_outside(name, outside_value(value))
+                n += 1
+        return n
+
+    def outside_names(self) -> list[str]:
+        return sorted({n for rt in self._runtimes.values() for n in rt.script.outside_names()})
+
+    def from_outside(self, rt: ScriptRuntime) -> bool:
+        """This script works with something that came from outside, directly or through a value another script published."""
+        return bool(rt.script.outside_names() or (self._outside and rt.script.script_values() & self._outside))
+
     def controls(self) -> list[dict]:
         out: list[dict] = []
         for sid, rt in self._runtimes.items():
@@ -484,7 +535,7 @@ class ScriptEngine:
         script = self._parse(stored.text)
         if not script.sends_frames():
             raise BadRequest("Dit script verstuurt geen berichten; er valt niets goed te keuren.")
-        if digest != text_hash(stored.text):
+        if digest != script_hash(script):
             raise BadRequest("De scripttekst is intussen veranderd. Lees ze opnieuw en keur dan goed.")
         self.approvals.set(sid, digest)
         return self.get(sid)
@@ -497,8 +548,8 @@ class ScriptEngine:
     def approved(self, sid: str, digest: str) -> bool:
         """The send path asks this again for every frame: approval, stored text and running text must all match."""
         try:
-            return self.approvals.get(sid) == digest and text_hash(self.store.get(sid).text) == digest
-        except (ScriptNotFound, BadRequest):
+            return self.approvals.get(sid) == digest and script_hash(self._parse(self.store.get(sid).text)) == digest
+        except (ScriptNotFound, BadRequest, ScriptError):
             return False
 
     def pause(self, sid: str, on: bool) -> dict:
@@ -553,7 +604,7 @@ class ScriptEngine:
             self.changed()
 
     def frame_ids_of(self, sid: str) -> frozenset[int]:
-        script, errors = parse_syntax(self.store.get(sid).text)
+        script, errors = parse_syntax(self.store.get(sid).text, self.store.library)
         if script is None or errors:
             return frozenset()
         return frozenset(t.ident for t in script.triggers if type(t) is OnFrame)
@@ -705,7 +756,17 @@ class ScriptEngine:
         return set(self.bus.snapshot())
 
     def _parse(self, text: str) -> Script:
-        return parse(text, names=self._known())
+        return parse(text, names=self._known(), libs=self.store.library)
+
+    def _reload_users(self, sid: str) -> None:
+        """A shared script changed: everything that runs with its functions takes the new text (an approval does not carry over)."""
+        for other, rt in list(self._runtimes.items()):
+            if other != sid and any(name == sid for name, _ in rt.script.libs):
+                try:
+                    self._install(other, self.store.get(other).text)
+                except (ScriptError, BadRequest, ScriptNotFound) as e:
+                    self._uninstall(other)
+                    self._faults[other] = str(e)
 
     def _install(self, sid: str, text: str) -> None:
         script = self._parse(text)
@@ -736,7 +797,7 @@ class ScriptEngine:
 
     def validate(self, text: str) -> dict:
         """{ok, errors, warnings} for the editor. Never raises on bad text."""
-        script, errors = parse_syntax(text if isinstance(text, str) else "")
+        script, errors = parse_syntax(text if isinstance(text, str) else "", self.store.library)
         if script is None or errors:
             return {"ok": False, "errors": [d.to_json() for d in errors], "warnings": []}
         try:
@@ -746,7 +807,8 @@ class ScriptEngine:
         return {"ok": True, "errors": [], "warnings": [d.to_json() for d in self._lint(script)]}
 
     def _lint(self, script: Script) -> list[Diagnostic]:
-        return lint(script, actions=self._action_names(), signals=self._known())
+        receivers = self.actions.receivers if self.actions is not None else None
+        return lint(script, actions=self._action_names(), signals=self._known(), receivers=set(receivers()) if receivers is not None else None)
 
     def names(self) -> dict:
         return known_names(self.bus, self._action_names())
@@ -755,13 +817,13 @@ class ScriptEngine:
         return list_examples()
 
     def format_text(self, text: str) -> str:
-        return format_script(text)
+        return format_script(text, self.store.library)
 
     def _describe(self, stored) -> dict:
         sid = stored.id
         info = {"id": sid, "text": stored.text, "enabled": stored.enabled, "running": sid in self._runtimes,
                 "fault": self._faults.get(sid)}
-        script, errors = parse_syntax(stored.text)
+        script, errors = parse_syntax(stored.text, self.store.library)
         if script is None or errors:
             info.update(name=sid, valid=False, errors=[d.to_json() for d in errors], warnings=[], actions=[])
             return info
@@ -771,8 +833,9 @@ class ScriptEngine:
             info.update(name=script.name or sid, valid=False, errors=[d.to_json() for d in e.errors], warnings=[], actions=[])
             return info
         rt = self._runtimes.get(sid)
-        digest = text_hash(stored.text)
-        info.update(tests=script.tests(), sends=script.sends_frames(), hash=digest,
+        digest = script_hash(script)
+        info.update(uses=[{"id": i, "text": text} for i, text in script.libs], outside=script.outside_names(),
+                    tests=script.tests(), sends=script.sends_frames(), hash=digest,
                     approved=self.approvals.get(sid) == digest)
         info.update(name=script.name or sid, valid=True, errors=[], actions=script.actions_used(),
                     warnings=[d.to_json() for d in self._lint(script)],
@@ -809,6 +872,7 @@ class ScriptEngine:
         self.store.save(sid, text)
         if sid in self._runtimes or stored.enabled:
             self._install(sid, text)
+        self._reload_users(sid)
         return self.get(sid)
 
     def delete(self, sid: str) -> None:
@@ -823,6 +887,7 @@ class ScriptEngine:
         self.approvals.drop(sid)
         self._reports.pop(sid, None)
         self.store.delete(sid)
+        self._reload_users(sid)
 
     def enable(self, sid: str) -> dict:
         stored = self.store.get(sid)

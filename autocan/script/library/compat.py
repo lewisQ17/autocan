@@ -82,9 +82,9 @@ def _names(root) -> list[str]:
     return [n.name for n in walk_expr(root) if isinstance(n, Name)]
 
 
-def analyze(script_or_text: "Script | str") -> Needs:
-    """Needs of a script. A text that does not parse raises ScriptError (the caller decides how to show it)."""
-    script = script_or_text if isinstance(script_or_text, Script) else parse(script_or_text, strict=False)
+def analyze(script_or_text: "Script | str", libs=None) -> Needs:
+    """Needs of a script (`libs`: the saved scripts it may take functions from). A text that does not parse raises ScriptError (the caller decides how to show it)."""
+    script = script_or_text if isinstance(script_or_text, Script) else parse(script_or_text, strict=False, libs=libs)
     skip = set(script.variables) | set(EVENT_NAMES) | {DTC_LOCAL}
     triggers: list[TriggerNeeds] = []
     for t in script.triggers:
@@ -375,8 +375,8 @@ def _missing_action_text(missing: list[str], act_info: dict[str, str], partial: 
     return text
 
 
-def check_text(text: str, header: Header, ctx: Context) -> tuple[Needs, Compat]:
-    needs = analyze(text)
+def check_text(text: str, header: Header, ctx: Context, libs=None) -> tuple[Needs, Compat]:
+    needs = analyze(text, libs)
     return needs, check(needs, header, ctx)
 
 

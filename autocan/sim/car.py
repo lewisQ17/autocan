@@ -59,6 +59,7 @@ from .body import BodyState, choose_proxi_layout, make_proxi
 from .drive import STYLES, DriveCycle, DriveState
 from .ecus import SimEcu, build_ecus
 from .service_sim import ServiceSim
+from .health_sim import ailments
 from .registry import DEFAULT_CAR, profile as get_profile
 
 log = logging.getLogger("autocan.sim.car")
@@ -94,8 +95,9 @@ class VirtualCar:
                  bcm_lock: bool = False, proxi_did: int | None = None, proxi_len: int | None = None,
                  obdb: bool = False, variety: bool = False, parked: bool = False, charger: bool = False, diesel: bool = False,
                  car: str = DEFAULT_CAR, tune_ecu: bool = False, service: bool = False, j1979_2: bool = False,
-                 kwp: bool = False, j1939: bool = False):
+                 kwp: bool = False, j1939: bool = False, kwaal: object = ()):
         self.j1979_2 = bool(j1979_2)
+        self.kwaal = ailments(kwaal)         # what is worn on this car (health_sim.py)
         self.profile = get_profile(car)
         if self.profile.name != DEFAULT_CAR:
             # another car: the profile decides what the Alfa options would otherwise (see the module docstring)
@@ -191,6 +193,8 @@ class VirtualCar:
         for key in ("car", "auto"):            # "auto" is what the command lines call it
             if o.get(key):
                 kw["car"] = str(o[key])
+        if o.get("kwaal"):
+            kw["kwaal"] = o["kwaal"]
         for key in ("proxi_did", "proxi_len"):
             if o.get(key) is not None:
                 kw[key] = int(str(o[key]), 0)

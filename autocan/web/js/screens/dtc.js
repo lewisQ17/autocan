@@ -16,6 +16,8 @@ import { trText } from '../i18n-server.js';
 import { t } from '../i18n.js';
 import { WorkshopCard } from './obdx/workshop.js';
 import { TruckCard } from './obdx/truck.js';
+import { ComplaintPanel, FlowForCode } from './v9/knowledge_flow.js';
+import { WiringHelp } from './v9/knowledge_help.js';
 
 const SEV_ICON = { info: 'info', 'let op': 'alert', ernstig: 'octagon' };
 
@@ -84,6 +86,7 @@ export function DtcItem({ d, freeze, open: open0 = false }) {
         ${(d.known || []).map((k, i) => html`<div key=${i}><h4>${t('Bekend bij de {models}', { models: k.models.join(t(' en ')) })}</h4>
           <p><b>${k.title_nl}</b> <span class="small muted">${[...k.for_nl, k.years && `${k.years[0]}-${k.years[1]}`].filter(Boolean).join(', ')}</span></p><p>${k.what_nl}</p><p>${k.check_nl}</p>
           <p class="tiny faint" style="margin-top:4px">${t('Bron')}: ${k.sources.map((s) => s.name).join(', ')}</p></div>`)}
+        <${FlowForCode} code=${d.code} />
         <${DriveAdvice} code=${d.code} />
         ${d.causes_nl && d.causes_nl.length > 0 && html`<div><h4>${t('Mogelijke oorzaken')}</h4><ul>${d.causes_nl.map((x, i) => html`<li key=${i}>${x}</li>`)}</ul></div>`}
         <div><h4>${t('Ernst')}</h4>${unknownMeaning
@@ -102,6 +105,12 @@ export function DtcItem({ d, freeze, open: open0 = false }) {
       </div>
     </div>`}
   </div>`;
+}
+
+/** A code found by complaint: the same row; the explanation is fetched when it is opened for the first time. */
+function ComplaintItem({ d }) {
+  const [full, setFull] = useState(null);
+  return html`<div onClick=${() => { if (!full) get(`/api/kb/dtc/${encodeURIComponent(d.code)}`).then(setFull, (e) => console.warn('code niet geladen', d.code, e.message)); }}><${DtcItem} d=${full || d} /></div>`;
 }
 
 const KIND_ORDER = ['stored', 'pending', 'permanent', 'uds'];
@@ -240,7 +249,9 @@ export function DtcScreen() {
   const s = useStore(appState);
   const v = useStore(vehicle);
   const st = useStore(dtcStore);
-  const [tab, setTab] = useState('codes');
+  const flow = useHashParam('zoek');          // #dtc?zoek=misfire opens the step by step search
+  const [tab, setTab] = useState(flow ? 'klacht' : 'codes');
+  useEffect(() => { if (flow) setTab('klacht'); }, [flow]);
   const [clearOpen, setClearOpen] = useState(false);
   const [freeze, setFreeze] = useState(null);
   const [kindFilter, setKindFilter] = useState('all');
@@ -267,8 +278,8 @@ export function DtcScreen() {
   const make = v && v.vin_info && v.vin_info.manufacturer;
   return html`<div class="page">
     <div class="ph"><div><h1>${t('Foutcodes')}</h1><p>${t('Elke code met uitleg in gewone taal, mogelijke oorzaken en de toestand op het moment van de fout.')}</p></div>
-      <div class="actions"><${Seg} label=${t('Weergave')} value=${tab} onChange=${setTab} options=${[{ value: 'codes', label: t('In de auto'), icon: 'car' }, { value: 'kb', label: t('Opzoeken'), icon: 'search' }]} /></div></div>
-    ${tab === 'kb' ? html`<${KbSearch} />` : html`
+      <div class="actions"><${Seg} label=${t('Weergave')} value=${tab} onChange=${(x) => { if (flow) setHashParam('zoek', null); setTab(x); }} options=${[{ value: 'codes', label: t('In de auto'), icon: 'car' }, { value: 'klacht', label: t('Klacht'), icon: 'chat' }, { value: 'kb', label: t('Opzoeken'), icon: 'search' }]} /></div></div>
+    ${tab === 'klacht' ? html`<${ComplaintPanel} flow=${flow} Item=${ComplaintItem} />` : tab === 'kb' ? html`<${KbSearch} />` : html`
       ${zone && html`<div class="row wrap dtc-zone-filter">
         <span class="dtc-zone-chip" data-zone=${zone.id} style="display:inline-flex;align-items:center;gap:6px;min-height:44px;padding:0 6px 0 14px;border:1px solid var(--line);border-radius:999px">
           <span>${t('Filter:')} <b>${zone.name}</b></span>
@@ -300,6 +311,7 @@ export function DtcScreen() {
       </div>`}
       <${TruckCard} />
       <${WorkshopCard} />
+      <${WiringHelp} />
       <${GarageGapCard} />
       <${ZelftestsSection} />
       <${ClearDialog} open=${clearOpen} onClose=${() => setClearOpen(false)} make=${make} />`}

@@ -8,6 +8,8 @@ import { LiveChart } from '../charts.js';
 import { num, durText, dateTime, levelClass, LEVEL_ICON, DASH, CHART_COLORS } from '../format.js';
 import { saveBlob, ExportButton } from '../widgets.js';
 import { t } from '../i18n.js';
+import { RouteFiles } from './v9/files-laps.js';
+import { TripTag, TRIP_KIND, tripsCsv } from './v9/garage-costs.js';
 
 /** One place that knows the shape of a trip (session/drive.py). */
 function tripFields(t) {
@@ -268,7 +270,7 @@ function RouteCard({ trip, id, name, t0 }) {
   }
   const safeId = String(id || 'route').replace(/[^\w-]/g, '_');
   return html`<${Card} title=${t('Route')} icon="pin" sub=${t('{v} plaatsen bewaard{v2}', { v: route && route.count ? route.count : data.points.length, v2: route && route.distance_km != null ? t(' · {num} km volgens GPS', { num: num(route.distance_km, 1) }) : '' })}
-      actions=${html`<${Btn} sm kind="ghost" icon="download" onClick=${() => downloadFile(`/api/trips/${encodeURIComponent(id)}/export.gpx`, t('autocan-rit-{safeId}.gpx', { safeId }), 'application/gpx+xml')}>GPX<//>`}>
+      actions=${html`<${Btn} sm kind="ghost" icon="download" onClick=${() => downloadFile(`/api/trips/${encodeURIComponent(id)}/export.gpx`, t('autocan-rit-{safeId}.gpx', { safeId }), 'application/gpx+xml')}>GPX<//><${RouteFiles} kind="trips" id=${id} />`}>
     <${RouteMap} data=${data} label=${t('Route van deze rit ({name}), {length} punten', { name, length: data.points.length })} />
   <//>`;
 }
@@ -333,6 +335,7 @@ function Detail({ id, onBack, onDelete }) {
           <dt>${t('Hoogste')}</dt><dd class="num">${f.max == null ? DASH : `${num(f.max)} km/u`}</dd>
           <dt>${t('Brandstof (schatting)')}</dt><dd class="num">${f.liters == null ? DASH : `${num(f.liters, 1)} L${f.l100 != null ? ` · ${num(f.l100, 1)} L/100` : ''}${f.cost != null ? ` · € ${num(f.cost, 2)}` : ''}`}</dd>
         </dl>
+        <div style="margin-top:12px"><${TripTag} id=${id} /></div>
       <//>
     </div>
     <${Card} title=${t('Tips')} icon="bulb">
@@ -506,8 +509,10 @@ export function TripsScreen() {
   const [cmp, setCmp] = useState(false);
   const [picked, setPicked] = useState([]);
   const [pair, setPair] = useState(null);
+  const [tags, setTags] = useState({});
   const load = async () => {
     setError(null);
+    get('/api/v9/garage/trips').then((r) => setTags(r.tags)).catch((e) => console.debug('ritsoorten', e.message));
     try { const r = await get('/api/trips'); setItems(r.items || r.trips || (Array.isArray(r) ? r : [])); } catch (e) { setError(e); }
   };
   useEffect(() => { load(); }, []);
@@ -518,7 +523,7 @@ export function TripsScreen() {
   return html`<div class="page">
     <div class="ph"><div><h1>${t('Ritten')}</h1><p>${t('Hoe je reed en wat je motor daarvan vond, in gewone taal.')}</p></div></div>
     ${pair ? html`<${Compare} a=${pair[0]} b=${pair[1]} onBack=${() => setPair(null)} />`
-      : sel ? html`<${Detail} id=${sel} onBack=${() => setSel(null)} onDelete=${() => { setSel(null); load(); }} />`
+      : sel ? html`<${Detail} id=${sel} onBack=${() => { setSel(null); load(); }} onDelete=${() => { setSel(null); load(); }} />`
       : error ? html`<${ErrorNote} error=${error} onRetry=${load} />`
       : !items ? html`<${Card}><div class="prog ind"><i></i></div><//>`
       : !items.length ? html`<${Card}><${Empty} icon="route" title=${t('Nog geen ritten')}><${NoTripsText} /><//><//>`
@@ -537,11 +542,12 @@ export function TripsScreen() {
           <span class="trip-score"><b class="num">${f.score == null ? DASH : Math.round(f.score)}</b></span>
           <div class="grow col" style="gap:1px">
             <span class="t ellipsis">${f.name || dateTime(f.started)}</span>
-            <span class="s num">${tr.events_count ? t('{events_count} gebeurtenissen · ', { events_count: tr.events_count }) : ''}${f.distance == null ? DASH : `${num(f.distance, 1)} km`} · ${durText(f.duration)}</span>
+            <span class="s num">${tr.events_count ? t('{events_count} gebeurtenissen · ', { events_count: tr.events_count }) : ''}${f.distance == null ? DASH : `${num(f.distance, 1)} km`} · ${durText(f.duration)}${tags[f.id] && tags[f.id].kind ? ` · ${TRIP_KIND()[tags[f.id].kind]}` : ''}</span>
           </div>
           ${!cmp && html`<span class="hide-narrow"><${Status} level=${info.lvl} icon=${info.icon}>${info.txt}<//></span>`}
           ${!cmp && html`<span class="chev"><${Icon} name="chevRight" size=${16} /></span>`}
         </button>`;
-      })}</div></section></div>`}
+      })}</div></section>
+        <div class="row"><span class="spacer"></span><${AsyncBtn} sm kind="ghost" icon="download" onClick=${() => tripsCsv(new Date().getFullYear())}>${t('Rittenlijst van dit jaar (csv)')}<//></div></div>`}
   </div>`;
 }

@@ -1,0 +1,108 @@
+{
+ "id": "schakelen",
+ "title_nl": "De automaat schakelt ruw of slipt",
+ "intro_nl": "Begint bij olie en temperatuur, voor er iets open moet.",
+ "concepts": [
+  "harsh_shift",
+  "slip",
+  "gear_stuck",
+  "trans_lamp",
+  "clunk"
+ ],
+ "codes": [
+  "P0700-P0799",
+  "P0810-P0869",
+  "P0894",
+  "P2700-P2759"
+ ],
+ "fuel": "",
+ "steps": {
+  "start": {
+   "ask": "Lekt er olie onder de auto of ruikt het verbrand?",
+   "yes": "lek",
+   "no": "accu"
+  },
+  "lek": {
+   "end": "waarschijnlijk",
+   "text": "Te weinig of verbrande olie is de eerste oorzaak om uit te sluiten.",
+   "next": [
+    "Rij niet verder met een lek.",
+    "Laat het peil op de juiste temperatuur meten en de olie bekijken."
+   ]
+  },
+  "accu": {
+   "read": {
+    "v": "ecu_voltage"
+   },
+   "text": "Zet het contact aan, de motor blijft uit.",
+   "seconds": 3,
+   "if": [
+    [
+     [
+      [
+       "v",
+       "<",
+       12.0
+      ]
+     ],
+     "zwak"
+    ]
+   ],
+   "else": "wanneer",
+   "unknown": "wanneer"
+  },
+  "zwak": {
+   "end": "mogelijk",
+   "text": "Een zwakke accu laat de bak soms in de noodstand gaan.",
+   "next": [
+    "Laad de accu, wis de codes en rij opnieuw."
+   ]
+  },
+  "wanneer": {
+   "ask": "Is het erger als de bak koud is en gaat het beter als hij warm is?",
+   "yes": "olie",
+   "no": "reset"
+  },
+  "olie": {
+   "end": "waarschijnlijk",
+   "text": "Dat past bij oude olie of klepjes die stroef gaan.",
+   "next": [
+    "Laat de olie en het filter van de bak vervangen. Veel merken zeggen dat het niet hoeft, maar fabrikanten van bakken geven wel een interval.",
+    "Laat daarna de aanpassingen terugzetten."
+   ]
+  },
+  "reset": {
+   "ask": "Is de accu los geweest of is er pas aan de bak gewerkt?",
+   "yes": "leren",
+   "no": "slip"
+  },
+  "leren": {
+   "end": "mogelijk",
+   "text": "De bak moet opnieuw leren schakelen.",
+   "next": [
+    "Rij een half uur rustig in alle versnellingen. Vaak wordt het dan beter."
+   ]
+  },
+  "slip": {
+   "ask": "Loopt het toerental op zonder dat de auto sneller gaat?",
+   "yes": "koppeling",
+   "no": "elektrisch"
+  },
+  "koppeling": {
+   "end": "waarschijnlijk",
+   "text": "Een koppeling in de bak of de koppelomvormer slipt.",
+   "next": [
+    "Rij zo weinig mogelijk: slippen maakt de schade groter.",
+    "Laat de druk en de olie nakijken."
+   ]
+  },
+  "elektrisch": {
+   "end": "mogelijk",
+   "text": "Dan zijn een magneetventiel, een sensor of de stekker op de bak de gewone verdachten.",
+   "next": [
+    "Kijk de stekker op de bak na op olie.",
+    "Lees de codes van de bak zelf uit, niet alleen die van de motor."
+   ]
+  }
+ }
+}

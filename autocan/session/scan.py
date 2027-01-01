@@ -9,7 +9,7 @@ from ..i18n import t as _t
 import asyncio
 import logging
 import time
-from typing import Any
+from typing import Any, Awaitable, Callable
 
 from ..core.adapter import Adapter
 from ..core.model import AdapterError, AdapterTimeout, Capability, NoData, NotConnected, Unsupported
@@ -19,6 +19,8 @@ from ..kb import vin as kb_vin
 from ..protocols import uds as uds_mod
 from ..protocols.obd import Obd
 from .jobs import Job
+
+Gate = Callable[[], Awaitable[Callable[[int], bool] | None]]         # see Session._loose_gate
 
 log = logging.getLogger("autocan.session.scan")
 
@@ -36,7 +38,9 @@ def nl_num(v: float, d: int = 1) -> str:
 
 
 # ---- ECU identity ---------------------------------------------------------------------------------
-def ecu_key(tx_id: int | None, rx_id: int | None) -> str:
+def ecu_key(tx_id: int | None, rx_id: int | None, address_ext: int | None = None) -> str:
+    if address_ext is not None:
+        return f"{tx_id:x}-{address_ext:02x}"          # all modules behind an address byte share the request id
     if tx_id is not None:
         return f"{tx_id:x}"
     return f"obd{rx_id:02x}" if rx_id is not None else "obd"
@@ -49,6 +53,20 @@ def obd_tx_for(rx_id: int | None) -> tuple[int | None, bool]:
     if rx_id > 0x7FF:
         return ((rx_id & 0xFFFF0000) | ((rx_id & 0xFF) << 8) | ((rx_id >> 8) & 0xFF)), True
     return rx_id - 8, False
+
+
+def is_doip(adapter: Any) -> bool:
+    return getattr(adapter, "kind", None) == "doip"
+
+
+def address_label(ecu: dict) -> str:
+    """The address as people of that network write it: 7E0, 18DA10F1, 6F1:12 (address byte), 1010 (DoIP: always 4 digits)."""
+    tx, ext = ecu.get("tx_id"), ecu.get("address_ext")
+    if tx is None:
+        return ""
+    if ecu.get("source") == "doip":
+        return f"{tx:04X}"
+    return f"{tx:0{8 if ecu.get('extended') else 3}X}" + (f":{ext:02X}" if ext is not None else "")
 
 
 def default_name(tx_id: int | None, rx_id: int | None, extended: bool) -> str:
@@ -66,10 +84,16 @@ def default_name(tx_id: int | None, rx_id: int | None, extended: bool) -> str:
     return "OBD-module"
 
 
-def new_ecu(tx_id: int | None, rx_id: int | None, extended: bool, bus: int, source: str) -> dict:
-    return {"key": ecu_key(tx_id, rx_id), "rx_id": rx_id, "tx_id": tx_id, "extended": extended, "bus": bus,
-            "name": default_name(tx_id, rx_id, extended), "source": source, "supported_pids": [],
-            "identification": [], "dtcs": {"stored": [], "pending": [], "permanent": [], "uds": []}}
+def new_ecu(tx_id: int | None, rx_id: int | None, extended: bool, bus: int, source: str, address_ext: int | None = None) -> dict:
+    ecu = {"key": ecu_key(tx_id, rx_id, address_ext), "rx_id": rx_id, "tx_id": tx_id, "extended": extended, "bus": bus,
+           "name": default_name(tx_id, rx_id, extended), "source": source, "supported_pids": [],
+           "identification": [], "dtcs": {"stored": [], "pending": [], "permanent": [], "uds": []}}
+    if address_ext is not None:
+        ecu["address_ext"] = address_ext
+    ecu["address"] = address_label(ecu)
+    if address_ext is not None or source == "doip":
+        ecu["name"] = f"Module {ecu['address']}"
+    return ecu
 
 
 def _clean_text(b: bytes) -> str | None:
@@ -179,10 +203,10 @@ async def read_obd_dtcs(obd: Obd, ecus: dict[str, dict], job: Job | None, make: 
             if job:
                 job.note(f"Foutcodes {label} (mode {mode:02X}): {e}")
         for e in ecus.values():
-            if e["source"] == "obd":
+            if e["source"] in ("obd", "doip"):
                 e["dtcs"][kind] = []
         for rx, codes in res.items():
-            e = _ecu_for_rx(ecus, rx, create_missing)
+            e = _ecu_for_rx(ecus, rx, create_missing, is_doip(obd.adapter))
             if e is None:
                 continue
             e["dtcs"][kind] = [make_dtc(c, kind, e["name"], make) for c in codes]
@@ -191,19 +215,23 @@ async def read_obd_dtcs(obd: Obd, ecus: dict[str, dict], job: Job | None, make: 
             job.note(f"Foutcodes {label}: {n}")
 
 
-def _ecu_for_rx(ecus: dict[str, dict], rx: int | None, create: bool = True) -> dict | None:
-    tx, ext = obd_tx_for(rx)
+def _ecu_for_rx(ecus: dict[str, dict], rx: int | None, create: bool = True, doip: bool = False) -> dict | None:
+    tx, ext = (rx, False) if doip else obd_tx_for(rx)        # DoIP: a module answers from the address it is asked on
     key = ecu_key(tx, rx)
     e = ecus.get(key)
     if e is None and create:
-        e = ecus[key] = new_ecu(tx, rx, ext, 0, "obd")
+        e = ecus[key] = new_ecu(tx, rx, ext, 0, "doip" if doip else "obd")
     return e
 
 
 async def read_uds_dtcs(adapter: Adapter, ecu: dict, make: str | None) -> list[dict]:
     if ecu.get("tx_id") is None:
         raise Unsupported(_t("Deze module heeft geen CAN-adres; UDS-foutcodes lezen kan niet."))
-    u = uds_mod.Uds(adapter, ecu["tx_id"], ecu.get("rx_id"), bool(ecu.get("extended")), int(ecu.get("bus") or 0))
+    if ecu.get("protocol") == "gmlan":
+        from ..protocols import gmlan
+        return [make_dtc(code, "uds", ecu["name"], make, ftb=ftb, status=gmlan.uds_status(st))
+                for code, ftb, st in await gmlan.read_dtcs(adapter, ecu["tx_id"], int(ecu.get("bus") or 0))]
+    u = uds_mod.Uds(adapter, ecu["tx_id"], ecu.get("rx_id"), bool(ecu.get("extended")), int(ecu.get("bus") or 0), ecu.get("address_ext"))
     out = []
     for dtc3, status in await u.read_dtcs(0xFF):
         if len(dtc3) < 3:
@@ -312,7 +340,7 @@ def _require_diag(adapter: Adapter | None) -> Adapter:
     return adapter
 
 
-async def full_scan(adapter: Adapter, job: Job, deep: bool, previous: dict | None) -> tuple[dict, list[dict]]:
+async def full_scan(adapter: Adapter, job: Job, deep: bool, previous: dict | None, gate: Gate | None = None) -> tuple[dict, list[dict]]:
     """Returns (vehicle, freeze_frames)."""
     _require_diag(adapter)
     obd = Obd(adapter)
@@ -344,10 +372,17 @@ async def full_scan(adapter: Adapter, job: Job, deep: bool, previous: dict | Non
             await asyncio.sleep(FIRST_RETRY_WAIT)
             sup = await obd.supported_pids(1)
     except NoData as e:
+        if is_doip(adapter):           # many cars do not answer the emission questions over the network cable, their modules do
+            job.note("Geen antwoord op de OBD-vragen via de netwerkkabel; we zoeken de modules één voor één")
+            found = await ecu_scan(adapter, job, previous, (0,), False, gate=gate)
+            if not found["ecus"]:
+                raise NoData(_t("Geen enkele module antwoordt via de netwerkkabel. Staat het contact aan? Je kunt moduleadressen invullen bij Handmatig verbinden.")) from e
+            return found, []
         raise NoData(_t("De auto antwoordt niet op OBD-vragen. Staat het contact aan? (motor mag uit, contact moet aan)")) from e
+    direct = is_doip(adapter)
     v["protocol"] = adapter.info.protocol if adapter.info else None
     for rx in sorted(sup, key=lambda x: (x is None, x or 0)):
-        e = _ecu_for_rx(ecus, rx)
+        e = _ecu_for_rx(ecus, rx, doip=direct)
         e["supported_pids"] = sorted(p for p in sup[rx] if p not in BITMAP_PIDS)
     job.note(f"{len(sup)} OBD-module(s) antwoorden: " + ", ".join(e["name"] for e in ecus.values()))
 
@@ -409,7 +444,7 @@ async def full_scan(adapter: Adapter, job: Job, deep: bool, previous: dict | Non
         except AdapterError:
             continue
         for rx, data in res.items():
-            e = _ecu_for_rx(ecus, rx)
+            e = _ecu_for_rx(ecus, rx, doip=direct)
             if infotype == 0x06:
                 txt = data.hex().upper() if data else None
                 txt = " ".join(txt[i:i + 8] for i in range(0, len(txt), 8)) if txt else None
@@ -429,7 +464,7 @@ async def full_scan(adapter: Adapter, job: Job, deep: bool, previous: dict | Non
         for rx, pdata in ff.items():
             if not pdata:
                 continue
-            e = _ecu_for_rx(ecus, rx)
+            e = _ecu_for_rx(ecus, rx, doip=direct)
             code = None
             if 0x02 in pdata and len(pdata[0x02]) >= 2 and pdata[0x02][:2] != b"\x00\x00":
                 code = kb_dtc.from_obd_bytes(pdata[0x02][:2])
@@ -444,7 +479,7 @@ async def full_scan(adapter: Adapter, job: Job, deep: bool, previous: dict | Non
         job.note(f"Geen freeze frame: {e}")
 
     if deep:
-        await _deep(adapter, job, ecus, make, (0,), True, 0.65, 0.97, renames)
+        await _deep(adapter, job, ecus, make, (0,), True, 0.65, 0.97, renames, v["vin"], gate)
         for f in frames:                       # freeze frames were made before the UDS names were known
             f["ecu"] = renames.get(f["ecu"], f["ecu"])
 
@@ -458,28 +493,43 @@ async def full_scan(adapter: Adapter, job: Job, deep: bool, previous: dict | Non
 
 
 async def _deep(adapter: Adapter, job: Job, ecus: dict[str, dict], make: str | None, buses, include_29bit: bool,
-                p0: float, p1: float, renames: dict[str, str] | None = None) -> None:
+                p0: float, p1: float, renames: dict[str, str] | None = None, vin: str | None = None,
+                gate: Gate | None = None) -> None:
     span = p1 - p0
 
     async def progress(frac: float, text: str) -> None:
         job.update(p0 + span * 0.75 * frac, text)
 
     job.update(p0, "Modules zoeken (UDS)")
+    doip = is_doip(adapter)
+    if doip:
+        from ..v9.networks import known
+        vin = vin or (adapter.info.extra.get("vin") if adapter.info else None)
+        adapter.known = await asyncio.to_thread(known.recall, vin)
     found = await uds_mod.discover_ecus(adapter, buses=tuple(buses), include_29bit=include_29bit,
-                                        progress=progress)
-    job.note(f"{len(found)} module(s) gevonden via UDS")
+                                        progress=progress, make=make)
+    job.note(f"{len(found)} module(s) gevonden via {'de netwerkkabel' if doip else 'UDS'}")
+    if doip:
+        vin = vin or next((t for f in found if len(t := _clean_text(f["dids"].get(0xF190, b"")) or "") == 17), None)
+        await asyncio.to_thread(known.remember, vin, [f["tx_id"] for f in found])
+    found += await _find_gmlan(adapter, job, make, buses, {(f["bus"], f["tx_id"]) for f in found}, gate)
     for f in found:
-        key = ecu_key(f["tx_id"], f["rx_id"])
+        f["key"] = key = ecu_key(f["tx_id"], f["rx_id"], f.get("address_ext"))
         e = ecus.get(key)
         if e is None:
-            e = ecus[key] = new_ecu(f["tx_id"], f["rx_id"], bool(f["extended"]), int(f["bus"]), "uds")
+            e = ecus[key] = new_ecu(f["tx_id"], f["rx_id"], bool(f["extended"]), int(f["bus"]), "doip" if doip else "uds",
+                                    f.get("address_ext"))
+        if f.get("protocol"):
+            e["protocol"] = f["protocol"]
+            for item in f["ident"]:
+                set_ident(e, item["id"], item["name_nl"], item["text"])
         e["bus"] = int(f["bus"])
         for did, data in (f.get("dids") or {}).items():
             set_ident(e, int(did), uds_info.did_name(int(did)), uds_info.decode_did(int(did), data))
             if int(did) == 0xF197:
                 set_ecu_name(e, _clean_text(data), renames)
     targets = [e for e in ecus.values() if e.get("tx_id") is not None and
-               any(ecu_key(f["tx_id"], f["rx_id"]) == e["key"] for f in found)]
+               any(f["key"] == e["key"] for f in found)]
     for i, e in enumerate(targets):
         job.update(p0 + span * (0.75 + 0.25 * i / max(1, len(targets))), f"UDS-foutcodes lezen: {e['name']}")
         try:
@@ -492,15 +542,51 @@ async def _deep(adapter: Adapter, job: Job, ecus: dict[str, dict], make: str | N
             job.note(f"{e['name']}: UDS-foutcodes niet gelezen ({ex})")
 
 
+async def _find_gmlan(adapter: Adapter, job: Job, make: str | None, buses, have: set, gate: Gate | None = None) -> list[dict]:
+    """GM cars of about 2004-2015: body and chassis modules that speak GMLAN instead of UDS. Their ids are not diagnostic ids: on a GM car an
+    ordinary message may use one. So `gate` (the session) decides whether that is allowed now and which ids stay out; without it nothing is sent."""
+    from ..protocols import gmlan
+    # only GM has a CAN bus of 33.3 kbit/s over one wire; its body modules hang on it, and the VIN cannot be asked there
+    single_wire = [b.index for b in (adapter.info.buses if adapter.info else []) if 33_000 <= (b.bitrate or 0) <= 33_400]
+    wanted = [*buses, *single_wire] if gmlan.is_gm(make) else [b for b in single_wire if b in buses and not make]
+    if not gmlan.usable(adapter):
+        return []
+    out = []
+    allowed = await gate() if gate and wanted else None
+    if wanted and allowed is None:
+        job.note("Oudere GM-modules niet gezocht: dat kan alleen als je de scan zelf start, bij stilstand en met het contact aan")
+        return []
+    for bus in dict.fromkeys(wanted):
+        try:
+            found = await gmlan.discover(adapter, bus, allowed=allowed)
+        except Unsupported as e:
+            job.note(str(e))
+            continue
+        for m in found:
+            if (bus, m["tx_id"]) not in have:
+                out.append(m)
+    if out:
+        job.note(f"{len(out)} module(s) gevonden via GMLAN")
+    return out
+
+
 async def ecu_scan(adapter: Adapter, job: Job, vehicle: dict | None, buses, include_29bit: bool,
-                   freeze: list[dict] | None = None) -> dict:
+                   freeze: list[dict] | None = None, gate: Gate | None = None) -> dict:
     _require_diag(adapter)
     v = vehicle or {"vin": None, "vin_info": None, "protocol": adapter.info.protocol if adapter.info else None,
                     "battery_v": None, "mil": None, "dtc_count": None, "readiness": [], "ecus": [],
                     "scanned_at": None, "summary": None, "values": []}
     ecus = {e["key"]: e for e in v.get("ecus") or []}
     renames: dict[str, str] = {}
-    await _deep(adapter, job, ecus, _make_of(v), buses, include_29bit, 0.0, 0.98, renames)
+    if not v.get("vin") and not is_doip(adapter):       # the make decides where else to look (address bytes, GMLAN)
+        try:
+            v["vin"] = await Obd(adapter).vin()
+        except NotConnected:
+            raise
+        except AdapterError as e:
+            log.debug("VIN voor de modulescan niet gelezen: %s", e)
+        v["vin_info"] = kb_vin.decode(v["vin"]) if v.get("vin") else None
+    await _deep(adapter, job, ecus, _make_of(v), buses, include_29bit, 0.0, 0.98, renames, v.get("vin"), gate)
     for f in freeze or []:
         f["ecu"] = renames.get(f["ecu"], f["ecu"])
     v["ecus"] = list(ecus.values())

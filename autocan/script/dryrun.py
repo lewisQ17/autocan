@@ -56,7 +56,8 @@ class _DryPort:
         p = Pending()
         p.finish(True)
         if act.kind == "melding":
-            self._add(now, "melding", act.arg[1], act.line, f"niveau: {act.arg[0]}")
+            to = f"; naar {act.arg[2]} (in een droogtest niet verstuurd)" if act.arg[2] else ""
+            self._add(now, "melding", act.arg[1], act.line, f"niveau: {act.arg[0]}{to}")
         elif act.kind in ("lees_uds", "lees_obd", "lees_foutcodes"):
             what = {"lees_uds": "uds", "lees_obd": "obd", "lees_foutcodes": "foutcodes"}[act.kind]
             self._add(now, "lees", what, act.line, "In een droogtest wordt niets opgevraagd; het antwoord blijft onbekend.")
@@ -128,7 +129,7 @@ def _normalize(events: Iterable[dict]) -> tuple[list[dict], bool]:
     return out, truncated
 
 
-EVENTS = ("start_rit", "einde_rit", "foutcode", "bericht", "toets", "bediening", "verbonden", "verbroken")
+EVENTS = ("start_rit", "einde_rit", "foutcode", "bericht", "toets", "bediening", "buiten", "verbonden", "verbroken")
 
 
 class DryRun:
@@ -175,6 +176,8 @@ class DryRun:
             rt.event_key(e["key"].lower())
         elif kind == "bediening" and isinstance(e.get("name"), str):
             rt.event_control(str(e.get("kind")), e["name"], e.get("value"))
+        elif kind == "buiten" and isinstance(e.get("name"), str):
+            rt.event_outside(e["name"], e.get("value"))
         elif kind in ("verbonden", "verbroken"):
             rt.event_link(kind)
 

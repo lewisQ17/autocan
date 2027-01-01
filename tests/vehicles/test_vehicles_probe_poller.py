@@ -146,7 +146,7 @@ async def test_probe_hard_timeout_when_the_adapter_hangs():
 
 
 async def test_probe_unsendable_commands_are_listed_not_sent():
-    sset = {"commands": [{"hdr": "7E0", "rax": "7E8", "eax": "12", "cmd": {"22": "0001"},
+    sset = {"commands": [{"hdr": "7E0", "rax": "7E8", "eax": "123", "cmd": {"22": "0001"},
                           "signals": [{"id": "x", "name": "x", "fmt": {"len": 8, "max": 1, "unit": "scalar"}}]}]}
     cmds = commands_from_signalset(sset, year=None, source="t", layer="obdb_model")
     ad = FakeAdapter()

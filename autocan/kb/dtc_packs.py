@@ -7,8 +7,8 @@ Sources (docs/research/datasources.md section 6; bundled in autocan/vehicles/dat
   different title per make or even two titles in one list; all are kept, never merged into one invented meaning.
 Rules: (1) a Dutch title that kb.dtc already has (hand-written `dtc_curated.CURATED` first, then the `dtc_generic.json` titles)
 always wins; the pack only supplies a Dutch title for codes kb.dtc does not know, and marks it `nl_auto` (rule-based translation,
-see kb/data/build_dtc_nl.py). (2) Causes and symptoms stay English unless a hand-written Dutch phrase exists below
-(`label_nl` is None otherwise). (3) Nothing here says a code has a meaning for a make that the sources do not list.
+see kb/data/build_dtc_nl.py). (2) Causes and symptoms get a Dutch phrase that is hand-written below or put together from
+hand-written parts (`cause_nl`, kb/symptoms.py); `label_nl` is None where neither says anything, then the English stands. (3) Nothing here says a code has a meaning for a make that the sources do not list.
 Public API: `lookup(code, make)`, `describe_with_packs(code, ftb, make)`, `stats()`.
 """
 from __future__ import annotations
@@ -20,7 +20,7 @@ import re
 from pathlib import Path
 from typing import Any
 
-from . import dtc as _dtc
+from . import dtc as _dtc, symptoms
 from .dtc_curated import CURATED
 
 log = logging.getLogger("autocan.kb.dtc_packs")
@@ -68,6 +68,42 @@ _SYMPTOM_NL = {
     "Hybrid system warning and MIL": "Hybride-waarschuwing en motorlampje", "Louder combustion noise or knocking": "Luidere verbranding of kloppen",
     "Possibly smoke": "Mogelijk rook",
 }
+
+
+# An OBDex cause id is a part plus what is wrong with it ("connector_water", "injector_worn"): both halves have their own Dutch word.
+_PART = (("connector|conn|terminal|contact|contacts", "stekker of contact"), ("reference|ref", "referentiespanning"), ("supply|voltage|power|feed", "voeding"),
+         ("ground|massa", "massaverbinding"), ("bus|can|lin", "netwerkdraden"), ("wiring|wire|wires|harness|cable|lead|line|circuit|sent", "bedrading"),
+         ("fuse", "zekering"), ("relay", "relais"), ("battery|bms|bpcm|cell|cells", "accu of batterij"), ("charger", "lader"), ("inverter|converter|igbt", "omvormer"),
+         ("clockspring", "draaikoppeling in het stuur"), ("solenoid", "magneetventiel"), ("injector|injectors|nozzle", "verstuiver (injector)"), ("plug|plugs|spark", "bougie"),
+         ("coil|ignition", "bobine of spoel"), ("heater", "verwarmingselement"), ("compressor", "compressor"), ("turbo|wastegate|vgt|boost|charge", "turbo of turboslangen"), ("egr", "EGR-klep"),
+         ("catalyst|cat|converter", "katalysator"), ("dpf|filter|gpf", "filter"), ("thermostat", "thermostaat"), ("fan|blower", "ventilator"), ("pump", "pomp"), ("phaser|vvt|cam|timing|chain|belt", "distributie"),
+         ("crank|tone|ring|reluctor|wheel", "tandkrans of wielsensor"), ("actuator|motor|servo", "stelmotor"), ("valve|spool|flap|throttle|body", "klep"), ("clutch|clutches", "koppeling"), ("fork|synchronizer|mech|mechanical|gear|gears|bearing", "mechaniek"),
+         ("fluid|oil|lubrication", "olie"), ("coolant", "koelvloeistof"), ("fuel", "brandstof"), ("exhaust", "uitlaat"), ("intake|vacuum|air|hose", "luchtslangen of inlaat"), ("switch|button|selector", "schakelaar"),
+         ("lamp|bulb|led", "lamp"), ("sensor|probe|sensors|transducer", "sensor"), ("software|sw|calibration|config|configuration|coding|codes|programming|firmware|adaptation|adaptive|learn|learning|learned", "software of instelling"),
+         ("driver|output|stage", "eindtrap in de computer"), ("module|ecm|pcm|tcm|controller|control|ecu|bcm|electronics|board|transceiver|unit|input", "computer (module)"))
+_FAULT = (("short|shorted|shorting", "kortsluiting"), ("open|break|broken|cut|interrupted|unplugged|disconnected", "onderbroken of los"), ("water|moisture|ingress|wet|corrosion|corroded|corrosive", "water of corrosie"),
+          ("loose|latched|backed|intermittent|poor", "slecht contact"), ("chafed|chafe|chafing|pinched|damage|damaged|cracked|bent|crushed", "beschadigd"), ("resistance|high", "te hoge weerstand"), ("worn|wear|aged|aging|ageing|weak|old|degraded", "versleten of verouderd"),
+          ("stuck|sticking|blocked|jammed|seized|restricted|clogged|closed|obstructed", "klemt of zit verstopt"), ("leak|leaking|leaks|leakage|dripping", "lekt"), ("dirty|contaminated|contamination|deposits|carbon|fouled|dirt|coked|debris", "vervuild"),
+          ("drift|offset|bias|skewed|implausible", "meet niet meer juist"), ("low|lost|loss|missing|empty", "te laag of weg"), ("overheat|overheated|heat|hot|thermal", "te heet geweest"), ("mismatch|wrong|incorrect|swapped|false", "past niet of staat verkeerd"),
+          ("interference|noise|emi", "storing van buitenaf"), ("internal|fault|failed|faulty|defective|failure|dead|burnt", "defect"))
+_PART_OF = {w: nl for words, nl in _PART for w in words.split("|")}
+_FAULT_OF = {w: nl for words, nl in _FAULT for w in words.split("|")}
+
+
+def cause_nl(cid: str) -> str | None:
+    """Dutch for a cause id: hand-written, or "<part>: <what is wrong>". None when we know neither."""
+    if cid in _CAUSE_NL:
+        return _CAUSE_NL[cid]
+    words = cid.split("_")
+    part = next((_PART_OF[w] for w in words if w in _PART_OF), None)
+    fault = next((_FAULT_OF[w] for w in words if w in _FAULT_OF), None)
+    wiring = any(_PART_OF.get(w) in ("bedrading", "stekker of contact") for w in words)
+    if part == "klep" and "open" in words and not wiring:      # a valve that is open is not an open circuit
+        fault = "blijft open staan"
+    elif fault is None and wiring and part not in ("bedrading", "stekker of contact"):
+        fault = "bedrading of stekker"
+    text = ": ".join(x for x in (part, fault) if x)
+    return text[0].upper() + text[1:] if text else None
 
 
 def _load(name: str) -> dict:
@@ -134,9 +170,9 @@ def lookup(code: str, make: str | None = None) -> dict | None:
             out.update(title_nl=nl, nl_auto=code not in CURATED, nl_source="kb")
         elif entry.get("nl"):
             out.update(title_nl=entry["nl"], nl_auto=True, nl_source="pakket (automatisch vertaald)")
-        out["causes"] = [{"id": c[0], "label_en": c[1], "label_nl": _CAUSE_NL.get(c[0]), "likelihood": _LIKELY.get(c[2], "soms")}
+        out["causes"] = [{"id": c[0], "label_en": c[1], "label_nl": cause_nl(c[0]), "likelihood": _LIKELY.get(c[2], "soms")}
                          for c in entry.get("c", [])]
-        out["symptoms"] = [{"label_en": s, "label_nl": _SYMPTOM_NL.get(s)} for s in entry.get("s", [])]
+        out["symptoms"] = [{"label_en": s, "label_nl": _SYMPTOM_NL.get(s) or symptoms.nl(s)} for s in entry.get("s", [])]
         r = entry.get("r")
         if r:
             out["repair"] = {"difficulty": _DIFFICULTY.get(r[0], "gemiddeld"), "diy": bool(r[1]),

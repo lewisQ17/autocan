@@ -458,6 +458,8 @@ class Guard:
             return True
         if tx == 0x7DF or 0x18DB0000 <= tx <= 0x18DBFFFF:
             return True
+        if ecu.get("address_ext") is not None or ecu.get("protocol") == "gmlan" or ecu.get("source") == "doip":
+            return True                    # the address does not tell which module this is: be careful
         if ext:
             if ((tx >> 8) & 0xFF) in _OBD_SA_29:
                 return True

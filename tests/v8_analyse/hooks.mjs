@@ -3,10 +3,11 @@ const htm = new URL('../../autocan/web/vendor/htm.module.js', import.meta.url).h
 const STUBS = {
   'lib.js': `import htm from '${htm}'; export const h = (type, props, ...children) => ({ type, props, children }); export const html = htm.bind(h);
     export const useState = (v) => [typeof v === 'function' ? v() : v, () => {}]; export const useEffect = () => {}; export const useRef = (v) => ({ current: v });`,
-  'api.js': `const never = () => new Promise(() => {}); export const get = never, post = never, del = never; export const attempt = async (f) => f();
+  'api.js': `const never = () => new Promise(() => {}); export const get = never, post = never, del = never; export const attempt = async (f) => f(); export const toast = () => {};
     export const errText = String; export const monitorRows = new Map(); export const monitorTick = {};`,
   'store.js': `export const useStore = () => null;`,
-  'ui.js': `const n = () => null; export const Card = n, Btn = n, AsyncBtn = n, Seg = n, Note = n, ErrorNote = n, Field = n, SearchInput = n, Empty = n;`,
+  'ui.js': `const n = () => null; export const Card = n, Btn = n, AsyncBtn = n, Seg = n, Note = n, ErrorNote = n, Field = n, SearchInput = n, Empty = n, Disclosure = n; export const useConfirm = () => [n, null];`,
+  'widgets.js': `export const saveBlob = () => {};`, 'export.js': `export const usePoll = () => {};`,
   'format.js': `export const num = String, autoNum = String, hexBytes = String, dateTime = String, durText = String, clockMs = String;`,
   'uPlot.esm.js': `export default class {}`,
 };

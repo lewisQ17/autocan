@@ -8,11 +8,20 @@ import { clock, num } from '../format.js';
 import { SgwCard } from '../sgw.js';
 import { useExpert } from '../widgets.js';
 import { INTERVALS, intervalLabel, NAMES } from '../names.js';
-import { t, switchLang, LANGS, LANG_LABEL } from '../i18n.js';
+import { TextSizeField } from './v9/health-text.js';
+import { t, switchLang, langInfo, LANGS, LANG_LABEL } from '../i18n.js';
 import { useLang } from '../i18n-hook.js';
 import { car3dPref, setCar3d, useGl } from '../carauto.js';
+import { ConnectAtStart, LogTools, OutsideHint, PluginsCard, Receivers, UpdateCheck } from './v9/program.js';
 
 /** "Auto in 3D": the car on Thuis and in the Cockpit as a 3D model. A per-browser preference (not a server setting), so it is saved in this browser only. */
+/** What to know about the chosen language: who translated it and how much is still missing. */
+function langHelp(l) {
+  const { machine, coverage } = langInfo(l);
+  return [t('Geldt alleen in deze browser.'), machine ? t('Deze taal is automatisch vertaald: er kunnen fouten in staan.') : '',
+    coverage != null && coverage < 100 ? t('{n}% is vertaald, de rest staat in het Engels.', { n: coverage }) : ''].filter(Boolean).join(' ');
+}
+
 function Car3dToggle() {
   const on = useStore(car3dPref);
   const gl = useGl() !== false;       // not known yet counts as "yes" for a moment
@@ -65,6 +74,7 @@ function SettingsForm() {
     <${Card} title=${t('Verbinding en waarden')} icon="plug">
       <${Toggle} checked=${st.auto_reconnect} disabled=${busy === 'auto_reconnect'} onChange=${(v) => save({ auto_reconnect: v })}
         title=${t('Automatisch opnieuw verbinden')} sub=${t('Als de kabel of Bluetooth even wegvalt, probeert AutoCAN zelf opnieuw.')} />
+      <${ConnectAtStart} />
       <div class="form-grid" style="margin-top:8px">
         <${Field} label=${expert ? t('Standaard verversing') : t('Hoe vaak waarden verversen')} help=${t('Vaker = vloeiender, maar trage adapters halen dat niet.')}>
           <select class="inp" value=${String(st.live_interval_ms)} onChange=${(e) => save({ live_interval_ms: Number(e.currentTarget.value) })}>
@@ -81,8 +91,9 @@ function SettingsForm() {
       <div class="form-grid">
         <${Field} label=${t('Thema')}><select class="inp" value=${st.theme} onChange=${(e) => save({ theme: e.currentTarget.value })}>
           <option value="auto">${t('Volgens systeem')}</option><option value="dark">${t('Donker')}</option><option value="light">${t('Licht')}</option></select><//>
-        <${Field} label=${t('Taal')} help=${t('Geldt alleen in deze browser.')}><select class="inp" value=${lang} onChange=${(e) => switchLang(e.currentTarget.value)}>
-          ${LANGS.map((l) => html`<option value=${l}>${LANG_LABEL[l]}</option>`)}</select><//>
+        <${TextSizeField} />
+        <${Field} label=${t('Taal')} help=${langHelp(lang)}><select class="inp" value=${lang} onChange=${(e) => switchLang(e.currentTarget.value)}>
+          ${LANGS.map((l) => html`<option value=${l}>${LANG_LABEL[l]}${langInfo(l).machine ? ` (${t('automatisch vertaald')})` : ''}</option>`)}</select><//>
       </div>
       <${Car3dToggle} />
     <//>
@@ -99,11 +110,14 @@ function SettingsForm() {
         title=${t('Ritten automatisch bijhouden')} sub=${t('Een rit start zodra de auto rijdt en stopt 2 minuten nadat de motor uit is. Je vindt ze bij Rijden › Ritten. Zonder dit start een rit alleen met Start rit (Rijden › Cockpit).')} />
     <//>
     <${IntegrationsCard} />
+    ${expert && html`<${PluginsCard} />`}
     <${LanCard} s=${s} />
     <${Card} title=${t('Logboek')} icon="doc" sub=${t('Wat AutoCAN doet: verbinden, scans, fouten. Handig als iets niet lukt.')}>
+      <${LogTools} />
       <${Disclosure} summary=${html`<span class="small">${t('Toon het logboek')}</span>`}><${LogView} /><//>
     <//>
     <${Card} title=${t('Over AutoCAN')} icon="info" sub=${t('Versie {v}', { v: s.version || 'onbekend' })}>
+      <${UpdateCheck} />
       <${Disclosure} summary=${html`<span class="small">${t('Over AutoCAN en bronnen')}</span>`}><${AttributionCard} /><//>
     <//>
     ${expert && html`<p class="tiny faint" style="margin:0 2px">${t('Instellingen worden bewaard in ~/.autocan/settings.json.')}</p>`}
@@ -140,7 +154,7 @@ function IntegrationsCard() {
   const body = () => {
     const { mqtt, http, influx } = cfg;
     const out = {
-      mqtt: { enabled: !!mqtt.enabled, host: mqtt.host || '', port: Number(mqtt.port) || 1883, base_topic: mqtt.base_topic || 'autocan', ha_discovery: !!mqtt.ha_discovery, tls: !!mqtt.tls, username: mqtt.username || null },
+      mqtt: { enabled: !!mqtt.enabled, host: mqtt.host || '', port: Number(mqtt.port) || 1883, base_topic: mqtt.base_topic || 'autocan', ha_discovery: !!mqtt.ha_discovery, listen: !!mqtt.listen, tls: !!mqtt.tls, username: mqtt.username || null },
       http: { enabled: !!http.enabled, url: http.url || '' },
       influx: { enabled: !!influx.enabled, url: influx.url || '', version: Number(influx.version) === 1 ? 1 : 2, org: influx.org || '', bucket: influx.bucket || '', db: influx.db || '', measurement: influx.measurement || 'autocan' },
     };
@@ -177,6 +191,8 @@ function IntegrationsCard() {
         <${Field} label=${t('Wachtwoord')} help=${secretHint(m.has_password)}><input class="inp" type="password" value=${secret.mqtt || ''} autocomplete="new-password" onInput=${(e) => typed('mqtt', e.currentTarget.value)} /><//>
         ${expert && html`<${Field} label=${t('Onderwerp (topic)')}><input class="inp mono" value=${m.base_topic || ''} placeholder="autocan" spellcheck="false" onInput=${(e) => set('mqtt', 'base_topic', e.currentTarget.value)} /><//>`}
         <div class="span2"><${Toggle} checked=${!!m.ha_discovery} onChange=${(v) => set('mqtt', 'ha_discovery', v)} title=${t('Automatisch in Home Assistant zetten')} /></div>
+        <div class="span2 col" style="gap:4px"><${Toggle} checked=${!!m.listen} onChange=${(v) => set('mqtt', 'listen', v)} title=${t('Signalen van buiten toelaten')} sub=${t('Een bericht van je eigen systeem kan dan een script laten melden, loggen of opnemen. Het kan nooit iets naar de auto sturen.')} />
+          ${m.listen && !dirty && html`<${OutsideHint} />`}</div>
         <div class="span2 row"><${AsyncBtn} sm icon="send" busy=${testing === 'mqtt'} disabled=${dirty} onClick=${() => test('mqtt')}>${t('Testbericht sturen')}<//></div>
       </div>`}
       ${status('mqtt')}
@@ -200,6 +216,7 @@ function IntegrationsCard() {
         </div>`}
         ${status('influx')}`}
       <div class="row" style="margin-top:8px"><${AsyncBtn} sm kind="primary" icon="check" disabled=${!dirty} onClick=${save}>${t('Opslaan')}<//></div>
+      <${Receivers} />
     </div>
   <//>`;
 }

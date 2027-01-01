@@ -1,0 +1,92 @@
+{
+ "id": "rook",
+ "title_nl": "Rook uit de uitlaat",
+ "intro_nl": "De kleur van de rook zegt wat er mee verbrandt.",
+ "concepts": [
+  "white_smoke",
+  "blue_smoke",
+  "black_smoke",
+  "smoke"
+ ],
+ "codes": [
+  "P0524",
+  "P0217",
+  "P0172"
+ ],
+ "fuel": "",
+ "steps": {
+  "start": {
+   "ask": "Is de rook wit?",
+   "yes": "wit",
+   "no": "blauwvraag"
+  },
+  "wit": {
+   "ask": "Verdwijnt ze als de motor warm is?",
+   "yes": "damp",
+   "no": "zoet"
+  },
+  "damp": {
+   "end": "goed",
+   "text": "Witte damp bij een koude motor is water dat verdampt. Dat is normaal.",
+   "next": [
+    "Bij een diesel die koud hard rookt, kijk de gloeibougies na."
+   ]
+  },
+  "zoet": {
+   "ask": "Ruikt ze zoet of zakt de koelvloeistof?",
+   "yes": "koppak",
+   "no": "diesel"
+  },
+  "koppak": {
+   "end": "waarschijnlijk",
+   "text": "Er verbrandt koelvloeistof. Dat past bij een lekke koppakking of een lekke koeler van de EGR.",
+   "next": [
+    "Rij niet verder met een zakkend peil.",
+    "Laat een test op verbrandingsgas in de koelvloeistof doen."
+   ]
+  },
+  "diesel": {
+   "end": "mogelijk",
+   "text": "Witte rook bij een warme motor is vaak diesel die niet verbrandt.",
+   "next": [
+    "Kijk of een reiniging van het roetfilter bezig is: dan is het tijdelijk.",
+    "Laat anders de verstuivers testen."
+   ]
+  },
+  "blauwvraag": {
+   "ask": "Is de rook blauw of ruikt ze naar verbrande olie?",
+   "yes": "blauw",
+   "no": "zwart"
+  },
+  "blauw": {
+   "ask": "Komt ze vooral na lang stationair draaien of na gas loslaten?",
+   "yes": "kleprubber",
+   "no": "turboolie"
+  },
+  "kleprubber": {
+   "end": "mogelijk",
+   "text": "Olie langs de kleprubbers past hier het best bij.",
+   "next": [
+    "Hou het olieverbruik bij per 1000 km.",
+    "Laat bij meer dan een halve liter per 1000 km de motor nakijken."
+   ]
+  },
+  "turboolie": {
+   "end": "mogelijk",
+   "text": "Olie via de turbo, de carterontluchting of de zuigerveren.",
+   "next": [
+    "Kijk of er veel olie in de slang na de turbo staat.",
+    "Kijk of het oliepeil niet te hoog staat."
+   ]
+  },
+  "zwart": {
+   "end": "waarschijnlijk",
+   "text": "Zwarte rook is brandstof die niet helemaal verbrandt: te weinig lucht of te veel brandstof.",
+   "next": [
+    "Kijk het luchtfilter en de slangen van de turbo na.",
+    "Benzine: doe de zoektocht Mengsel te rijk.",
+    "Diesel: doe de zoektocht Te weinig of te veel turbodruk."
+   ]
+  }
+ }
+}

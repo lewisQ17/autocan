@@ -8,6 +8,7 @@ import { CONN_TEXT, CONN_LEVEL, KIND_LABEL, TRANSPORT_LABEL, CAP_TEXT, TIP, plai
 import { SgwCard } from '../sgw.js';
 import { useExpert } from '../widgets.js';
 import { StartGuide } from './start.js';
+import { BITRATES, FD_RATES, FdHint, kbit, speedOptions } from './v9/networks_connect.js';
 import { t } from '../i18n.js';
 import { localeTag } from '../i18n-data.js';
 
@@ -232,10 +233,10 @@ function ConnectedInfo({ ad }) {
     </div>
     <${Kv} items=${[
       [t('Verbinding'), `${TRANSPORT_LABEL[ad.transport] || ad.transport} · ${ad.address}`],
-      [t('Type'), KIND_LABEL[ad.kind] || ad.kind],
+      [t('Type'), kindLabel(ad.kind)],
       [t('Firmware'), ad.firmware],
       [t('Protocol'), ad.protocol || t('Nog niet bepaald')],
-      ad.buses && ad.buses.length > 0 && [t('Bussen'), ad.buses.map((b) => `${b.name}${b.bitrate ? t(' ({num} kbit/s)', { num: num(b.bitrate / 1000) }) : ''}${b.listen_only ? t(' · alleen luisteren') : ''}`).join(', ')],
+      ad.buses && ad.buses.length > 0 && [t('Bussen'), ad.buses.map((b) => `${b.name}${b.bitrate ? t(' ({num} kbit/s)', { num: kbit(b.bitrate) }) : ''}${b.fd ? ' · CAN FD' : ''}${b.listen_only ? t(' · alleen luisteren') : ''}`).join(', ')],
     ]} />
     ${caps.length > 0 && html`<div class="row wrap" style="gap:8px 16px">
       ${caps.map((c) => html`<span class="row small muted" style="gap:6px" key=${c}><span class="c-acc"><${Icon} name=${CAP_TEXT[c][1]} size=${16} /></span>${CAP_TEXT[c][0]}</span>`)}
@@ -261,6 +262,10 @@ function ConnectionCard({ go }) {
       ${att.pending && html`<div class="small muted">${t('Bezig met')} ${plainLabel(att.pending.kind, att.pending.transport, att.pending.address)} (${att.pending.address})… ${t('Een ELM327 met automatische baudrate kan tot 20 s duren')}.</div>`}
       ${failing && html`<${ErrorNote} title=${t('Verbinden lukte niet')} error=${att.error || conn.detail} code=${att.error && att.error.code} detail=${conn.detail} transport=${transport}
         onRetry=${att.params ? () => connectTo(att.params) : undefined} />`}
+      ${failing && maybeKline(att.params) && html`<${Note} level="info" title=${t('Is het een gewone K-lijn-kabel?')}>
+        <p style="margin:0 0 8px">${t('Zo een kabel (KKL, voor auto\'s van voor ongeveer 2005) heeft geen eigen chip en zegt daarom niets terug. AutoCAN kan hem wel gebruiken.')}</p>
+        <${Btn} sm onClick=${() => connectTo({ kind: 'kline', transport: 'serial', address: att.params.address, options: {} })}>${t('Verbind als K-lijn-kabel')}<//><//>`}
+      ${conn.state === 'connected' && html`<${FdHint} adapter=${ad} />`}
       ${conn.state === 'reconnecting' && html`<${Note} level="warn" title=${t('Verbinding weggevallen')}>${t('AutoCAN probeert automatisch opnieuw te verbinden. Controleer de kabel of Bluetooth.')}<//>`}
       ${ad && conn.state === 'connected' && expert && html`<${ConnectedInfo} ad=${ad} />`}
       ${ad && conn.state === 'connected' && !ad.protocol && !(s && s.vehicle) && html`<${Note} level="info" title=${t('Wachten op de auto')}>${TIP.ignition}<//>`}
@@ -271,6 +276,10 @@ function ConnectionCard({ go }) {
     </div>
   <//>`;
 }
+
+const kindLabel = (k) => (k === 'doip' ? t('DoIP (netwerkkabel)') : k === 'kline' ? t('K-lijn-kabel (KKL)') : KIND_LABEL[k] || k);
+/** A serial port where nothing answered as an adapter: it can be a bare cable. */
+const maybeKline = (p) => !!p && p.transport === 'serial' && (p.kind === 'auto' || p.kind === 'elm327') && !!p.address;
 
 function ManualForm({ busy }) {
   const s = useStore(appState);
@@ -283,11 +292,16 @@ function ManualForm({ busy }) {
     e.preventDefault();
     setErr(null);
     if (f.kind === 'j2534' && f.transport !== 'j2534') { setErr(t('J2534 gebruikt de verbinding "J2534-stuurprogramma".')); return; }
+    if (f.kind === 'pythoncan' && f.iface === 'socketcand' && !(f.host || '').trim()) { setErr(t('Vul het adres in van de computer waar de CAN-adapter aan hangt.')); return; }
     if (!f.address.trim() && f.kind !== 'doip') { setErr(t('Vul een adres in (poort, BLE-naam, IP:poort of kanaal).')); return; }
     let options = {};
-    if (f.transport === 'serial') options.baud = f.baud === 'auto' ? 'auto' : Number(f.baud);
-    if (f.kind === 'pythoncan' || f.transport === 'python-can') { options.interface = f.iface; options.bitrate = Number(f.bitrate); }
-    if (f.kind === 'gvret') options.bitrate = Number(f.bitrate);
+    if (f.transport === 'serial' && f.kind !== 'kline') options.baud = f.baud === 'auto' ? 'auto' : Number(f.baud);
+    if (f.kind === 'pythoncan' || f.transport === 'python-can') {
+      options = { ...options, ...speedOptions(f), interface: f.iface };
+      if (f.iface === 'socketcand') { const [host, port] = f.host.trim().split(':'); options.bus_kwargs = { host, ...(Number(port) ? { port: Number(port) } : {}) }; }
+    }
+    if (f.kind === 'gvret') options = { ...options, ...speedOptions(f) };
+    if (f.kind === 'doip' && (f.modules || '').trim()) options.addresses = f.modules.trim();
     if (f.kind === 'j2534') { options.bitrate = Number(f.bitrate); if ((f.libpath || '').trim()) { options.library = f.libpath.trim(); options.manual_library = true; } }
     if (f.kind === 'j2534' && f.carproto) options.protocol = f.carproto;
     if (f.extra.trim()) {
@@ -303,25 +317,33 @@ function ManualForm({ busy }) {
   const bitrate = s && s.settings ? String(s.settings.default_bus_bitrate) : '500000';
   return html`<form onSubmit=${submit} class="col" style="gap:12px">
     <div class="form-grid">
-      <${Field} label=${t('Soort adapter')}><select class="inp" value=${f.kind} onChange=${(e) => { const k = e.currentTarget.value; setF({ ...f, kind: k, ...(k === 'j2534' ? { transport: 'j2534' } : f.transport === 'j2534' ? { transport: 'serial' } : {}), ...(k === 'doip' ? { transport: 'tcp' } : {}) }); }}>
-        ${['auto', 'elm327', 'gvret', 'pythoncan', 'j2534', 'doip', ...(dev ? ['simulator'] : []), 'replay'].map((k) => html`<option value=${k}>${k === 'doip' ? t('DoIP (netwerkkabel)') : KIND_LABEL[k]}</option>`)}
+      <${Field} label=${t('Soort adapter')}><select class="inp" value=${f.kind} onChange=${(e) => { const k = e.currentTarget.value; setF({ ...f, kind: k, ...(k === 'j2534' ? { transport: 'j2534' } : f.transport === 'j2534' ? { transport: 'serial' } : {}), ...(k === 'doip' ? { transport: 'tcp' } : {}), ...(k === 'kline' ? { transport: 'serial' } : {}), ...(k === 'pythoncan' ? { transport: 'python-can' } : {}) }); }}>
+        ${['auto', 'elm327', 'kline', 'gvret', 'pythoncan', 'j2534', 'doip', ...(dev ? ['simulator'] : []), 'replay'].map((k) => html`<option value=${k}>${kindLabel(k)}</option>`)}
       </select><//>
       <${Field} label=${t('Verbinding')}><select class="inp" value=${f.transport} onChange=${set('transport')}>
         ${['serial', 'ble', 'tcp', 'python-can', ...(f.kind === 'j2534' || f.transport === 'j2534' ? ['j2534'] : []), ...(dev || f.kind === 'replay' || f.transport === 'virtual' ? ['virtual'] : [])].map((tr) => html`<option value=${tr}>${tr === 'serial' ? t('USB-kabel / Bluetooth-poort') : TRANSPORT_LABEL[tr]}</option>`)}
       </select><//>
       <${Field} label=${t('Adres')} cls="span2"><input class="inp mono" value=${f.address} placeholder=${ph} onInput=${set('address')} autocomplete="off" spellcheck="false" /><//>
-      ${f.transport === 'serial' && html`<${Field} label=${t('Baudrate')} help=${t('“Automatisch” probeert 38400, 115200, 500000, 9600, 230400 en 2000000.')}>
+      ${f.kind === 'doip' && html`<${Field} label=${t('Moduleadressen (mag leeg blijven)')} cls="span2" help=${t('AutoCAN zoekt zelf op de gewone plaatsen en onthoudt per auto wat het vond. Ken je een adres, vul het dan hier in.')}>
+        <input class="inp mono" value=${f.modules || ''} placeholder="4010, 1000-10FF" onInput=${set('modules')} autocomplete="off" spellcheck="false" /><//>`}
+      ${f.transport === 'serial' && f.kind !== 'kline' && html`<${Field} label=${t('Baudrate')} help=${t('“Automatisch” probeert 38400, 115200, 500000, 9600, 230400 en 2000000.')}>
         <select class="inp" value=${f.baud} onChange=${set('baud')}>
           ${['auto', '38400', '115200', '500000', '9600', '230400', '2000000'].map((b) => html`<option value=${b}>${b === 'auto' ? t('Automatisch') : b}</option>`)}
         </select><//>`}
       ${(f.kind === 'pythoncan' || f.kind === 'gvret' || f.kind === 'j2534' || f.transport === 'python-can') && html`<${Field} label=${t('CAN-bitrate')}>
         <select class="inp" value=${f.bitrate || bitrate} onChange=${set('bitrate')}>
-          ${['125000', '250000', '500000', '1000000'].map((b) => html`<option value=${b}>${num(Number(b) / 1000)} kbit/s</option>`)}
+          ${BITRATES.map((b) => html`<option value=${b}>${kbit(b)} kbit/s</option>`)}
+        </select><//>`}
+      ${(f.kind === 'pythoncan' || f.kind === 'gvret' || f.transport === 'python-can') && html`<${Field} label=${t('CAN FD')}>
+        <select class="inp" value=${f.fd || ''} onChange=${set('fd')}>
+          <option value="">${t('Nee, gewone CAN')}</option>${FD_RATES.map((b) => html`<option value=${b}>${t('Ja, data op {n} Mbit/s', { n: Number(b) / 1e6 })}</option>`)}
         </select><//>`}
       ${(f.kind === 'pythoncan' || f.transport === 'python-can') && html`<${Field} label=${t('python-can adapter-type')}>
         <select class="inp" value=${f.iface} onChange=${set('iface')}>
-          ${['slcan', 'socketcan', 'pcan', 'kvaser', 'gs_usb', 'vector', 'ixxat', 'canalystii', 'usb2can', ...(dev ? ['virtual'] : [])].map((b) => html`<option value=${b}>${b}</option>`)}
+          ${['slcan', 'socketcan', 'pcan', 'kvaser', 'gs_usb', 'vector', 'ixxat', 'canalystii', 'usb2can', 'socketcand', ...(dev ? ['virtual'] : [])].map((b) => html`<option value=${b}>${b}</option>`)}
         </select><//>`}
+      ${(f.kind === 'pythoncan' || f.transport === 'python-can') && f.iface === 'socketcand' && html`<${Field} label=${t('Computer met de CAN-adapter')} help=${t('Een andere computer op je eigen netwerk die zijn CAN-poort deelt.')}>
+        <input class="inp mono" value=${f.host || ''} placeholder="192.168.0.20:29536" onInput=${set('host')} autocomplete="off" spellcheck="false" /><//>`}
       ${f.kind === 'j2534' && html`<${Field} label=${t('Pad naar het stuurprogramma (alleen als het niet in de lijst staat)')} cls="span2" help=${t('Een J2534-bestand (.dll of .so) is programmacode die AutoCAN laadt. Vul dit alleen in voor een bestand dat je zelf vertrouwt, en alleen jij als mens kan dit gebruiken.')}>
         <input class="inp mono" value=${f.libpath || ''} placeholder="C:\\Program Files\\...\\passthru.dll" onInput=${set('libpath')} spellcheck="false" /><//>`}
       ${f.kind === 'j2534' && html`<${Field} label=${t('Bus van de auto')}><select class="inp" value=${f.carproto || ''} onChange=${set('carproto')}>

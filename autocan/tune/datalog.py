@@ -100,10 +100,10 @@ def _num(v: Any) -> float | None:
     return float(v)
 
 
-def _fmt(v: float | None) -> str:
+def _fmt(v: float | None, decimals: int = 4) -> str:
     if v is None:
         return ""
-    return repr(round(v, 4)) if v != int(v) or abs(v) > 1e15 else str(int(v))
+    return repr(round(v, decimals)) if v != int(v) or abs(v) > 1e15 else str(int(v))
 
 
 def _write_json_atomic(path: Path, obj: dict) -> None:

@@ -23,10 +23,12 @@ from __future__ import annotations
 import asyncio
 import logging
 from abc import ABC, abstractmethod
+from dataclasses import replace
 from typing import Callable, ClassVar
 
-from .model import (AdapterInfo, CanFrame, Capability, DiagRequest, DiagResponse, NotConnected,
-                    Unsupported)
+from ..i18n import t as _t
+from .model import (TESTER_ID_EXT, AdapterError, AdapterInfo, Blocked, CanFrame, Capability, DiagRequest, DiagResponse,
+                    NotConnected, Unsupported, ext_reply_id, is_reading)
 
 log = logging.getLogger("autocan.adapter")
 
@@ -43,6 +45,8 @@ class Adapter(ABC):
         self.info: AdapterInfo | None = None
         self.on_lost: LostCallback | None = None   # set by the session layer
         self._lost_reported = False
+        # (bus, request id) -> {answer id: address byte} of the modules a scan found behind an address byte
+        self._ext_modules: dict[tuple[int, int], dict[int, int | None]] = {}
 
     # ---- lifecycle -------------------------------------------------------------------------
     @abstractmethod
@@ -77,6 +81,31 @@ class Adapter(ABC):
             raise Unsupported(f"Deze adapter kan dit niet ({cap.value}).")
 
     # ---- diagnostics -----------------------------------------------------------------------
+    def learn_address(self, bus: int, tx_id: int, rx_id: int, address_ext: int) -> None:
+        """A scan found a module behind an address byte: a request that names only the ids gets that byte from now on."""
+        known = self._ext_modules.setdefault((bus, tx_id), {})
+        known[rx_id] = address_ext if known.get(rx_id, address_ext) == address_ext else None     # two modules: ambiguous
+
+    def _addressed(self, req: DiagRequest) -> DiagRequest:
+        """Fill in the address byte of a request that does not name it. Code that does not know address bytes may still
+        read that way; anything that can change a module is refused, because the ids alone do not say which module it is."""
+        if req.tx_id is None:
+            return req
+        if req.address_ext is not None:
+            if isinstance(req.address_ext, bool) or not 0 <= req.address_ext <= 0xFF or req.extended or req.tx_id > 0x7FF:
+                raise AdapterError(_t("Ongeldig adres of bloknummer."))
+            return req if req.rx_id is not None else replace(req, rx_id=ext_reply_id(req.tx_id, req.address_ext))
+        known = self._ext_modules.get((req.bus, req.tx_id))
+        if known is None:
+            if req.tx_id != TESTER_ID_EXT or is_reading(req.payload):
+                return req
+            ext = None
+        else:
+            ext = known.get(req.rx_id) if req.rx_id is not None else None
+        if ext is None or not is_reading(req.payload):
+            raise Blocked(_t("Op adres {tx} zitten meerdere modules. AutoCAN weet hier niet zeker welke je bedoelt en verstuurt dit niet.", tx=f"{req.tx_id:X}"))
+        return replace(req, address_ext=ext)
+
     @abstractmethod
     async def request(self, req: DiagRequest) -> list[DiagResponse]: ...
 

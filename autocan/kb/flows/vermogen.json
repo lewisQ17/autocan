@@ -1,0 +1,154 @@
+{
+ "id": "vermogen",
+ "title_nl": "De auto trekt slecht",
+ "intro_nl": "Zoekt in een paar stappen in welke hoek het verlies aan vermogen zit.",
+ "concepts": [
+  "power",
+  "limp",
+  "hesitation"
+ ],
+ "codes": [
+  "P0100-P0104",
+  "P0120-P0124",
+  "P0220-P0229",
+  "P0638",
+  "P1101",
+  "P2100-P2119",
+  "P2135"
+ ],
+ "fuel": "",
+ "steps": {
+  "start": {
+   "codes": [
+    "P0234-P0238",
+    "P0299",
+    "P2261-P2263"
+   ],
+   "yes": "turbo",
+   "no": "rijk"
+  },
+  "turbo": {
+   "end": "waarschijnlijk",
+   "text": "Er staat een code over de turbodruk.",
+   "next": [
+    "Doe de zoektocht Te weinig of te veel turbodruk."
+   ]
+  },
+  "rijk": {
+   "read": {
+    "pedaal": "pedal_d",
+    "klep": "throttle"
+   },
+   "text": "Zet het contact aan, motor uit. Duw het gaspedaal helemaal in en hou het ingedrukt.",
+   "seconds": 5,
+   "if": [
+    [
+     [
+      [
+       "pedaal.max",
+       "<",
+       60
+      ]
+     ],
+     "pedaal"
+    ]
+   ],
+   "else": "limp",
+   "unknown": "limp"
+  },
+  "pedaal": {
+   "ask": "Was het pedaal helemaal ingedrukt?",
+   "help": "Kijk ook of de mat eronder zit.",
+   "yes": "pedaalstuk",
+   "no": "rijk"
+  },
+  "pedaalstuk": {
+   "end": "waarschijnlijk",
+   "text": "De sensor van het gaspedaal geeft niet de volle stand door.",
+   "next": [
+    "Kijk de mat en de stekker van het pedaal na.",
+    "Laat de sensor in het pedaal meten."
+   ]
+  },
+  "limp": {
+   "ask": "Blijft het toerental hangen rond 3000 of brandt er een geel lampje?",
+   "yes": "noodloop",
+   "no": "lucht"
+  },
+  "noodloop": {
+   "end": "waarschijnlijk",
+   "text": "De auto beperkt zichzelf om schade te voorkomen. De foutcodes zeggen waarom.",
+   "next": [
+    "Lees alle modules uit en begin bij de code van de motor.",
+    "Uitzetten en opnieuw starten helpt soms even, maar lost niets op."
+   ]
+  },
+  "lucht": {
+   "ask": "Is het luchtfilter ouder dan twee jaar of erg vuil?",
+   "yes": "filter",
+   "no": "uitlaat"
+  },
+  "filter": {
+   "end": "waarschijnlijk",
+   "text": "Een verstopt luchtfilter kost vermogen.",
+   "next": [
+    "Vervang het luchtfilter en rij opnieuw."
+   ]
+  },
+  "uitlaat": {
+   "read": {
+    "trim": {
+     "sum": [
+      "stft_b1",
+      "ltft_b1"
+     ]
+    }
+   },
+   "text": "Zet de auto buiten of in een goed geventileerde ruimte, laat de motor warm worden en daarna stationair draaien.",
+   "seconds": 5,
+   "if": [
+    [
+     [
+      [
+       "trim",
+       ">",
+       12
+      ]
+     ],
+     "arm"
+    ]
+   ],
+   "else": "kat",
+   "unknown": "kat"
+  },
+  "arm": {
+   "end": "waarschijnlijk",
+   "text": "De motor krijgt te weinig brandstof of valse lucht.",
+   "next": [
+    "Doe de zoektocht Mengsel te arm."
+   ]
+  },
+  "kat": {
+   "ask": "Gaat het toerental stationair goed, maar stikt de motor bij hogere toeren?",
+   "yes": "verstopt",
+   "no": "onb"
+  },
+  "verstopt": {
+   "end": "mogelijk",
+   "text": "De uitlaat of de katalysator kan verstopt zijn, of de brandstofdruk zakt in.",
+   "next": [
+    "Laat de tegendruk in de uitlaat meten.",
+    "Laat de brandstofdruk meten bij vol gas."
+   ]
+  },
+  "onb": {
+   "end": "onbekend",
+   "text": "Hier is geen duidelijke oorzaak te zien.",
+   "next": [
+    "Neem een rit op waarin de klacht voorkomt.",
+    "Kijk ook of een rem aanloopt: een wiel dat na een rit veel heter is, is de dader.",
+    "Vind je niets, laat de werkplaats dan verder meten met deze uitslag erbij."
+   ]
+  }
+ }
+}

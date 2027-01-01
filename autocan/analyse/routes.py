@@ -6,7 +6,7 @@ GET  formats                         what can be imported
 POST import (multipart "file")       a log file of another format becomes a recording
 POST open {name}  / GET open?name=   build the index of a recording (in the background) / how far it is
 GET  rec/{name}/table|at|signals|talks     views on an opened recording
-POST rec/{name}/series|search              graphs; search over all bit ranges
+POST rec/{name}/series|xy|search|crc       graphs; two graphs against each other; search over all bit ranges; checksum of one id
 POST compare {a: {name, t0, t1}, b: {...}}
 GET/POST/DELETE talks                conversations in the live traffic
 GET  dbc?name=  POST dbc/check  POST dbc/save      the DBC editor
@@ -32,6 +32,7 @@ from ..server.human import need_human
 from ..session import recorder
 from ..session.errors import BadRequest, NotFound
 from ..session.paths import dbc_dir
+from ..v9.files import crcfind
 from . import dbcmodel, index, views
 from .talks import Talks, localized
 
@@ -70,6 +71,9 @@ def _ids(text: Any) -> set[int]:
         return {int(x, 16) for x in re.split(r"[\s,;]+", str(text or "")) if x}
     except ValueError:
         raise BadRequest(_t("ID's zijn hexadecimaal, bv. 640, 648.")) from None
+
+
+OPEN_KEY = web.AppKey("analyse", object)          # v9/files reads opened recordings through this
 
 
 class Analyse:
@@ -199,6 +203,7 @@ class Analyse:
 
 def add_routes(app: web.Application, session: Any, tune_mgr: Any) -> None:
     an = Analyse(session)
+    app[OPEN_KEY] = an
     app.on_startup.append(an.start)
     app.on_cleanup.append(an.stop)
     r = app.router
@@ -288,6 +293,20 @@ def add_routes(app: web.Application, session: Any, tune_mgr: Any) -> None:
                                                    _num(body.get("t1")), int(_num(body.get("points"), 600))))
             except (TypeError, ValueError):
                 raise BadRequest(_t("Het verzoek was niet geldig.")) from None
+        if what == "xy":
+            try:
+                return _ok(await asyncio.to_thread(views.against, idx, session.dbc, body.get("specs"), int(body.get("a", 0)),
+                                                   int(body.get("b", 1)), _num(body.get("t0")), _num(body.get("t1"))))
+            except (TypeError, ValueError):
+                raise BadRequest(_t("Het verzoek was niet geldig.")) from None
+        if what == "crc":
+            try:
+                n = idx.find(int(body.get("bus", 0)), int(body.get("id", -1)), bool(body.get("x")))
+            except (TypeError, ValueError):
+                raise BadRequest(_t("Het verzoek was niet geldig.")) from None
+            if n is None:
+                raise BadRequest(_t("Dit ID komt niet voor in de opname."))
+            return _ok(await asyncio.to_thread(crcfind.of_track, idx.track(n)))
         if what == "search":
             value = body.get("value")
             try:

@@ -7,7 +7,9 @@ import { t } from '../../i18n.js';
 import { Talks } from '../can/talks.js';
 import { Charts } from './chart.js';
 import { useOpen, useView, rec } from './open.js';
-import { idText, sparkPath } from './pure.js';
+import { idText, sparkPath, addSpec, dropSpec } from './pure.js';
+import { Formula, Against, SaveSignals, CrcFind } from '../v9/files-analyse.js';
+import { NormalCheck } from '../v9/buses.js';
 
 const secs = (v) => `${num(v, 2)} s`;
 const same = (a, b) => a.id === b.id && a.x === b.x && a.bus === b.bus;
@@ -40,6 +42,7 @@ function Detail({ name, row, stats, onGraph }) {
       <label class="check"><input type="checkbox" checked=${raw.signed} onChange=${(e) => setRaw({ ...raw, signed: e.currentTarget.checked })} />${t('met teken')}</label>
       <${Btn} type="submit" sm icon="wave">${t('Grafiek van deze bits')}<//>
     </form>
+    <${CrcFind} name=${name} row=${row} />
   </div>`;
 }
 
@@ -92,13 +95,18 @@ function Graphs({ name, info, specs, setSpecs }) {
       .then((data) => alive && setSt({ data, error: null }), (e) => alive && setSt({ data: null, error: errText(e) }));
     return () => { alive = false; };
   }, [name, specs, zoom]);
-  if (!specs.length) return html`<${Empty} icon="wave" title=${t('Nog geen grafiek')}>${t('Open een bericht en kies een signaal of een bitbereik, of zoek eerst.')}<//>`;
-  if (st.error) return html`<${ErrorNote} error=${st.error} />`;
-  if (!st.data) return html`<div class="prog ind"><i></i></div>`;
-  const series = st.data.series.map((s) => ({ ...s, title: `${idText(s.id, s.x)} ${s.label}` }));
+  const save = html`<${SaveSignals} name=${name} specs=${specs} zoom=${zoom} />`;
+  if (!specs.length) return html`<div class="col" style="gap:10px"><${Empty} icon="wave" title=${t('Nog geen grafiek')}>${t('Open een bericht en kies een signaal of een bitbereik, of zoek eerst.')}<//>${save}</div>`;
+  const last = specs.length - 1;
+  if (st.error) return html`<div class="col" style="gap:10px"><${ErrorNote} error=${st.error} /><div><${Btn} sm onClick=${() => setSpecs(dropSpec(specs, last))}>${t('Laatste grafiek weghalen')}<//></div></div>`;
+  if (!st.data || st.data.series.length !== specs.length) return html`<div class="prog ind"><i></i></div>`;
+  const series = st.data.series.map((s, i) => ({ ...s, key: specs[i].key, title: s.id == null ? s.label : `${idText(s.id, s.x)} ${s.label}` }));
   return html`<div class="col" style="gap:10px">
     ${zoom && html`<div><${Btn} sm icon="refresh" onClick=${() => setZoom(null)}>${t('Hele opname')}<//></div>`}
-    <${Charts} series=${series} t0=${st.data.t0} t1=${st.data.t1} onZoom=${(a, b) => setZoom([a, b])} onRemove=${(i) => setSpecs(specs.filter((_, n) => n !== i))} />
+    <${Charts} series=${series} t0=${st.data.t0} t1=${st.data.t1} onZoom=${(a, b) => setZoom([a, b])} onRemove=${(i) => setSpecs(dropSpec(specs, i))} />
+    <${Formula} specs=${specs} onAdd=${(spec) => setSpecs(addSpec(specs, spec))} />
+    ${specs.length > 1 && html`<${Against} name=${name} specs=${specs} series=${series} zoom=${zoom} />`}
+    ${save}
   </div>`;
 }
 
@@ -155,7 +163,7 @@ export function Viewer({ name, onClose }) {
   const [specs, setSpecs] = useState([]);
   const info = head.data;
   const moment = picked ?? (info ? info.duration : 0);            // opens at the end: there every message has been seen
-  const onGraph = (spec) => { setSpecs((s) => (s.length >= 8 ? s.slice(1) : s).concat([spec])); setTab('graphs'); };
+  const onGraph = (spec) => { setSpecs((s) => addSpec(s, spec)); setTab('graphs'); };
   return html`<${Card} title=${name} icon="doc" sub=${info ? `${info.started ? `${dateTime(info.started)} · ` : ''}${info.no_times ? t('zonder tijden') : durText(info.duration)} · ${t('{n} berichten', { n: num(info.frames) })}` : null}
       actions=${html`<${Btn} sm kind="ghost" icon="x" onClick=${onClose}>${t('Sluiten')}<//>`}>
     <div class="col" style="gap:12px">
@@ -165,11 +173,12 @@ export function Viewer({ name, onClose }) {
       ${info && info.warnings.map((w) => html`<${Note} level="warn" key=${w}>${w}<//>`)}
       ${info && html`
         <${Seg} label=${t('Weergave')} value=${tab} onChange=${setTab} options=${[{ value: 'messages', label: t('Berichten') }, { value: 'graphs', label: t('Grafiek') },
-          { value: 'search', label: t('Zoeken') }, { value: 'talks', label: t('Gesprekken') }]} />
+          { value: 'search', label: t('Zoeken') }, { value: 'talks', label: t('Gesprekken') }, { value: 'normal', label: t('Normaal?') }]} />
         ${tab === 'messages' && html`<${Messages} name=${name} info=${info} moment=${moment} setMoment=${setMoment} onGraph=${onGraph} />`}
         ${tab === 'graphs' && html`<${Graphs} name=${name} info=${info} specs=${specs} setSpecs=${setSpecs} />`}
         ${tab === 'search' && html`<${Search} name=${name} info=${info} moment=${moment} onGraph=${onGraph} />`}
-        ${tab === 'talks' && html`<${Talks} name=${name} />`}`}
+        ${tab === 'talks' && html`<${Talks} name=${name} />`}
+        ${tab === 'normal' && html`<${NormalCheck} name=${name} />`}`}
     </div>
   <//>`;
 }

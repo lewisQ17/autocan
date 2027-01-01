@@ -45,7 +45,7 @@ export function Charts({ series, t0, t1, onZoom, onRemove }) {
       const at = cursor == null ? -1 : nearest(s.t, cursor);
       return html`<div key=${`${s.bus}-${s.id}-${s.label}-${i}`} class="col" style="gap:4px">
         <div class="row wrap" style="gap:8px">
-          <b class="small">${s.title}</b><span class="small muted">${s.unit}</span>
+          ${s.key && html`<span class="mono small c-acc" title=${t('De letter van deze grafiek in een formule')}>${s.key}</span>`}<b class="small">${s.title}</b><span class="small muted">${s.unit}</span>
           <span class="mono small">${at >= 0 ? autoNum(s.v[at]) : ''}</span>
           <span class="spacer"></span>
           ${s.sampled && html`<span class="tiny faint">${t('steekproef')}</span>`}

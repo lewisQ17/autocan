@@ -1,0 +1,270 @@
+{
+ "intro_nl": "Na werk aan ruit, bumper of wielen kunnen rijhulpen scheef kijken zonder dat er een lampje brandt. Deze lijst helpt niets te vergeten. Het instellen zelf gebeurt met de apparatuur en de maten van de fabrikant. Dat kan AutoCAN niet.",
+ "source_nl": "Algemene werkplaatskennis, geen voorschrift van een fabrikant.",
+ "systems": [
+  {
+   "id": "camera",
+   "title_nl": "Camera achter de voorruit",
+   "when_nl": [
+    "De voorruit is vervangen of losgemaakt",
+    "De camera of haar houder is verplaatst",
+    "De rijhoogte of de sporing is veranderd",
+    "Er staat een code dat de camera niet ingesteld is"
+   ],
+   "static_nl": "In de werkplaats: een bord met een patroon op een exacte plaats voor de auto, op een vlakke vloer met egaal licht.",
+   "dynamic_nl": "Tijdens een rit: rechte weg met duidelijke lijnen, droog weer, overdag, op een vaste snelheid tot de melding verdwijnt.",
+   "codes": [],
+   "tasks": [
+    {
+     "id": "camera-before0",
+     "group": "before",
+     "text_nl": "Voorruit met het juiste camerastuk en zonder vuil of barst"
+    },
+    {
+     "id": "camera-before1",
+     "group": "before",
+     "text_nl": "Banden op de juiste druk en rondom dezelfde maat"
+    },
+    {
+     "id": "camera-before2",
+     "group": "before",
+     "text_nl": "Tank en vloeistoffen zoals de fabrikant het vraagt (vaak vol)"
+    },
+    {
+     "id": "camera-before3",
+     "group": "before",
+     "text_nl": "Auto leeg: geen bagage, niemand erin"
+    },
+    {
+     "id": "camera-before4",
+     "group": "before",
+     "text_nl": "Geen schade aan bumper, steunen of wielophanging"
+    },
+    {
+     "id": "camera-before5",
+     "group": "before",
+     "text_nl": "Accu aan een lader, want het duurt lang"
+    },
+    {
+     "id": "camera-after0",
+     "group": "after",
+     "text_nl": "Geen code meer in de camera"
+    },
+    {
+     "id": "camera-after1",
+     "group": "after",
+     "text_nl": "Rijstrookhulp en verkeersborden werken op een bekende weg"
+    }
+   ]
+  },
+  {
+   "id": "radar",
+   "title_nl": "Radar voor afstand en noodrem",
+   "when_nl": [
+    "De voorbumper, de grille of het embleem is vervangen of gespoten",
+    "De radar of haar steun is los geweest",
+    "Na een aanrijding vooraan, ook een lichte",
+    "De sporing achteraan is veranderd"
+   ],
+   "static_nl": "In de werkplaats: een spiegel of hoekreflector op een exacte plaats, gericht op de rijrichting van de auto.",
+   "dynamic_nl": "Tijdens een rit: weg met veel vaste voorwerpen en ander verkeer, tot de module klaar is.",
+   "codes": [
+    "U0235"
+   ],
+   "tasks": [
+    {
+     "id": "radar-before0",
+     "group": "before",
+     "text_nl": "Niets voor de radar: geen sticker, geen dikke laklaag, geen nummerplaat"
+    },
+    {
+     "id": "radar-before1",
+     "group": "before",
+     "text_nl": "De radar staat waterpas volgens de fabrikant"
+    },
+    {
+     "id": "radar-before2",
+     "group": "before",
+     "text_nl": "Banden op de juiste druk en rondom dezelfde maat"
+    },
+    {
+     "id": "radar-before3",
+     "group": "before",
+     "text_nl": "Tank en vloeistoffen zoals de fabrikant het vraagt (vaak vol)"
+    },
+    {
+     "id": "radar-before4",
+     "group": "before",
+     "text_nl": "Auto leeg: geen bagage, niemand erin"
+    },
+    {
+     "id": "radar-before5",
+     "group": "before",
+     "text_nl": "Geen schade aan bumper, steunen of wielophanging"
+    },
+    {
+     "id": "radar-before6",
+     "group": "before",
+     "text_nl": "Accu aan een lader, want het duurt lang"
+    },
+    {
+     "id": "radar-after0",
+     "group": "after",
+     "text_nl": "Geen code meer in de radar"
+    },
+    {
+     "id": "radar-after1",
+     "group": "after",
+     "text_nl": "Adaptieve cruisecontrol ziet een auto op dezelfde rijstrook, niet ernaast"
+    }
+   ]
+  },
+  {
+   "id": "hoekradar",
+   "title_nl": "Radars achteraan voor de dode hoek",
+   "when_nl": [
+    "De achterbumper is vervangen of gespoten",
+    "Er is een trekhaak geplaatst",
+    "De radar is vervangen"
+   ],
+   "static_nl": "In de werkplaats: een reflector of zender onder een vaste hoek achter de auto.",
+   "dynamic_nl": "Sommige merken leren dit tijdens een rit.",
+   "codes": [
+    "U0232",
+    "U0233"
+   ],
+   "tasks": [
+    {
+     "id": "hoekradar-before0",
+     "group": "before",
+     "text_nl": "Geen plamuur of dikke lak ter hoogte van de radar"
+    },
+    {
+     "id": "hoekradar-before1",
+     "group": "before",
+     "text_nl": "Banden op de juiste druk en rondom dezelfde maat"
+    },
+    {
+     "id": "hoekradar-before2",
+     "group": "before",
+     "text_nl": "Geen schade aan bumper, steunen of wielophanging"
+    },
+    {
+     "id": "hoekradar-before3",
+     "group": "before",
+     "text_nl": "Accu aan een lader, want het duurt lang"
+    },
+    {
+     "id": "hoekradar-after0",
+     "group": "after",
+     "text_nl": "Het lampje in beide spiegels gaat aan als er een auto voorbijkomt"
+    }
+   ]
+  },
+  {
+   "id": "stuurhoek",
+   "title_nl": "Stuurhoeksensor",
+   "when_nl": [
+    "De sporing is gedaan",
+    "Het stuur, de stuurkolom of het stuurhuis is los geweest",
+    "De accu was lang leeg en het lampje van de stabiliteit brandt",
+    "Het stuur staat scheef bij rechtdoor rijden"
+   ],
+   "static_nl": "Stilstaand: de module krijgt te horen dat dit rechtdoor is. Dat is per merk een eigen opdracht.",
+   "dynamic_nl": "Veel auto's leren het zelf: stuur stilstaand helemaal links en rechts draaien en daarna een stuk rechtdoor rijden.",
+   "codes": [
+    "C0051",
+    "U0126"
+   ],
+   "tasks": [
+    {
+     "id": "stuurhoek-before0",
+     "group": "before",
+     "text_nl": "Eerst uitlijnen, dan pas deze sensor instellen"
+    },
+    {
+     "id": "stuurhoek-before1",
+     "group": "before",
+     "text_nl": "Wielen recht, stuur recht"
+    },
+    {
+     "id": "stuurhoek-before2",
+     "group": "before",
+     "text_nl": "Banden op de juiste druk en rondom dezelfde maat"
+    },
+    {
+     "id": "stuurhoek-after0",
+     "group": "after",
+     "text_nl": "Lampje van de stabiliteit uit"
+    },
+    {
+     "id": "stuurhoek-after1",
+     "group": "after",
+     "text_nl": "Stuurhoek dicht bij nul als de auto rechtdoor rijdt"
+    }
+   ]
+  },
+  {
+   "id": "koplampen",
+   "title_nl": "Koplampen en grootlichthulp",
+   "when_nl": [
+    "Een koplamp of zijn steun is vervangen",
+    "De voorkant is hersteld",
+    "De rijhoogte is veranderd"
+   ],
+   "static_nl": "Met een koplampafsteller, of op een muur volgens de maten op de koplamp.",
+   "dynamic_nl": "Grootlichthulp gebruikt de camera: stel die eerst in.",
+   "codes": [],
+   "tasks": [
+    {
+     "id": "koplampen-before0",
+     "group": "before",
+     "text_nl": "Een persoon van ongeveer 75 kg op de bestuurdersstoel"
+    },
+    {
+     "id": "koplampen-before1",
+     "group": "before",
+     "text_nl": "De regeling van de hoogte op nul"
+    },
+    {
+     "id": "koplampen-before2",
+     "group": "before",
+     "text_nl": "Banden op de juiste druk en rondom dezelfde maat"
+    },
+    {
+     "id": "koplampen-after0",
+     "group": "after",
+     "text_nl": "Lichtgrens scherp en op de juiste hoogte"
+    }
+   ]
+  },
+  {
+   "id": "parkeer",
+   "title_nl": "Parkeercamera's en sensoren",
+   "when_nl": [
+    "Een bumper, spiegel of achterklep is vervangen",
+    "Een camera is vervangen"
+   ],
+   "static_nl": "Matten met een patroon rondom de auto, bij auto's met een beeld van boven.",
+   "dynamic_nl": "Sommige merken stellen zichzelf bij tijdens langzaam rijden.",
+   "codes": [],
+   "tasks": [
+    {
+     "id": "parkeer-before0",
+     "group": "before",
+     "text_nl": "Lenzen en sensoren schoon"
+    },
+    {
+     "id": "parkeer-before1",
+     "group": "before",
+     "text_nl": "Banden op de juiste druk en rondom dezelfde maat"
+    },
+    {
+     "id": "parkeer-after0",
+     "group": "after",
+     "text_nl": "De lijnen in beeld kloppen met de stoeprand"
+    }
+   ]
+  }
+ ]
+}

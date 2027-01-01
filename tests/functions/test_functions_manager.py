@@ -190,7 +190,7 @@ def test_byte_view_has_bits_meaning_and_provenance():
     assert view["rows"][60]["hints"][0]["note_nl"]
     assert [m["reading_nl"] for m in view["rows"][63]["meanings"]] == ["H8, AGM", "Nee"]
     assert view["rows"][12]["header_nl"] and view["rows"][12]["ascii"] == "O"
-    assert view["rows"][100]["meanings"] == [] and view["rows"][100]["hints"] == []
+    assert view["rows"][99]["meanings"] == [] and view["rows"][99]["hints"] == []
     assert view["known_rows"] + view["unknown_rows"] == 210
     assert "Dit is alleen lezen" in view["summary_nl"]
     # safety byte carries the flag

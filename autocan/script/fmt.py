@@ -58,9 +58,9 @@ def _line_text(toks: list[Token]) -> str:
     return out
 
 
-def format_script(text: str) -> str:
+def format_script(text: str, libs=None) -> str:
     """Canonical form of a valid script. Raises ScriptError with the syntax problems otherwise."""
-    script, errors = parse_syntax(text)
+    script, errors = parse_syntax(text, libs)
     if script is None or errors:
         raise ScriptError(errors)
     toks, _ = tokenize(text, keep_comments=True)

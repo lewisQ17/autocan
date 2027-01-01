@@ -14,6 +14,8 @@ from typing import Any
 from ..core.model import AdapterError, Blocked, Busy, DiagRequest, NoData
 from ..kb import dtc as kb_dtc
 from ..kb import pids as kb_pids
+from ..protocols import gmlan
+from ..protocols.periodic import PeriodicReader
 from ..protocols.uds import UdsNegative
 from ..session import scan
 from ..session.errors import BadRequest
@@ -24,6 +26,7 @@ from .udslog import log_of
 log = logging.getLogger("autocan.service.modules")
 
 MAX_DIDS = 32
+MAX_SUPPORTED = 500
 DISPLAY_RATE = 20             # requests per second for live displays, all modules together
 IDENT_DIDS = (0xF187, 0xF18A, 0xF18C, 0xF189, 0xF191, 0xF193, 0xF195, 0xF197)   # never F190 (VIN)
 HUMAN_ONLY_NL = "Dit kan alleen een mens vanuit de AutoCAN-app zelf doen (geen agent, script of ander programma)."
@@ -69,7 +72,7 @@ async def exchange(session: Any, ecu: dict, payload: bytes, *, source: str, time
     if udslog is not None:
         udslog.add({**base, "dir": "tx", "rx_id": ecu.get("rx_id"), "hex": payload.hex()})
     req = DiagRequest(payload=bytes(payload), tx_id=tx, rx_id=ecu.get("rx_id"), extended=ext, bus=bus, timeout=timeout,
-                      expect_multiple=False)
+                      expect_multiple=False, address_ext=ecu.get("address_ext"))
     try:
         resps = await ad.request(req)
     except AdapterError as e:
@@ -175,6 +178,8 @@ class ModuleService:
         self._clock = clock
         self._dtc_cache: dict[str, dict] = {}
         self._rate: deque[float] = deque()
+        self._periodic = PeriodicReader()
+        self._did_lengths: dict[tuple[str, int], int] = {}
 
     # ---- helpers ----
     def _ecu(self, key: str) -> dict:
@@ -207,7 +212,7 @@ class ModuleService:
         except Exception:  # noqa: BLE001
             crit = True
         name = ecu_label(e)
-        return {"key": e.get("key"), "name": name, "short": (role or "").upper() or name[:8], "role": role,
+        return {"key": e.get("key"), "address": scan.address_label(e), "name": name, "short": (role or "").upper() or name[:8], "role": role,
                 "tx_id": e.get("tx_id"), "rx_id": e.get("rx_id"), "extended": bool(e.get("extended")), "bus": int(e.get("bus") or 0),
                 "critical": crit, "status": status, "dtc_count": dtc_count,
                 "ident": {"part": idents.get(0xF187), "hw": idents.get(0xF191) or idents.get(0xF193),
@@ -252,19 +257,24 @@ class ModuleService:
 
     async def dtcs(self, key: str, mask: int = 0xFF) -> dict:
         e = self._ecu(key)
-        p = await exchange(self.s, e, bytes([0x19, 0x02, mask & 0xFF]), source="module")
-        body = p[3:]
         make = self._make()
+        if e.get("protocol") == "gmlan":
+            rows = [(kb_dtc.to_obd_bytes(code) + bytes([ftb]), gmlan.uds_status(st))
+                    for code, ftb, st in await gmlan.read_dtcs(self.s._diag(), e["tx_id"], int(e.get("bus") or 0))]
+        else:
+            p = await exchange(self.s, e, bytes([0x19, 0x02, mask & 0xFF]), source="module")
+            rows = [(bytes(p[i:i + 3]), p[i + 3]) for i in range(3, len(p) - 3, 4)]
         items = []
-        for i in range(0, len(body) - 3, 4):
-            d3, st = bytes(body[i:i + 3]), body[i + 3]
+        for d3, st in rows:
             code, ftb = kb_dtc.from_uds_bytes(d3)
             try:
                 info = kb_dtc.describe(code, ftb=ftb, make=make).to_json()
             except Exception:  # noqa: BLE001
                 info = {"title_nl": "", "explain_nl": "", "severity": "let op"}
+            own = getattr(self.s, "descriptions", None)          # the person's own ODX or CDD file for this computer (v9/files)
+            own = own.dtc(str(e.get("key")), d3.hex(), e.get("tx_id"), e.get("rx_id")) if own is not None else None
             items.append({"code": code, "dtc_hex": d3.hex(), "status": st, "bits": _status_bits(st),
-                          "title_nl": info.get("title_nl") or "", "explain_nl": info.get("explain_nl") or "",
+                          "title_nl": (own or {}).get("text") or info.get("title_nl") or "", "explain_nl": info.get("explain_nl") or "",
                           "severity": info.get("severity") or "let op"})
         res = {"key": e.get("key"), "read_at": self._clock(), "mask": mask & 0xFF, "dtcs": items}
         self._dtc_cache[str(e.get("key"))] = res
@@ -301,6 +311,51 @@ class ModuleService:
         return {"key": e.get("key"), "dtc_hex": d3.hex(), "snapshots": snaps, "extended": ext,
                 "note_nl": " ".join(notes) or None}
 
+    async def dtc_extra(self, key: str) -> dict:
+        """What is building up (19 14) and which codes this module can set at all (19 0A). Both are optional in UDS, so a part the
+        module refuses is None and the screen leaves it out."""
+        e = self._ecu(key)
+        out: dict[str, Any] = {"key": e.get("key"), "building": None, "supported": None}
+        if e.get("protocol") == "gmlan":
+            return out
+        for name, sub, skip in (("building", 0x14, 2), ("supported", 0x0A, 3)):
+            try:
+                p = await exchange(self.s, e, bytes([0x19, sub]), source="module", timeout=3.0)
+            except (UdsNegative, NoData):
+                continue
+            rows = []
+            for i in range(skip, len(p) - 3, 4):
+                code, ftb = kb_dtc.from_uds_bytes(bytes(p[i:i + 3]))
+                row = {"code": code, "dtc_hex": bytes(p[i:i + 3]).hex(), "ftb": f"{ftb:02X}"}
+                if sub == 0x14:            # signed byte: 127 = the test failed for certain, below 0 = it is passing
+                    count = p[i + 3] - 256 if p[i + 3] > 127 else p[i + 3]
+                    if count <= 0:
+                        continue
+                    row["percent"] = round(100 * count / 127)
+                rows.append(row)
+            out[name] = sorted(rows, key=lambda r: -r.get("percent", 0)) if sub == 0x14 else rows[:MAX_SUPPORTED]
+            if sub == 0x0A:
+                out["supported_count"] = len(rows)
+        known = {d["code"]: d for d in self.dtcs_cached(key)["dtcs"]}
+        for r in (out["building"] or []) + (out["supported"] or []):
+            r["title_nl"] = known.get(r["code"], {}).get("title_nl") or self._title(r["code"], int(r["ftb"], 16))
+        return out
+
+    async def stop_periodic(self) -> None:
+        """Tell every module that sends values by itself to stop."""
+        await self._periodic.stop()
+
+    def _log_periodic(self, e: dict, payload: bytes) -> None:
+        if (udslog := log_of(self.s)) is not None:
+            udslog.add({"tx_id": e.get("tx_id"), "ext": bool(e.get("extended")), "bus": int(e.get("bus") or 0), "source": "display", "ecu_key": e.get("key"),
+                        "dir": "tx", "rx_id": e.get("rx_id"), "hex": payload.hex()})
+
+    def _title(self, code: str, ftb: int) -> str:
+        try:
+            return kb_dtc.describe(code, ftb=ftb, make=self._make()).to_json().get("title_nl") or ""
+        except Exception:  # noqa: BLE001 - a missing description is shown as such
+            return ""
+
     async def _count(self, e: dict) -> int:
         p = await exchange(self.s, e, b"\x19\x02\xff", source="module")
         return max(0, (len(p) - 3) // 4)
@@ -309,6 +364,8 @@ class ModuleService:
         if human is not True:
             raise Blocked("Foutcodes wissen: " + HUMAN_ONLY_NL)
         e = self._ecu(key)
+        if e.get("protocol") == "gmlan":
+            raise Blocked(_t("Deze oudere GM-module leest AutoCAN alleen uit. Wissen kan hier niet."))
         tx = e.get("tx_id")
         if isinstance(tx, bool) or not isinstance(tx, int) or tx == 0x7DF or 0x18DB0000 <= tx <= 0x18DBFFFF:
             raise Blocked(_t("Wissen per module gaat alleen naar het eigen adres van één module."))
@@ -330,7 +387,7 @@ class ModuleService:
                 raise Blocked(_t("Foutcodes wissen kan alleen bij stilstand; de auto rijdt nu {speed} km/u.", speed=format(speed, ".0f")))
             eff, _ = pc.sgw_state(self.s)
             if eff in pc.SGW_BLOCKS:
-                raise Blocked(_t("Deze auto heeft waarschijnlijk een Security Gateway: die laat wissen per module niet toe. Je hebt een bypass-kabel of een eigen aftakking nodig; leg dat vast bij Instellingen > Security Gateway."))
+                raise Blocked(_t("Deze auto heeft waarschijnlijk een Security Gateway: die laat wissen per module niet toe. Dat kan alleen een garage met een toestel dat bij de fabrikant is aangemeld."))
             try:
                 before = await self._count(e)
             except AdapterError:
@@ -373,7 +430,18 @@ class ModuleService:
                 raise BadRequest(_t("Een DID is een getal van 0x0000 tot 0xFFFF."))
         e = self._ecu(key)
         out: dict[int, Any] = {}
+        busy = getattr(self.s, "flash_busy", None)
+        if source == "display" and not (callable(busy) and busy()):      # a module that can send its values by itself is not asked each time
+            lengths = {d: n for d in dids if (n := self._did_lengths.get((str(e.get("key")), d)))}
+            # service 2A makes a module send by itself: the same conditions as for a service that changes something, else it is asked with 22
+            g = self.s.guard
+            if self.s.settings.get("allow_write") and not g.estop and not g.is_critical_module(e):
+                out.update(await self._periodic.read(self.s._diag(), e, dids, lengths, lambda p: self._log_periodic(e, p)))
+            else:
+                await self._periodic.stop()
         for did in dids:
+            if did in out:
+                continue
             if source == "display":
                 self._rate_gate()
             try:
@@ -381,6 +449,7 @@ class ModuleService:
                 if len(p) < 3 or ((p[1] << 8) | p[2]) != did:
                     raise AdapterError(_t("{v} gaf een ander DID terug dan gevraagd ({did}).", v=ecu_label(e), did=format(did, "04X")))
                 out[did] = bytes(p[3:])
+                self._did_lengths[(str(e.get("key")), did)] = len(out[did])
             except UdsNegative as ex:
                 out[did] = ex
             except NoData as ex:

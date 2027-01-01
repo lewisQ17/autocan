@@ -12,7 +12,8 @@ import logging
 from typing import Callable
 
 from ..core.adapter import Adapter
-from ..core.model import AdapterError, DiagRequest, NoData, NotConnected, physical_response_id
+from ..core.model import (TESTER_ID_EXT, AdapterError, DiagRequest, NoData, NotConnected, ext_reply_id,
+                          physical_response_id)
 
 log = logging.getLogger("autocan.uds")
 
@@ -42,11 +43,13 @@ class UdsNegative(AdapterError):
 
 class Uds:
     def __init__(self, adapter: Adapter, tx_id: int, rx_id: int | None = None, extended: bool = False,
-                 bus: int = 0):
+                 bus: int = 0, address_ext: int | None = None):
+        self.address_ext = address_ext
         self.adapter = adapter
         self.tx_id = tx_id
         self.extended = extended
-        self.rx_id = rx_id if rx_id is not None else physical_response_id(tx_id, extended)
+        self.rx_id = (rx_id if rx_id is not None else physical_response_id(tx_id, extended) if address_ext is None
+                      else ext_reply_id(tx_id, address_ext))
         self.bus = bus
 
     async def request(self, payload: bytes, timeout: float = 1.0) -> bytes:
@@ -54,7 +57,7 @@ class Uds:
             raise AdapterError("Lege UDS-aanvraag.")
         resps = await self.adapter.request(DiagRequest(payload=bytes(payload), tx_id=self.tx_id, rx_id=self.rx_id,
                                                        extended=self.extended, bus=self.bus, timeout=timeout,
-                                                       expect_multiple=False))
+                                                       expect_multiple=False, address_ext=self.address_ext))
         if not resps:
             raise NoData(f"Geen antwoord van ECU {self.tx_id:X}.")
         r = resps[0]
@@ -125,28 +128,96 @@ def _tx_ids_29() -> list[int]:
     return [0x18DA00F1 | (ta << 8) for ta in range(0x100) if ta != 0xF1]
 
 
+def address_byte_tx(make: str | None) -> int | None:
+    """Request id on which this make puts the module's address in the first data byte. BMW/Mini: tester id 6F1 (answers on 6xx).
+    Toyota/Lexus: gateway 750 (answers on 758). Only asked on these makes: on another car the id could be an ordinary message."""
+    m = (make or "").upper()
+    if any(w in m for w in ("BMW", "MINI", "ROLLS")):
+        return TESTER_ID_EXT
+    return 0x750 if any(w in m for w in ("TOYOTA", "LEXUS", "DAIHATSU", "SCION")) else None
+
+
+async def _discover_logical(adapter: Adapter, progress: ProgressFn | None) -> list[dict]:
+    """DoIP: no CAN ids but logical addresses. First everybody at once, then one by one what the adapter thinks is likely; an
+    unknown address is normally refused at once, and then a much wider range costs little."""
+    found: dict[int, dict] = {}
+
+    def hit(address: int) -> None:
+        found.setdefault(address, {"tx_id": address, "rx_id": address, "extended": False, "bus": 0, "dids": {}})
+
+    try:
+        for r in await adapter.request(DiagRequest(b"\x3e\x00", timeout=0.5)):
+            if r.rx_id is not None:
+                hit(r.rx_id)
+    except NotConnected:
+        raise
+    except AdapterError as e:
+        log.debug("functionele rondvraag: %s", e)
+    asked: set[int] = set()
+    for wide in (False, True):
+        plan = [a for a in adapter.probe_addresses(wide) if a not in asked]
+        for i, address in enumerate(plan):
+            asked.add(address)
+            if address not in found:
+                try:
+                    await adapter.request(DiagRequest(b"\x3e\x00", tx_id=address, timeout=0.3, expect_multiple=False))
+                    hit(address)
+                except NotConnected:
+                    raise
+                except AdapterError:
+                    pass
+            if i % 16 == 0:
+                await _report(progress, (0.4 if wide else 0.0) + 0.4 * i / len(plan),
+                              f"Modules zoeken: {i}/{len(plan)} adressen, {len(found)} gevonden")
+    return [found[a] for a in sorted(found)]
+
+
+async def _identify(adapter: Adapter, ecus: list[dict], progress: ProgressFn | None) -> list[dict]:
+    for i, ecu in enumerate(ecus):
+        await _report(progress, 0.8 + 0.2 * i / max(1, len(ecus)),
+                      f"ECU {ecu['tx_id']:X} identificeren ({i + 1}/{len(ecus)})")
+        u = Uds(adapter, ecu["tx_id"], ecu["rx_id"], ecu["extended"], ecu["bus"], ecu.get("address_ext"))
+        for did in ID_DIDS:
+            try:
+                ecu["dids"][did] = await u.read_did(did, timeout=0.5)
+            except NotConnected:
+                raise
+            except AdapterError as e:
+                log.debug("ECU %X DID %04X: %s", ecu["tx_id"], did, e)
+    await _report(progress, 1.0, f"Klaar: {len(ecus)} modules gevonden")
+    return ecus
+
+
 async def discover_ecus(adapter: Adapter, buses=(0,), include_29bit: bool = True,
                         progress: ProgressFn | None = None, probe_timeout: float = PROBE_TIMEOUT,
-                        concurrency: int = PROBE_CONCURRENCY) -> list[dict]:
+                        concurrency: int = PROBE_CONCURRENCY, make: str | None = None) -> list[dict]:
     """Find ECUs with TesterPresent (3E 00), then read identification DIDs from each hit.
 
-    Returns [{"tx_id", "rx_id", "extended", "bus", "dids": {did: bytes}}]. Fast: a functional pre-check first,
-    then physical probes in parallel (the adapter serialises per tx id itself).
+    Returns [{"tx_id", "rx_id", "extended", "bus", "dids": {did: bytes}[, "address_ext"]}]. Fast: a functional pre-check first,
+    then physical probes in parallel (the adapter serialises per tx id itself). `make` adds the modules behind an address byte.
     """
-    found: dict[tuple[int, int, bool], dict] = {}
-    plan: list[tuple[int, int, bool]] = []
+    if hasattr(adapter, "probe_addresses"):
+        return await _identify(adapter, await _discover_logical(adapter, progress), progress)
+    found: dict[tuple[int, int, bool, int | None], dict] = {}
+    plan: list[tuple[int, int, bool, int | None]] = []
+    shared = address_byte_tx(make)
     for bus in buses:
-        plan += [(bus, t, False) for t in _tx_ids_11()]
+        plan += [(bus, t, False, None) for t in _tx_ids_11() if t != shared]
+        if shared is not None:
+            plan += [(bus, shared, False, a) for a in range(0x100) if a != shared & 0xFF]
         if include_29bit:
-            plan += [(bus, t, True) for t in _tx_ids_29()]
+            plan += [(bus, t, True, None) for t in _tx_ids_29()]
     total = len(plan) + 1
     done = 0
 
-    def hit(bus: int, tx: int, rx: int | None, ext: bool) -> None:
-        key = (bus, tx, ext)
+    def hit(bus: int, tx: int, rx: int | None, ext: bool, address: int | None = None) -> None:
+        key = (bus, tx, ext, address)
         if key not in found:
             found[key] = {"tx_id": tx, "rx_id": rx if rx is not None else physical_response_id(tx, ext),
                           "extended": ext, "bus": bus, "dids": {}}
+            if address is not None:
+                found[key]["address_ext"] = address
+                adapter.learn_address(bus, tx, found[key]["rx_id"], address)
 
     # functional pre-check: OBD-relevant ECUs answer 3E 00 on 0x7DF / 0x18DB33F1 in one go
     await _report(progress, 0.0, "Modules zoeken: snelle rondvraag")
@@ -166,14 +237,14 @@ async def discover_ecus(adapter: Adapter, buses=(0,), include_29bit: bool = True
 
     sem = asyncio.Semaphore(max(1, concurrency))
 
-    async def probe(bus: int, tx: int, ext: bool) -> None:
+    async def probe(bus: int, tx: int, ext: bool, address: int | None) -> None:
         nonlocal done
         async with sem:
-            if (bus, tx, ext) not in found:
+            if (bus, tx, ext, address) not in found:
                 try:
-                    resps = await adapter.request(DiagRequest(b"\x3e\x00", tx, None, ext, bus, probe_timeout, False))
+                    resps = await adapter.request(DiagRequest(b"\x3e\x00", tx, None, ext, bus, probe_timeout, False, address))
                     if resps:
-                        hit(bus, tx, resps[0].rx_id, ext)
+                        hit(bus, tx, resps[0].rx_id, ext, address)
                 except NotConnected:
                     raise
                 except AdapterError:
@@ -191,17 +262,5 @@ async def discover_ecus(adapter: Adapter, buses=(0,), include_29bit: bool = True
             t.cancel()
         await asyncio.gather(*tasks, return_exceptions=True)
 
-    ecus = sorted(found.values(), key=lambda e: (e["bus"], e["extended"], e["tx_id"]))
-    for i, ecu in enumerate(ecus):
-        await _report(progress, 0.8 + 0.2 * i / max(1, len(ecus)),
-                      f"ECU {ecu['tx_id']:X} identificeren ({i + 1}/{len(ecus)})")
-        u = Uds(adapter, ecu["tx_id"], ecu["rx_id"], ecu["extended"], ecu["bus"])
-        for did in ID_DIDS:
-            try:
-                ecu["dids"][did] = await u.read_did(did, timeout=0.5)
-            except NotConnected:
-                raise
-            except AdapterError as e:
-                log.debug("ECU %X DID %04X: %s", ecu["tx_id"], did, e)
-    await _report(progress, 1.0, f"Klaar: {len(ecus)} modules gevonden")
-    return ecus
+    ecus = sorted(found.values(), key=lambda e: (e["bus"], e["extended"], e["tx_id"], e.get("address_ext", -1)))
+    return await _identify(adapter, ecus, progress)

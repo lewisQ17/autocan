@@ -21,7 +21,7 @@ from .settings import Settings
 
 log = logging.getLogger("autocan.session.connection")
 
-KINDS = ("auto", "elm327", "gvret", "pythoncan", "simulator", "replay", "j2534", "doip")
+KINDS = ("auto", "elm327", "gvret", "pythoncan", "simulator", "replay", "j2534", "doip", "kline")
 TRANSPORTS = ("serial", "bluetooth", "ble", "tcp", "python-can", "virtual", "j2534")
 CONNECT_TIMEOUT = 100.0     # ELM327 protocol search on K-line can take ~45 s
 AUTO_ELM_TIMEOUT = 25.0     # 'auto': time we give the ELM attempt before trying GVRET
@@ -105,12 +105,12 @@ class ConnectionManager:
             raise BadRequest(_t("Ongeldig adres."))
         if not isinstance(options, dict):
             raise BadRequest(_t("Opties moeten een JSON-object zijn."))
-        if kind in ("elm327", "gvret", "auto") and not address.strip():
+        if kind in ("elm327", "gvret", "auto", "kline") and not address.strip():
             raise BadRequest(_t("Kies een poort of vul een adres in."))
         if kind == "replay" and not address.strip():
             raise BadRequest(_t("Kies een opname om af te spelen."))
         if not transport:
-            transport = {"simulator": "virtual", "replay": "virtual", "pythoncan": "python-can", "j2534": "j2534"}.get(kind, "")
+            transport = {"simulator": "virtual", "replay": "virtual", "pythoncan": "python-can", "j2534": "j2534", "kline": "serial", "doip": "tcp"}.get(kind, "")
         return {"kind": kind, "transport": transport, "address": address.strip(), "options": dict(options)}
 
     async def connect(self, body: dict, before: Callable[[], Awaitable[None]]) -> Adapter:

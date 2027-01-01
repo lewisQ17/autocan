@@ -28,7 +28,8 @@ PRESETS = [
     {"id": "banden_druk", "title": "Bandenspanning controleren"}, {"id": "distributie", "title": "Distributie (riem of ketting)"},
     {"id": "bougies", "title": "Bougies"}, {"id": "koelvloeistof", "title": "Koelvloeistof"},
     {"id": "accu", "title": "Accu controleren"}, {"id": "keuring", "title": "Keuring (technische controle)"},
-    {"id": "verzekering", "title": "Verzekering of wegenbelasting"},
+    {"id": "verzekering", "title": "Verzekering of wegenbelasting"}, {"id": "garantie", "title": "Einde van de garantie"},
+    {"id": "lease", "title": "Einde van het leasecontract"},
 ]
 PRESET_HINT_NL = "Vul het interval in uit het onderhoudsboekje van je eigen auto; AutoCAN verzint geen intervallen."
 

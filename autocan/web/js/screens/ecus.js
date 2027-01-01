@@ -11,6 +11,7 @@ import { DtcItem } from './dtc.js';
 import { hexId, hexBytes, cleanHex, isHex, parseIdHex, clock, needsWrite, isDiagId, isFunctionalId, UDS_QUICK, DASH, sgwMake } from '../format.js';
 import { t, tc } from '../i18n.js';
 import { KwpCard } from './obdx/kwp.js';
+import { GiuliaModules } from './v9/giulia.js';
 
 export const udsTarget = { tx: '', rx: '', x: false, bus: 0 }; // shared between list and console (per page load)
 
@@ -52,7 +53,7 @@ export function moduleCapabilities(e, ctx = {}) {
     ? { id: 'waarden', label: t('Meetwaarden (OBD)'), state: 'ja', why: t('{pids} waarde{v} te lezen, te zien bij Alle waarden.', { pids, v: pids === 1 ? '' : 'n' }) }
     : { id: 'waarden', label: t('Meetwaarden (OBD)'), state: 'nee', why: t('Deze module geeft geen standaardwaarden. Dat doen vooral de motor en soms de versnellingsbak. De rest zit in de merktaal.') });
   rows.push(blocked
-    ? { id: 'wissen', label: t('Foutcodes wissen'), state: 'nee', why: t('Geblokkeerd door de Security Gateway. Alleen een garagetoestel met aanmelding of een bypass-kabel kan dit.') }
+    ? { id: 'wissen', label: t('Foutcodes wissen'), state: 'nee', why: t('De Security Gateway kan dit tegenhouden. Een garagetoestel dat bij de fabrikant is aangemeld kan het wel.') }
     : sgwMaybe
       ? { id: 'wissen', label: t('Foutcodes wissen'), state: 'onbekend', why: t('Bij {make} vanaf ongeveer 2018 blokkeert de Security Gateway dit vaak. AutoCAN weet nog niet of jouw auto er een heeft.', { make: ctx.make }) }
       : pids
@@ -118,7 +119,7 @@ function EcuCard({ e, onConsole, ctx, expert }) {
     <button class="li btnlike" style="border-top:0" aria-expanded=${open} onClick=${() => setOpen(!open)}>
       <span class="lead"><${Icon} name="chip" size=${17} /></span>
       <span class="grow col" style="gap:0;min-width:0"><span class="t ellipsis">${e.name}</span>
-        ${expert ? html`<span class="s mono ellipsis">${hexId(e.tx_id, e.extended)} → ${hexId(e.rx_id, e.extended)} · ${t('bus')} ${e.bus} · ${(e.source || '').toUpperCase()}${e.extended ? ' · 29-bit' : ''}</span>` : null}</span>
+        ${expert ? html`<span class="s mono ellipsis">${e.address || `${hexId(e.tx_id, e.extended)} → ${hexId(e.rx_id, e.extended)}`} · ${t('bus')} ${e.bus} · ${(e.source || '').toUpperCase()}${e.extended ? ' · 29-bit' : ''}</span>` : null}</span>
       ${total ? html`<${Status} level="warn">${total}<//>` : html`<${Status} level="ok">OK<//>`}
       <span class=${`chev ${open ? 'open' : ''}`}><${Icon} name="chevRight" size=${16} /></span>
     </button>
@@ -257,6 +258,7 @@ export function EcuScreen() {
       </div>
     <//>
     <${CapabilityCard} ecus=${ecus} s=${s} v=${v} />
+    <${GiuliaModules} connected=${!!connected} />
     ${ecus.length ? html`<div class="stack">${ecus.map((e) => html`<${EcuCard} key=${e.key} e=${e} onConsole=${openConsole} ctx=${ctx} expert=${expert} />`)}</div>`
       : html`<${Card}><${Empty} icon="layers" title=${t('Nog geen modules gevonden')} action=${!connected && html`<a class="btn primary" href="#connect">${t('Naar Verbinden')}</a>`}>${connected ? t('Druk op Zoek alle modules. Dat duurt 20 seconden tot enkele minuten.') : t('Modules zijn de kleine computers in je auto. Verbind eerst een adapter, dan zoekt AutoCAN ze voor je.')}<//><//>`}
     <${KwpCard} />

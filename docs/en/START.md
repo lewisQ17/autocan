@@ -78,6 +78,8 @@ The start file tells you in plain language what is wrong. The most common messag
 | *Poort is niet beschikbaar* (port is not available) | Is AutoCAN already running somewhere? Close the other window, or start with `start.sh --port 8743` (or the same addition in `start.bat`). |
 | The window closes immediately | Start the file from a terminal, then the message stays visible. |
 
+AutoCAN runs but does something odd? *Settings > Log > Save the log* gives a file without chassis numbers that you can add to a report.
+
 Still not working? The message contains the log (`install.log` in the `.autocan` folder in your personal folder). Open an issue on GitHub and add it; take out anything personal first.
 
 ## Installing without internet
@@ -89,6 +91,10 @@ python scripts/download-onderdelen.py
 ```
 
 Then copy the whole AutoCAN folder (with `install/wheels` in it) to the other computer and double-click the start file there. It uses that folder and needs no internet. (A computer with a different Python or a different system needs different parts.)
+
+## Keeping your data or taking it along
+
+At the bottom of *Export*: **Make a backup**. Everything you made in AutoCAN is then in one file. Save it on another disk and write down the restore code if there is one. On another computer choose *Restore from a backup* there, close AutoCAN and start it again. Passwords and permissions are not in it.
 
 ## Updating and removing
 

@@ -403,7 +403,7 @@ def recipe_public(item: dict) -> dict:
         why.append("De nummers voor jouw auto zijn nog niet bekend. Laat een garage het één keer doen terwijl AutoCAN "
                    "meeluistert (Leren). Lukt dat, dan kan AutoCAN het daarna zelf.")
     pub = {
-        "id": item["id"], "kind": item["kind"], "category": item["category"], "name_nl": item["name_nl"],
+        "id": item["id"], "kind": item["kind"], "category": item["category"], "name_nl": item["name_nl"], "makes": list(item["makes"]),
         "what_nl": item["what_nl"], "explain_nl": item["explain_nl"],
         "module": {"role": item["module"]["role"], "names": list(item["module"]["names"]),
                    "tx_id": item["module"].get("tx_id")},

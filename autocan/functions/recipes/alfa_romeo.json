@@ -3,7 +3,7 @@
   "group": "alfa_romeo",
   "label": "Alfa Romeo Giulia / Stelvio",
   "research": "docs/research/features.md hoofdstuk 1 en 2; giuliatech-pagina zelf geopend op 2026-11-08",
-  "hardware_nl": "Een adapter die ook de tweede CAN-bus van de auto bereikt. Voor Giulia en Stelvio is daar meestal de grijze verloopkabel voor nodig (niet bij de Vgate vLinker MS). Auto's vanaf 2018 vragen ook een Security Gateway-bypass. Afstemmen lukt volgens fora alleen met een bedrade adapter of de vLinker MS, niet met wifi.",
+  "hardware_nl": "Een adapter die ook de tweede CAN-bus van de auto bereikt. Voor Giulia en Stelvio is daar meestal de grijze verloopkabel voor nodig (niet bij de Vgate vLinker MS). Auto's vanaf 2018 hebben ook een Security Gateway: die laat wijzigingen alleen door na aanmelding bij de fabrikant, en dat kan AutoCAN niet. Afstemmen lukt volgens fora alleen met een bedrade adapter of de vLinker MS, niet met wifi.",
   "byte_hints": [
     {
       "byte": 60,

@@ -14,8 +14,12 @@ Sources (checked while writing this file, 2026-11):
   and Japan). The EU RWD 200 hp car may use another axle ratio: that is NOT verified. A wrong value makes the gear
   estimator refuse (it never shows a gear it cannot match), see GearEstimator mismatch detection in session/derived.py.
 * Tyre rolling circumference 2.05 m: 225/45 R18 = 2.07 m, 225/50 R17 = 2.06 m geometric, minus ~1 % for loaded radius.
-* Rev limiter 6200 rpm and tachometer red zone from 5500 rpm: a single press road test
-  (https://ericpetersautos.com/?p=110081). Single source: treat as indicative, not as a manufacturer figure.
+* Rev limiter 6200 rpm and tachometer red zone from 5500 rpm: the manufacturer's own data sheets for the Giulia 2020 (Canada) and the Stelvio
+  2025 (US), and a press road test (https://ericpetersautos.com/?p=110081).
+* The other profiles (data sheets collected 2026-12-31, addresses in data/model_giorgio.json): Giulia 2.9 V6 final drive 3.09 (Canada 2020), Stelvio
+  2.0 final drive 3.73 (Europe 2017 and US 2025), Stelvio 2.2 210 hp Q4 final drive 3.27 (Europe 2017); all with the same eight ratios. Tyres: the
+  size of the handbook, minus about 1 % for the loaded radius. The final drive of the European Giulia diesel and of the Stelvio Quadrifoglio is
+  not public, so those cars have no profile.
 * Peak power 280 PS at 5250 rpm, peak torque 400 N.m at 2250 rpm (ultimatespecs / autotijd spec pages).
 """
 from __future__ import annotations
@@ -63,7 +67,24 @@ GIULIA_2_0_PETROL = GearProfile(
     source="Wikipedia ZF 8HP key data + Alfa Romeo CA spec sheets; tyre/final drive for EU cars not verified",
 )
 
-# --- engine limits (single-source, see module docstring) -------------------------------------------------------------
+_RATIOS = GIULIA_2_0_PETROL.ratios
+_SHEET = "Technische gegevens van de fabrikant; niet op een echte auto nagemeten"
+PROFILES: dict[tuple[str, str], GearProfile] = {          # (model, engine key of kb/model_facts.engine_key)
+    ("giulia", "2.0"): GIULIA_2_0_PETROL,
+    ("giulia", "2.9"): GearProfile("Giulia 2.9 V6 (ZF 8HP75)", _RATIOS, 3.456, 3.09, 2.03, "benzine", _SHEET),
+    ("stelvio", "2.0"): GearProfile("Stelvio 2.0 turbo benzine (ZF 8HP50)", _RATIOS, 3.456, 3.73, 2.30, "benzine", _SHEET),
+    ("stelvio", "2.2"): GearProfile("Stelvio 2.2 diesel 210 pk Q4 (ZF 8HP50)", _RATIOS, 3.456, 3.27, 2.30, "diesel", _SHEET),
+}
+
+
+def gear_profile(model: str | None, engine: str | None) -> GearProfile | None:
+    """The gearing of this car, or None when it is not known. `engine` is an engine key ("2.0"). A Giulia whose engine nobody named keeps the 2.0
+    (the estimator refuses by itself when the numbers do not fit); a Stelvio without an engine has no profile."""
+    name = (model or "").lower().split(" ")[0]
+    return PROFILES.get((name or "giulia", engine or ("2.0" if name in ("", "giulia") else "")))
+
+
+# --- engine limits (see module docstring) -------------------------------------------------------------
 REDLINE_RPM = 5500          # tachometer red zone starts here
 LIMITER_RPM = 6200          # rev limiter
 OVERREV_RPM = 6000          # "overtoeren" event: within ~200 rpm of the limiter

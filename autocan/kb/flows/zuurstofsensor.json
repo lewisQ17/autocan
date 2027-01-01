@@ -1,0 +1,200 @@
+{
+ "id": "zuurstofsensor",
+ "title_nl": "Zuurstofsensor of zijn verwarming",
+ "intro_nl": "Kijkt of de sensor zelf, zijn verwarming of de bedrading de code geeft.",
+ "concepts": [
+  "mixture",
+  "consumption",
+  "emission"
+ ],
+ "codes": [
+  "P0130-P0167",
+  "P0030-P0064",
+  "P2195-P2198",
+  "P2270-P2273"
+ ],
+ "fuel": "benzine",
+ "steps": {
+  "start": {
+   "codes": [
+    "P0030-P0064",
+    "P0135",
+    "P0141",
+    "P0155",
+    "P0161"
+   ],
+   "yes": "verwarming",
+   "no": "kabel"
+  },
+  "verwarming": {
+   "ask": "Werkt alles wat op dezelfde zekering zit, en is de zekering van de sensorverwarming heel?",
+   "help": "Kijk in het boekje welke zekering erbij hoort.",
+   "yes": "verw2",
+   "no": "zekering"
+  },
+  "zekering": {
+   "end": "waarschijnlijk",
+   "text": "Een kapotte zekering schakelt de verwarming van meestal meerdere sensoren uit.",
+   "next": [
+    "Zoek eerst een beschadigde kabel bij de uitlaat, want een zekering gaat niet vanzelf stuk.",
+    "Vervang daarna de zekering door een van dezelfde waarde."
+   ]
+  },
+  "verw2": {
+   "ask": "Kun je de weerstand van de verwarming in de sensor meten (stekker los, motor koud)?",
+   "help": "Meestal zijn dat de twee draden met dezelfde kleur.",
+   "yes": "ohm",
+   "no": "verwonb"
+  },
+  "ohm": {
+   "ask": "Ligt de weerstand tussen ongeveer 2 en 30 ohm?",
+   "yes": "bedrading",
+   "no": "sensorstuk"
+  },
+  "sensorstuk": {
+   "end": "waarschijnlijk",
+   "text": "De verwarming in de sensor is onderbroken of kortgesloten.",
+   "next": [
+    "Vervang de sensor door een van dezelfde soort."
+   ]
+  },
+  "bedrading": {
+   "end": "waarschijnlijk",
+   "text": "De sensor is heel. Dan ligt het aan de voeding, de massa of de draad naar de computer.",
+   "next": [
+    "Meet met contact aan of de spanning van de accu op de stekker staat.",
+    "Doe de tests voor bedrading onder Stekker en draden nameten."
+   ]
+  },
+  "verwonb": {
+   "end": "mogelijk",
+   "text": "Meestal is de sensor met deze code aan vervanging toe, maar meten is beter dan gokken.",
+   "next": [
+    "Laat de weerstand van de verwarming en de spanning op de stekker meten."
+   ]
+  },
+  "kabel": {
+   "ask": "Is de kabel van de sensor gesmolten, doorgeschuurd of zit er olie in de stekker?",
+   "yes": "kabelstuk",
+   "no": "meet"
+  },
+  "kabelstuk": {
+   "end": "waarschijnlijk",
+   "text": "De kabel of stekker is de oorzaak.",
+   "next": [
+    "Herstel de kabel en leg hem weg van de uitlaat.",
+    "Zoek waar de olie vandaan komt als de stekker nat is."
+   ]
+  },
+  "meet": {
+   "read": {
+    "voor": "o2_s1_voltage"
+   },
+   "text": "Zet de auto buiten of in een goed geventileerde ruimte, laat de motor warm worden en daarna stationair draaien.",
+   "seconds": 10,
+   "if": [
+    [
+     [
+      [
+       "voor.swing",
+       ">",
+       0.4
+      ]
+     ],
+     "werkt"
+    ],
+    [
+     [
+      [
+       "voor.max",
+       "<",
+       0.2
+      ]
+     ],
+     "arm"
+    ],
+    [
+     [
+      [
+       "voor.min",
+       ">",
+       0.7
+      ]
+     ],
+     "rijk"
+    ]
+   ],
+   "else": "traag",
+   "unknown": "breed"
+  },
+  "werkt": {
+   "end": "mogelijk",
+   "text": "De voorste sensor schakelt nu goed.",
+   "next": [
+    "Kijk of de code over de achterste sensor gaat.",
+    "Wis de code en kijk of hij terugkomt."
+   ]
+  },
+  "arm": {
+   "end": "mogelijk",
+   "text": "De sensor meldt de hele tijd een arm mengsel. Dat kan waar zijn.",
+   "next": [
+    "Doe de zoektocht Mengsel te arm voor je de sensor vervangt."
+   ]
+  },
+  "rijk": {
+   "end": "mogelijk",
+   "text": "De sensor meldt de hele tijd een rijk mengsel. Dat kan waar zijn.",
+   "next": [
+    "Doe de zoektocht Mengsel te rijk voor je de sensor vervangt."
+   ]
+  },
+  "traag": {
+   "end": "waarschijnlijk",
+   "text": "De sensor beweegt nauwelijks terwijl de motor warm is. Dat past bij een oude of vervuilde sensor.",
+   "next": [
+    "Sluit een lek in de uitlaat uit.",
+    "Vervang daarna de sensor."
+   ]
+  },
+  "breed": {
+   "read": {
+    "lam": "lambda_s1"
+   },
+   "text": "Deze auto heeft waarschijnlijk een breedbandsensor. Laat de warme motor stationair draaien.",
+   "seconds": 5,
+   "if": [
+    [
+     [
+      [
+       "lam",
+       ">",
+       1.1
+      ]
+     ],
+     "arm"
+    ],
+    [
+     [
+      [
+       "lam",
+       "<",
+       0.9
+      ]
+     ],
+     "rijk"
+    ]
+   ],
+   "else": "werkt",
+   "unknown": "onb"
+  },
+  "onb": {
+   "end": "onbekend",
+   "text": "De auto geeft geen waarde van deze sensor.",
+   "next": [
+    "Kijk stekker en kabel na.",
+    "Vind je niets, laat de werkplaats dan verder meten met deze uitslag erbij."
+   ]
+  }
+ }
+}

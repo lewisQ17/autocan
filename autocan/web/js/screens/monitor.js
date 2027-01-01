@@ -3,7 +3,7 @@ import { html, useState, useEffect } from '../lib.js';
 import { Icon } from '../icons.js';
 import { useStore, loadPref, savePref } from '../store.js';
 import { appState, monitorTick, monitorStats, monitorView, mergeRows, clearMonitorView, get, post, attempt, refreshState } from '../api.js';
-import { Card, Btn, AsyncBtn, Seg, Note, Field } from '../ui.js';
+import { Card, Btn, AsyncBtn, Seg, Note, Field, Disclosure } from '../ui.js';
 import { num, parseIdHex, DASH } from '../format.js';
 import { usePoll } from './export.js';
 import { messageKinds } from '../counts.js';
@@ -18,6 +18,8 @@ import { ReplayBar } from './analyse/replaybar.js';
 import { FindSignal } from './can/find.js';
 import { SendTab } from './can/send.js';
 import { Door } from './can/door.js';
+import { NormalCheck } from './v9/buses.js';
+import { CanopenRead, OtherLines } from './v9/buses-other.js';
 
 const LOAD_WHY = () => ({ bitrate: t('De snelheid van deze bus is niet gekend.'), filter: t('Met een filter ziet AutoCAN maar een deel van het verkeer.'),
   speed: t('Deze opname speelt niet op ware snelheid af.'), fd: t('De snelheid van het CAN FD-deel is niet gekend.') });
@@ -114,9 +116,10 @@ export function MonitorScreen() {
       <span class="spacer"></span>
       ${(tab === 'table' || tab === 'raw') && html`<${Btn} sm kind="ghost" icon="trash" onClick=${clear}>${t('Wis tabel')}<//>`}</div>
 
+    ${tab === 'table' && html`<div class="card"><${Disclosure} summary=${t('Klopt dit verkeer? Vergelijk met normaal')}><${NormalCheck} running=${!!mon.running} /><//></div>`}
     ${tab === 'table' && html`<${CanTable} running=${!!mon.running} />`}
     ${tab === 'raw' && html`<${Stream} buses=${buses} running=${!!mon.running} />`}
-    ${tab === 'talks' && html`<${Talks} />`}
+    ${tab === 'talks' && html`<${Talks} /><${CanopenRead} /><${OtherLines} />`}
     ${tab === 'dbc' && html`<${DbcManager} /><${DbcEditor} />`}
     ${tab === 'find' && html`<${FindSignal} />`}
     ${tab === 'send' && html`<${SendTab} s=${s} buses=${buses} />`}

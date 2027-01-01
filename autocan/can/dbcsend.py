@@ -12,6 +12,8 @@ MAX_HITS = 200
 
 def _messages(session: Any):
     for item in session.dbc.loaded():
+        if item.get("kind"):                     # LIN, FlexRay, CANopen and boats are for reading only
+            continue
         _src, db = session.dbc.database(item["name"])
         for m in getattr(db, "messages", []):
             yield item["name"], m

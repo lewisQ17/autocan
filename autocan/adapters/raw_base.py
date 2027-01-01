@@ -2,7 +2,7 @@
 
 Subclasses implement `_open() -> AdapterInfo`, `_close()`, `_send(frame)` and call `self._dispatch(frame)` on the
 event loop for every received frame. This base provides connect/close, diagnostics over ISO-TP (11- and 29-bit
-normal addressing, functional multi-ECU collection, flow control, 0x78 responsePending), the raw monitor with
+normal addressing, an address byte in front of each frame (extended/mixed addressing), functional multi-ECU collection, flow control, 0x78 responsePending), the raw monitor with
 bus selection and (id, mask) filters, and send_frame with the listen-only guard.
 
 Addressing (ISO 15765-4): functional 0x7DF -> responders 0x7E8-0x7EF (physical request id = rx - 8);
@@ -15,12 +15,14 @@ from ..i18n import t as _t
 import asyncio
 import logging
 import time
+from contextlib import asynccontextmanager
 from dataclasses import replace
+from typing import AsyncIterator, Callable
 
 from ..core.adapter import Adapter, FrameCallback
 from ..core.model import (OBD_FUNCTIONAL_11, OBD_FUNCTIONAL_29, AdapterError, AdapterInfo, AdapterTimeout,
                           Blocked, BusError, BusInfo, Busy, CanFrame, Capability, DiagRequest, DiagResponse,
-                          NoData, NotConnected, StillPending, physical_response_id)
+                          NoData, NotConnected, StillPending, ext_reply_byte, physical_response_id)
 from ..protocols import isotp
 
 log = logging.getLogger("autocan.adapters.raw")
@@ -58,10 +60,11 @@ def _opt_int(v, default: int | None) -> int | None:
 
 
 class _Listener:
-    __slots__ = ("bus", "extended", "ids", "lo", "hi", "queue", "dropped")
+    __slots__ = ("bus", "extended", "ids", "lo", "hi", "queue", "dropped", "address")
 
     def __init__(self, bus: int, extended: bool, ids: set[int] | None = None,
-                 rng: tuple[int, int] | None = None):
+                 rng: tuple[int, int] | None = None, address: int | None = None):
+        self.address = address       # only frames that start with this byte; it is taken off
         self.bus = bus
         self.extended = extended
         self.ids = ids or set()
@@ -71,9 +74,12 @@ class _Listener:
 
     def wants(self, f: CanFrame) -> bool:
         return (f.bus == self.bus and f.extended == self.extended
-                and (f.arb_id in self.ids or self.lo <= f.arb_id <= self.hi))
+                and (f.arb_id in self.ids or self.lo <= f.arb_id <= self.hi)
+                and (self.address is None or (len(f.data) > 1 and f.data[0] == self.address)))
 
     def push(self, item: CanFrame | None) -> None:
+        if item is not None and self.address is not None:
+            item = replace(item, data=item.data[1:])
         try:
             self.queue.put_nowait(item)
         except asyncio.QueueFull:
@@ -133,6 +139,30 @@ class _BusGate:
         self._wake()
 
 
+class Conversation:
+    """See RawCanAdapter.conversation."""
+
+    def __init__(self, adapter: "RawCanAdapter", lst: _Listener):
+        self._ad, self._lst = adapter, lst
+
+    def listen(self, *ids: int) -> None:
+        self._lst.ids = set(ids)
+
+    async def send(self, arb_id: int, data: bytes) -> None:
+        await self._ad._tx(self._ad._mk(arb_id, data, self._lst.bus, self._lst.extended))
+
+    async def recv(self, timeout: float) -> CanFrame | None:
+        """The next frame from one of the ids, or None when `timeout` passes."""
+        try:
+            async with asyncio.timeout(timeout):
+                frame = await self._lst.queue.get()
+        except TimeoutError:
+            return None
+        if frame is None:
+            raise NotConnected(_t("Verbinding met de adapter verbroken."))
+        return frame
+
+
 class RawCanAdapter(Adapter):
     """Base for raw-frame adapters. See module docstring."""
 
@@ -158,7 +188,7 @@ class RawCanAdapter(Adapter):
         self._closing = False
         self._listeners: set[_Listener] = set()
         self._gates: dict[int, _BusGate] = {}
-        self._tx_locks: dict[tuple[int, int], asyncio.Lock] = {}
+        self._tx_locks: dict[tuple[int, int, int | None], asyncio.Lock] = {}
         self._monitor_cb: FrameCallback | None = None
         self._monitor_bus: int | None = None
         self._monitor_filters: list[tuple[int, int]] | None = None
@@ -169,8 +199,9 @@ class RawCanAdapter(Adapter):
         self.activity_wait: float = float(o.get("activity_wait", ACTIVITY_WAIT))
         # functional request -> ECUs that answered last time (lets repeated live polls finish early)
         self._func_known: dict[tuple[int, bool, bytes], tuple[frozenset, int]] = {}
-        self.rx_count = 0
-        self.tx_count = 0
+        # (bus, id) -> "this frame is a value the module sends by itself" (protocols/periodic.py): not an answer to a question
+        self.unasked: dict[tuple[int, int], Callable[[bytes], bool]] = {}
+        self.rx_count = self.tx_count = self.error_count = self.fd_count = 0
 
     # ---- subclass hooks ------------------------------------------------------------------------
     async def _open(self) -> AdapterInfo:
@@ -306,6 +337,8 @@ class RawCanAdapter(Adapter):
         if self._closing:
             return
         self.rx_count += 1
+        self.error_count += frame.error
+        self.fd_count += frame.fd
         if frame.rx and not frame.error:
             self._last_rx[frame.bus] = time.time()
         if frame.rx and not frame.error:
@@ -397,6 +430,7 @@ class RawCanAdapter(Adapter):
         self._require(Capability.DIAG)
         if not req.payload:
             raise AdapterError(_t("Lege diagnose-aanvraag."))
+        req = self._addressed(req)
         bus = req.bus
         await self._ensure_tx(bus)
         if req.tx_id is None:
@@ -464,7 +498,8 @@ class RawCanAdapter(Adapter):
         assert tx_id is not None
         rx_id = req.rx_id if req.rx_id is not None else physical_response_id(tx_id, ext)
         gate = self._gate(bus)
-        lock = self._tx_locks.setdefault((bus, tx_id), asyncio.Lock())
+        address = req.address_ext
+        lock = self._tx_locks.setdefault((bus, tx_id, address), asyncio.Lock())
         try:
             async with asyncio.timeout(GATE_TIMEOUT):
                 await gate.acquire_phys()
@@ -477,14 +512,14 @@ class RawCanAdapter(Adapter):
             except TimeoutError as e:
                 raise Busy(_t("ECU {tx_id} is nog bezig met een vorige aanvraag.", tx_id=format(tx_id, "X"))) from e
             try:
-                lst = _Listener(bus, ext, ids={rx_id})
+                lst = _Listener(bus, ext, ids={rx_id}, address=None if address is None else ext_reply_byte(tx_id, address))
                 self._listeners.add(lst)
                 try:
                     await isotp.send_payload(
                         req.payload,
                         send=lambda d: self._tx(self._mk(tx_id, d, bus, ext)),
                         recv=lambda t: self._next_data(lst, t),
-                        tx_dl=self.tx_dl, padding=self.padding, n_bs=self.n_bs)
+                        tx_dl=self.tx_dl, padding=self.padding, n_bs=self.n_bs, address=address)
                     return await self._collect(lst, req, ext, tx_id, functional=False)
                 finally:
                     self._listeners.discard(lst)
@@ -492,6 +527,19 @@ class RawCanAdapter(Adapter):
                 lock.release()
         finally:
             gate.release_phys()
+
+    @asynccontextmanager
+    async def conversation(self, bus: int, ids: set[int], extended: bool = False) -> AsyncIterator["Conversation"]:
+        """Loose frames to and from a few ids, for a transport that is not ISO-TP (VW TP2.0, GMLAN's one-frame messages).
+        Requests to other modules go on meanwhile; the same "heard traffic first" rule holds."""
+        self._require(Capability.DIAG)
+        await self._ensure_tx(bus)
+        lst = _Listener(bus, extended, ids=set(ids))
+        self._listeners.add(lst)
+        try:
+            yield Conversation(self, lst)
+        finally:
+            self._listeners.discard(lst)
 
     async def _next_data(self, lst: _Listener, timeout: float) -> bytes | None:
         try:
@@ -531,14 +579,19 @@ class RawCanAdapter(Adapter):
             if frame is None:
                 raise NotConnected(_t("Verbinding met de adapter verbroken."))
             rx = frame.arb_id
+            own = self.unasked.get((frame.bus, rx))
+            if own is not None and own(frame.data):
+                continue
             r = reasm.get(rx)
             if r is None:
-                r = reasm[rx] = isotp.Reassembler(self.fc_block_size, self.fc_stmin, self.padding)
+                r = reasm[rx] = isotp.Reassembler(self.fc_block_size, self.fc_stmin, self.padding,
+                                                  addressed=req.address_ext is not None)
             res = r.feed(frame.data)
             last_act[rx] = loop.time()
             if res.send is not None:
                 fc_id = tx_id if tx_id is not None else peer_tx_id(rx, ext)
-                await self._tx(self._mk(fc_id, res.send, frame.bus, ext))
+                fc = res.send if req.address_ext is None else isotp.with_address(req.address_ext, res.send, self.padding)
+                await self._tx(self._mk(fc_id, fc, frame.bus, ext))
             if res.error:
                 log.debug("ISO-TP %X: %s", rx, res.error)
             p = res.payload

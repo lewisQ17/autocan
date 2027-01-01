@@ -196,7 +196,7 @@ def test_corrupt_store_is_ignored(tmp_path):
 def test_arm_validation_and_hint():
     pt = PerfTimers(SignalBus())
     with pytest.raises(BadRequest):
-        pt.arm("0-200")
+        pt.arm("0-5")
     h = pt.polling_hint()
     assert h["pids"] == [0x0D, 0x0C] and h["interval_ms"] <= 100
     assert "afgesloten terrein" in pt.status()["warning_nl"]

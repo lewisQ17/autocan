@@ -1,0 +1,95 @@
+{
+ "make": "Dacia",
+ "models": [
+  "Duster",
+  "Sandero",
+  "Jogger",
+  "Logan"
+ ],
+ "collected": "2027-01-01",
+ "sources": {
+  "duster2": {
+   "name": "Handleiding Duster 2",
+   "url": "https://www.user-manual.dacia.com/sites/dacia/files/Duster_2_-_1271-13_ENG.pdf"
+  },
+  "sandero3": {
+   "name": "Handleiding Sandero, Stepway en Jogger",
+   "url": "https://cdn.group.renault.com/dac/gb/transversal-assets/brochures/user-manuals/sandero-sandero-stepway-jogger.pdf"
+  }
+ },
+ "issues": [],
+ "recalls": [],
+ "specs": [],
+ "do": [
+  {
+   "id": "service",
+   "title_nl": "Servicemelding terugzetten",
+   "steps_nl": [
+    "Zet het contact aan, de motor blijft uit.",
+    "Ga met de knoppen naar de afstand tot de volgende beurt.",
+    "Hou knop 2 of 3 (omhoog of omlaag) ongeveer 10 seconden ingedrukt tot de afstand blijft staan.",
+    "Is ook de olie ververst, zet dan de olieverversing op dezelfde manier terug."
+   ],
+   "sources": [
+    "duster2"
+   ],
+   "models": [
+    "Duster"
+   ],
+   "years": [
+    2018,
+    2024
+   ],
+   "engines": []
+  },
+  {
+   "id": "service3",
+   "title_nl": "Servicemelding terugzetten",
+   "steps_nl": [
+    "Zet het contact aan, de motor blijft uit.",
+    "Ga met de knoppen naar de afstand tot de volgende beurt.",
+    "Hou knop 2 of 3 (omhoog of omlaag) ongeveer 10 seconden ingedrukt tot de afstand blijft staan.",
+    "Is ook de olie ververst, zet dan de olieverversing op dezelfde manier terug."
+   ],
+   "sources": [
+    "sandero3"
+   ],
+   "models": [
+    "Sandero",
+    "Jogger",
+    "Logan"
+   ],
+   "years": [
+    2021,
+    2025
+   ],
+   "engines": []
+  },
+  {
+   "id": "banden",
+   "title_nl": "Bandenspanning opnieuw opslaan",
+   "steps_nl": [
+    "Zet de vier banden op de juiste druk terwijl ze koud zijn.",
+    "Zet het contact aan, de auto staat stil.",
+    "Ga op het dashboard naar het tabblad van het voertuig en kies de bandenspanning.",
+    "Hou OK ingedrukt tot het scherm zegt dat het klaar is."
+   ],
+   "sources": [
+    "sandero3"
+   ],
+   "models": [
+    "Sandero",
+    "Jogger",
+    "Logan"
+   ],
+   "years": [
+    2021,
+    2025
+   ],
+   "engines": []
+  }
+ ],
+ "dealer": [],
+ "codes": {},
+ "intervals": []
+}

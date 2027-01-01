@@ -35,6 +35,7 @@ import { PropsPane } from './shell/propspane.js';
 import { DocTabs } from './shell/doctabs.js';
 import { docFromHash, openDoc } from './shell/workspace.js';
 import { explainFor } from './shell/explain.js';
+import { HelpButton } from './screens/v9/program-help.js';
 import { useLang } from './i18n-hook.js';
 import { t } from './i18n.js';
 
@@ -280,7 +281,7 @@ export function App() {
       <div class="b-scrim" onClick=${() => setDrawer(false)} aria-hidden="true"></div>
       <section class="b-ws">
         <${DocTabs} go=${go} onEmpty=${() => { go(fallback); openDoc(docFromHash(`#${fallback}`, { labelOf: (id) => (routeById(id) || {}).label })); }} />
-        <${Crumb} items=${crumb} go=${go} />
+        <${Crumb} items=${crumb} go=${go} help=${html`<${HelpButton} route=${active} tab=${params.get('tab') || (visibleTabs(active, expert, true)[0] || {}).id} go=${go} />`} />
         <div class="b-c" ref=${content} id="b-workspace" role="tabpanel">
           <main key=${active}><${R.C} go=${go} /></main>
         </div>
@@ -314,14 +315,14 @@ export function App() {
 }
 
 /** The location line under the document tabs: "Groep › Scherm › (module) › tab". Earlier parts that have an address are buttons. */
-function Crumb({ items, go: goTo }) {
+function Crumb({ items, go: goTo, help }) {
   if (!items || !items.length) return null;
   const last = items.length - 1;
   return html`<nav class="b-crumb" aria-label=${t('Je bent hier')}><ol>
     ${items.map((c, i) => html`<li key=${i} class="cs">${i > 0 && html`<span class="sep" aria-hidden="true">›</span>`}${i === last
       ? html`<span class="cur" aria-current="page" title=${t(c.label)}>${t(c.label)}</span>`
       : c.hash ? html`<button onClick=${() => goTo(c.hash)} title=${t(c.label)}>${t(c.label)}</button>` : html`<span title=${t(c.label)}>${t(c.label)}</span>`}</li>`)}
-  </ol></nav>`;
+  </ol>${help}</nav>`;
 }
 
 

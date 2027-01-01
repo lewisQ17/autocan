@@ -150,10 +150,10 @@ async def test_refused_under_security_gateway(client):
     await jok(await _confirm(client, res["block"]))
     item = await _item(client)
     assert item["apply"]["stage"] == "sgw" and item["apply"]["button"] is False
-    assert any("bypass" in n.lower() for n in item["apply"]["needs_nl"])
+    assert any("security gateway" in n.lower() for n in item["apply"]["needs_nl"])
     r = await client.post(f"/api/functions/{FN}/plan", json={"want": "aan"}, headers=ui_headers(client))
     err = (await r.json())["error"]
-    assert r.status == 403 and "Security Gateway" in err and "bypass" in err.lower()
+    assert r.status == 403 and "Security Gateway" in err and "aanmelding" in err.lower()
     assert car.proxi_writes == []
 
 

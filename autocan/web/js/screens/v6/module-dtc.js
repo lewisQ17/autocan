@@ -13,6 +13,21 @@ function bitsTable(byte) {
   return { h: t('Statusbits'), rows: statusBits(byte).map((b) => [`b${b.bit} ${b.name_nl}`, b.state_nl]) };
 }
 
+/** Under the fault codes of one module: what is building up, and which codes it can set. Nothing at all when the module does not tell. */
+function DtcExtra({ mod, readAt }) {
+  const res = useGet(readAt ? `/api/v9/networks/modules/${enc(mod.key)}/dtc-extra` : null, [readAt]);
+  const d = res.data;
+  if (!d) return null;
+  const code = (x) => html`<td class="m">${x.code}${x.ftb !== '00' ? `-${x.ftb}` : ''}</td><td>${x.title_nl || html`<span class="d">${t('geen omschrijving')}</span>`}</td>`;
+  return html`${d.building && d.building.length ? html`<${Sec} title=${t('In opbouw')}><span>${tn('{n} fout telt op', '{n} fouten tellen op', d.building.length)}</span><//>
+      <p class="small muted" style="margin:4px 0">${t('De module telt hier fouten die ze ziet, maar die nog geen foutcode zijn. Bij 100% wordt het een foutcode.')}</p>
+      <table class="b-t"><thead><tr><th>${t('Code')}</th><th>${t('Omschrijving')}</th><th>${t('Opgebouwd')}</th></tr></thead>
+        <tbody>${d.building.map((x) => html`<tr key=${x.dtc_hex}>${code(x)}<td class="m">${x.percent}%</td></tr>`)}</tbody></table>` : null}
+    ${d.supported && d.supported.length ? html`<details class="b-det" style="margin-top:10px"><summary>${tn('Deze module kan {n} foutcode melden', 'Deze module kan {n} foutcodes melden', d.supported_count)}</summary>
+      <div class="b-scroll" style="max-height:320px"><table class="b-t"><thead><tr><th>${t('Code')}</th><th>${t('Omschrijving')}</th></tr></thead>
+        <tbody>${d.supported.map((x) => html`<tr key=${x.dtc_hex}>${code(x)}</tr>`)}</tbody></table></div></details>` : null}`;
+}
+
 export function DtcTab({ mod }) {
   const res = useGet(`/api/v6/modules/${enc(mod.key)}/dtcs`);
   const [list, setList] = useState(null);
@@ -77,6 +92,7 @@ export function DtcTab({ mod }) {
           <td>${statusText(x.status)}</td><td class="m">${Number.isInteger(x.status) ? hex2(x.status) : '?'}</td></tr>`)}</tbody>
       </table></div>`}
     ${d ? html`<${Detail} mod=${mod} d=${d} />` : null}
+    <${DtcExtra} mod=${mod} readAt=${cur && cur.read_at} />
   </div>`;
 }
 

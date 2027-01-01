@@ -6,6 +6,7 @@ import { t } from '../../i18n.js';
 import { useExpert } from '../../widgets.js';
 import { api, useGet, Sec, PageHead, Err, useAction, notTested, go } from './common.js';
 import { decSep } from '../../i18n-data.js';
+import { TyreTools } from '../v9/garage-tyres.js';
 
 const bar = (kpa) => (kpa == null ? '\u2013' : `${(kpa / 100).toFixed(2).replace('.', decSep())} bar`);
 const ST = { gelezen: 'Gelezen', leren_nodig: 'Leren nodig', niet_gevonden: 'Module niet gevonden', niet_ondersteund: 'Geen antwoord', geen_antwoord: 'Geen antwoord', ongeldig: 'Ongeldig antwoord' };   // Dutch source, shown via t(ST[..])
@@ -28,7 +29,7 @@ export function TpmsScreen() {
   return html`<div class="b-scroll v6t v7" data-v7-tpms>
     <${PageHead} title=${t('Bandenspanning')} sub=${t('Druk, temperatuur en batterij van de bandensensoren.')} />
     <${Err} e=${act.err || last.err} />
-    <div class="b-note info"><p>${notTested()} ${t('Het nummer waarmee de auto deze waarden geeft, is niet openbaar. Zolang jij het niet geleerd hebt, staat er "leren nodig".')}</p></div>
+    <div class="b-note info"><p>${notTested()} ${t('Voor veel auto\'s is het nummer van deze waarden niet openbaar. Zolang jij het niet geleerd hebt, staat er "leren nodig".')}</p></div>
     <div class="row v7-row"><button class="b-btn pri" disabled=${act.busy} onClick=${read}>${act.busy ? t('Bezig met lezen\u2026') : t('Bandenspanning lezen')}</button></div>
     ${r ? html`<div class="v7-tablewrap"><table class="b-t"><thead><tr><th>${t('Wiel')}</th><th class="r">${t('Druk')}</th><th class="r">${t('Temp.')}</th><th class="r">${t('Batterij')}</th><th>${t('Toestand')}</th>${expert ? html`<th>${t('Sensor-id')}</th>` : null}</tr></thead>
       <tbody>${r.sensors.map((s) => html`<tr key=${s.wheel}><td>${s.label_nl}</td><td class="r m">${bar(s.pressure_kpa)}</td>
@@ -38,6 +39,7 @@ export function TpmsScreen() {
       : html`<p class="d">${t('Nog niet gelezen.')}</p>`}
     ${learnNeeded && src.data && src.data.how_to_learn_nl ? html`<div class="b-note warn"><p><b>${t('Leren nodig.')}</b> ${src.data.how_to_learn_nl}</p>
       <p><a href="#leren" onClick=${(e) => { e.preventDefault(); go('leren'); }}>${t('Naar Meekijken en leren')}</a></p></div>` : null}
+    <${TyreTools} own=${!!src.data && src.data.status !== 'leren_nodig'} />
     ${expert && relearn.data ? html`<div><${Sec} title=${t('Sensor opnieuw aanleren')} /><p class="d">${relearn.data.what_nl || relearn.data.name_nl || t('Beschrijving van het recept.')}</p>
       <div class="b-note warn"><p>${t('Dit recept staat op "leren nodig" en kan niet gestart worden. AutoCAN heeft in v7 geen schrijfpad voor sensoren.')}</p></div></div>` : null}
   </div>`;

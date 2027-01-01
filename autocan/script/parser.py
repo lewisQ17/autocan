@@ -6,6 +6,8 @@ from __future__ import annotations
 
 import math
 import re
+from dataclasses import replace
+from typing import Callable
 
 from . import builtins as B
 from . import limits as L
@@ -15,10 +17,10 @@ from .names import (DOTTED_PREFIXES, DTC_LOCAL, EVENT_NAMES, FUNCTIONS, did_you_
                     statement_words, trigger_words)
 from .nodes import (EVENT_LOCALS, Binary, Bool, Call, CallStmt, Compare, Do, Every, Expect, FuncDef, If, Index,
                     ListLit, LogLine, Logic, Mark, Name, Node, Notify, Num, OnChange, OnControl, OnDtc, OnEngine,
-                    OnFrame, OnKey, OnLink, OnTime, OnTimer, OnTrip, Publish, ReadCar, ReadPid, RecStart, RecStop,
+                    OnFrame, OnKey, OnLink, OnOutside, OnTime, OnTimer, OnTrip, Publish, ReadCar, ReadPid, RecStart, RecStop,
                     Repeat, Return, Say, Script, SendFrame, SetVar, StartTimer, StopTimer, Str, Template, TestBlock,
                     Unary, UserCall, WaitFor, WaitUntil, When, While, WriteCsv, iter_exprs, iter_statements,
-                    trigger_bodies, walk_block, walk_expr)
+                    stmt_exprs, trigger_bodies, walk_block, walk_expr)
 
 _DTC = re.compile(r"[PCBUpcbu][0-9A-Fa-f]{4}")
 _ACTION = re.compile(r"[A-Za-z0-9_ \-]{1,64}")
@@ -26,6 +28,8 @@ _LEVELS = {"info": "info", "ok": "ok", "waarschuwing": "warn", "alarm": "error"}
 _CMP = {"<": "<", "<=": "<=", ">": ">", ">=": ">=", "==": "==", "=": "==", "!=": "!=", "<>": "!="}
 _STMT_KW = frozenset({"doe", "melding", "log", "lees", "vraag", "start", "stop", "markeer", "wacht", "zet", "als"})
 _OWN_NAME = re.compile(r"[a-z][a-z0-9_]{0,31}")
+_OUTSIDE = re.compile(r"[a-z0-9_-]{1,40}")
+Libs = Callable[[str], "tuple[str, str] | None"]        # name after `gebruik` -> (name, text) of a kept script
 _LABEL = re.compile(r"[^\x00-\x1f]{1,40}")
 
 
@@ -42,7 +46,10 @@ def duration_text(seconds: float) -> str:
 
 
 class Parser:
-    def __init__(self, toks: list[Token], errors: list[Diagnostic], counter: list[int] | None = None):
+    def __init__(self, toks: list[Token], errors: list[Diagnostic], counter: list[int] | None = None, libs: Libs | None = None,
+                 is_lib: bool = False):
+        self.libs: list[tuple[str, str]] = []
+        self._find, self._is_lib = libs, is_lib
         self.toks = toks
         self.i = 0
         self.errors = errors
@@ -57,6 +64,43 @@ class Parser:
         self.in_test = False
         self.func_names = {str(b.value).lower() for a, b in zip(toks, toks[1:])
                            if a.kind == "name" and str(a.value).lower() == "functie" and b.kind == "name"}
+        # the imported names must be known before the first line is read: a call may stand above the `gebruik`
+        starts = (i for i, a in enumerate(toks[:-1]) if a.kind == "name" and str(a.value).lower() == "gebruik" and toks[i + 1].kind == "string"
+                  and (i == 0 or toks[i - 1].kind in ("newline", "dedent", "indent")))
+        for i in starts:
+            self._import(toks[i + 1])
+
+    def _import(self, t: Token) -> None:
+        if self._is_lib:
+            return self.error(t, '"gebruik" kan niet in een script dat zelf gebruikt wordt.')
+        if len(self.libs) >= L.MAX_LIBS:
+            return self.error(t, f"Te veel scripts in gebruik (maximum {L.MAX_LIBS}).")
+        name = str(t.value).strip()
+        hit = self._find(name) if self._find is not None else None
+        if hit is None:
+            return self.error(t, f'Er is geen bewaard script "{name}" om functies uit te gebruiken.')
+        if any(hit[0] == n for n, _ in self.libs):
+            return None
+        lib, errors = parse_syntax(hit[1], is_lib=True)
+        if lib is None or errors:
+            return self.error(t, f'In script "{name}" staat een fout op regel {errors[0].line}: {errors[0].msg}' if errors else f'Script "{name}" is niet geldig.')
+        if not lib.functions:
+            return self.error(t, f'Script "{name}" heeft geen functies.')
+        shared = {n.name for f in lib.functions.values() for n in _names_of(f)} & set(lib.variables)
+        if shared:
+            return self.error(t, f'De functies van "{name}" rekenen met "{sorted(shared)[0]}" van dat script. Geef zo\'n waarde mee als invoer.')
+        for key, f in lib.functions.items():
+            if key in self.functions or key in self.func_names:
+                return self.error(t, f'Functie "{key}" uit "{name}" bestaat hier al.')
+        if len(self.functions) + len(lib.functions) > L.MAX_FUNCTIONS:
+            return self.error(t, f"Te veel functies (maximum {L.MAX_FUNCTIONS}).")
+        self.libs.append(hit)
+        # read again with every word at the `gebruik` line: a message about a borrowed function must not name a line of another text
+        again = Parser([Token(k.kind, k.value, t.line, t.col, k.raw) for k in tokenize(hit[1])[0]], [], is_lib=True).script(hit[1])
+        for key, f in again.functions.items():
+            self.functions[key] = replace(f, source=name)
+        self.func_names |= set(lib.functions)
+        return None
 
     # ---- tokens -------------------------------------------------------------------------------------------------
     def peek(self) -> Token:
@@ -172,6 +216,12 @@ class Parser:
                 elif t.kind == "name" and str(t.value).lower() == "functie":
                     self.next()
                     self.top_function(t)
+                elif t.kind == "name" and str(t.value).lower() == "gebruik":
+                    self.next()
+                    if self.peek().kind != "string":
+                        raise self.fail(self.peek(), 'Na "gebruik" hoort de naam van een bewaard script, bijvoorbeeld: gebruik "Rekenhulp"')
+                    self.next()
+                    self.end_line()
                 elif t.kind == "indent":
                     raise self.fail(t, "Deze regel springt in, maar er staat geen als/zolang/elke/bij boven.")
                 elif t.kind == "dedent" or t.kind == "newline":
@@ -185,13 +235,18 @@ class Parser:
             except _Abort:
                 first = False
                 self.sync_line()
-        if not triggers and not self.errors:
+        if not triggers and not self.errors and not any(not f.source for f in self.functions.values()):     # only functions: a script to share
             self.errors.append(Diagnostic(1, 1, 'Dit script doet niets: er staat geen regel met "als", "zolang", "elke" of "bij" in.'))
         shared = frozenset(self.variables | set(self.persisted))
         functions = {k: FuncDef(f.line, f.col, f.name, f.params, f.body,
-                                frozenset(f.locals - shared - set(f.params))) for k, f in self.functions.items()}
-        return Script(name, triggers, cooldown, per_min, stale, shared, text, has_header,
-                      tuple(self.persisted.items()), functions)
+                                frozenset(f.locals - shared - set(f.params))) if not f.source else f for k, f in self.functions.items()}
+        script = Script(name, triggers, cooldown, per_min, stale, shared, text, has_header,
+                        tuple(self.persisted.items()), functions, tuple(self.libs))
+        step = script.car_step() if script.outside_names() else None
+        if step is not None:
+            self.error(Token("op", "", step.line, step.col), "Dit script luistert naar een signaal van buiten AutoCAN. Zo'n script mag niets naar de auto sturen "
+                       "en er niets uit opvragen; wel rekenen, melden, loggen en opnemen.")
+        return script
 
     # ---- top level: onthoud, functie ----------------------------------------------------------------------------
     def plain_name(self, what: str) -> Token:
@@ -411,6 +466,16 @@ class Parser:
             self.next()
             self.end_header()
             return OnKey(t.line, t.col, key, self.block("bij toets"))
+        if word == "signaal":
+            self.next()
+            self.expect_word("van")
+            self.expect_word("buiten")
+            s = self.peek()
+            if s.kind != "string" or not _OUTSIDE.fullmatch(str(s.value)):
+                raise self.fail(s, 'Na "bij signaal van buiten" hoort een naam (kleine letters, cijfers, - en _), bijvoorbeeld: bij signaal van buiten "starten"')
+            self.next()
+            self.end_header()
+            return OnOutside(t.line, t.col, str(s.value), self.block("bij signaal van buiten"))
         if word == "timer":
             self.next()
             name = str(self.plain_name("een timer, bijvoorbeeld: bij timer koelen").value)
@@ -434,7 +499,7 @@ class Parser:
             self.end_header()
             return OnControl(t.line, t.col, word, name, low, high, step, self.block("bij " + word))
         raise self.fail(w, 'Na "bij" hoort "foutcode", "start rit", "einde rit", "bericht", "verandering", "verbonden", '
-                           '"verbroken", "motor", "tijd", "toets", "timer", "knop", "schakelaar" of "schuif".')
+                           '"verbroken", "motor", "tijd", "toets", "timer", "knop", "schakelaar", "schuif" of "signaal van buiten".')
 
     def label(self, msg: str) -> str:
         s = self.peek()
@@ -552,8 +617,12 @@ class Parser:
             raise self.fail(s, f'Na "melding" hoort tekst tussen aanhalingstekens, bijvoorbeeld: melding "Te heet"')
         self.next()
         tpl = self.template(s)
+        to = ""
+        if self.at_word("naar"):
+            self.next()
+            to = self.label('Na "naar" hoort de naam van een ontvanger uit Instellingen, bijvoorbeeld: melding "Te heet" naar "telefoon"')
         self.end_line()
-        return Notify(t.line, t.col, level, tpl)
+        return Notify(t.line, t.col, level, tpl, to)
 
     def s_log(self, t: Token) -> Node:
         tpl = self.expect_text("log")
@@ -1084,11 +1153,18 @@ _WORD_STATEMENTS = {
 READ_SERVICES = frozenset({0x01, 0x02, 0x03, 0x06, 0x07, 0x09, 0x0A, 0x19, 0x1A, 0x21, 0x22})
 
 
-def parse_syntax(text: str) -> tuple[Script | None, list[Diagnostic]]:
+def _names_of(f: FuncDef) -> list[Node]:
+    """Names a function reads, and the variables it writes that are not its own."""
+    out = [n for s in walk_block(f.body) for e in stmt_exprs(s) for n in walk_expr(e) if isinstance(n, Name)]
+    own = set(f.params) | set(f.locals)
+    return [n for n in out if n.name not in own] + [Name(s.line, s.col, s.name) for s in walk_block(f.body) if isinstance(s, SetVar) and s.name not in own]
+
+
+def parse_syntax(text: str, libs: Libs | None = None, is_lib: bool = False) -> tuple[Script | None, list[Diagnostic]]:
     """Script + problems. Only ever returns; `script` is None when the tree could not be built at all."""
     toks, errors = tokenize(text)
-    p = Parser(toks, errors)
     try:
+        p = Parser(toks, errors, libs=libs, is_lib=is_lib)
         script = p.script(text)
     except RecursionError:
         errors.append(Diagnostic(1, 1, "Dit script is te ingewikkeld om te lezen."))
@@ -1236,11 +1312,11 @@ def _check_functions(script: Script, problem) -> None:
             problem(line, col, f'Functie "{name}" doet meer dan rekenen. Gebruik ze als opdracht: roep {name}(...)')
 
 
-def parse(text: str, *, names: "set[str] | None" = None, strict: bool = True) -> Script:
+def parse(text: str, *, names: "set[str] | None" = None, strict: bool = True, libs: Libs | None = None) -> Script:
     """Parse a script. Raises ScriptError with one Diagnostic per problem; never another exception on any input."""
     if not isinstance(text, str):
         raise ScriptError([Diagnostic(1, 1, "Dit script is geen tekst.")])
-    script, errors = parse_syntax(text)
+    script, errors = parse_syntax(text, libs)
     if errors or script is None:
         raise ScriptError(errors or [Diagnostic(1, 1, "Dit script is niet geldig.")])
     if strict:

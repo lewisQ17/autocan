@@ -1,0 +1,10 @@
+[Desktop Entry]
+Type=Application
+Name=AutoCAN
+Comment=Read and explain your car through OBD and CAN
+Comment[nl]=Je auto uitlezen en begrijpen via OBD en CAN
+Exec=autocan
+Icon=autocan
+Terminal=true
+Categories=Utility;
+Keywords=obd;can;car;auto;

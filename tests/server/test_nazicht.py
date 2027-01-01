@@ -128,6 +128,6 @@ async def test_bluetooth_that_macos_forbids_gives_a_message_not_a_crash(monkeypa
 # ---- one version everywhere ---------------------------------------------------------------------------------------------------------
 def test_version_is_the_same_everywhere():
     v = tomllib.loads((ROOT / "pyproject.toml").read_text())["project"]["version"]
-    assert f"AppVersion={v}" in (ROOT / "packaging" / "autocan.iss").read_text(encoding="utf-8")
+    assert "AppVersion={#AppVersion}" in (ROOT / "packaging" / "autocan.iss").read_text(encoding="utf-8")
     assert f"v{v}" in (ROOT / ".github" / "workflows" / "release.yml").read_text(encoding="utf-8")
     assert v in (ROOT / "autocan" / "web" / "mock_v7_community.js").read_text(encoding="utf-8")

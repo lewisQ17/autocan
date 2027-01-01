@@ -80,6 +80,16 @@ class AdapterInfo:
 # Well-known diagnostic addressing (ISO 15765-4)
 OBD_FUNCTIONAL_11 = 0x7DF
 OBD_FUNCTIONAL_29 = 0x18DB33F1
+TESTER_ID_EXT = 0x6F1              # BMW/Mini: one tester id for all modules, the module's address is the first data byte
+# Services that only read. Where AutoCAN cannot tell for certain which module sits behind an address, nothing else leaves.
+READ_SIDS = frozenset({0x01, 0x02, 0x03, 0x06, 0x07, 0x09, 0x0A, 0x19, 0x1A, 0x21, 0x22, 0x23, 0x3E})
+READ_SESSIONS = frozenset({0x01, 0x03})      # default and extended; never the programming or a maker's session
+
+
+def is_reading(payload: bytes) -> bool:
+    if payload and payload[0] == 0x10:
+        return len(payload) == 2 and payload[1] & 0x7F in READ_SESSIONS
+    return bool(payload) and payload[0] in READ_SIDS
 
 
 def physical_response_id(tx_id: int, extended: bool) -> int:
@@ -98,6 +108,18 @@ class DiagRequest:
     bus: int = 0
     timeout: float = 1.0           # seconds to wait for the first/each response
     expect_multiple: bool = True   # functional: keep collecting from several ECUs until the window closes
+    # ISO-TP extended / mixed addressing: one address byte in front of every frame (BMW 6F1, Toyota 750). None = normal.
+    address_ext: int | None = None
+
+
+def ext_reply_id(tx_id: int, address_ext: int) -> int:
+    """Default answer id with an address byte: BMW's tester id 6F1 hears module 12 on 612, everybody else keeps +8."""
+    return 0x600 | address_ext if tx_id == TESTER_ID_EXT else tx_id + 8
+
+
+def ext_reply_byte(tx_id: int, address_ext: int) -> int:
+    """First data byte of the answer: the tester's own address (F1) on the 6F1 network, else the module's byte comes back."""
+    return tx_id & 0xFF if tx_id == TESTER_ID_EXT else address_ext
 
 
 @dataclass(slots=True)

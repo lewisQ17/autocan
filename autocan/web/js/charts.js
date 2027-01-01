@@ -91,6 +91,14 @@ function clockLabel(t) {
   return d.toLocaleTimeString(localeTag(), { minute: '2-digit', second: '2-digit' });
 }
 
+/** What a screen reader says instead of the lines: per line the latest, lowest and highest value. */
+function spoken(series) {
+  return series.map((s) => {
+    const v = s.pts.map((p) => p[1]).filter((x) => typeof x === 'number');
+    return v.length ? t('{naam}: nu {v}, laagste {a}, hoogste {b} {u}', { naam: s.label, v: autoNum(v[v.length - 1]), a: autoNum(Math.min(...v)), b: autoNum(Math.max(...v)), u: s.unit || '' }) : s.label;
+  }).join('. ');
+}
+
 /** One uPlot panel: one y-axis, one unit. x0/x1 come in through a ref so new data does not rebuild the plot. */
 function Panel({ series, x0, x1, height, sync }) {
   const box = useRef(null);
@@ -142,7 +150,7 @@ function Panel({ series, x0, x1, height, sync }) {
     if (u) u.setData(buildData(series));
   });
 
-  return html`<div class="chart-wrap" style=${`height:${height}px`} ref=${box}></div>`;
+  return html`<div class="chart-wrap" style=${`height:${height}px`} ref=${box} role="img" aria-label=${spoken(series)}></div>`;
 }
 
 /**

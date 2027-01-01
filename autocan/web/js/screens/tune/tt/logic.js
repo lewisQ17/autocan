@@ -138,3 +138,10 @@ export function parseAddress(s) {
   return /^\d+$/.test(c) ? Number(c) : null;
 }
 export const hexAddr = (n) => `0x${Number(n).toString(16).toUpperCase().padStart(4, '0')}`;
+
+/** The column of another log that holds the same as `name`: the same name, or the speed of a GPS next to the speed of the car. */
+export function partner(name, names) {
+  if (names.includes(name)) return name;
+  const speed = ['speed', 'gps_speed'];
+  return speed.includes(name) ? names.find((n) => speed.includes(n)) || '' : '';
+}

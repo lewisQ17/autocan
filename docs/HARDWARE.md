@@ -22,6 +22,7 @@ overal de duidelijk verzonnen serie `TE5T`. Er is geen enkel antwoord van een ec
 | UDS: sessies, tester present, `0x78` (even geduld) met P2*, 29-bit "normal fixed addressing" (`18DA<doel><F1>`) | ISO 14229-1/-2, ISO 15765-4 | `0x78` houdt het verzoek in leven, ook meerdere keren; een lees-verzoek wordt herhaald, een schrijf-verzoek nooit | `tests/protocols/`, `tests/adapters/test_hw_elm_uds.py` |
 | Bluetooth LE: diensten FFF0, FFE0, 18F0, vLinker, Nordic UART, ISSC | uitgelegd in `core/transport.py` per bron | elk profiel wordt herkend, stukjes van 20 bytes, schrijven zonder bevestiging in stukjes van de toegestane grootte, verbinding valt weg | `tests/adapters/test_hw_ble.py` |
 | Poorten op macOS, Windows, Linux | pyserial 3.5-foutteksten per systeem | poort bezet, geen rechten, poort weg, Bluetooth-COM-poort reageert niet | `tests/adapters/test_hw_ports.py` |
+| DoIP (diagnose via een netwerkkabel): berichten 0001, 0004 tot 0008 en 8001 tot 8003, routing activation, alive check, adresgebieden | ISO 13400-2 (openbare beschrijvingen ervan), vergeleken met de bibliotheek doipclient | onvolledige en kapotte berichten, een weigering per adres, weer verbinden; alleen leesdiensten gaan naar buiten | `adapters/doip.py`, `tests/v8_obdx/` |
 
 ## Fouten die hierbij gevonden en opgelost zijn
 
@@ -47,6 +48,13 @@ Ze werken in de code, via een ELM327 of STN-adapter, voor: motorwaarden (standaa
 chassisnummer als de auto dat kent. Ze werken **niet** voor: andere modules (ABS, airbag, ...), meeluisteren, coderen, scripts die dat
 nodig hebben. De app zegt dat in gewone taal bij de verbinding (`limits_nl` in de adapterinfo). De eerste verbinding via K-lijn kan
 10 seconden duren. Dit is, net als de rest, niet op een echte auto uitgeprobeerd.
+
+## Nieuwere auto's met een netwerkkabel (DoIP)
+
+Sommige nieuwere auto's praten ook via Ethernet: pinnen 3, 11, 12 en 13 van de OBD-poort dragen dan een netwerkverbinding en pin 8 zet ze aan
+(ISO 13400-4). Je hebt een kabel nodig die dat verbindt met de netwerkpoort van je computer. Kies bij Verbinden *DoIP (netwerkkabel)* en laat het adres leeg:
+AutoCAN zoekt de auto zelf. Het leest modules en hun foutcodes. Er is geen CAN-verkeer om mee te lezen, en alles wat geen leesvraag is weigert AutoCAN hier,
+omdat de adressen per merk verschillen en niet te zien is welke module gevaarlijk is. Nooit met een echte auto geprobeerd.
 
 ## Wat niet kan, of niet bewezen is
 

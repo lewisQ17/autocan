@@ -6,7 +6,7 @@ import uPlot from '../../../../vendor/uPlot.esm.js';
 import { Card, Btn, AsyncBtn, Seg, Note, Field, Disclosure, useConfirm } from '../../../ui.js';
 import { CHART_COLORS } from '../../../format.js';
 import { TT } from './api.js';
-import { activeCell, indexAt, shiftMerge, scatterPoints, guessColumn, toNumber } from './logic.js';
+import { activeCell, indexAt, shiftMerge, scatterPoints, guessColumn, toNumber, partner } from './logic.js';
 import { T, useSel, useProfile, refreshTune, setSel, toast, errText } from '../common.js';
 import { fmt, decimalsFor, heatT, heatMix, minMax } from '../pure.js';
 import { t, tn } from '../../../i18n.js';
@@ -90,7 +90,7 @@ function Scatter({ data }) {
   </div>`;
 }
 
-function Compare({ data, log, logs }) {
+function Compare({ data, log, logs, onNew }) {
   const cols = data.columns;
   const others = logs.filter((l) => l.id !== log.id);
   const [other, setOther] = useState('');
@@ -98,23 +98,47 @@ function Compare({ data, log, logs }) {
   const [shift, setShift] = useState('0');
   const [b, setB] = useState(null);
   const c = cols.includes(col) ? col : cols[0];
+  const theirs = Object.keys((others.find((l) => l.id === other) || {}).columns || {});
+  const c2 = partner(c, theirs);                       // a route of another logger calls the same thing gps_speed
+  const choose = (id) => {
+    setOther(id);
+    const names = Object.keys((others.find((l) => l.id === id) || {}).columns || {});
+    if (names.length && !partner(c, names)) setCol(cols.find((x) => partner(x, names)) || c);
+  };
   useEffect(() => {
     let alive = true;
     setB(null);
-    if (other) TT.logData(other, { columns: c }).then((r) => { if (alive) setB(r); }).catch((e) => toast('error', errText(e)));
+    if (other && c2) TT.logData(other, { columns: c2 }).then((r) => { if (alive) setB(r); }).catch((e) => toast('error', errText(e)));
     return () => { alive = false; };
-  }, [other, c]);
-  const i = data.columns.indexOf(c) + 1, j = b ? b.columns.indexOf(c) + 1 : 0;
+  }, [other, c2]);
+  const guess = async () => {
+    try {
+      const r = await TT.shiftOf(log.id, other);
+      const best = r.speed != null ? r.speed : r.clock;
+      if (best == null) { toast('warn', t('AutoCAN vindt geen verschuiving: de snelheid staat niet in beide logs, of de ritten lijken niet op elkaar.')); return; }
+      setShift(String(best));
+      toast('ok', r.speed != null ? t('Gevonden door de snelheid in beide logs te vergelijken.') : t('Gevonden met de begintijd van beide logs.'));
+    } catch (e) { toast('error', errText(e)); }
+  };
+  const join = async () => {
+    try { const r = await TT.merge(log.id, other, toNumber(shift) || 0); toast('ok', t('Samengevoegd tot een nieuw log.')); for (const w of r.warnings || []) toast('warn', w); if (onNew) onNew(r.id); } catch (e) { toast('error', errText(e)); }
+  };
+  const reach = Math.max(60, Math.ceil(data.rows.length ? data.rows[data.rows.length - 1][0] : 60), Math.ceil(Math.abs(toNumber(shift) || 0)));
+  const i = data.columns.indexOf(c) + 1, j = b ? b.columns.indexOf(c2) + 1 : 0;
   const merged = b && j > 0 ? shiftMerge(data.rows.map((r) => r[0]), data.rows.map((r) => r[i]), b.rows.map((r) => r[0]), b.rows.map((r) => r[j]), toNumber(shift) || 0) : null;
   const lines = merged ? [{ label: log.name, values: merged[1], colour: CHART_COLORS[0] }, { label: (others.find((l) => l.id === other) || {}).name || other, values: merged[2], colour: CHART_COLORS[1] }] : [];
   if (!others.length) return html`<p class="small muted" style="margin:0">${t('Er is nog geen tweede log om mee te vergelijken.')}</p>`;
   return html`<div class="stack" data-tt-compare>
     <div class="row wrap" style="gap:8px">
-      <${Field} label=${t('Tweede log')}><select class="inp" value=${other} onChange=${(e) => setOther(e.currentTarget.value)} aria-label=${t('Tweede log')}><option value="">${t('Kies een log')}</option>${others.map((l) => html`<option key=${l.id} value=${l.id}>${l.name}</option>`)}</select><//>
+      <${Field} label=${t('Tweede log')}><select class="inp" value=${other} onChange=${(e) => choose(e.currentTarget.value)} aria-label=${t('Tweede log')}><option value="">${t('Kies een log')}</option>${others.map((l) => html`<option key=${l.id} value=${l.id}>${l.name}</option>`)}</select><//>
       <${Pick} label=${t('Signaal')} value=${c} onChange=${setCol} options=${cols} />
       <${Field} label=${t('Verschuiving in seconden')}><input class="inp num" style="width:7em" inputmode="decimal" value=${shift} onInput=${(e) => setShift(e.currentTarget.value)} aria-label=${t('Verschuiving in seconden')} /><//>
     </div>
-    ${b && j === 0 && html`<p class="small muted" style="margin:0">${t('Het tweede log heeft dit signaal niet.')}</p>`}
+    ${other && html`<div class="row wrap" style="gap:8px;align-items:center">
+      <input type="range" class="grow" style="min-width:180px" min=${-reach} max=${reach} step="0.1" value=${toNumber(shift) || 0} onInput=${(e) => setShift(e.currentTarget.value)} aria-label=${t('Schuif het tweede log in de tijd')} />
+      <${AsyncBtn} sm onClick=${guess}>${t('Zoek de verschuiving')}<//>
+      <${AsyncBtn} sm onClick=${join}>${t('Voeg samen tot één log')}<//></div>`}
+    ${other && (!c2 || (b && j === 0)) && html`<p class="small muted" style="margin:0">${t('Het tweede log heeft dit signaal niet.')}</p>`}
     ${merged && html`<div class="chart-panel"><${Legend} lines=${lines} unit=${data.units[c] || c} /><${Lines} sig=${`${idOf(data)}|${idOf(b)}|${c}|${shift}`} x=${merged[0]} lines=${lines} height=${170} /></div>`}
   </div>`;
 }
@@ -262,7 +286,7 @@ function TableView({ log, data, cursor }) {
   </div>`;
 }
 
-export function LogView({ log, logs, onDeleted }) {
+export function LogView({ log, logs, onDeleted, onNew }) {
   const [signals, setSignals] = useState(null);
   const [range, setRange] = useState(null);
   const [where, setWhere] = useState('');
@@ -325,6 +349,7 @@ export function LogView({ log, logs, onDeleted }) {
         <${Seg} label=${t('Weergave van het log')} value=${part} onChange=${setPart} options=${[{ value: 'lijnen', label: t('Lijnen') }, { value: 'punten', label: t('Puntenwolk') }, { value: 'twee', label: t('Twee logs') }, { value: 'tabel', label: t('In een tabel') }, { value: 'kanalen', label: t('Eigen kanalen') }]} />
         <span class="grow"></span>
         <a class="btn sm" href=${TT.csvUrl(log.id)} download>${t('CSV downloaden')}</a>
+        <a class="btn sm" href=${TT.ldUrl(log.id)} download title=${t('Voor MoTeC i2. Onofficieel formaat, niet in dat programma geprobeerd.')}>${t('Als .ld')}</a>
         <${Btn} sm kind="ghost" icon="trash" onClick=${remove}>${t('Verwijderen')}<//>
       </div>
       <div class="row wrap" style="gap:8px;align-items:flex-end">
@@ -344,7 +369,7 @@ export function LogView({ log, logs, onDeleted }) {
       </div>
       ${at && html`<div class="row wrap num small" style="gap:4px 14px" data-tt-readout><b>${fmt(at[0], 1)} s</b>${picked.map((c) => html`<span key=${c}>${c} <b>${show(at[cols.indexOf(c) + 1])}</b>${data.units[c] ? ` ${data.units[c]}` : ''}</span>`)}</div>`}`}
       ${part === 'punten' && html`<${Scatter} data=${data} />`}
-      ${part === 'twee' && html`<${Compare} data=${data} log=${log} logs=${logs} />`}
+      ${part === 'twee' && html`<${Compare} data=${data} log=${log} logs=${logs} onNew=${onNew} />`}
       ${part === 'tabel' && html`<${TableView} log=${log} data=${data} cursor=${cursor} />`}
       ${part === 'kanalen' && html`<${Channels} onChange=${() => setRev(rev + 1)} />`}
       <${Disclosure} summary=${tn('{n} notitie', '{n} notities', (data.annotations || []).length)}><div class="stack" style="gap:6px">

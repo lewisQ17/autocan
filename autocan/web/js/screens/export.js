@@ -8,6 +8,7 @@ import { Card, Btn, AsyncBtn, Empty, ErrorNote, Note, Field, Disclosure } from '
 import { bytesText } from '../format.js';
 import { useExpert, saveBlob, serverExport } from '../widgets.js';
 import { GarageReportButton } from '../report.js';
+import { BackupCard } from './v9/program.js';          // it uses the file helpers below; both sides only when drawing
 import { t } from '../i18n.js';
 
 export { useExpert };
@@ -238,8 +239,9 @@ export function ExportScreen() {
       <${GarageReportButton} />
     <//>
     <${Disclosure} summary=${html`<span class="small">${t('Wat kan ik met dit bestand?')}</span>`}>
-      <p class="small muted" style="margin:0">${t('Bewaar het als reservekopie, geef het aan je garage, of open de tabellen in Excel. Routes kun je openen in kaart-apps. Er staat geen wachtwoord in; wel je chassisnummer als je een scan meeneemt.')}</p>
+      <p class="small muted" style="margin:0">${t('Geef het aan je garage, of open de tabellen in Excel. Routes kun je openen in kaart-apps. Er staat geen wachtwoord in; wel je chassisnummer als je een scan meeneemt.')}</p>
     <//>
     <${Converter} />
+    <${BackupCard} />
   </div>`;
 }

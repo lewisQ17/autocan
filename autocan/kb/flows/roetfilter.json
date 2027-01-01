@@ -1,0 +1,121 @@
+{
+ "id": "roetfilter",
+ "title_nl": "Roetfilter van de diesel vol",
+ "intro_nl": "Kijkt of het filter vol zit, of het zich kan reinigen en waarom niet.",
+ "concepts": [
+  "regen",
+  "limp",
+  "power",
+  "oil_lamp"
+ ],
+ "codes": [
+  "P2002",
+  "P2003",
+  "P2452-P2459",
+  "P2463",
+  "P244A",
+  "P244B",
+  "P246C",
+  "P24A2-P24A4"
+ ],
+ "fuel": "diesel",
+ "steps": {
+  "start": {
+   "codes": [
+    "P0299",
+    "P0401-P0409",
+    "P0670-P0684",
+    "P0116-P0128",
+    "P2031-P2033",
+    "P2080-P2084",
+    "P0544-P0549"
+   ],
+   "yes": "eerst",
+   "no": "olie"
+  },
+  "eerst": {
+   "end": "waarschijnlijk",
+   "text": "Er staan ook codes over de turbo, de EGR, de temperatuur of de gloeibougies. Met die fouten start de auto geen reiniging.",
+   "next": [
+    "Los eerst die codes op.",
+    "Pas daarna heeft reinigen zin."
+   ]
+  },
+  "olie": {
+   "ask": "Staat het oliepeil boven het maximum of ruikt de olie naar diesel?",
+   "help": "Bij afgebroken reinigingen komt er diesel in de olie.",
+   "yes": "verdund",
+   "no": "ritten"
+  },
+  "verdund": {
+   "end": "waarschijnlijk",
+   "text": "De auto heeft vaak geprobeerd te reinigen. De olie is verdund en smeert slecht.",
+   "next": [
+    "Ververs eerst olie en filter. Start geen reiniging met te veel olie.",
+    "Zoek daarna waarom het reinigen mislukt."
+   ]
+  },
+  "ritten": {
+   "ask": "Rijdt de auto vooral korte ritten in de stad?",
+   "yes": "snelweg",
+   "no": "temp"
+  },
+  "snelweg": {
+   "end": "waarschijnlijk",
+   "text": "Op korte ritten wordt het filter niet heet genoeg om zich te reinigen.",
+   "next": [
+    "Rij een half uur op de snelweg rond 100 km per uur, met meer dan een kwart tank en zonder te stoppen.",
+    "Gaat het lampje niet uit, rij dan naar een werkplaats. Blijf niet doorrijden met een knipperend lampje."
+   ]
+  },
+  "temp": {
+   "read": {
+    "temp": "coolant_temp"
+   },
+   "text": "Rij een kwartier en laat de motor daarna draaien.",
+   "seconds": 3,
+   "if": [
+    [
+     [
+      [
+       "temp",
+       "<",
+       70
+      ]
+     ],
+     "koel"
+    ]
+   ],
+   "else": "slang",
+   "unknown": "slang"
+  },
+  "koel": {
+   "end": "waarschijnlijk",
+   "text": "De motor wordt niet warm genoeg. Dan start de auto geen reiniging.",
+   "next": [
+    "Doe de zoektocht Motor wordt niet warm."
+   ]
+  },
+  "slang": {
+   "ask": "Zijn de twee dunne slangetjes naar de druksensor van het filter heel en niet verstopt?",
+   "yes": "vol",
+   "no": "slangstuk"
+  },
+  "slangstuk": {
+   "end": "waarschijnlijk",
+   "text": "De druksensor meet verkeerd door een slecht slangetje.",
+   "next": [
+    "Vervang het slangetje en wis de code."
+   ]
+  },
+  "vol": {
+   "end": "mogelijk",
+   "text": "Het filter is echt vol met roet of met as. Roet kan eruit branden, as niet.",
+   "next": [
+    "Laat de werkplaats de drukval over het filter meten.",
+    "Ligt de kilometerstand boven 150.000 km, dan is as waarschijnlijk. Dan helpt alleen uitbouwen en reinigen of vervangen.",
+    "Het filter leeghalen of wegnemen mag niet."
+   ]
+  }
+ }
+}

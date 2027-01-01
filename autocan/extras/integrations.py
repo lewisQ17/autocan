@@ -58,12 +58,36 @@ HA_CLASS = {"°C": ("temperature", "°C"), "V": ("voltage", "V"), "kPa": ("press
 DEFAULTS: dict[str, Any] = {
     "version": 1, "include_vin": False,
     "mqtt": {"enabled": False, "host": "", "port": 1883, "tls": False, "username": None, "base_topic": "autocan",
-             "ha_discovery": True, "discovery_prefix": "homeassistant", "interval_s": 5, "signals": list(DEFAULT_SIGNALS)},
+             "ha_discovery": True, "discovery_prefix": "homeassistant", "listen": False, "interval_s": 5, "signals": list(DEFAULT_SIGNALS)},
     "http": {"enabled": False, "url": "", "interval_s": 10, "signals": list(DEFAULT_SIGNALS)},
     "influx": {"enabled": False, "url": "", "version": 2, "org": "", "bucket": "", "db": "", "username": None, "measurement": "autocan",
                "interval_s": 10, "signals": list(DEFAULT_SIGNALS)},
 }
 SECRET_FIELDS = {"mqtt": "password", "http": "token", "influx": "token"}
+
+
+# ---- secrets: a separate 0600 file, never returned ---------------------------------------------------------------------------
+def read_secrets(path: Path) -> dict:
+    try:
+        d = json.loads(path.read_text(encoding="utf-8"))
+        return d if isinstance(d, dict) else {}
+    except (OSError, ValueError):
+        return {}
+
+
+def write_secrets(path: Path, data: dict) -> None:
+    tmp = path.with_name(path.name + ".tmp")
+    try:
+        path.parent.mkdir(parents=True, exist_ok=True)
+        fd = os.open(tmp, os.O_WRONLY | os.O_CREAT | os.O_TRUNC, 0o600)
+        with os.fdopen(fd, "w", encoding="utf-8") as fh:
+            fh.write(json.dumps(data))
+            fh.flush()
+            os.fsync(fh.fileno())
+        os.replace(tmp, path)
+        os.chmod(path, 0o600)
+    except OSError as e:
+        raise BadRequest(f"Wachtwoord bewaren mislukt: {e.strerror or e}") from None
 
 
 # ---- pure formatting --------------------------------------------------------------------------------------------------------
@@ -149,6 +173,7 @@ class Integrations:
         self._tasks: dict[str, asyncio.Task] = {}
         self.state: dict[str, dict] = {k: self._blank_state() for k in SECRET_FIELDS}
         self._mqtt: MqttClient | None = None
+        self.on_outside: Callable[[str, str], Any] | None = None       # (name, text) of a message on <base>/<car>/in/<name>
 
     @staticmethod
     def _blank_state() -> dict:
@@ -160,25 +185,10 @@ class Integrations:
         return self.home / "integrations.secret.json"
 
     def _load_secrets(self) -> dict:
-        try:
-            d = json.loads(self._secret_path.read_text(encoding="utf-8"))
-            return d if isinstance(d, dict) else {}
-        except (OSError, ValueError):
-            return {}
+        return read_secrets(self._secret_path)
 
     def _save_secrets(self) -> None:
-        tmp = self._secret_path.with_name(self._secret_path.name + ".tmp")
-        try:
-            self.home.mkdir(parents=True, exist_ok=True)
-            fd = os.open(tmp, os.O_WRONLY | os.O_CREAT | os.O_TRUNC, 0o600)
-            with os.fdopen(fd, "w", encoding="utf-8") as fh:
-                fh.write(json.dumps(self._secrets))
-                fh.flush()
-                os.fsync(fh.fileno())
-            os.replace(tmp, self._secret_path)
-            os.chmod(self._secret_path, 0o600)
-        except OSError as e:
-            raise BadRequest(f"Wachtwoord bewaren mislukt: {e.strerror or e}") from None
+        write_secrets(self._secret_path, self._secrets)
 
     # ---- config -------------------------------------------------------------------------------------------------------------
     def get(self) -> dict:
@@ -249,7 +259,7 @@ class Integrations:
                 new["host"] = h
             if "port" in body:
                 new["port"] = int(num(body["port"], "De poort", 1, 65535, required=True, integer=True))
-            for k in ("tls", "ha_discovery"):
+            for k in ("tls", "ha_discovery", "listen"):
                 if k in body:
                     if not isinstance(body[k], bool):
                         raise BadRequest(f"'{k}' moet true of false zijn.")
@@ -438,6 +448,9 @@ class Integrations:
                 await client.connect()
                 await client.publish(f"{base}/{cid}/status", b"online", True)
                 self._ok("mqtt", 0)
+                if cfg.get("listen") is True:
+                    client.on_message = self._incoming
+                    await client.subscribe(f"{base}/{cid}/in/+")
                 announced: set[str] = set()
                 wait = BACKOFF_START
                 while client.connected:
@@ -472,6 +485,19 @@ class Integrations:
                 await client.close()
             await asyncio.sleep(wait)
             wait = min(BACKOFF_MAX, wait * 2)
+
+    def _incoming(self, topic: str, payload: bytes, kept: bool) -> None:
+        """A kept message is an old one that the broker repeats at every connect: it starts nothing."""
+        name = topic.rsplit("/", 1)[-1]
+        if kept or self.on_outside is None or len(payload) > 1000 or not KEY_RE.match(name.replace("-", "_")):
+            return
+        self.on_outside(name, payload.decode("utf-8", "replace"))
+
+    async def publish_own(self, topic: str, payload: str) -> None:
+        """One message next to the values, over the connection that is already there."""
+        if self._mqtt is None or not self._mqtt.connected:
+            raise MqttError("De MQTT-koppeling is niet verbonden.")
+        await self._mqtt.publish(f"{self._store.data['mqtt']['base_topic']}/{self._car_id()}/{topic}", payload)
 
     async def _post(self, name: str, url: str, data: str | bytes, headers: dict[str, str]) -> None:
         async with self._session_factory() as s:

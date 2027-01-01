@@ -7,6 +7,11 @@ Requests must carry the loopback `Host` with our port; a present `Origin` must b
 same-origin/none (else 403 `blocked`). Bodies are JSON with `Content-Type: application/json` (else 415), except the
 multipart upload on `/api/dbc/load`.
 
+
+**Every address**, also those of v8 and v9, with the names each one reads and who may use it: [API-ROUTES.md](API-ROUTES.md), made from the
+program itself. The running program gives the read routes as OpenAPI 3.1 on `GET /api/openapi.json`. Building your own program on top of
+AutoCAN: [examples](examples/README.md). This file explains the shapes and rules of the main routes.
+
 ## Connection
 | Method | Path | Body / query | Response |
 |---|---|---|---|
@@ -378,6 +383,27 @@ Loading: `tune/plugins.py` executes a method plug-in only when it is pinned and 
 flasher (`TuneManager._plugin_for`) then picks it only for a family listed in its `families`. Key files go through
 `plugins.load_key_file` with the same pin. Owner checksum definitions are loaded by `owner_checksum.load_all` at start and after
 each change (pins in `checksum_digests`).
+
+## v8 and v9 areas (`/api/v8/<area>/`, `/api/v9/<area>/`, docs/V8.md, docs/V9.md)
+
+Each area registers its own routes (`<area>/routes.py`, `v9/<area>/routes.py`); the docstring there says what each one gives. Two rules hold
+for all of them: every request that changes something is **H** (`guard_mw` refuses it first, `need_human()` in the handler a second time), and
+a part that cannot start only logs that, its addresses then answer 404. Reads are open on this computer, except `v9/garage` (customers) and
+`v9/program/backup`, where reading is **H** too.
+
+### `/api/v9/program/`
+| | Path | |
+|---|---|---|
+| GET | `backup` | `{items[{name, bytes, created, auto}], left_out, bytes, recordings_bytes, pending, restored}` |
+| POST | `backup/make` `{recordings}` | a job `program_backup`; its result has `name`, `signed`, `left_out`. `GET backup/code/{job}` gives the restore code once |
+| POST | `backup/check` (the file as body) | `{id, files, skipped, bytes, created, autocan, signed, left_out}`; nothing is changed yet |
+| POST | `backup/pending` `{id, code?}` | prepared; put back at the next start, after a backup of what is there. DELETE undoes it |
+| GET | `log`, `log/file` | the last unexpected stop; the log as text without VINs |
+| GET, PUT | `connect` `{auto}` | connect to the last adapter at start |
+| GET, PUT, POST | `update` `{auto}`, `update/check` | newer version; the daily check is off until you switch it on |
+| GET, POST, DELETE | `plugins`, `plugins/approve` `{file, sha256}`, `plugins/off`, `plugins/{file}` | see [PLUGINS.md](PLUGINS.md) |
+| GET, PUT, POST, DELETE | `notify` `{name, kind, url, token?, enabled}`, `notify/test`, `notify/{name}` | where scripts may send a message; a token is stored, never shown |
+| GET | `languages` | `{languages[{code, name, locale, machine, coverage}]}` |
 
 ## LAN (`--lan`, server/lan.py)
 | GET | `/pair` | – | pairing page (the only thing an unpaired device can load) |

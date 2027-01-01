@@ -1,0 +1,107 @@
+{
+ "make": "Audi",
+ "models": [
+  "A3",
+  "Q5"
+ ],
+ "collected": "2027-01-01",
+ "sources": {
+  "q5": {
+   "name": "Werkplaatskaart Q5 2014 (VS)",
+   "url": "https://static.nhtsa.gov/odi/tsbs/2015/MC-10120918-9999.pdf"
+  },
+  "plan19": {
+   "name": "Onderhoudsschema Audi 2019 (VS)",
+   "url": "https://static.nhtsa.gov/odi/tsbs/2019/MC-10163516-0001.pdf"
+  }
+ },
+ "issues": [],
+ "recalls": [],
+ "specs": [],
+ "do": [
+  {
+   "id": "olie",
+   "title_nl": "Olie interval terugzetten",
+   "steps_nl": [
+    "Open met de knop CAR het voertuigmenu.",
+    "Kies het service interval. In sommige menu's staat dat onder Service en controle.",
+    "Kies de olieverversing terugzetten en bevestig."
+   ],
+   "sources": [
+    "q5"
+   ],
+   "models": [
+    "Q5"
+   ],
+   "years": [
+    2013,
+    2016
+   ],
+   "engines": [],
+   "note_nl": "Doe dit alleen na een echte olieverversing."
+  }
+ ],
+ "dealer": [],
+ "codes": {},
+ "intervals": [
+  {
+   "preset": "remvloeistof",
+   "title_nl": "Remvloeistof",
+   "km": null,
+   "months": 24,
+   "engine_nl": "",
+   "fuel": "",
+   "models": [
+    "A3",
+    "Q5"
+   ],
+   "years": [
+    2017,
+    2021
+   ],
+   "sources": [
+    "plan19"
+   ]
+  },
+  {
+   "preset": "interieurfilter",
+   "title_nl": "Interieurfilter (pollenfilter)",
+   "km": 32000,
+   "months": 24,
+   "engine_nl": "",
+   "fuel": "",
+   "models": [
+    "A3",
+    "Q5"
+   ],
+   "years": [
+    2017,
+    2021
+   ],
+   "sources": [
+    "plan19"
+   ],
+   "note_nl": "De bron zegt 20.000 mijl. Dit komt uit een document voor Amerikaanse auto's. Het schema van een Europese auto kan anders zijn."
+  },
+  {
+   "preset": "luchtfilter",
+   "title_nl": "Luchtfilter",
+   "km": 96000,
+   "months": null,
+   "engine_nl": "",
+   "fuel": "",
+   "models": [
+    "A3",
+    "Q5"
+   ],
+   "years": [
+    2017,
+    2021
+   ],
+   "sources": [
+    "plan19"
+   ],
+   "note_nl": "De bron zegt 60.000 mijl. Dit komt uit een document voor Amerikaanse auto's. Het schema van een Europese auto kan anders zijn."
+  }
+ ]
+}

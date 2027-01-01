@@ -10,6 +10,8 @@ from dataclasses import dataclass
 from functools import lru_cache
 from pathlib import Path
 
+from .. import ownfiles
+
 log = logging.getLogger("autocan.dbc")
 
 DBC_DIR = Path(__file__).resolve().parent
@@ -25,7 +27,7 @@ class BundledDbc:
 
     @property
     def path(self) -> Path:
-        return DBC_DIR / self.file
+        return ownfiles.path(DBC_DIR / self.file)
 
     def to_json(self) -> dict:
         return {"name": self.name, "description": self.description, "source": self.source,

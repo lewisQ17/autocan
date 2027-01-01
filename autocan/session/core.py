@@ -27,8 +27,10 @@ from ..kb import obd_info, pids as kb_pids, uds_info
 from ..kb import vin as kb_vin
 from ..protocols.obd import Obd
 from ..kb import giulia
+from ..vehicles.profile import giorgio_engine
 from . import carinfo
 from . import recorder as rec_mod
+from .. import ownfiles
 from . import scan
 from .coding import CodingManager
 from .connection import ConnectionManager
@@ -197,7 +199,13 @@ def _version() -> str:
         from importlib.metadata import version
         return version("autocan")
     except Exception:  # noqa: BLE001 - not installed as a package (running from source)
-        return "0.1.0"
+        pass
+    try:
+        import tomllib
+        from pathlib import Path
+        return str(tomllib.loads((Path(__file__).parents[2] / "pyproject.toml").read_text("utf-8"))["project"]["version"])
+    except (OSError, ValueError, KeyError):
+        return "0.0.0"                 # unknown: never a number that looks like a real release
 
 
 @dataclass(slots=True)
@@ -275,6 +283,9 @@ class Session:
         self._mfr_by_scripts = False      # the manufacturer poller runs because an enabled script reads an mfr.* value
         self.vehicles: Any = None         # VehicleManager; server.app sets it (vehicles.routes builds it with the routes)
         self.lan_status: Callable[[], dict] | None = None   # server.app sets it in LAN mode; never carries the pairing code
+        from ..v9.program.autoconnect import LastConnection      # lazy: it uses the recorder of this package
+        self.last_connection = LastConnection(self.home)
+        self.unattended: Any = None                         # v9/program/autoconnect.Unattended while it connects or records by itself
         self._build_v2()
         self._build_v3()
 
@@ -297,7 +308,8 @@ class Session:
         from ..script import ActionPort, ScriptEngine, ScriptStore    # lazy: autocan.script imports autocan.session
         self.scripts = ScriptEngine(self.bus, ActionPort(self.learned.lookup, self.learned.send, self.learned.names, self._script_read_pid,
                                                          uds=self._script_uds, obd=self._script_obd, dtcs=self._script_dtcs,
-                                                         send_frame=self.script_send, say=self._script_say),
+                                                         send_frame=self.script_send, say=self._script_say, push=self._script_push,
+                                                         receivers=lambda: self.receivers.names()),
                                     self._script_notify, self._script_record, self.guard,
                                     store=ScriptStore(self.home / "scripts"), on_log=lambda e: self.emit("script", e))
         self.trips = TripRecorder(self.bus, self.home / "trips", self._on_drive_event, lambda: bool(self.settings.get("auto_trip")),
@@ -321,6 +333,8 @@ class Session:
         self.decode = make_manager(self)
         self.agg.observers.append(self.decode.on_frame)
         self.extras = build_extras(self)
+        from ..v9.program.notify import Receivers
+        self.receivers = Receivers(self.home, self.extras.integrations)
         self._dyno_hint = dyno_hint()
         # read-only mode 01 values the decoder compares CAN fields with (decode/correlate.py REFERENCES)
         self._decode_pids = sorted({d.pid for d in kb_pids.all() if d.key in REFERENCES})
@@ -354,9 +368,13 @@ class Session:
         except Exception:  # noqa: BLE001 - the extras (integrations, alerts) must not keep the app from starting
             log.exception("Extra's starten faalde")
         log.info("AutoCAN %s klaar (gegevensmap %s)", self.version, self.home)
+        if own := ownfiles.listing():
+            log.info("eigen bestanden in gebruik: %s", ", ".join(own[:20]))
 
     async def shutdown(self) -> None:
         log.info("AutoCAN stopt…")
+        if self.unattended is not None:
+            await self.unattended.stop()
         if not await self.coding.settle():
             log.error("Een schrijfactie was niet klaar toen AutoCAN stopte: kijk de modules na.")
         try:
@@ -543,11 +561,17 @@ class Session:
 
     async def connect(self, body: dict) -> dict:
         self._refuse_while_writing()
+        self._human_takes_over("link")
         await self.conn.connect(body, self._stop_activity)
         return self.state_json()
 
+    def _human_takes_over(self, what: str) -> None:
+        if self.unattended is not None:
+            self.unattended.taken_over(what)
+
     async def disconnect(self) -> dict:
         self._refuse_while_writing()
+        self._human_takes_over("link")
         await self.conn.disconnect(self._stop_activity)
         log.info("Verbinding verbroken")
         self._lock_send_write("verbinding verbroken")
@@ -604,6 +628,8 @@ class Session:
         if iw:
             log.error(iw)
             self.toast("error", iw)
+        if self.unattended is None or not self.unattended.busy:      # what a person chose, not the listen-only copy of it
+            self.last_connection.remember({**(self.conn.params or {}), "kind": ad.kind})
         self.vehicle = None
         self.freeze = []
         self.dtc_read_at = None
@@ -928,12 +954,25 @@ class Session:
             raise Unsupported(_t("Deze verbinding kan geen diagnose doen (bv. een opname). Verbind met een adapter."))
         return ad
 
-    def start_scan(self, deep: bool) -> dict:
+    def _loose_gate(self, human: bool):
+        """For a scan: may it ask modules on ids that are not diagnostic ids (old GM cars), and on which? None = not now."""
+        async def gate():
+            if self._is_simulation():
+                return lambda _id: True
+            if not human and not self.settings.get("allow_send"):
+                return None
+            await self._refresh_safety_signals()
+            if self.guard.estop or self.guard.known_speed() != 0:
+                return None
+            return lambda i: not self.guard.is_dbc_critical_id(i)
+        return gate
+
+    def start_scan(self, deep: bool, human: bool = False) -> dict:
         self._refuse_while_writing()
         ad = self._diag()
 
         async def run(job) -> None:
-            v, frames = await scan.full_scan(ad, job, deep, self.vehicle)
+            v, frames = await scan.full_scan(ad, job, deep, self.vehicle, self._loose_gate(human))
             self.vehicle = v
             if deep:
                 await self._read_traction_battery(ad, v)
@@ -999,7 +1038,13 @@ class Session:
             model = str((self.vehicles.facts().model if self.vehicles is not None else None) or "").lower()
         except Exception:  # noqa: BLE001 - model unknown
             model = ""
-        self.derived.gear_profile_ok = "ALFA" in make and model in ("", "giulia")
+        engine = None
+        if model and self.vehicles is not None:
+            engine = giorgio_engine(self.vehicles.facts())
+        profile = giulia.gear_profile(model, engine) if "ALFA" in make else None
+        self.derived.gear_profile_ok = profile is not None
+        if profile is not None and profile is not self.derived.profile:
+            self.derived.set_profile(profile)
 
     async def _after_scan(self, v: dict | None, record: bool = False) -> None:
         """What a fresh vehicle snapshot means for the other modules. Their problems never fail the scan."""
@@ -1015,7 +1060,7 @@ class Session:
         except Exception:  # noqa: BLE001
             log.exception("verwerken van de scan door de andere modules faalde")
 
-    def start_ecu_scan(self, body: dict) -> dict:
+    def start_ecu_scan(self, body: dict, human: bool = False) -> dict:
         ad = self._diag()
         include_29 = body.get("include_29bit", True)
         if not isinstance(include_29, bool):
@@ -1030,7 +1075,7 @@ class Session:
                 raise BadRequest(_t("Bus {b} bestaat niet op deze adapter.", b=b))
 
         async def run(job) -> None:
-            v = await scan.ecu_scan(ad, job, self.vehicle, buses, include_29, self.freeze)
+            v = await scan.ecu_scan(ad, job, self.vehicle, buses, include_29, self.freeze, self._loose_gate(human))
             self.vehicle = v
             self.emit("vehicle", v)
             await self._after_scan(v)
@@ -1321,13 +1366,17 @@ class Session:
         allow_send = self.settings.get("allow_send")
         # Rule 1: a UDS request is a frame on tx_id. Whatever the settings say, a drive-critical DBC id (brakes,
         # steering, engine, camera ...) never gets one: its payload would be read by that function as a normal message.
-        if not is_diag_id(tx, ext) and self.guard.is_dbc_critical_id(tx):
+        on_cable = scan.is_doip(self.conn.connected_adapter())          # module addresses of DoIP, not CAN ids
+        from ..adapters.doip import is_module_address
+        if on_cable and not is_module_address(tx):
+            raise Blocked(_t("Kies het eigen adres van één module, niet het adres voor alle modules tegelijk."))
+        if not on_cable and not is_diag_id(tx, ext) and self.guard.is_dbc_critical_id(tx):
             raise Blocked(_t("Zend-ID {tx} hoort bij een rijkritisch systeem. Dat verstuurt AutoCAN nooit, ook niet als UDS-verzoek.", tx=format(tx, "X")))
-        if not allow_send and not is_diag_id(tx, ext):
+        if not on_cable and not allow_send and not is_diag_id(tx, ext):
             raise Blocked(_t("Zend-ID {tx} is geen standaard diagnose-adres (0x700-0x7FF of 0x18DA/0x18DB…). Zet 'CAN-berichten zenden' aan bij Instellingen als je weet wat je doet.", tx=format(tx, "X")))
         functional = is_functional_id(tx, ext)
         from ..vehicles.commands import is_oem_diag_tx          # here, not above: that package needs this one to be loaded first
-        if not is_diag_id(tx, ext) and (needs_write(payload, functional) or not is_oem_diag_tx(tx, ext)):
+        if not on_cable and not is_diag_id(tx, ext) and (needs_write(payload, functional) or not is_oem_diag_tx(tx, ext)):
             # Outside the manufacturer diagnostic bands (or a changing service there): the request is a raw frame on an
             # ordinary id and gets the raw-frame limits. A read to an OEM band (0x6xx, 29-bit) stays an owner's choice.
             if not human:
@@ -1646,11 +1695,15 @@ class Session:
     def _recording_limit(self, reason: str) -> None:
         """The recorder hit its size/age/free-disk limit: tell the user and stop it like a normal stop."""
         self.toast("warn", reason)
-        t = asyncio.get_running_loop().create_task(self.record_stop(), name="record-limit-stop")
+        t = asyncio.get_running_loop().create_task(self._record_stop(), name="record-limit-stop")
         self._bg_tasks.add(t)
         t.add_done_callback(self._bg_tasks.discard)
 
     async def record_stop(self) -> dict:
+        self._human_takes_over("record")
+        return await self._record_stop()
+
+    async def _record_stop(self) -> dict:
         res = await self.recorder.stop()
         if self._monitor_by_recorder and self.monitor_running:
             await self._monitor_stop(notify=False)
@@ -1841,8 +1894,8 @@ class Session:
         state = self.sgw.status()["effective"]
         if state in ("aanwezig", "waarschijnlijk"):
             return ("Security Gateway: AutoCAN denkt dat deze auto er een heeft. De module zal schrijven dan vermoedelijk "
-                    "weigeren. Daarvoor is een toegelaten weg nodig (een SGW-bypass). "
-                    "AutoCAN kan dat niet regelen.")
+                    "weigeren. Dat kan alleen na aanmelding bij de fabrikant, zoals een garage dat doet. "
+                    "AutoCAN kan zich niet aanmelden.")
         return None
 
     async def coding_plan(self, body: dict) -> dict:
@@ -1909,6 +1962,9 @@ class Session:
         self.toast(level, f"{script}: {text}")
         if level == "error":            # `melding alarm` also sounds on every open screen (web/js/screens/alerttap.js)
             self.emit("script_alarm", {"level": level, "text": text, "script": script})
+
+    async def _script_push(self, to: str, level: str, text: str, script: str) -> None:
+        await self.receivers.send(to, level, text, script)
 
     def _script_say(self, text: str, script: str) -> None:
         self.emit("script_say", {"text": text, "script": script})

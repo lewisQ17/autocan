@@ -170,7 +170,7 @@ def _from_obdb(data: dict, source: str) -> ImportResult:
                 res.skipped.append({"name": s.name, "reason": c.unsupported})
                 continue
             res.entries.append({"id": s.id, "name": s.name, "source": f"obdb-json:{source}", "confidence": "unverified",
-                                "obdb": {"hdr": raw.get("hdr"), "rax": raw.get("rax"), "pri": raw.get("pri"), "tst": raw.get("tst"),
+                                "obdb": {"hdr": raw.get("hdr"), "rax": raw.get("rax"), "pri": raw.get("pri"), "tst": raw.get("tst"), "eax": raw.get("eax"),
                                          "cmd": raw.get("cmd"), "freq": raw.get("freq", 1), "fmt": s.fmt, "path": s.path}})
     if not res.entries and not res.skipped:
         raise BadRequest("Geen bruikbare OBDb-signalen gevonden in dit bestand.")

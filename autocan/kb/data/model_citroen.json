@@ -1,0 +1,42 @@
+{
+ "make": "Citroën",
+ "models": [
+  "C3"
+ ],
+ "collected": "2027-01-01",
+ "sources": {
+  "c3": {
+   "name": "Handleiding C3 2022",
+   "url": "https://service.citroen.com/ACddb/modeles/c3/eGuide_c3_c3n2_ed01-22/pdfs/9999_9999_451_en-GB.pdf"
+  }
+ },
+ "issues": [],
+ "recalls": [],
+ "specs": [],
+ "do": [
+  {
+   "id": "service",
+   "title_nl": "Servicemelding terugzetten",
+   "steps_nl": [
+    "Zet het contact uit.",
+    "Hou de linkse knop bij het instrumentenpaneel ingedrukt en zet het contact aan. De teller telt af.",
+    "Laat de knop los als er =0 staat. Het sleuteltje verdwijnt."
+   ],
+   "sources": [
+    "c3"
+   ],
+   "models": [
+    "C3"
+   ],
+   "years": [
+    2017,
+    2024
+   ],
+   "engines": [],
+   "note_nl": "Maak je daarna de accu los, sluit de auto dan eerst af en wacht 5 minuten."
+  }
+ ],
+ "dealer": [],
+ "codes": {},
+ "intervals": []
+}

@@ -67,6 +67,9 @@ startbestanden op Windows en Linux; alleen de macOS-versie is echt gedraaid.
 ## Continue integratie en geteste versies
 
 - `.github/workflows/ci.yml` draait bij elke push en pull request op `main` en `test`: `pytest` (Python 3.12, ubuntu) en gitleaks. Acties zijn op commit-SHA gepind.
+- Dezelfde workflow draait de delen die per systeem verschillen (adapters, bestanden, starten, scripts) ook op Windows en macOS. `packages.yml` bouwt de
+  Linux-pakketten en de container en start ze. `release.yml` weigert een tag die niet gelijk is aan de versie in `pyproject.toml`; die versie gaat vanzelf naar
+  de Windows-installatie, het Linux-pakket en het programma.
 - `constraints.txt` bevat de geteste versies van alle afhankelijkheden. Installeren zoals CI: `pip install -c constraints.txt -e '.[dev]'`. `deploy/raspberrypi.sh` gebruikt hetzelfde bestand.
 - De versie komt uit `pyproject.toml` (`project.version`) en verschijnt in `/api/state`.
 - Browser-tests (Chrome) slaan zichzelf over als er geen browser is; de lokale volledige run duurt lang (ruim 10 minuten).

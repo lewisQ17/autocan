@@ -91,7 +91,7 @@ def csv_bytes(log: Log) -> bytes:
     names = list(log.cols)
     w.writerow(["t (s)", *[f"{n} ({units[n]})" if units.get(n) else n for n in names]])
     for i, tv in enumerate(log.t):
-        w.writerow([_fmt(tv), *[_fmt(log.cols[n][i]) for n in names]])
+        w.writerow([_fmt(tv), *[_fmt(log.cols[n][i], 7) for n in names]])
     return buf.getvalue().encode("utf-8")
 
 

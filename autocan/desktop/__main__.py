@@ -62,10 +62,14 @@ def main(argv: list[str] | None = None, *, webview_module=None, lock_path=None) 
     args = parse_args(argv)
     from ..__main__ import setup_logging
     ring = setup_logging(args.debug)
-    lock = None
+    folder = None
     if not args.no_single:
+        from ..session.core import _version
+        from ..session.paths import home
+        from ..v9.program.startup import DataFolder
+        folder = DataFolder(home(), _version(), InstanceLock(lock_path or default_lock_path()))
         try:
-            lock = InstanceLock(lock_path or default_lock_path()).acquire()
+            folder.open()
         except AlreadyRunning as e:
             port = e.info.get("port")
             print("AutoCAN draait al. Zoek het AutoCAN-venster" + (f" (poort {port})." if port else "."), file=sys.stderr)
@@ -77,8 +81,8 @@ def main(argv: list[str] | None = None, *, webview_module=None, lock_path=None) 
         except RuntimeError as e:
             print(str(e), file=sys.stderr)
             return EXIT_ERROR
-        if lock is not None:
-            lock.publish(port=server.port)
+        if folder is not None:
+            folder.lock.publish(port=server.port)
         if args.smoke:
             problems = smoke_check(url)
             for line in problems:
@@ -92,8 +96,8 @@ def main(argv: list[str] | None = None, *, webview_module=None, lock_path=None) 
         return EXIT_OK
     finally:
         server.stop()
-        if lock is not None:
-            lock.release()
+        if folder is not None:
+            folder.close()
 
 
 if __name__ == "__main__":

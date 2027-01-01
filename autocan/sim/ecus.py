@@ -8,7 +8,7 @@ Byte formats:
 - OBD-II modes 01-0A: SAE J1979 / ISO 15031-5; PID formulas as on en.wikipedia.org/wiki/OBD-II_PIDs.
   On CAN, mode 03/07/0A answers carry a DTC count byte (ISO 15765-4); mode 09 answers carry a "number of data
   items" byte; mode 06 uses MID/TID/UASID records (UASID table: python-OBD obd/UnitsAndScaling.py).
-- UDS: ISO 14229-1 (0x10 -> 50 xx P2(2) P2*(2), 0x19 02/0A -> 59 xx availMask [DTC(3) status]*, 0x19 04 snapshot
+- UDS: ISO 14229-1 (0x10 -> 50 xx P2(2) P2*(2), 0x19 02/0A -> 59 xx availMask [DTC(3) status]*, 0x19 14 -> 59 14 [DTC(3) counter]*, 0x19 04 snapshot
   -> 59 04 DTC(3) status [rec nIds (DID data)*]*, 0x22 -> 62 (DID data)*, NRC 0x78 responsePending).
 - Functional requests never get NRC 0x11/0x12/0x31/0x7E/0x7F (ISO 14229-1 §7.5).
 """
@@ -786,6 +786,9 @@ class SimEcu:
             await self._pending(0x19, 0.2)
             return bytes([0x59, 0x0A, AVAILABILITY_MASK]) + b"".join(
                 d.uds_bytes() + bytes([d.status]) for d in self.dtcs)
+        if sub == 0x14:            # fault detection counters: a fault that is building up, no code yet
+            building = [("P0301", 0x00, 85), ("P0455", 0x00, 0xF0)] if self.key == "ECM" else []
+            return b"\x59\x14" + b"".join(dtc_obd_bytes(c) + bytes([ftb, n]) for c, ftb, n in building)
         if sub == 0x04:
             if len(p) != 6:
                 return neg(0x19, NRC_INCORRECT_LENGTH)
@@ -1100,7 +1103,11 @@ def build_specs(car: "VirtualCar | None" = None) -> list[EcuSpec]:
                 spec.dids[proxi_did] = lambda e: bytes(e.car.proxi_copies[e.key])
         eps.dids[0x102A] = lambda e: getattr(e, "proxi_reason", b"\0\0\0")
     if car is not None and car.obdb_enabled:
+        from . import giorgio_petrol
         specs += _obdb_specs(car, ecm, tcm, eps, bcm)
+        ipc.dids.update(giorgio_petrol.CLUSTER)
+        if car.diesel:
+            ecm.dids.update(giorgio_petrol.DIESEL)
     if car is not None and getattr(car, "service_enabled", False):
         car.service.extend_specs(specs)      # v6: EPB, RF hub, service DIDs, extra DTCs (sim/service_sim.py)
         from . import odo_tpms_sim

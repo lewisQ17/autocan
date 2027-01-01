@@ -29,6 +29,7 @@ from .datalog import (COLUMN_KEYS, COLUMN_LABELS, COLUMN_UNITS, EXTRA_COL_RE, LO
 MAX_IMPORT_BYTES = 8 * 1024 * 1024
 MAX_IMPORT_COLUMNS = 60
 MAX_EXTRA_COLUMNS = 40
+DECIMALS = 7                          # a position in degrees needs them: the fourth decimal is ten metres
 
 # AutoCAN column -> normalised header names (unit removed). Matching help only.
 SYNONYMS: dict[str, tuple[str, ...]] = {
@@ -193,11 +194,12 @@ def _extra_name(header: str, used: set[str]) -> str:
 
 
 def parse_csv(data: bytes | str, *, mapping: dict | None = None, units: dict | None = None,
-              time_column: str | None = None, hz: float | None = None) -> ImportResult:
-    """Parse a CSV from another logger. Raises DatalogError (Dutch) when it cannot be used."""
+              time_column: str | None = None, hz: float | None = None, max_bytes: int = MAX_IMPORT_BYTES) -> ImportResult:
+    """Parse a CSV from another logger. Raises DatalogError (Dutch) when it cannot be used. `max_bytes` is larger for tables that
+    AutoCAN made itself out of a measurement file (v9/files/logs.py limits those)."""
     if isinstance(data, bytes):
-        if len(data) > MAX_IMPORT_BYTES:
-            raise DatalogError(_t("Dit bestand is te groot (max {v} MB).", v=MAX_IMPORT_BYTES // (1024 * 1024)))
+        if len(data) > max_bytes:
+            raise DatalogError(_t("Dit bestand is te groot (max {v} MB).", v=max_bytes // (1024 * 1024)))
         text = None
         for enc in ("utf-8-sig", "cp1252", "latin-1"):
             try:
@@ -208,8 +210,8 @@ def parse_csv(data: bytes | str, *, mapping: dict | None = None, units: dict | N
         assert text is not None
     else:
         text = data
-        if len(text.encode("utf-8", "replace")) > MAX_IMPORT_BYTES:
-            raise DatalogError(_t("Deze tekst is te groot (max {v} MB).", v=MAX_IMPORT_BYTES // (1024 * 1024)))
+        if len(text.encode("utf-8", "replace")) > max_bytes:
+            raise DatalogError(_t("Deze tekst is te groot (max {v} MB).", v=max_bytes // (1024 * 1024)))
     text = text.lstrip("﻿")
     mapping = {str(k): v for k, v in (mapping or {}).items()} if isinstance(mapping, dict) else {}
     units = {str(k): str(v)[:20] for k, v in (units or {}).items()} if isinstance(units, dict) else {}
@@ -321,13 +323,13 @@ def parse_csv(data: bytes | str, *, mapping: dict | None = None, units: dict | N
         t.append(tv)
         for i, c, f in plan:
             v = _parse_num(r[i], decimal_comma) if i < len(r) else None
-            cols[c].append(None if v is None else round(f(v), 4))
+            cols[c].append(None if v is None else round(f(v), DECIMALS))
     if len(t) < 2:
         raise DatalogError(_t("Er bleven minder dan twee bruikbare metingen over (tijd ontbreekt of loopt niet op)."))
     if dropped:
         warnings.append(f"{dropped} regel(s) overgeslagen: geen leesbare tijd of tijd liep niet op.")
     t0 = t[0]
-    t = [round(x - t0, 3) for x in t]
+    t = [round(x - t0, 4) for x in t]
     empty = [c for c, v in cols.items() if not any(x is not None for x in v)]
     for c in empty:
         warnings.append(f"Kolom {c} bevat geen enkel getal.")
@@ -336,8 +338,9 @@ def parse_csv(data: bytes | str, *, mapping: dict | None = None, units: dict | N
 
 
 def save_import(res: ImportResult, *, name: str, home: Path | None = None, filename: str = "", role: str = "",
-                author: str = "mens", clock=time.time) -> dict:
-    """Write the parsed log as an AutoCAN log (<home>/tune/logs/<id>.csv + .json) and return its meta."""
+                author: str = "mens", clock=time.time, started: float | None = None) -> dict:
+    """Write the parsed log as an AutoCAN log (<home>/tune/logs/<id>.csv + .json) and return its meta. `started`: the moment of
+    the first measurement when the file says it."""
     d = logs_dir(home)
     now = clock()
     name = (name or filename or "import").strip()[:80] or "import"
@@ -353,19 +356,19 @@ def save_import(res: ImportResult, *, name: str, home: Path | None = None, filen
     w = csv.writer(buf, lineterminator="\n")
     w.writerow(["t", *names])
     for i, tv in enumerate(res.t):
-        w.writerow([_fmt(tv), *[_fmt(res.cols[c][i]) for c in names]])
+        w.writerow([_fmt(tv), *[_fmt(res.cols[c][i], DECIMALS) for c in names]])
     raw = buf.getvalue().encode("utf-8")
     (d / f"{log_id}.csv").write_bytes(raw)
     rows = len(res.t)
     meta = {
         "id": log_id, "name": name, "role": role, "note": "", "state": "klaar", "source": "import",
-        "started": now, "ended": now, "hz": None, "rows": rows, "duration_s": res.t[-1] if res.t else 0.0,
+        "started": started or now, "ended": now, "hz": None, "rows": rows, "duration_s": res.t[-1] if res.t else 0.0,
         "columns": {c: {"key": f"import:{res.labels.get(c, c)}", "unit": res.units.get(c, ""),
                         "label": res.labels.get(c, c)} for c in names},
         "coverage": {c: round(sum(1 for v in res.cols[c] if v is not None) / rows, 3) if rows else 0.0 for c in names},
         "missing": [c for c in names if not any(v is not None for v in res.cols[c])],
         "sha256": hashlib.sha256(raw).hexdigest(), "annotations": [],
-        "import": {"file": str(filename)[:120], "by": str(author)[:80], "time_column": res.time_column,
+        "import": {"start_known": bool(started), "file": str(filename)[:120], "by": str(author)[:80], "time_column": res.time_column,
                    "mapping": res.report, "warnings": res.warnings},
         "notes_nl": ["Ingelezen uit een ander programma; AutoCAN heeft deze metingen niet zelf gedaan.",
                      "Eenheden zijn alleen omgerekend waar dat exact kan; zie 'import.mapping'.",

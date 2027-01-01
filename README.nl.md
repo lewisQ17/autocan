@@ -5,12 +5,14 @@ English: [README.md](README.md)
 > **Hulp gezocht: nog nooit op een echte auto getest.** Alles is gebouwd en getest op een nagebootste auto. Heb je een auto en een
 > OBD-stekker, probeer het (eerst alleen lezen) en vertel in een issue wat wel en niet werkte. Zie [CONTRIBUTING.md](CONTRIBUTING.md).
 
-**Downloaden.** Kant-en-klare programma's (Mac Apple Silicon en Intel, Windows) staan onder
+**Downloaden.** Kant-en-klare programma's (Mac Apple Silicon en Intel, Windows, Linux) staan onder
 **[GitHub Releases](https://github.com/lewisQ17/autocan/releases/latest)**. Ze zijn niet ondertekend, dus je computer waarschuwt:
 
 - **macOS**: open de `.dmg` en sleep AutoCAN naar Programma's. De eerste keer: klik met rechts (of ctrl-klik) op AutoCAN en kies
   *Open* > *Open*. Als dat niet kan: *Systeeminstellingen > Privacy en beveiliging > Toch openen*.
 - **Windows**: kies in het SmartScreen-scherm *Meer info > Toch uitvoeren*.
+- **Linux** (vanaf de volgende versie): het `.deb`-bestand (`sudo apt install ./AutoCAN-Linux-x64.deb`, daarna `autocan`) of de `.AppImage`
+  (uitvoerbaar maken en openen).
 - Liever zelf starten? Gebruik `start.command` / `start.bat` / `start.sh` (hieronder).
 
 **Veiligheid in het kort.** Standaard leest AutoCAN alleen. Schrijven naar de auto (UDS-schrijfdiensten, vrije CAN-berichten, tunen)
@@ -62,7 +64,19 @@ ontwikkelaars gebruiken om de software te testen (zie `docs/DEVELOPERS.md`). Rek
 - **CAN-monitor**: al het verkeer op de bus, per bericht met frequentie, gewijzigde bits en ontcijferde
   signalen via DBC-bestanden (meegeleverd of je eigen bestand).
 - **Opnemen en afspelen**: een rit opnemen (JSONL, Vector ASC of CSV) en later afspelen alsof het de auto is.
+- **CAN-werkbank**: een filter en "negeer wat nu beweegt" om één knop te vinden, gesprekken tussen modules (ISO-TP, KWP, UDS, J1939) weer aan elkaar
+  gezet, zoeken naar onbekende signalen, eigen DBC-bestanden maken en bewerken in de app, een zendlijst, en een stuk van een opname afspelen en
+  halveren tot er één bericht overblijft. Zenden staat uit tot je het aanzet; willekeurige berichten bestaan alleen op de nagebootste auto.
+- **Opnames onderzoeken**: opnames van miljoenen berichten openen en vergelijken (ook BLF, TRC, candump en CSV), naar elk moment springen, elk stuk
+  bits in een grafiek zetten.
+- **Vrachtwagens en nieuwere auto's**: J1939 (alleen lezen), en diagnose via een netwerkkabel (DoIP, alleen lezen).
+- **Accu van een elektrische of hybride auto**: een diepe scan leest ook wat de accucomputer over de resterende capaciteit zegt, en de
+  aankoopcontrole beoordeelt dat. Spreken twee bronnen elkaar tegen, dan staat dat er.
+- **Flashbestanden nakijken**: een bestand openen (ook VBF en ODX-F), zien wat erin zit en de schrijfactie eerst oefenen zonder auto.
 - **UDS-console** voor gevorderden.
+- **Reservekopie**: alles wat je maakte in één bestand, en weer terug, ook op een andere computer (*Exporteren*). Wachtwoorden en
+  toestemmingen zitten er niet in.
+- **Hulp op elk scherm**, zonder internet, en voorbeelden naast de scripteditor.
 - **Rijden**: dashboard met versnelling (alleen waar de auto zelf de versnelling doorgeeft; de schatting uit toeren en snelheid werkt alleen voor een auto waarvan de verhoudingen bekend zijn, en is niet geverifieerd), toeren, turbodruk, klop-indicatie
   (indirect, uit de ontsteking), temperaturen, verbruik (schatting), 0-100 en meer.
 - **Ritten**: starten vanzelf zodra de auto rijdt. Tijdlijn van gebeurtenissen (hard remmen, koude motor belast…),
@@ -128,7 +142,8 @@ python -m venv .venv && .venv/bin/pip install ./native .   # ./native = klein Ru
 ```
 
 Opties: `--port 8742`, `--host 127.0.0.1`, `--lan` (ook bereikbaar op je eigen netwerk, zie hieronder), `--no-browser`, `--debug`
-(meer logboek). Alles wat je instelt staat in `~/.autocan/` (instellingen, opnames, eigen DBC's); een andere map kies je met de
+(meer logboek), `--connect last` (vanzelf verbinden met de laatste adapter), `--opname` (opnemen zolang er verbinding is). Zonder scherm,
+voor een taak 's nachts of je eigen script: **[docs/CLI.md](docs/CLI.md)**. Alles wat je instelt staat in `~/.autocan/` (instellingen, opnames, eigen DBC's); een andere map kies je met de
 omgevingsvariabele `AUTOCAN_HOME`. Je opent AutoCAN op `http://127.0.0.1:8742`.
 
 > AutoCAN luistert standaard alleen op deze computer (127.0.0.1).
@@ -156,7 +171,17 @@ sudo ./deploy/raspberrypi.sh            # installeert een dienst die vanzelf sta
 sudo ./deploy/raspberrypi.sh --remove   # weer weg; je gegevens in /var/lib/autocan blijven staan
 ```
 
-Dit script is niet op een echte Pi getest.
+Vanzelf verbinden en opnemen: `sudo AUTOCAN_ARGS="--connect last --opname" ./deploy/raspberrypi.sh`. Dit script is niet op een echte Pi getest.
+
+### Container
+
+```bash
+docker build -f deploy/Dockerfile -t autocan .
+docker run -d --name autocan --network host -v autocan:/data autocan
+docker logs autocan 2>&1 | grep koppelcode | tail -1      # de code om je telefoon of computer te koppelen
+```
+
+Meer, zoals een USB-adapter, staat bovenaan in [deploy/Dockerfile](deploy/Dockerfile).
 
 ## Ondersteunde adapters
 
@@ -167,6 +192,7 @@ Dit script is niet op een echte Pi getest.
 | GVRET (SavvyCAN-protocol) | **eigen Flipper CAN3 rev6-dongle**, ESP32RET, Macchina M2 | USB-serieel, WiFi (TCP) | `GVRET` — ruwe CAN, meerdere bussen |
 | python-can-interfaces | CANable/slcan, candleLight/gs_usb, PCAN, Kvaser, Vector, SocketCAN (Linux), IXXAT… | USB / driver | `python-can` |
 | J2534 PassThru (SAE J2534-1, 04.04) | Tactrix OpenPort 2.0, Mongoose, Bosch/Drew/Autel PassThru-kabels | USB / stuurprogramma van de fabrikant | `J2534 PassThru` — ruwe CAN 500 kbit/s, 11- en 29-bit |
+| DoIP (ISO 13400, diagnose via Ethernet) | een netwerkkabel in de OBD-poort van een nieuwere auto, of een adapter die dat maakt | netwerk | `DoIP (netwerkkabel)`: alleen modules lezen, geen live CAN-verkeer |
 | Opname | eerder opgenomen rit | bestand | `Opname afspelen` |
 
 **J2534 PassThru.** AutoCAN zoekt geïnstalleerde J2534-toestellen zelf: op Windows in het register
@@ -175,7 +201,8 @@ Dit script is niet op een echte Pi getest.
 hebben als Python (64-bit Python laadt geen 32-bit DLL). Een los stuurprogramma-bestand dat niet geïnstalleerd is,
 laadt AutoCAN alleen als je dat uitdrukkelijk bevestigt. J2534 heeft geen stille modus: AutoCAN zendt niets
 zolang de bus in luistermodus staat, maar het toestel bevestigt wel frames op de bus.
-**Niet getest met echte J2534-hardware**, alleen met een nagebootst stuurprogramma.
+**Niet getest met echte J2534-hardware**, alleen met een nagebootst stuurprogramma. DoIP ook niet, alleen met een kleine server op dezelfde
+computer.
 
 Op het scherm **Verbinden** zoekt AutoCAN zelf naar USB-poorten, Bluetooth-apparaten en CAN-interfaces.
 Kies *Automatisch herkennen* als je niet weet wat voor adapter je hebt: AutoCAN probeert eerst ELM327 en daarna
@@ -384,6 +411,9 @@ toont daarom overal een zekerheid, en een waarde kan fout zijn als ze uit de set
 Het **logboek** (Instellingen → Logboek, en het terminalvenster) toont precies wat er gebeurt; start met `--debug` voor meer detail.
 
 ## Voor ontwikkelaars
+
+Zelf iets bouwen bovenop AutoCAN: [alle adressen](docs/API-ROUTES.md) (ook als OpenAPI), [een voorbeeldprogramma](docs/examples/README.md) en
+[plug-ins](docs/PLUGINS.md). Wat gezocht wordt: [ROADMAP.md](ROADMAP.md). Wat er veranderde: [CHANGELOG.md](CHANGELOG.md).
 
 Architectuur, contracten, de nagebootste auto's die we gebruiken om te testen, het testen van de startbestanden en het controleren van
 het pakket staan in **[docs/DEVELOPERS.md](docs/DEVELOPERS.md)**. De nagebootste auto's zijn een testinstrument en worden aan gewone

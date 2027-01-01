@@ -67,6 +67,9 @@ jouw auto doet. Berichten met een teller of controlegetal kan AutoCAN niet veili
     functie naam(a, b)          (met `geef waarde`; aanroepen in een berekening of met `roep`)
     test "naam"                 (alleen met de knop; `verwacht <voorwaarde>|bericht 0x123 binnen 5s ["tekst"]`)
 
+`gebruik "Rekenhulp"` bovenaan haalt de functies uit een ander bewaard script. Dat hoeft niet aan te staan, en mag zelf geen `gebruik` hebben.
+`bij signaal van buiten "starten"` reageert op een MQTT-bericht, zie *Van en naar je eigen systemen*.
+
 Opdrachten: doe <geleerde actie>, melding [info|ok|waarschuwing|alarm] "tekst {signaal}", zeg "...", log "...",
 markeer "...", lees/vraag <PID>, lees uds 0x7E0 "22 F1 90" [van 0x7E8] als x, lees obd <signaal> als x,
 lees foutcodes als x, start/stop opname, start timer naam 10s, stop timer naam, wacht, zet, als/anders,
@@ -77,6 +80,20 @@ stuur bericht 0x123 [1, 2] [bus 1] [uitgebreid] en antwoord 0x123 [..] (alleen s
 zelf zenden; nooit naar een diagnose-adres. Lezen kan alleen met leesdiensten.
 
 Vanaf de opdrachtregel: `autocan opnames`, `omzetten`, `controleer`, `droogtest`, `dump`, `lees 7E0 F190`; `autocan --script NAAM` zet een script aan na het verbinden.
+
+In de app staat dezelfde uitleg met voorbeelden die je invoegt: Scripts > Eigen scripts > *Hulp bij de scripttaal*.
+
+## Van en naar je eigen systemen
+
+- **Naar buiten**: `melding alarm "Motor te warm: {koelvloeistof}" naar "telefoon"`. De ontvanger maak je zelf bij Instellingen > Koppelingen > *Meldingen
+  van scripts*: een pushdienst met platte tekst, een eigen webadres (JSON) of je MQTT-server. Een script kan geen adres bevatten, verstuurt hoogstens 12
+  berichten per minuut en krijgt het token nooit te zien. Lukt het niet, dan staat de reden in het scriptlogboek en loopt het script door.
+- **Naar binnen**: zet bij Koppelingen *Signalen van buiten toelaten* aan. Een bericht op `<basis>/<auto>/in/starten` (het juiste onderwerp staat daar op het
+  scherm) start `bij signaal van buiten "starten"`; `{waarde}` is de inhoud. Hoogstens 120 per minuut.
+- **Nooit naar de auto.** Een script dat naar buiten luistert mag niets sturen, bedienen of opvragen. Ook een ander script dat met zo'n waarde rekent
+  (`script.naam`) wordt geweigerd op het moment dat het iets wil sturen.
+- **Gedeelde functies en goedkeuring**: stuurt een functie uit een ander script een bericht, dan hoort die tekst bij wat jij goedkeurt. Verandert ze, dan
+  vervalt de goedkeuring.
 
 ## Bestanden en agents
 

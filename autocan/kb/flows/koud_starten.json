@@ -1,0 +1,121 @@
+{
+ "id": "koud_starten",
+ "title_nl": "Slecht starten bij een koude motor",
+ "intro_nl": "Zoekt waarom de motor pas na lang starten aanslaat als hij koud is.",
+ "concepts": [
+  "hard_start",
+  "cold",
+  "white_smoke",
+  "no_start"
+ ],
+ "codes": [
+  "P0380-P0384",
+  "P0670-P0684",
+  "P0087",
+  "P0115-P0119"
+ ],
+ "fuel": "",
+ "steps": {
+  "start": {
+   "read": {
+    "verschil": {
+     "diff": [
+      "coolant_temp",
+      "intake_temp"
+     ]
+    },
+    "v": "ecu_voltage"
+   },
+   "text": "Meet dit bij een koude motor, met het contact aan en de motor uit.",
+   "seconds": 3,
+   "if": [
+    [
+     [
+      [
+       "v",
+       "<",
+       12.0
+      ]
+     ],
+     "accu"
+    ],
+    [
+     [
+      [
+       "verschil",
+       ">",
+       15
+      ]
+     ],
+     "voeler"
+    ],
+    [
+     [
+      [
+       "verschil",
+       "<",
+       -15
+      ]
+     ],
+     "voeler"
+    ]
+   ],
+   "else": "soort",
+   "unknown": "soort"
+  },
+  "accu": {
+   "end": "waarschijnlijk",
+   "text": "De accu is zwak. Dan draait de motor te traag en doen de gloeibougies te weinig.",
+   "next": [
+    "Doe de zoektocht Accu loopt leeg of laadt niet."
+   ]
+  },
+  "voeler": {
+   "end": "waarschijnlijk",
+   "text": "De gemeten motortemperatuur past niet bij een koude motor. Dan krijgt hij de verkeerde hoeveelheid brandstof.",
+   "next": [
+    "Kijk de voeler van de koelvloeistof en zijn stekker na."
+   ]
+  },
+  "soort": {
+   "ask": "Is het een diesel?",
+   "yes": "gloei",
+   "no": "druk"
+  },
+  "gloei": {
+   "ask": "Staat er een code over gloeibougies, of rookt hij wit na het starten?",
+   "yes": "gloeistuk",
+   "no": "druk"
+  },
+  "gloeistuk": {
+   "end": "waarschijnlijk",
+   "text": "Een of meer gloeibougies of hun stuurkastje werken niet.",
+   "next": [
+    "Meet de weerstand van elke gloeibougie. Goede liggen meestal rond 1 ohm.",
+    "Laat vastzittende gloeibougies door een werkplaats losmaken: ze breken snel af."
+   ]
+  },
+  "druk": {
+   "ask": "Start hij beter als je het contact eerst twee keer even aanzet zonder te starten?",
+   "help": "Zo bouwt de brandstofpomp eerst druk op.",
+   "yes": "terugloop",
+   "no": "verder"
+  },
+  "terugloop": {
+   "end": "waarschijnlijk",
+   "text": "De brandstof loopt terug naar de tank als de auto stilstaat.",
+   "next": [
+    "Laat meten of de druk blijft staan nadat de motor uit is.",
+    "Een terugslagklep, een lekkende verstuiver of een oud filter kan de oorzaak zijn."
+   ]
+  },
+  "verder": {
+   "end": "mogelijk",
+   "text": "Dan zijn bougies, compressie of een lekkende verstuiver de volgende verdachten.",
+   "next": [
+    "Kijk wanneer de bougies vervangen zijn.",
+    "Laat de compressie meten als hij ook vermogen mist."
+   ]
+  }
+ }
+}

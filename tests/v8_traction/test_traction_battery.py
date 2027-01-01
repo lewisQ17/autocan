@@ -36,7 +36,8 @@ def test_only_the_whole_pack_and_only_what_can_be_sent(tmp_path):
     assert [c.payload.hex() for c in vw] == ["2251e0"]
     leaf = traction.candidates(profile(tmp_path / "leaf", make="Nissan", model="Leaf", year=2018))
     assert leaf and all(c.service in (0x21, 0x22) for c in leaf)                  # reading services only
-    assert traction.candidates(profile(tmp_path / "bmw", make="BMW", model="i3", year=2018)) == []   # its addressing is not supported
+    bmw = traction.candidates(profile(tmp_path / "bmw", make="BMW", model="i3", year=2018))   # one header for many modules: the address byte must come along
+    assert [(c.payload.hex(), c.address.address_ext) for c in bmw] == [("226335", 0x07)]
 
 
 @pytest.mark.parametrize(("found", "soh", "values"), [

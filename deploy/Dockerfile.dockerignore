@@ -1,0 +1,10 @@
+*
+!native
+native/target
+!autocan
+**/__pycache__
+!pyproject.toml
+!constraints.txt
+!README.md
+!LICENSE
+!THIRD_PARTY.md

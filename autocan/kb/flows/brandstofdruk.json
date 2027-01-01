@@ -1,0 +1,108 @@
+{
+ "id": "brandstofdruk",
+ "title_nl": "Te weinig brandstofdruk",
+ "intro_nl": "Zoekt tussen pomp, filter en hogedrukkant.",
+ "concepts": [
+  "power",
+  "stall",
+  "hard_start",
+  "hesitation"
+ ],
+ "codes": [
+  "P0087-P0094",
+  "P0190-P0194",
+  "P2293",
+  "P0627-P0629",
+  "P008A"
+ ],
+ "fuel": "",
+ "steps": {
+  "start": {
+   "ask": "Is er de laatste tijd getankt met twijfelachtige brandstof, of stond de tank bijna leeg?",
+   "yes": "tank",
+   "no": "filter"
+  },
+  "tank": {
+   "end": "mogelijk",
+   "text": "Vuil, water of lucht in de brandstof past hierbij.",
+   "next": [
+    "Tank verse brandstof bij en vervang het filter.",
+    "Bij benzine in een diesel of andersom: start niet en laat de tank leegmaken."
+   ]
+  },
+  "filter": {
+   "ask": "Is het brandstoffilter ouder dan het onderhoudsschema zegt?",
+   "yes": "oudfilter",
+   "no": "rust"
+  },
+  "oudfilter": {
+   "end": "waarschijnlijk",
+   "text": "Een verstopt filter laat te weinig brandstof door, vooral bij vol gas.",
+   "next": [
+    "Vervang het filter en ontlucht het systeem."
+   ]
+  },
+  "rust": {
+   "read": {
+    "rail": "fuel_rail_pressure_gauge",
+    "rpm": "rpm"
+   },
+   "text": "Laat de motor stationair draaien.",
+   "seconds": 5,
+   "if": [
+    [
+     [
+      [
+       "rpm",
+       "<",
+       400
+      ]
+     ],
+     "draaitniet"
+    ],
+    [
+     [
+      [
+       "rail",
+       "<",
+       1500
+      ]
+     ],
+     "laag"
+    ]
+   ],
+   "else": "hoog",
+   "unknown": "onb"
+  },
+  "draaitniet": {
+   "end": "onbekend",
+   "text": "De motor draaide niet, dus is er geen oordeel over de druk.",
+   "next": [
+    "Doe de zoektocht De auto start niet als hij niet wil draaien."
+   ]
+  },
+  "laag": {
+   "end": "waarschijnlijk",
+   "text": "De druk in de rail is ook stationair laag.",
+   "next": [
+    "Laat eerst de toevoerdruk van de pomp in de tank meten.",
+    "Daarna de hogedrukpomp, de regelklep en de verstuivers. Werk nooit zelf aan een hogedrukleiding: de straal gaat door je huid."
+   ]
+  },
+  "hoog": {
+   "end": "mogelijk",
+   "text": "Stationair is er genoeg druk. Dan zakt hij waarschijnlijk pas in onder belasting.",
+   "next": [
+    "Neem een rit op en kijk naar de raildruk bij vol gas.",
+    "Laat de pomp in de tank meten."
+   ]
+  },
+  "onb": {
+   "end": "onbekend",
+   "text": "Deze auto geeft de raildruk niet door.",
+   "next": [
+    "Vind je niets, laat de werkplaats dan verder meten met deze uitslag erbij."
+   ]
+  }
+ }
+}

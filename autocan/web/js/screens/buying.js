@@ -9,6 +9,7 @@ import { num, dateTime, DASH } from '../format.js';
 import { useExpert, saveBlob } from '../widgets.js';
 import { ScanButtons } from '../scanbuttons.js';
 import { t } from '../i18n.js';
+import { RecallLookup } from './v9/knowledge_car.js';
 
 const WORD = () => ({ goed: t('Geen bezwaar'), let_op: t('Let op'), slecht: t('Valt op'), onbekend: t('Onbekend') });
 const ICON = { goed: 'checkCircle', let_op: 'alert', slecht: 'octagon', onbekend: 'minusCircle' };
@@ -156,6 +157,7 @@ export function BuyingScreen() {
             <${Card} title=${t('Wat we controleerden')} icon="checkCircle"><div class="list">${res.findings.map((f) => html`<${Finding} key=${f.id} f=${f} expert=${expert} />`)}</div><//>
             <${Odometer} o=${res.odometer} expert=${expert} />
             ${(res.ask_seller_nl || []).length > 0 && html`<${Card} title=${t('Vragen aan de verkoper')} icon="chat"><ul class="small" style="margin:0;padding-left:18px">${res.ask_seller_nl.map((a, i) => html`<li key=${i} style="margin:6px 0">${plainText(a, expert)}</li>`)}</ul><//>`}`}
+          <div class="no-print"><${Card} title=${t('Terugroepacties opzoeken')} icon="alert"><${RecallLookup} make=${sc && sc.make} model=${veh && veh.vin_info && veh.vin_info.model} year=${sc && sc.year} /><//></div>
           <${Card} title=${t('Wat dit niet kan zien')} icon="info"><ul class="small muted" style="margin:0;padding-left:18px">${(res.cannot_see_nl || []).map((a, i) => html`<li key=${i} style="margin:6px 0">${a}</li>`)}</ul><//>
           <p class="small muted" style="margin:0">${res.disclaimer_nl}</p>
         </div>

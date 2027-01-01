@@ -17,6 +17,7 @@ from ..session.core import ConfirmRequired
 from ..session.errors import BadRequest
 from ..session.guard import simulator_traffic
 from . import j1939, workshop
+from .j1939_ask import TruckAsk
 from .record import Recorder, load, thin, wide_csv
 
 log = logging.getLogger("autocan.obdx")
@@ -45,8 +46,7 @@ class Trucks:
         task.add_done_callback(self._tasks.discard)
 
     async def request(self, pgn: int) -> None:
-        self.listener.active_until = time.time() + 5.0
-        await self.send(j1939.make_id(j1939.PGN_REQUEST, j1939.TOOL_ADDRESS), pgn.to_bytes(3, "little"))
+        await TruckAsk(self.s).request(pgn)            # claims an address first and leaves when another tester has the better right
 
     async def clear(self, body: dict) -> dict:
         which = body.get("which")

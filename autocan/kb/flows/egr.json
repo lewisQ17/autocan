@@ -1,0 +1,119 @@
+{
+ "id": "egr",
+ "title_nl": "EGR klep of uitlaatgasterugvoer",
+ "intro_nl": "Kijkt of de klep vastzit door roet of elektrisch fout is.",
+ "concepts": [
+  "rough_idle",
+  "power",
+  "smoke",
+  "jerk"
+ ],
+ "codes": [
+  "P0400-P0409",
+  "P0486-P0490",
+  "P2413-P2415"
+ ],
+ "fuel": "",
+ "steps": {
+  "start": {
+   "read": {
+    "gevraagd": "egr_commanded",
+    "fout": "egr_error"
+   },
+   "text": "Zet de auto buiten of in een goed geventileerde ruimte, laat de motor warm worden en daarna stationair draaien.",
+   "seconds": 6,
+   "if": [
+    [
+     [
+      [
+       "fout",
+       ">",
+       20
+      ]
+     ],
+     "teveel"
+    ],
+    [
+     [
+      [
+       "fout",
+       "<",
+       -20
+      ]
+     ],
+     "weinig"
+    ]
+   ],
+   "else": "test",
+   "unknown": "test"
+  },
+  "teveel": {
+   "end": "waarschijnlijk",
+   "text": "Er stroomt meer uitlaatgas terug dan gevraagd. De klep sluit niet meer goed.",
+   "next": [
+    "Bouw de klep uit en maak hem schoon, of vervang hem.",
+    "Kijk ook de pakkingen na."
+   ]
+  },
+  "weinig": {
+   "end": "waarschijnlijk",
+   "text": "Er stroomt minder uitlaatgas terug dan gevraagd. De klep of het kanaal zit dicht met roet.",
+   "next": [
+    "Maak klep en kanaal schoon.",
+    "Kijk bij een oudere auto ook de vacuümslang na."
+   ]
+  },
+  "test": {
+   "mode06": [
+    [
+     49,
+     52
+    ]
+   ],
+   "text": "We lezen de eigen test van dit systeem.",
+   "fails": "zakt",
+   "passes": "stekker",
+   "unknown": "stekker"
+  },
+  "zakt": {
+   "end": "waarschijnlijk",
+   "text": "De eigen test van de auto zakt.",
+   "next": [
+    "Maak de klep schoon of vervang hem.",
+    "Kijk ook de koeler van de EGR na op verstopping."
+   ]
+  },
+  "stekker": {
+   "ask": "Is de stekker van de klep schoon en zit hij vast?",
+   "yes": "leren",
+   "no": "stekkerstuk"
+  },
+  "stekkerstuk": {
+   "end": "waarschijnlijk",
+   "text": "Een slechte stekker geeft een verkeerde stand door.",
+   "next": [
+    "Maak de stekker schoon en zet hem vast. Wis daarna de code."
+   ]
+  },
+  "leren": {
+   "ask": "Is de klep pas vervangen of schoongemaakt?",
+   "yes": "inleren",
+   "no": "onb"
+  },
+  "inleren": {
+   "end": "mogelijk",
+   "text": "Na vervangen moet de computer de standen van de klep vaak opnieuw leren.",
+   "next": [
+    "Kijk bij Servicefuncties of dit voor jouw merk kan, of laat de werkplaats het doen."
+   ]
+  },
+  "onb": {
+   "end": "mogelijk",
+   "text": "Nu is er geen afwijking te meten.",
+   "next": [
+    "Kijk of de code terugkomt na wissen.",
+    "Bij veel korte ritten is schoonmaken een goede eerste stap."
+   ]
+  }
+ }
+}

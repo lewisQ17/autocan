@@ -5,7 +5,7 @@
 import { createStore, loadPref, savePref } from '../store.js';
 import { toast, appState, post } from '../api.js';
 import { scriptKey } from './script/logic.js';
-import { t, getLang } from '../i18n.js';
+import { t, langInfo } from '../i18n.js';
 
 export const alertLog = createStore([], 'alertLog');          // newest first, max 30: {t, state, severity, title_nl, advice_nl, sound}
 export const lapEvents = createStore([], 'lapEvents');         // newest first, max 30: {n, time_s, delta_best_s, text_nl}
@@ -93,7 +93,7 @@ export function speak(ev) {
   const text = ev && String(ev.text || '').slice(0, 300);
   if (!text || !deviceSound.get() || !window.speechSynthesis) return false;
   const u = new window.SpeechSynthesisUtterance(text);
-  u.lang = getLang() === 'en' ? 'en-GB' : 'nl-BE';
+  u.lang = langInfo().locale;
   window.speechSynthesis.speak(u);
   return true;
 }

@@ -1,0 +1,66 @@
+{
+ "make": "Renault",
+ "models": [
+  "Megane",
+  "Mégane"
+ ],
+ "collected": "2027-01-01",
+ "sources": {
+  "megane": {
+   "name": "Handleiding Mégane (uitgave 1338-8)",
+   "url": "https://www.user-manual.renault.com/sites/renault/files/Megane-1338-8_ENG.pdf"
+  }
+ },
+ "issues": [],
+ "recalls": [],
+ "specs": [],
+ "do": [
+  {
+   "id": "service",
+   "title_nl": "Servicemelding terugzetten",
+   "steps_nl": [
+    "Zet het contact aan, de motor blijft uit.",
+    "Ga met de knoppen naar de afstand tot de volgende beurt.",
+    "Hou OK ongeveer 10 seconden ingedrukt tot de afstand blijft staan.",
+    "Is ook de olie ververst, zet dan de olieverversing op dezelfde manier terug."
+   ],
+   "sources": [
+    "megane"
+   ],
+   "models": [
+    "Megane",
+    "Mégane"
+   ],
+   "years": [
+    2020,
+    2024
+   ],
+   "engines": []
+  },
+  {
+   "id": "banden",
+   "title_nl": "Bandenspanning opnieuw opslaan",
+   "steps_nl": [
+    "Zet de vier banden op de juiste druk.",
+    "Zet het contact aan, de auto staat stil.",
+    "Kies op het dashboard de bandenspanning en hou OK lang ingedrukt tot de streepjes knipperen.",
+    "Rij daarna een stukje: dan leert de auto de wielen."
+   ],
+   "sources": [
+    "megane"
+   ],
+   "models": [
+    "Megane",
+    "Mégane"
+   ],
+   "years": [
+    2020,
+    2024
+   ],
+   "engines": []
+  }
+ ],
+ "dealer": [],
+ "codes": {},
+ "intervals": []
+}

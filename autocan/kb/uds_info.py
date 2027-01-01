@@ -193,6 +193,7 @@ _d(0xF192, "Hardwarenummer (leverancier)", "systemSupplierECUHardwareNumber", "a
 _d(0xF193, "Hardwareversie (leverancier)", "systemSupplierECUHardwareVersionNumber", "ascii", "Hardwareversie van de leverancier.")
 _d(0xF194, "Softwarenummer (leverancier)", "systemSupplierECUSoftwareNumber", "ascii", "Softwarenummer van de leverancier.")
 _d(0xF195, "Softwareversie (leverancier)", "systemSupplierECUSoftwareVersionNumber", "ascii", "Softwareversie van de leverancier.")
+_d(0xF1A5, "Typecode van de module", "moduleTypeCode", "hex", "Code die zegt welke soort computer dit is. Gebruikt door Alfa Romeo, Fiat en Jeep; afgeleid, niet bevestigd.")
 _d(0xF196, "Typegoedkeuringsnummer", "exhaustRegulationOrTypeApprovalNumber", "ascii", "Emissie-typegoedkeuringsnummer.")
 _d(0xF197, "Systeemnaam of motortype", "systemNameOrEngineType", "ascii", "Naam van het systeem of motortype.")
 _d(0xF198, "Werkplaats- of testercode", "repairShopCodeOrTesterSerialNumber", "ascii", "Wie het laatst programmeerde.")

@@ -168,7 +168,7 @@ export function DbcEditor() {
   const [loaded, setLoaded] = useState([]);
   const [open, setOpen] = useState(null);
   const [pick, setPick] = useState('');
-  const load = () => get('/api/dbc').then((r) => setLoaded(r.loaded || []), (e) => console.warn('dbc', e.message));
+  const load = () => get('/api/dbc').then((r) => setLoaded((r.loaded || []).filter((d) => !d.kind)), (e) => console.warn('dbc', e.message));
   useEffect(() => { load(); }, []);
   const start = async () => {
     if (!pick) { setOpen({ model: { name: 'eigen', messages: [] }, file: 'eigen' }); return; }

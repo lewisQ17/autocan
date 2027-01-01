@@ -22,7 +22,10 @@ Formats and where they come from (checked 2026-11):
 * BusMaster, Microchip CAN BUS Analyzer, IXXAT MiniLog, Vehicle Spy, generic "ID,data" CSV: read the way the public source of
   SavvyCAN reads them (framefileio.cpp: loadLogFile, loadMicrochipFile, loadIXXATFile, loadVehicleSpyFile,
   loadGenericCSVFile). BusMaster only in HEX mode with absolute or system times. No vendor specification was seen for these.
-* MF4 is left out: python-can needs the extra package asammdf for it.
+* MF4 (ASAM MDF 4.x with the CAN bus logging layout): our own reader and writer in v9/files/mdf.py.
+* openpilot rlog/qlog (Cap'n Proto records, as they are, bz2 or zstd): v9/files/rlog.py.
+* Cabana CSV: `time,addr,bus,data`, id and data with a 0x prefix; read from the public source of the tool (tools/cabana/utils/
+  export.cc in github.com/commaai/openpilot v0.9.7, MIT).
 Times: CSV and CRTD are written relative to the first frame; a file that only has relative times has an unknown start (the
 result says so; give `start` to place it in time).
 """
@@ -54,6 +57,8 @@ FORMATS: dict[str, dict] = {
     "csv": {"label": "AutoCAN CSV (.csv)", "ext": "csv", "text": True},
     "trc": {"label": "PCAN TRC 2.1 (.trc)", "ext": "trc", "text": True},
     "generic": {"label": "CSV ID,D0..D7 (.csv)", "ext": "csv", "text": True},
+    "mf4": {"label": "MF4, MDF4 bus logging (.mf4)", "ext": "mf4", "text": False},
+    "cabana": {"label": "Cabana CSV (.csv)", "ext": "csv", "text": True},
 }
 # formats AutoCAN reads but does not write (kept apart: FORMATS is what the export screens offer as output)
 READ_ONLY: dict[str, dict] = {
@@ -62,8 +67,9 @@ READ_ONLY: dict[str, dict] = {
     "microchip": {"label": "Microchip CAN BUS Analyzer", "ext": "csv", "text": True},
     "ixxat": {"label": "IXXAT MiniLog (.csv)", "ext": "csv", "text": True},
     "vehiclespy": {"label": "Vehicle Spy (.csv)", "ext": "csv", "text": True},
+    "rlog": {"label": "openpilot rlog / qlog (.bz2, .zst)", "ext": "bz2", "text": False},
 }
-EXTENSIONS = ("asc", "log", "csv", "crtd", "blf", "jsonl", "trc", "pcap", "pcapng", "txt")
+EXTENSIONS = ("asc", "log", "csv", "crtd", "blf", "jsonl", "trc", "pcap", "pcapng", "txt", "mf4", "mdf", "dat", "bz2", "zst", "rlog", "qlog")
 _PCAP_MAGIC = {b"\xd4\xc3\xb2\xa1": ("<", 1e-6), b"\xa1\xb2\xc3\xd4": (">", 1e-6),
                b"\x4d\x3c\xb2\xa1": ("<", 1e-9), b"\xa1\xb2\x3c\x4d": (">", 1e-9)}
 _PCAPNG_MAGIC = b"\x0a\x0d\x0d\x0a"
@@ -73,6 +79,7 @@ _MICROCHIP_LINE = re.compile(r"^\d+(\.\d+)?;(RX|TX);0x[0-9A-Fa-f]+;", re.I)
 MAX_FRAMES = 30_000_000
 SAVVY_HEADER = "Time Stamp,ID,Extended,Dir,Bus,LEN,D1,D2,D3,D4,D5,D6,D7,D8"
 AUTOCAN_CSV_HEADER = "time_s,timestamp,bus,id,extended,direction,dlc,data,note"
+CABANA_HEADER = "time,addr,bus,data"
 CRTD_BANNER = "CXX AutoCAN export (CRTD)"
 _CANDUMP = re.compile(r"^\((\d+(?:\.\d+)?)\)\s+(\S+)\s+([0-9A-Fa-f]+)#(#?)([0-9A-Fa-f]*)(?:\s+([RT]))?\s*$")
 _CRTD_TYPE = re.compile(r"^(\d?)([RT])(11|29)$", re.I)
@@ -115,6 +122,11 @@ def detect(path: Path) -> str:
         return "blf"
     if head[:4] in _PCAP_MAGIC or head[:4] == _PCAPNG_MAGIC:
         return "pcap"
+    from ..v9.files import mdf, rlog                   # local import: these readers use the errors of this module's users
+    if mdf.is_mdf(head):
+        return "mf4"
+    if rlog.looks_like(head):
+        return "rlog"
     text = head.decode("utf-8", errors="replace")
     lines = [ln.strip() for ln in text.splitlines() if ln.strip()]
     if not lines:
@@ -137,6 +149,8 @@ def detect(path: Path) -> str:
         return "savvycan"
     if low.startswith("time_s,timestamp"):
         return "csv"
+    if low == CABANA_HEADER:
+        return "cabana"
     for ln in lines[:12]:
         if _CANDUMP.match(ln):
             return "candump"
@@ -154,8 +168,8 @@ def detect(path: Path) -> str:
     if guess:
         return guess
     raise LogError("Dit bestandsformaat herkennen we niet. Ondersteund: ASC, BLF, candump en BusMaster (.log), PCAN TRC, "
-                   "pcap/pcapng (SocketCAN), CSV (SavvyCAN, Microchip, IXXAT, Vehicle Spy, ID en databytes), CRTD en "
-                   "AutoCAN-opnames.")
+                   "pcap/pcapng (SocketCAN), MF4, CSV (SavvyCAN, Cabana, Microchip, IXXAT, Vehicle Spy, ID en databytes), "
+                   "CRTD, rlog/qlog en AutoCAN-opnames.")
 
 
 # ---- readers -----------------------------------------------------------------------------------------------------------
@@ -450,7 +464,7 @@ def _generic_columns(header: list[str]) -> dict | None:
     def first(*options: str) -> int | None:
         return next((find[o] for o in options if o in find), None)
 
-    ident = first("id", "can id", "can_id", "identifier", "arbitration_id")
+    ident = first("id", "can id", "can_id", "identifier", "arbitration_id", "addr", "address")
     if ident is None:
         return None
     start = 0 if "d0" in find else 1
@@ -493,7 +507,7 @@ def _read_generic(path: Path, st: Stats) -> Iterator[CanFrame]:
                     cells = cells[:int(cell("len"))]
                 data = bytes(int(x, 16) for x in cells if x != "")
             else:
-                blob = cell("blob")
+                blob = cell("blob").removeprefix("0x").removeprefix("0X")
                 data = bytes(int(x, 16) for x in blob.split()) if " " in blob else bytes.fromhex(blob)
             text = cell("id")
             digits = text[2:] if text.lower().startswith("0x") else text
@@ -648,8 +662,14 @@ def read_frames(path: Path, fmt: str | None = None, *, st: Stats | None = None, 
         src = _read_ixxat(path, st)
     elif fmt == "vehiclespy":
         src = _read_vehiclespy(path, st)
-    elif fmt == "generic":
+    elif fmt in ("generic", "cabana"):
         src = _read_generic(path, st)
+    elif fmt == "mf4":
+        from ..v9.files import mdf
+        src = mdf.read_frames(path, st)
+    elif fmt == "rlog":
+        from ..v9.files import rlog
+        src = rlog.read_frames(path, st)
     else:
         src = _read_autocan_csv(path, st)
     shift = float(start) if start else 0.0
@@ -717,6 +737,8 @@ def _write_text(frames: Iterator[CanFrame], path: Path, fmt: str, st: Stats) -> 
             fh.write(AUTOCAN_CSV_HEADER + "\n")
         elif fmt == "generic":
             fh.write("time,bus,id,dlc,d0,d1,d2,d3,d4,d5,d6,d7\n")
+        elif fmt == "cabana":
+            fh.write(CABANA_HEADER + "\n")
         for f in frames:
             if base is None:
                 base = f.ts
@@ -747,6 +769,11 @@ def _write_text(frames: Iterator[CanFrame], path: Path, fmt: str, st: Stats) -> 
                     continue
                 fh.write(f"{rel:.6f} {f.bus + 1}{'R' if f.rx else 'T'}{'29' if f.extended else '11'} {f.arb_id:08X} "
                          + "".join(f"{x:02X} " for x in f.data) + "\n")
+            elif fmt == "cabana":
+                if f.error:
+                    st.skipped += 1
+                    continue
+                fh.write(f"{rel:.6f},0x{f.arb_id:x},{f.bus},0x{f.data.hex().upper()}\n")
             elif fmt == "generic":
                 if f.error:
                     st.skipped += 1
@@ -790,6 +817,9 @@ def write_frames(frames: Iterable[CanFrame], path: Path, fmt: str, st: Stats | N
                         continue
                     yield f
             return _pycan_write(counted(), lambda _f: can.TRCWriter(str(path)), st)
+        if fmt == "mf4":
+            from ..v9.files import mdf
+            return mdf.write_frames(it, path)
         if fmt == "candump":
             return _pycan_write(it, lambda _f: can.CanutilsLogWriter(str(path)), st)
         return _write_text(it, path, fmt, st)

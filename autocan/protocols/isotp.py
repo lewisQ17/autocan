@@ -14,6 +14,10 @@ STmin: 0x00-0x7F = 0-127 ms, 0xF1-0xF9 = 100-900 us, every other value is reserv
 use 0x7F (127 ms) (ISO 15765-2:2016 9.6.5.4). Timeouts: N_Bs (sender waits for FC) and N_Cr (receiver waits for
 the next CF) are 1000 ms by default (ISO 15765-2 table 16).
 
+Extended and mixed addressing (same source, "Extended Addressing uses the first data byte of each frame as an additional element
+of the address, reducing the application payload by one byte"): every frame, flow control included, starts with that byte. BMW
+frames written out in public logs agree: 6F1 `12 03 22 F1 90`, 612 `F1 10 14 62 ..`, 6F1 `12 30 00 00`.
+
 CAN FD frame lengths (DLC 9-15 -> 12, 16, 20, 24, 32, 48, 64 bytes) come from ISO 11898-1:2015.
 """
 from __future__ import annotations
@@ -53,9 +57,29 @@ class IsoTpOverflow(IsoTpError):
 
 
 # ---- helpers ------------------------------------------------------------------------------
-def max_single(tx_dl: int) -> int:
-    """Largest payload that fits a single frame for this TX_DL."""
-    return 7 if tx_dl <= 8 else tx_dl - 2
+def max_single(tx_dl: int, addressed: bool = False) -> int:
+    """Largest payload that fits a single frame for this TX_DL (one less behind an address byte)."""
+    return (7 if tx_dl <= 8 else tx_dl - 2) - addressed
+
+
+def with_address(address: int | None, frame: bytes, padding: int | None = PAD_DEFAULT) -> bytes:
+    """An unpadded frame behind its address byte, padded as a whole."""
+    return _finish(frame if address is None else bytes([address]) + frame, padding)
+
+
+def segment_ext(payload: bytes, address: int, tx_dl: int = 8, padding: int | None = PAD_DEFAULT) -> list[bytes]:
+    """`segment` with an address byte in front: each frame carries one data byte less."""
+    room, n = tx_dl - 1, len(payload)
+    if n == 0 or n > 0xFFFFFFFF:
+        raise ValueError("invalid payload length")
+    if n <= max_single(tx_dl, True):
+        frames = [(bytes([n]) if n <= 6 else bytes([0, n])) + payload]
+    else:
+        head = bytes([0x10 | n >> 8, n & 0xFF]) if n <= 4095 else b"\x10\x00" + n.to_bytes(4, "big")
+        frames = [head + payload[:room - len(head)]]
+        for i, pos in enumerate(range(room - len(head), n, room - 1), 1):
+            frames.append(bytes([0x20 | i & 0x0F]) + payload[pos:pos + room - 1])
+    return [with_address(address, f, padding) for f in frames]
 
 
 def _finish(frame: bytes, padding: int | None) -> bytes:
@@ -102,13 +126,17 @@ class RxResult:
 
 
 class Reassembler:
-    """Reassembles one peer's ISO-TP messages. Feed it every frame from that peer's CAN id."""
+    """Reassembles one peer's ISO-TP messages. Feed it every frame from that peer's CAN id.
+
+    `addressed`: the frames had an address byte that the caller already took off, and the caller puts one in front of the
+    flow control (which therefore comes back without padding)."""
 
     def __init__(self, block_size: int = 0, stmin: int = 0, padding: int | None = PAD_DEFAULT,
-                 max_len: int = 0xFFFF):
+                 max_len: int = 0xFFFF, addressed: bool = False):
+        self.addressed = addressed
         self.block_size = block_size
         self.stmin = stmin
-        self.padding = padding
+        self.padding = None if addressed else padding
         self.max_len = max_len
         self._reset()
 
@@ -136,7 +164,7 @@ class Reassembler:
                 if len(data) <= 8 or len(data) < 3:
                     return RxResult(error="invalid single frame length 0")
                 dl = data[1]
-                if dl < 8 or dl > len(data) - 2:
+                if dl < 8 - self.addressed or dl > len(data) - 2:
                     return RxResult(error=f"invalid escaped single frame length {dl}")
                 payload = bytes(data[2:2 + dl])
             else:
@@ -149,7 +177,7 @@ class Reassembler:
             return res
         if kind == PCI_FF:
             self._reset()
-            if len(data) < 8:
+            if len(data) < 8 - self.addressed:
                 return RxResult(error="first frame shorter than 8 bytes")
             dl = ((data[0] & 0x0F) << 8) | data[1]
             start = 2
@@ -159,7 +187,7 @@ class Reassembler:
                 dl = int.from_bytes(data[2:6], "big")
                 start = 6
             rx_dl = len(data)
-            if dl <= max_single(rx_dl):
+            if dl <= max_single(rx_dl + self.addressed, self.addressed):
                 return RxResult(error=f"first frame length {dl} fits a single frame")
             if dl > self.max_len:
                 return RxResult(send=encode_fc(FS_OVFLW, 0, 0, self.padding),
@@ -208,16 +236,16 @@ RecvFn = Callable[[float], Awaitable[bytes | None]]
 
 async def send_payload(payload: bytes, send: SendFn, recv: RecvFn, *, tx_dl: int = 8,
                        padding: int | None = PAD_DEFAULT, n_bs: float = N_BS_DEFAULT,
-                       max_wft: int = MAX_WFT_DEFAULT, stmin_floor: float = 0.0) -> None:
+                       max_wft: int = MAX_WFT_DEFAULT, stmin_floor: float = 0.0, address: int | None = None) -> None:
     """Send one ISO-TP message, handling flow control.
 
     `send(data)` transmits a frame to the peer. `recv(timeout)` returns the next frame data from the peer's
-    response id, or None when `timeout` expires. Non-FC frames received while waiting are ignored.
+    response id (without address byte), or None when `timeout` expires. Non-FC frames received while waiting are ignored.
     """
-    if len(payload) <= max_single(tx_dl):
+    if address is None and len(payload) <= max_single(tx_dl):
         await send(encode_single(payload, tx_dl, padding))
         return
-    frames = segment(payload, tx_dl, padding)
+    frames = segment(payload, tx_dl, padding) if address is None else segment_ext(payload, address, tx_dl, padding)
     await send(frames[0])
     loop = asyncio.get_running_loop()
     idx, wft = 1, 0

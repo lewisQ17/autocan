@@ -1,4 +1,4 @@
-"""Single-instance lock: a second AutoCAN must not start a second server that fights over the same adapter."""
+"""One AutoCAN per data folder: a second one, in a window or in a terminal, would fight over the files and the adapter."""
 from __future__ import annotations
 
 import contextlib
@@ -7,6 +7,7 @@ import os
 from pathlib import Path
 
 LOCK_NAME = "desktop.lock"
+_WIN_BYTE = 0x40000000         # Windows locks a byte also against reading: take one far behind the text, so the port stays readable
 
 
 class AlreadyRunning(RuntimeError):
@@ -21,7 +22,7 @@ def _lock_exclusive(fh) -> bool:
     try:
         if os.name == "nt":
             import msvcrt
-            fh.seek(0)
+            fh.seek(_WIN_BYTE)
             msvcrt.locking(fh.fileno(), msvcrt.LK_NBLCK, 1)
         else:
             import fcntl
@@ -35,7 +36,7 @@ def _unlock(fh) -> None:
     with contextlib.suppress(OSError):
         if os.name == "nt":
             import msvcrt
-            fh.seek(0)
+            fh.seek(_WIN_BYTE)
             msvcrt.locking(fh.fileno(), msvcrt.LK_UNLCK, 1)
         else:
             import fcntl

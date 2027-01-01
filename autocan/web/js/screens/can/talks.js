@@ -13,10 +13,10 @@ function List({ messages, when }) {
     <thead><tr><th>${t('Tijd')}</th><th>ID</th><th>${t('Vraag of antwoord')}</th></tr></thead>
     <tbody>${messages.map((m) => html`<tr key=${m.seq}>
       <td class="num">${when(m.t)}</td>
-      <td class="mono">${idText(m.id, m.x)}${m.addr == null ? '' : html`<div class="tiny faint">${t('adres {a}', { a: m.addr.toString(16).toUpperCase() })}</div>`}</td>
-      <td><button type="button" class="btn sm ghost" aria-expanded=${open === m.seq} onClick=${() => setOpen(open === m.seq ? null : m.seq)}>
-          ${m.dir === 'req' ? t('Vraag') : m.dir === 'res' ? t('Antwoord') : t('Geweigerd')}: ${m.service}</button>
-        ${m.detail && html`<div class=${`small ${m.dir === 'neg' ? 'c-warn' : 'muted'}`}>${m.detail}</div>`}
+      <td class="mono">${idText(m.id, m.x)}${m.addr == null || m.proto ? '' : html`<div class="tiny faint">${t('adres {a}', { a: m.addr.toString(16).toUpperCase() })}</div>`}</td>
+      <td><button type="button" class="btn sm ghost" style="white-space:normal;text-align:left;height:auto;padding-left:0" aria-expanded=${open === m.seq} onClick=${() => setOpen(open === m.seq ? null : m.seq)}>
+          ${m.dir === 'msg' ? '' : `${m.dir === 'req' ? t('Vraag') : m.dir === 'res' ? t('Antwoord') : t('Geweigerd')}: `}${m.service}</button>
+        ${m.detail && html`<div class=${`small ${m.dir === 'neg' ? 'c-warn' : 'muted'}`} style="overflow-wrap:anywhere">${m.detail}</div>`}
         ${m.ms != null && html`<div class="tiny faint">${t('na {ms} ms', { ms: num(m.ms, 0) })}</div>`}
         ${open === m.seq && html`<div class="mono small" style="overflow-wrap:anywhere">${hexBytes(m.data)}${m.len * 2 > m.data.length ? ' …' : ''} <span class="faint">${t('{n} bytes', { n: m.len })}</span></div>`}</td>
     </tr>`)}</tbody></table></div>`;
@@ -40,7 +40,7 @@ function FileTalks({ name }) {
   return html`<div class="col" style="gap:12px">
     <${AddressForm} onApply=${(v) => { setQ(v); setOffset(0); }} />
     ${view.error && html`<${ErrorNote} error=${view.error} />`}
-    ${d && !d.total && html`<${Empty} icon="list" title=${t('Geen gesprekken gevonden')}>${t('In deze opname stelt niemand een diagnosevraag.')}<//>`}
+    ${d && !d.total && html`<${Empty} icon="list" title=${t('Geen gesprekken gevonden')}>${t('In deze opname stelt niemand een diagnosevraag. Ook berichten van een vrachtwagen, boot of machine zijn er niet.')}<//>`}
     ${d && d.total > 0 && html`<${List} messages=${d.messages} when=${(s) => `${num(s, 3)} s`} />`}
     ${d && d.total > 200 && html`<div class="row" style="gap:8px">
       <${Btn} sm disabled=${!offset} onClick=${() => setOffset(Math.max(0, offset - 200))}>${t('Vorige')}<//>

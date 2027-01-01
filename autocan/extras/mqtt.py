@@ -1,11 +1,11 @@
-"""A small asyncio MQTT 3.1.1 client: connect, publish (QoS 0), keep alive, last will, clean close. Nothing else.
+"""A small asyncio MQTT 3.1.1 client: connect, publish and subscribe (QoS 0), keep alive, last will, clean close. Nothing else.
 
-Why hand-rolled instead of paho-mqtt: AutoCAN only ever PUBLISHES (sensor values and Home Assistant discovery) at QoS 0, which is a few
+Why hand-rolled instead of paho-mqtt: AutoCAN PUBLISHES (sensor values and Home Assistant discovery) at QoS 0, which is a few
 dozen lines of the wire protocol, and paho would be a new dependency with its own thread (pyproject.toml is not ours to change).
 Wire format from the OASIS MQTT 3.1.1 standard (docs.oasis-open.org/mqtt/mqtt/v3.1.1/os/mqtt-v3.1.1-os.html, sections 2 and 3, read
 2026-11): CONNECT 0x10 with protocol name "MQTT" and level 4, flags (user name b7, password b6, will retain b5, will QoS b4-3, will
 flag b2, clean session b1), keep alive in seconds; CONNACK 0x20 with return codes 0-5; PUBLISH 0x30|retain, no packet id at QoS 0,
-topic names without wildcards; PINGREQ C0 00, PINGRESP D0 00, DISCONNECT E0 00; Remaining Length = 1-4 bytes of 7 bits.
+topic names without wildcards; SUBSCRIBE 0x82 with packet id and (filter, QoS) pairs, SUBACK 0x90 with a code per filter (0x80 = refused); PINGREQ C0 00, PINGRESP D0 00, DISCONNECT E0 00; Remaining Length = 1-4 bytes of 7 bits.
 
 NOT tested against a real broker (none was available): tests use a fake broker written from the same standard. First use with a real
 broker (Mosquitto, Home Assistant add-on) is therefore the real test; the UI's "test"-button exists for that.
@@ -85,6 +85,23 @@ def publish_packet(topic: str, payload: bytes, retain: bool = False) -> bytes:
     return bytes([0x30 | (1 if retain else 0)]) + encode_len(len(body)) + body
 
 
+def subscribe_packet(packet_id: int, topic_filter: str) -> bytes:
+    body = packet_id.to_bytes(2, "big") + utf8(topic_filter) + b"\x00"
+    return b"\x82" + encode_len(len(body)) + body
+
+
+def parse_publish(flags: int, body: bytes) -> tuple[str, bytes] | None:
+    """(topic, payload) of an incoming PUBLISH; None when it is not well formed."""
+    n = int.from_bytes(body[:2], "big")
+    start = 2 + n + (2 if flags >> 1 & 3 else 0)             # a packet id follows the topic only above QoS 0
+    if len(body) < start:
+        return None
+    try:
+        return body[2:2 + n].decode("utf-8"), body[start:]
+    except UnicodeDecodeError:
+        return None
+
+
 class MqttClient:
     def __init__(self, host: str, port: int = 1883, client_id: str = "autocan", username: str | None = None, password: str | None = None,
                  tls: bool = False, keepalive: int = 30, will: tuple[str, bytes, bool] | None = None,
@@ -104,6 +121,8 @@ class MqttClient:
         self.error: str | None = None
         self.last_rx = 0.0
         self.on_lost: Callable[[str], None] | None = None
+        self.on_message: Callable[[str, bytes, bool], None] | None = None      # (topic, payload, was kept by the broker)
+        self.refused = False                                                   # the broker refused a subscription
         self._write_lock = asyncio.Lock()
 
     async def connect(self) -> None:
@@ -150,10 +169,18 @@ class MqttClient:
                     raise MqttError("Ongeldig bericht van de broker.")
                 if n > MAX_PACKET:
                     raise MqttError("Te groot bericht van de broker.")
-                if n:
-                    await r.readexactly(n)
+                body = await r.readexactly(n) if n else b""
                 self.last_rx = time.monotonic()
-                del b0                         # PINGRESP and anything else: we only need to know the broker is alive
+                if b0 >> 4 == 9 and body[2:3] == b"\x80":
+                    self.refused = True
+                    log.warning("MQTT: de broker weigert het meelezen van berichten")
+                elif b0 >> 4 == 3 and self.on_message is not None:
+                    got = parse_publish(b0 & 0x0F, body)
+                    if got is not None:
+                        try:
+                            self.on_message(*got, bool(b0 & 1))
+                        except Exception:  # noqa: BLE001 - a broken listener must not end the connection
+                            log.exception("on_message faalde")
         except asyncio.CancelledError:
             raise
         except (asyncio.IncompleteReadError, OSError, MqttError) as e:
@@ -201,6 +228,9 @@ class MqttClient:
         if isinstance(payload, str):
             payload = payload.encode("utf-8")
         await self._write(publish_packet(topic, payload, retain))
+
+    async def subscribe(self, topic_filter: str) -> None:
+        await self._write(subscribe_packet(1, topic_filter))
 
     async def close(self) -> None:
         was = self.connected

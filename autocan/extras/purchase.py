@@ -353,9 +353,12 @@ class PurchaseCheck:
         b = veh.get("traction_battery")
         if not isinstance(b, dict):
             return None
+        cells = b.get("cells") if isinstance(b.get("cells"), dict) else {}      # the cells measured on the health card (v9/health)
         title, soh, values = "Gezondheid van de aandrijfaccu", b.get("soh"), b.get("values") or []
         warranty = "Vraag tot wanneer en tot welk percentage de garantie op de aandrijfaccu loopt, en laat dat op papier zien."
-        facts = {"soh": soh, "values": values, "basis": b.get("basis")}
+        facts = {"soh": soh, "values": values, "basis": b.get("basis"), "cells": cells or None}
+        if cells.get("verdict") in ("slecht", "let op"):
+            return self._finding("traction_battery", title, cells["verdict"].replace(" ", "_"), cells["text"], "Vraag een accurapport van de merkgarage. " + warranty, facts)
         if soh is None and values:
             return self._finding("traction_battery", title, "onbekend",
                                  f"De auto geeft cijfers die elkaar tegenspreken: van {nl(values[0], 0, '%')} tot {nl(values[-1], 0, '%')}. "

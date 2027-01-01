@@ -1,0 +1,181 @@
+{
+ "id": "start_niet",
+ "title_nl": "De auto start niet",
+ "intro_nl": "Maakt onderscheid tussen een startmotor die niet draait en een motor die niet aanslaat.",
+ "concepts": [
+  "no_start",
+  "hard_start",
+  "stall"
+ ],
+ "codes": [
+  "P0335-P0344",
+  "P0365-P0369",
+  "P0615-P0617",
+  "P0230-P0233",
+  "P1260"
+ ],
+ "fuel": "",
+ "steps": {
+  "start": {
+   "ask": "Draait de startmotor de motor rond als je start?",
+   "yes": "rond",
+   "no": "klik"
+  },
+  "klik": {
+   "read": {
+    "v": "ecu_voltage"
+   },
+   "text": "Zet het contact aan, de motor blijft uit.",
+   "seconds": 3,
+   "if": [
+    [
+     [
+      [
+       "v",
+       "<",
+       11.8
+      ]
+     ],
+     "accu"
+    ]
+   ],
+   "else": "lichten",
+   "unknown": "lichten"
+  },
+  "accu": {
+   "end": "waarschijnlijk",
+   "text": "De accu is te leeg om te starten.",
+   "next": [
+    "Laad de accu of gebruik startkabels.",
+    "Doe daarna de zoektocht Accu loopt leeg of laadt niet."
+   ]
+  },
+  "lichten": {
+   "ask": "Worden de lampjes op het dashboard heel zwak of klikt het als je start?",
+   "yes": "polen",
+   "no": "sleutel"
+  },
+  "polen": {
+   "end": "waarschijnlijk",
+   "text": "De accu of een slechte verbinding kan de startmotor niet voeden.",
+   "next": [
+    "Maak de accupolen schoon en vast.",
+    "Test met startkabels. Helpt dat niet, laat dan de startmotor nakijken."
+   ]
+  },
+  "sleutel": {
+   "ask": "Knippert of brandt er een lampje met een sleutel of een slot?",
+   "yes": "slot",
+   "no": "stand"
+  },
+  "slot": {
+   "end": "waarschijnlijk",
+   "text": "De auto herkent de sleutel niet.",
+   "next": [
+    "Hou de sleutel tegen de startknop of probeer de reservesleutel.",
+    "Vervang het batterijtje in de sleutel.",
+    "Blijft het zo, dan kan alleen een sleutelspecialist of de dealer helpen."
+   ]
+  },
+  "stand": {
+   "ask": "Automaat: start hij wel in N? Schakelbak: staat de koppeling helemaal in?",
+   "yes": "schakelaar",
+   "no": "motorstart"
+  },
+  "schakelaar": {
+   "end": "waarschijnlijk",
+   "text": "De schakelaar van de keuzehendel of van het koppelingspedaal geeft niet door dat starten mag.",
+   "next": [
+    "Laat de schakelaar afstellen of vervangen."
+   ]
+  },
+  "motorstart": {
+   "end": "mogelijk",
+   "text": "Dan blijven het relais, de zekering of de startmotor over.",
+   "next": [
+    "Kijk zekering en relais van de startmotor na.",
+    "Laat meten of er spanning op de startmotor komt."
+   ]
+  },
+  "rond": {
+   "read": {
+    "rpm": "rpm"
+   },
+   "text": "Start de motor en blijf drie seconden starten terwijl we het toerental lezen.",
+   "seconds": 4,
+   "if": [
+    [
+     [
+      [
+       "rpm.max",
+       "<",
+       50
+      ]
+     ],
+     "krukas"
+    ],
+    [
+     [
+      [
+       "rpm.max",
+       "<",
+       150
+      ]
+     ],
+     "traag"
+    ]
+   ],
+   "else": "brandstof",
+   "unknown": "brandstof"
+  },
+  "krukas": {
+   "end": "waarschijnlijk",
+   "text": "De motor draait rond, maar de computer ziet geen toerental. Dat past bij de krukassensor of zijn kabel.",
+   "next": [
+    "Kijk de stekker en de kabel van de krukassensor na.",
+    "Meet of vervang de sensor."
+   ]
+  },
+  "traag": {
+   "end": "waarschijnlijk",
+   "text": "De motor draait te traag rond om aan te slaan.",
+   "next": [
+    "Laad de accu en maak de polen schoon."
+   ]
+  },
+  "brandstof": {
+   "ask": "Zit er genoeg brandstof in en hoor je de pomp een paar seconden zoemen als je het contact aanzet?",
+   "yes": "druk",
+   "no": "pomp"
+  },
+  "pomp": {
+   "end": "waarschijnlijk",
+   "text": "Zonder brandstof of pomp slaat de motor niet aan.",
+   "next": [
+    "Kijk zekering en relais van de brandstofpomp na.",
+    "Na een botsing kan een veiligheidsschakelaar de pomp uitzetten."
+   ]
+  },
+  "druk": {
+   "ask": "Ruik je brandstof bij de uitlaat na een paar keer starten?",
+   "yes": "vonk",
+   "no": "inspuiting"
+  },
+  "vonk": {
+   "end": "mogelijk",
+   "text": "Er komt brandstof, maar die brandt niet.",
+   "next": [
+    "Benzine: kijk bougies en bobines na, ze kunnen nat zijn.",
+    "Diesel: kijk de gloeibougies na."
+   ]
+  },
+  "inspuiting": {
+   "end": "mogelijk",
+   "text": "Er lijkt geen brandstof in de motor te komen.",
+   "next": [
+    "Laat de brandstofdruk meten tijdens het starten.",
+    "Kijk of de zekering van de inspuiting heel is."
+   ]
+  }
+ }
+}

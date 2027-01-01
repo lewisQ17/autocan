@@ -40,6 +40,40 @@ jobs:
           pip install ./native   # Rust-onderdeel (autocan-native)
       - name: Tests
         run: python -m pytest -q -n auto --dist loadfile        # every file on one worker: the same tests, side by side
+  systems:
+    # The parts that behave differently per system (ports, files, locks, starting), on the systems most users have.
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [windows-latest, macos-latest]
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: '22'
+      - uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065 # v5.6.0
+        with:
+          python-version: '3.12'
+          cache: pip
+          cache-dependency-path: |
+            pyproject.toml
+            constraints.txt
+            native/Cargo.lock
+      - name: Installeren
+        shell: bash
+        run: |
+          rustup toolchain install stable --profile minimal && rustup default stable
+          python -m pip install --upgrade pip
+          pip install -c constraints.txt -e '.[dev]'
+          pip install ./native
+      - name: Tests
+        env:
+          PYTHONUTF8: '1'
+        run: python -m pytest -q -n auto --dist loadfile tests/adapters tests/elm tests/v7_desktop tests/v8_can tests/v8_scripttools tests/v9_program tests/script tests/install/test_bootstrap.py
   gitleaks:
     runs-on: ubuntu-latest
     timeout-minutes: 10

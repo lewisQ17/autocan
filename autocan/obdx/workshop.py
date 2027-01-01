@@ -10,13 +10,15 @@ import json
 import logging
 import time
 import uuid
+from contextlib import asynccontextmanager
 from pathlib import Path
-from typing import Any
+from typing import Any, AsyncIterator
 
 from ..core.model import AdapterError, Blocked, DiagRequest, NoData, NotConnected
 from ..i18n import t as _t
 from ..kb import pids as kb_pids
 from ..protocols.kwp import Kwp
+from ..protocols import tp20
 from ..protocols.obd import Obd
 from ..service import preconditions as pc
 from ..session import scan
@@ -27,6 +29,8 @@ log = logging.getLogger("autocan.obdx")
 
 PLAN_MAX_AGE = 600.0
 KWP_WHAT = ("ident", "dtcs", "block", "clear")
+KWP_LINKS = ("can", "kline", "tp20", "kw1281")
+VAG_MAKES = ("VOLKSWAGEN", "AUDI", "SEAT", "ŠKODA", "SKODA", "CUPRA", "BENTLEY")
 
 
 def _confirm(body: dict) -> None:
@@ -118,9 +122,44 @@ class ClearAll:
 
 
 # ---- KWP2000 -----------------------------------------------------------------------------------------
-def _kwp_args(session: Any, body: dict) -> tuple[Kwp, str, int]:
+async def _tp20_allowed(session: Any, ad: Any) -> None:
+    """TP2.0 opens its talk on id 200. On a car of another make that can be an ordinary message, so: only on a Volkswagen group car, or when the
+    person allows own messages; never with the emergency stop on or while driving; and only when nothing else uses that id."""
+    if not session._is_simulation():
+        await session._refresh_safety_signals()
+        if session.guard.estop:
+            raise Blocked(_t("De noodstop staat aan. Dit kan pas nadat je hem zelf hebt vrijgegeven."))
+        if (speed := session.guard.known_speed()) not in (None, 0):
+            raise Blocked(_t("Dit kan alleen bij stilstand; de auto rijdt nu {speed} km/u.", speed=format(speed, ".0f")))
+    make = (((session.vehicle or {}).get("vin_info") or {}).get("manufacturer") or "").upper()
+    if make and not any(m in make for m in VAG_MAKES) and not session._is_simulation():
+        raise Blocked(_t("TP2.0 bestaat alleen bij Volkswagen, Audi, SEAT en Skoda. Deze auto is van een ander merk."))
+    if not make and not session.settings.get("allow_send") and not session._is_simulation():
+        raise Blocked(_t("AutoCAN weet nog niet welk merk dit is. Scan de auto eerst, of zet 'CAN-berichten zenden' aan bij Instellingen."))
+    if not hasattr(ad, "conversation"):
+        raise Blocked(_t("TP2.0 kan alleen met een CAN-adapter die losse berichten verstuurt, niet met een ELM327 of via J2534 K-lijn."))
+    heard = False
+    if not session._is_simulation():
+        async with ad.conversation(0, {tp20.SETUP_ID}) as c:
+            heard = await c.recv(0.5) is not None
+    if heard or session.guard.is_dbc_critical_id(tp20.SETUP_ID):
+        raise Blocked(_t("Dat adres hoort bij een rijkritisch systeem. Daar verstuurt AutoCAN niets naartoe."))
+
+
+@asynccontextmanager
+async def _tp20_module(ad: Any, address: int) -> AsyncIterator[Kwp]:
+    async with tp20.Tp20(ad) as link:
+        yield Kwp(link, address, vag=True)
+
+
+@asynccontextmanager
+async def _direct(k: Kwp) -> AsyncIterator[Kwp]:
+    yield k
+
+
+def _kwp_args(session: Any, body: dict) -> tuple[Any, str, int]:
     link, what = body.get("link"), body.get("what")
-    if link not in ("can", "kline") or what not in KWP_WHAT:
+    if link not in KWP_LINKS or what not in KWP_WHAT:
         raise BadRequest(_t("Kies CAN of K-lijn en wat je wil lezen."))
     tx, rx, local = body.get("tx"), body.get("rx"), body.get("local_id", 1)
     top = 0x7FF if link == "can" else 0xFF
@@ -130,6 +169,12 @@ def _kwp_args(session: Any, body: dict) -> tuple[Kwp, str, int]:
     if link == "can" and tx == 0x7DF:
         raise Blocked(_t("Kies het eigen adres van één module, niet het adres voor alle modules tegelijk."))
     ad = session._diag()
+    if link in ("tp20", "kw1281"):
+        if tx > 0x7F:
+            raise BadRequest(_t("Ongeldig adres of bloknummer."))
+        if link == "kw1281" and not hasattr(ad, "kw1281"):
+            raise Blocked(_t("KW1281 kan alleen met een K-lijn-kabel (KKL) aan de computer. Een ELM327 kent deze taal niet."))
+        return _tp20_module(ad, tx) if link == "tp20" else None, what, local
     if link == "kline" and not getattr(ad, "kline", False):
         raise Blocked(_t("K-lijn kan alleen met een ELM327- of J2534-adapter op een auto die KWP2000 over de K-lijn spreekt."))
     if link == "can" and not is_diag_id(tx, False):
@@ -137,12 +182,60 @@ def _kwp_args(session: Any, body: dict) -> tuple[Kwp, str, int]:
         session.guard.check_raw_send(tx, 0)
     elif link == "can" and session.guard.is_dbc_critical_id(tx):
         raise Blocked(_t("Dat adres hoort bij een rijkritisch systeem. Daar verstuurt AutoCAN niets naartoe."))
-    return Kwp(ad, tx, rx if link == "can" else None), what, local
+    return _direct(Kwp(ad, tx, rx if link == "can" else None)), what, local
+
+
+async def _kw1281(session: Any, ad: Any, address: int, what: str, local: int) -> dict:
+    """One KW1281 conversation. Clearing needs a standstill like everywhere else: the module itself has to give a speed."""
+    loop = asyncio.get_running_loop()
+
+    async def standstill(speed: float | None, before: list[dict]) -> str:
+        if speed is not None:
+            session.bus.publish("speed", speed, "km/h", "kw1281", _t("Snelheid"), time.time())
+        if session.guard.estop:
+            raise Blocked(_t("De noodstop staat aan. Dit kan pas nadat je hem zelf hebt vrijgegeven."))
+        known = session.guard.known_speed()
+        if known is None:
+            raise Blocked(_t("Geweigerd: deze module zegt niet hoe snel de auto rijdt, dus AutoCAN weet niet zeker of hij stilstaat."))
+        if known != 0:
+            raise Blocked(_t("Dit kan alleen bij stilstand; de auto rijdt nu {speed} km/u.", speed=format(known, ".0f")))
+        return await asyncio.to_thread(_save, session.home, "gewist", {"at": time.time(), "kw1281": address, "dtcs": before})
+
+    def talk(m: Any) -> dict:
+        ident = {"session": True, "ident": [{"id": str(i + 1), "name_nl": None, "hex": "", "text": x} for i, x in enumerate(m.texts)]}
+        if what == "ident":
+            return ident
+        if what == "block":
+            got = m.block(local)
+            if got is None:
+                raise NoData(_t("Deze module heeft geen meetwaardenblok {nr}.", nr=local))
+            return {**ident, "block": got}
+        before = m.dtcs()
+        if what == "dtcs":
+            return {**ident, "dtcs": before}
+        speed = m.speed()
+        try:
+            saved = asyncio.run_coroutine_threadsafe(standstill(speed, before), loop).result(2.0)
+        except TimeoutError:
+            raise AdapterError(_t("AutoCAN kon niet op tijd nakijken of de auto stilstaat. Er is niets gewist.")) from None
+        m.clear()
+        return {**ident, "before": before, "saved": saved, "dtcs": m.dtcs()}
+    return await ad.kw1281(address, talk)
+
+
+async def find_tp20(session: Any) -> dict:
+    """Which Volkswagen modules open a TP2.0 conversation (nothing is asked of them)."""
+    session._refuse_while_writing()
+    ad = session._diag()
+    await _tp20_allowed(session, ad)
+    async with session.coding.write_lock:
+        return {"modules": await tp20.find_modules(ad)}
 
 
 async def kwp(session: Any, body: dict) -> dict:
     session._refuse_while_writing()
-    k, what, local = _kwp_args(session, body)
+    opened, what, local = _kwp_args(session, body)
+    link = body["link"]
     if what == "clear":
         _confirm(body)
         if not session.settings.get("allow_write"):
@@ -151,7 +244,12 @@ async def kwp(session: Any, body: dict) -> dict:
             raise Blocked(_t("AutoCAN schrijft al iets naar de auto. Wacht tot dat klaar is."))
         if pc.sgw_state(session)[0] in pc.SGW_BLOCKS:
             raise Blocked(_t("Deze auto heeft waarschijnlijk een Security Gateway: die laat wissen per module niet toe."))
-        async with session.coding.write_lock:
+        if link == "kw1281":
+            async with session.coding.write_lock:
+                return await _kw1281(session, session._diag(), body["tx"], what, local)
+        if link == "tp20":
+            await _tp20_allowed(session, session._diag())
+        async with session.coding.write_lock, opened as k:
             await _stationary(session)
             await k.start_session()
             before = await k.dtcs()
@@ -159,7 +257,12 @@ async def kwp(session: Any, body: dict) -> dict:
             await _stationary(session)
             await k.clear()
             return {"before": before, "saved": saved, "dtcs": await k.dtcs()}
-    async with session.coding.write_lock:          # no second conversation with a module in between
+    if link == "kw1281":
+        async with session.coding.write_lock:
+            return await _kw1281(session, session._diag(), body["tx"], what, local)
+    if link == "tp20":
+        await _tp20_allowed(session, session._diag())
+    async with session.coding.write_lock, opened as k:          # no second conversation with a module in between
         session_ok = await k.start_session()
         if what == "ident":
             return {"session": session_ok, "ident": await k.identification()}

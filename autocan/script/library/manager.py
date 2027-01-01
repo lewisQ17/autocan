@@ -341,6 +341,10 @@ class LibraryManager:
         unpacked = await asyncio.to_thread(packs.unpack, filename, data)
         return self.install_unpacked(unpacked)
 
+    def _libs(self, name: str):
+        find = getattr(self.engine.store, "library", None)
+        return find(name) if find else None
+
     def install_unpacked(self, unpacked: "packs.Unpacked") -> dict:
         ctx = self.context()
         existing = {_norm(s.text) for s in self._safe_all()}
@@ -355,7 +359,7 @@ class LibraryManager:
                 results.append({"file": name, "status": "al_aanwezig", "reason": "Dit script staat al in je scripts."})
                 continue
             try:
-                needs = analyze(text)
+                needs = analyze(text, self._libs)
                 header = parse_header(text)
             except ScriptError as e:
                 results.append({"file": name, "status": "ongeldig", "reason": e.args[0] if e.args else "Dit script is niet geldig.",
@@ -395,7 +399,7 @@ class LibraryManager:
         ctx = self.context()
         header = parse_header(text)
         try:
-            needs, verdict = check_text(text, header, ctx)
+            needs, verdict = check_text(text, header, ctx, self._libs)
         except ScriptError as e:
             return {"valid": False, "errors": [d.to_json() for d in e.errors[:10]], "header": _header_json(header)}
         learn = learn_json(verdict.actions)

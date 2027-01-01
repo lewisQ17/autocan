@@ -9,12 +9,13 @@
 > **Help wanted: never tested on a real car yet.** Everything was built and tested against a simulated car. If you have a car and an
 > OBD adapter, please try it (read-only first) and tell us in an issue what worked and what did not. See [CONTRIBUTING.md](CONTRIBUTING.md).
 
-**Download.** Ready-made programs (Mac Apple Silicon and Intel, Windows) are on
+**Download.** Ready-made programs (Mac Apple Silicon and Intel, Windows, Linux) are on
 **[GitHub Releases](https://github.com/lewisQ17/autocan/releases/latest)**. They are unsigned, so your computer will warn you:
 
 - **macOS**: open the `.dmg` and drag AutoCAN to Applications. The first time, right-click (or ctrl-click) AutoCAN and choose
   *Open* > *Open*. If that is not offered: *System Settings > Privacy & Security > Open Anyway*.
 - **Windows**: in the SmartScreen dialog choose *More info > Run anyway*.
+- **Linux** (from the next version on): the `.deb` (`sudo apt install ./AutoCAN-Linux-x64.deb`, then `autocan`) or the `.AppImage` (make it executable and open it).
 - Prefer to run from source? Use `start.command` / `start.bat` / `start.sh` (below).
 
 **Safety in short.** AutoCAN is read-only by default. Writing to the car (UDS write services, free CAN frames, tuning) is off until you
@@ -60,6 +61,9 @@ Alfa Romeo is **one example** of what make-specific support looks like (see *Exa
 - **CAN workbench**: a filter and "ignore what moves now" to find one button, conversations between modules (ISO-TP, KWP, UDS, J1939) put back together, a search for unknown signals, your own DBC files made and edited in the app, a send list, playing back a part of a recording and halving it until one message is left. Sending is off until you switch it on; random messages exist only on the simulated car. Other programs can connect over the GVRET network protocol.
 - **Look into recordings**: open and compare recordings of millions of messages (including BLF, TRC, candump and CSV files), jump to any moment, graph any range of bits.
 - **UDS console** for advanced users.
+- **Backup**: everything you made in one file, and back, also on another computer (*Export*). Passwords and permissions stay out of it.
+- **Help on every screen**, without internet, and examples next to the script editor.
+- **Trucks and newer cars**: J1939 (read only), and diagnostics through a network cable (DoIP, read only).
 - **Driving**: dashboard with gear (only where the car itself reports the gear; the estimate from engine speed and speed works only for a car whose gear ratios are known, and is not verified), engine speed, boost pressure, knock indicator (indirect, from the ignition), temperatures, fuel consumption (estimate), 0-100 and more.
 - **Trips**: start automatically as soon as the car moves. Timeline of events (hard braking, cold engine under load…), a score out of 100 with an explanation per part, and tips. All of these are estimates from the OBD values.
 - **Health of the drive battery**: at an electric or hybrid car a deep scan also reads what the battery computer says about the remaining capacity (the standard value, or the make's own one from OBDb), and the pre-purchase check judges it. If two sources contradict each other, it says so.
@@ -103,7 +107,7 @@ python -m venv .venv && .venv/bin/pip install ./native .   # ./native = small Ru
 .venv/bin/autocan                                      # or: .venv/bin/python -m autocan
 ```
 
-Options: `--port 8742`, `--host 127.0.0.1`, `--lan` (also reachable on your own network, see below), `--no-browser`, `--debug` (more log detail). Everything you set is stored in `~/.autocan/` (settings, recordings, own DBCs); you can choose a different folder with the environment variable `AUTOCAN_HOME`. You open AutoCAN at `http://127.0.0.1:8742`.
+Options: `--port 8742`, `--host 127.0.0.1`, `--lan` (also reachable on your own network, see below), `--no-browser`, `--debug` (more log detail), `--connect last` (connect by itself to the last adapter), `--opname` (record as long as it is connected). Without a screen, for a cron job or your own script: **[docs/CLI.md](docs/CLI.md)**. Everything you set is stored in `~/.autocan/` (settings, recordings, own DBCs); you can choose a different folder with the environment variable `AUTOCAN_HOME`. You open AutoCAN at `http://127.0.0.1:8742`.
 
 > By default AutoCAN only listens on this computer (127.0.0.1).
 
@@ -124,7 +128,17 @@ sudo ./deploy/raspberrypi.sh            # installs a service that starts automat
 sudo ./deploy/raspberrypi.sh --remove   # removes it again; your data in /var/lib/autocan stays
 ```
 
-This script has not been tested on a real Pi.
+To connect by itself and record: `sudo AUTOCAN_ARGS="--connect last --opname" ./deploy/raspberrypi.sh`. This script has not been tested on a real Pi.
+
+### Container
+
+```bash
+docker build -f deploy/Dockerfile -t autocan .
+docker run -d --name autocan --network host -v autocan:/data autocan
+docker logs autocan 2>&1 | grep koppelcode | tail -1      # the code to pair your phone or computer
+```
+
+More, such as a USB adapter, is at the top of [deploy/Dockerfile](deploy/Dockerfile).
 
 ## Supported adapters
 
@@ -135,10 +149,11 @@ This script has not been tested on a real Pi.
 | GVRET (SavvyCAN protocol) | **own Flipper CAN3 rev6 dongle**, ESP32RET, Macchina M2 | USB serial, Wi-Fi (TCP) | `GVRET` — raw CAN, several buses |
 | python-can interfaces | CANable/slcan, candleLight/gs_usb, PCAN, Kvaser, Vector, SocketCAN (Linux), IXXAT… | USB / driver | `python-can` |
 | J2534 PassThru (SAE J2534-1, 04.04) | Tactrix OpenPort 2.0, Mongoose, Bosch/Drew/Autel PassThru cables | USB / manufacturer's driver | `J2534 PassThru` — raw CAN 500 kbit/s, 11- and 29-bit |
+| DoIP (ISO 13400, diagnostics over Ethernet) | a network cable in the OBD port of a newer car, or an adapter that makes one | network | `DoIP (network cable)`: reading modules only, no live CAN traffic |
 | Recording | a trip recorded earlier | file | `Play recording` |
 
 **J2534 PassThru.** AutoCAN looks for installed J2534 devices by itself: on Windows in the registry (`PassThruSupport.04.04`, including the 32-bit branch), on Linux and macOS in `~/.passthru/*.json` and `/usr/share/passthru/*.json` (with `name`, `vendor` and `library`). The driver must have the same bit width as Python (64-bit Python does not load a 32-bit DLL). AutoCAN only loads a loose driver file that is not installed if you explicitly confirm it. J2534 has no silent mode: AutoCAN sends nothing while the bus is in listen mode, but the device does acknowledge frames on the bus.
-**Not tested with real J2534 hardware**, only with a simulated driver.
+**Not tested with real J2534 hardware**, only with a simulated driver. DoIP neither, only with a small server on the same computer.
 
 On the **Connect** screen, AutoCAN searches by itself for USB ports, Bluetooth devices and CAN interfaces. Choose *Detect automatically* if you do not know what kind of adapter you have: AutoCAN tries ELM327 first and then GVRET. Connection lost (cable, Bluetooth)? AutoCAN reconnects by itself (after 1, 2, 4, 8 and then every 15 s) and resumes the live values and the monitor.
 
@@ -236,6 +251,16 @@ For pros (v5, `docs/V5.md`): a *first test on your car* (read only), a *map find
 
 Details: `docs/V4.md` (rules T1-T8), `docs/V5.md` (pro) and `docs/API.md` (Tuning).
 
+## Your own files
+
+What people bring themselves is not in this repository: read-outs of engine computers, map files, recordings, keys. You open those in the program and they
+stay in your data folder (`~/.autocan`).
+
+Facts about your own car can be kept apart as well. Put them in `~/.autocan/eigen`, in the same place as inside the `autocan` folder, for example
+`eigen/kb/data/model_giorgio.json`, `eigen/vehicles/data/packs/ingebouwd/mine.json` or `eigen/dbc/fca_giorgio.dbc`. A file there wins from the bundled one with the
+same name. Only data is read (`.json`, `.dbc`, also packed as `.gz`), never code, and recipes that change something in a car are not read from it: those go
+through the import, with its checks. `AUTOCAN_EIGEN=0` leaves the folder out.
+
 ## Data and licences
 
 AutoCAN bundles open data in `autocan/vehicles/data/` (see `SOURCES.md` there and `GET /api/attribution`):
@@ -269,5 +294,7 @@ Not included: danardi78 PIDs, forum lists, BACCAble, WiCAN profiles and the cont
 The **log** (Settings → Log, and the terminal window) shows exactly what is happening; start with `--debug` for more detail.
 
 ## For developers
+
+Building on top of AutoCAN: [every address](docs/API-ROUTES.md) (also as OpenAPI), [an example client](docs/examples/README.md) and [plug-ins](docs/PLUGINS.md). What is wanted: [ROADMAP.md](ROADMAP.md). What changed: [CHANGELOG.md](CHANGELOG.md).
 
 Architecture, contracts, the simulated cars we use for testing, testing the start files and checking the package are in **[docs/DEVELOPERS.md](docs/DEVELOPERS.md)**. The simulated cars are a test tool and are not offered to ordinary users.

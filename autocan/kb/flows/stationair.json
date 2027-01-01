@@ -1,0 +1,136 @@
+{
+ "id": "stationair",
+ "title_nl": "Toerental bij stilstand klopt niet",
+ "intro_nl": "Te hoog, te laag of schommelend toerental als de auto stilstaat.",
+ "concepts": [
+  "high_idle",
+  "rough_idle",
+  "stall"
+ ],
+ "codes": [
+  "P0505-P0511",
+  "P2111",
+  "P2112",
+  "P0121",
+  "P0068"
+ ],
+ "fuel": "",
+ "steps": {
+  "start": {
+   "read": {
+    "rpm": "rpm",
+    "temp": "coolant_temp",
+    "trim": {
+     "sum": [
+      "stft_b1",
+      "ltft_b1"
+     ]
+    }
+   },
+   "text": "Zet de auto buiten of in een goed geventileerde ruimte, laat de motor warm worden en daarna stationair draaien.",
+   "seconds": 8,
+   "if": [
+    [
+     [
+      [
+       "temp",
+       "<",
+       60
+      ]
+     ],
+     "koud"
+    ],
+    [
+     [
+      [
+       "rpm.swing",
+       ">",
+       250
+      ]
+     ],
+     "schommelt"
+    ],
+    [
+     [
+      [
+       "rpm",
+       ">",
+       1050
+      ]
+     ],
+     "hoog"
+    ],
+    [
+     [
+      [
+       "rpm",
+       "<",
+       600
+      ]
+     ],
+     "laag"
+    ]
+   ],
+   "else": "goed",
+   "unknown": "klep"
+  },
+  "koud": {
+   "end": "onbekend",
+   "text": "De motor is nog koud. Dan is een hoger toerental normaal.",
+   "next": [
+    "Laat hem warm worden en begin opnieuw."
+   ]
+  },
+  "schommelt": {
+   "end": "waarschijnlijk",
+   "text": "Het toerental schommelt. Dat past bij valse lucht of een vervuilde gasklep.",
+   "next": [
+    "Zoek losse of gescheurde slangen bij de inlaat.",
+    "Maak de gasklep schoon."
+   ]
+  },
+  "hoog": {
+   "ask": "Staat de airco aan of staat de accu zwak?",
+   "yes": "normaal",
+   "no": "luchtlek"
+  },
+  "normaal": {
+   "end": "goed",
+   "text": "Dan verhoogt de computer het toerental bewust.",
+   "next": [
+    "Zet de airco uit, laad de accu en meet opnieuw."
+   ]
+  },
+  "luchtlek": {
+   "end": "waarschijnlijk",
+   "text": "Er komt te veel lucht in de motor: valse lucht of een gasklep die niet sluit.",
+   "next": [
+    "Kijk de slangen na.",
+    "Maak de gasklep schoon. Daarna moet de computer de stand soms opnieuw leren."
+   ]
+  },
+  "laag": {
+   "end": "waarschijnlijk",
+   "text": "Het toerental is te laag. Aanslag in de gasklep laat te weinig lucht door.",
+   "next": [
+    "Maak de gasklep schoon.",
+    "Kijk bougies en luchtfilter na als hij ook afslaat."
+   ]
+  },
+  "goed": {
+   "end": "goed",
+   "text": "Het toerental is nu normaal.",
+   "next": [
+    "Komt de klacht terug, neem dan een opname met de airco aan en uit."
+   ]
+  },
+  "klep": {
+   "end": "onbekend",
+   "text": "De auto gaf geen toerental.",
+   "next": [
+    "Meet opnieuw met draaiende motor.",
+    "Vind je niets, laat de werkplaats dan verder meten met deze uitslag erbij."
+   ]
+  }
+ }
+}

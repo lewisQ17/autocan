@@ -47,6 +47,7 @@ export function ErrorLine({ err }) {
 
 export function addr(m) {
   if (!m || !Number.isInteger(m.tx_id)) return '';
+  if (m.address && (m.address.includes(':') || m.rx_id === m.tx_id)) return m.address;
   return Number.isInteger(m.rx_id) ? `${hexId(m.tx_id)} → ${hexId(m.rx_id)}` : hexId(m.tx_id);
 }
 

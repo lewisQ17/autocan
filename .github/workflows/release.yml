@@ -1,4 +1,4 @@
-# Builds the unsigned desktop programs and attaches them to a GitHub Release.
+# Builds the unsigned programs (macOS, Windows, Linux) and attaches them to a GitHub Release.
 # Trigger: push a tag like v0.8.0 (git tag v0.8.0 && git push origin v0.8.0), or run it by hand (workflow_dispatch builds only, no release).
 # Only the "publish" job has write access; the build jobs run with read-only permissions. No secrets are used.
 name: Release
@@ -27,12 +27,26 @@ jobs:
           - os: windows-latest
             kind: windows
             asset: windows
+          - os: ubuntu-22.04        # old on purpose: runs on this glibc and newer
+            kind: linux
+            asset: linux-x64
+          - os: ubuntu-22.04-arm    # Raspberry Pi (64-bit) and other arm64
+            kind: linux
+            asset: linux-arm64
     runs-on: ${{ matrix.os }}
     timeout-minutes: 60
     steps:
       - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
         with:
           persist-credentials: false
+      - name: Is het versienummer overal hetzelfde?
+        if: startsWith(github.ref, 'refs/tags/v')
+        shell: bash
+        env:
+          TAG: ${{ github.ref_name }}
+        run: |
+          want="v$(sed -n 's/^version = "\(.*\)"/\1/p' pyproject.toml | head -1)"
+          [ "$TAG" = "$want" ] || { echo "De tag is $TAG, maar pyproject.toml zegt $want. Maak eerst de versie gelijk."; exit 1; }
       - uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065 # v5.6.0
         with:
           python-version: '3.12'
@@ -56,6 +70,19 @@ jobs:
           $iscc = "${env:ProgramFiles(x86)}\Inno Setup 6"
           if (Test-Path $iscc) { $env:PATH = "$iscc;$env:PATH" }
           ./packaging/build_windows.ps1
+      - name: Bouwen (Linux)
+        if: matrix.kind == 'linux'
+        shell: bash
+        run: |
+          sudo apt-get update -q && sudo apt-get install -y -q squashfs-tools
+          bash packaging/build_linux.sh
+      - name: Rooktest (Linux)
+        if: matrix.kind == 'linux'
+        shell: bash
+        run: |
+          APPIMAGE_EXTRACT_AND_RUN=1 deploy/smoke.sh ./dist/AutoCAN-*.AppImage
+          sudo apt-get install -y -q ./dist/autocan_*.deb
+          deploy/smoke.sh autocan
       - name: Rooktest (macOS)
         if: matrix.kind == 'macos'
         shell: bash
@@ -75,6 +102,9 @@ jobs:
           mkdir -p release
           if [ "${{ matrix.kind }}" = macos ]; then
             cp dist/AutoCAN.dmg "release/AutoCAN-${{ matrix.asset == 'macos-arm64' && 'macOS-arm64' || 'macOS-intel' }}.dmg"
+          elif [ "${{ matrix.kind }}" = linux ]; then
+            cp dist/autocan_*.deb "release/AutoCAN-${{ matrix.asset == 'linux-x64' && 'Linux-x64' || 'Linux-arm64' }}.deb"
+            cp dist/AutoCAN-*.AppImage "release/AutoCAN-${{ matrix.asset == 'linux-x64' && 'Linux-x64' || 'Linux-arm64' }}.AppImage"
           else
             cp dist/AutoCAN-windows.zip release/AutoCAN-Windows.zip
             if [ -f dist/AutoCAN-Setup.exe ]; then cp dist/AutoCAN-Setup.exe release/AutoCAN-Windows-Setup.exe; fi
@@ -106,5 +136,5 @@ jobs:
         run: |
           ls -l release
           gh release view "$TAG" >/dev/null 2>&1 || gh release create "$TAG" --title "AutoCAN $TAG" --generate-notes \
-            --notes "Niet ondertekend / unsigned. macOS: Open via Privacy en beveiliging > Toch openen. Windows: Meer info > Toch uitvoeren. Not tested on a real car yet."
+            --notes "Niet ondertekend / unsigned. macOS: Open via Privacy en beveiliging > Toch openen. Windows: Meer info > Toch uitvoeren. Linux: .deb or .AppImage (chmod +x). Not tested on a real car yet."
           gh release upload "$TAG" release/* --clobber

@@ -102,6 +102,7 @@ class MonitorAggregator:
         self._fps_hist: deque[tuple[float, int]] = deque()
         self.fps = 0.0
         self._sink_errors = 0
+        self.whole: dict[int, bytes] = {}                 # boats: id -> the last whole message its frames formed (v9/buses/routes.py)
         self.on_clear: list[Callable[[], None]] = []      # called by clear(): the long frame buffer empties with the table
         self._epoch = 0                                   # bumps after a silence of SILENCE_GAP (monitor paused, contact off)
         self._last_arrival = 0.0
@@ -134,6 +135,7 @@ class MonitorAggregator:
     def clear(self) -> None:
         self._pending = []
         self._rows.clear()
+        self.whole.clear()
         self.raw.clear()
         self._raw_seq = self._raw_sent = 0
         self.total = 0
@@ -208,7 +210,7 @@ class MonitorAggregator:
                 r.hz = hz
                 r.dirty = True
             if r.dirty and (r.dec_data != r.data or r.dec_ver != dbc_ver):
-                res = self.dbc.decode(r.id, r.x, r.data)
+                res = self.dbc.decode(r.id, r.x, r.data, whole=self.whole.get(r.id))
                 r.msg, r.signals = (res if res else (None, None))
                 r.dec_data, r.dec_ver = r.data, dbc_ver
 

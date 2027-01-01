@@ -251,6 +251,342 @@
    "warnings_nl": [
     "Niet getest op een echte auto. Controleer of dit past bij jouw auto."
    ]
+  },
+  {
+   "id": "ford_epb_service",
+   "kind": "service",
+   "category": "remmen",
+   "name_nl": "Parkeerrem in servicestand (blokken achter) (Ford)",
+   "what_nl": "Draait de motoren van de elektrische parkeerrem terug, zodat de achterste remblokken vervangen kunnen worden.",
+   "explain_nl": "Voor dit merk vonden we geen openbare bron met de precieze nummers, dus AutoCAN verzint er geen. Laat een garage het één keer doen terwijl AutoCAN meeluistert (Leren), of laad een gedeeld recept. Kijk ook bij Zonder toestel: soms gaat het via het dashboard.",
+   "makes": [
+    "ford"
+   ],
+   "models": [],
+   "platform": "ford_uds",
+   "sim_only": false,
+   "module": {
+    "role": "epb",
+    "names": [
+     "EPB",
+     "PARK BRAKE"
+    ],
+    "tx_id": null,
+    "rx_id": null,
+    "extended": false,
+    "bus": 0
+   },
+   "critical": true,
+   "confidence": "onbevestigd",
+   "sources": [
+    "https://www.iso.org/standard/72439.html"
+   ],
+   "bron": "https://www.iso.org/standard/72439.html",
+   "security": {
+    "level": null,
+    "needs_key_file": false
+   },
+   "session": 3,
+   "preconditions": {
+    "speed_zero": true,
+    "engine": "uit",
+    "battery_min_v": 12.0,
+    "wired": true,
+    "estop_off": true,
+    "extra_nl": []
+   },
+   "max_seconds": 120,
+   "params": [],
+   "steps": [
+    {
+     "id": "s1",
+     "type": "ask",
+     "text_nl": "Zet de auto op een vlakke plek met de wielen geblokkeerd. Hou handen weg bij de remklauwen."
+    },
+    {
+     "id": "s2",
+     "type": "session",
+     "session": 3
+    },
+    {
+     "id": "s3",
+     "type": "routine",
+     "op": "start",
+     "rid": null,
+     "data": "",
+     "expect": null,
+     "timeout_s": 10,
+     "text_nl": "De parkeerrem gaat open."
+    }
+   ],
+   "verify": [
+    {
+     "type": "routine_result",
+     "rid": null,
+     "expect": null,
+     "text_nl": "De module meldt dat het gelukt is."
+    }
+   ],
+   "on_stop": [],
+   "target_board_nl": [],
+   "learn_hint_nl": "Laat een garage dit één keer doen terwijl AutoCAN meeluistert met de meekijkkabel: Leren > Opnemen. Zonder opname blijven de nummers onbekend.",
+   "status": "leren_nodig",
+   "risk": "hoog",
+   "warnings_nl": [
+    "Niet getest op een echte auto. Controleer of dit past bij jouw auto."
+   ]
+  },
+  {
+   "id": "ford_eps_stuurhoek",
+   "kind": "service",
+   "category": "stuur",
+   "name_nl": "Stuurhoeksensor op nul zetten (Ford)",
+   "what_nl": "Vertelt de auto dat het stuur nu recht staat, na uitlijnen of werk aan het stuur.",
+   "explain_nl": "Voor dit merk vonden we geen openbare bron met de precieze nummers, dus AutoCAN verzint er geen. Laat een garage het één keer doen terwijl AutoCAN meeluistert (Leren), of laad een gedeeld recept. Kijk ook bij Zonder toestel: soms gaat het via het dashboard.",
+   "makes": [
+    "ford"
+   ],
+   "models": [],
+   "platform": "ford_uds",
+   "sim_only": false,
+   "module": {
+    "role": "eps",
+    "names": [
+     "EPS",
+     "STEERING"
+    ],
+    "tx_id": null,
+    "rx_id": null,
+    "extended": false,
+    "bus": 0
+   },
+   "critical": true,
+   "confidence": "onbevestigd",
+   "sources": [
+    "https://www.iso.org/standard/72439.html"
+   ],
+   "bron": "https://www.iso.org/standard/72439.html",
+   "security": {
+    "level": null,
+    "needs_key_file": false
+   },
+   "session": 3,
+   "preconditions": {
+    "speed_zero": true,
+    "engine": "maakt_niet_uit",
+    "battery_min_v": 12.0,
+    "wired": true,
+    "estop_off": true,
+    "extra_nl": []
+   },
+   "max_seconds": 120,
+   "params": [],
+   "steps": [
+    {
+     "id": "s1",
+     "type": "ask",
+     "text_nl": "Zet de wielen en het stuur recht. De sporing is al in orde."
+    },
+    {
+     "id": "s2",
+     "type": "session",
+     "session": 3
+    },
+    {
+     "id": "s3",
+     "type": "routine",
+     "op": "start",
+     "rid": null,
+     "data": "",
+     "expect": null,
+     "timeout_s": 10,
+     "text_nl": "De stand van nu wordt als rechtdoor bewaard."
+    }
+   ],
+   "verify": [
+    {
+     "type": "routine_result",
+     "rid": null,
+     "expect": null,
+     "text_nl": "De module meldt dat het gelukt is."
+    }
+   ],
+   "on_stop": [],
+   "target_board_nl": [],
+   "learn_hint_nl": "Laat een garage dit één keer doen terwijl AutoCAN meeluistert met de meekijkkabel: Leren > Opnemen. Zonder opname blijven de nummers onbekend.",
+   "status": "leren_nodig",
+   "risk": "middel",
+   "warnings_nl": [
+    "Niet getest op een echte auto. Controleer of dit past bij jouw auto."
+   ]
+  },
+  {
+   "id": "ford_bcm_accu",
+   "kind": "service",
+   "category": "accu",
+   "name_nl": "Nieuwe accu aanmelden (Ford)",
+   "what_nl": "Vertelt de auto dat er een nieuwe accu in zit, zodat hij die juist laadt.",
+   "explain_nl": "Voor dit merk vonden we geen openbare bron met de precieze nummers, dus AutoCAN verzint er geen. Laat een garage het één keer doen terwijl AutoCAN meeluistert (Leren), of laad een gedeeld recept. Kijk ook bij Zonder toestel: soms gaat het via het dashboard.",
+   "makes": [
+    "ford"
+   ],
+   "models": [],
+   "platform": "ford_uds",
+   "sim_only": false,
+   "module": {
+    "role": "bcm",
+    "names": [
+     "BCM",
+     "BODY"
+    ],
+    "tx_id": null,
+    "rx_id": null,
+    "extended": false,
+    "bus": 0
+   },
+   "critical": false,
+   "confidence": "onbevestigd",
+   "sources": [
+    "https://www.iso.org/standard/72439.html"
+   ],
+   "bron": "https://www.iso.org/standard/72439.html",
+   "security": {
+    "level": null,
+    "needs_key_file": false
+   },
+   "session": 3,
+   "preconditions": {
+    "speed_zero": true,
+    "engine": "uit",
+    "battery_min_v": 12.0,
+    "wired": true,
+    "estop_off": true,
+    "extra_nl": []
+   },
+   "max_seconds": 120,
+   "params": [],
+   "steps": [
+    {
+     "id": "s1",
+     "type": "ask",
+     "text_nl": "De nieuwe accu is aangesloten en heeft dezelfde soort en grootte."
+    },
+    {
+     "id": "s2",
+     "type": "session",
+     "session": 3
+    },
+    {
+     "id": "s3",
+     "type": "routine",
+     "op": "start",
+     "rid": null,
+     "data": "",
+     "expect": null,
+     "timeout_s": 10,
+     "text_nl": "De nieuwe accu wordt aangemeld."
+    }
+   ],
+   "verify": [
+    {
+     "type": "routine_result",
+     "rid": null,
+     "expect": null,
+     "text_nl": "De module meldt dat het gelukt is."
+    }
+   ],
+   "on_stop": [],
+   "target_board_nl": [],
+   "learn_hint_nl": "Laat een garage dit één keer doen terwijl AutoCAN meeluistert met de meekijkkabel: Leren > Opnemen. Zonder opname blijven de nummers onbekend.",
+   "status": "leren_nodig",
+   "risk": "laag",
+   "warnings_nl": [
+    "Niet getest op een echte auto. Controleer of dit past bij jouw auto."
+   ]
+  },
+  {
+   "id": "ford_ecm_roetfilter",
+   "kind": "service",
+   "category": "uitlaat",
+   "name_nl": "Roetfilter reinigen in stilstand (Ford)",
+   "what_nl": "Laat de motor het roetfilter heet maken en het roet verbranden, alleen bij een diesel.",
+   "explain_nl": "Voor dit merk vonden we geen openbare bron met de precieze nummers, dus AutoCAN verzint er geen. Laat een garage het één keer doen terwijl AutoCAN meeluistert (Leren), of laad een gedeeld recept. Kijk ook bij Zonder toestel: soms gaat het via het dashboard.",
+   "makes": [
+    "ford"
+   ],
+   "models": [],
+   "platform": "ford_uds",
+   "sim_only": false,
+   "module": {
+    "role": "ecm",
+    "names": [
+     "ECM",
+     "ENGINE"
+    ],
+    "tx_id": null,
+    "rx_id": null,
+    "extended": false,
+    "bus": 0
+   },
+   "critical": true,
+   "confidence": "onbevestigd",
+   "sources": [
+    "https://www.iso.org/standard/72439.html"
+   ],
+   "bron": "https://www.iso.org/standard/72439.html",
+   "security": {
+    "level": null,
+    "needs_key_file": false
+   },
+   "session": 3,
+   "preconditions": {
+    "speed_zero": true,
+    "engine": "draait",
+    "battery_min_v": 12.0,
+    "wired": true,
+    "estop_off": true,
+    "extra_nl": []
+   },
+   "max_seconds": 1800,
+   "params": [],
+   "steps": [
+    {
+     "id": "s1",
+     "type": "ask",
+     "text_nl": "De auto staat buiten, ver van alles wat kan branden. De uitlaat wordt heel heet. Het oliepeil is niet te hoog en de tank is minstens een kwart vol."
+    },
+    {
+     "id": "s2",
+     "type": "session",
+     "session": 3
+    },
+    {
+     "id": "s3",
+     "type": "routine",
+     "op": "start",
+     "rid": null,
+     "data": "",
+     "expect": null,
+     "timeout_s": 10,
+     "text_nl": "De reiniging begint. Dit kan een half uur duren."
+    }
+   ],
+   "verify": [
+    {
+     "type": "routine_result",
+     "rid": null,
+     "expect": null,
+     "text_nl": "De module meldt dat het gelukt is."
+    }
+   ],
+   "on_stop": [],
+   "target_board_nl": [],
+   "learn_hint_nl": "Laat een garage dit één keer doen terwijl AutoCAN meeluistert met de meekijkkabel: Leren > Opnemen. Zonder opname blijven de nummers onbekend.",
+   "status": "leren_nodig",
+   "risk": "hoog",
+   "warnings_nl": [
+    "Niet getest op een echte auto. Controleer of dit past bij jouw auto."
+   ]
   }
  ]
 }

@@ -1,6 +1,9 @@
 """Checksum plug-ins re-implemented from bri3d/VW_Flash (BSD 2-Clause): Simos CAL (CRC header + ECM3 sum), DSG DQ250-MQB,
 DSG DQ381 and Haldex Gen5 (4motion).
 
+Simos8 and Simos10 (added 2027-01-01 from lib/modules/simos8.py and simos10.py, commit 293f46d): same CAL header, other block
+layout (CAL is block 3, a 2 MiB image). The same CRC and ECM3 rules apply.
+
 Source: https://github.com/bri3d/VW_Flash , files lib/checksum.py, lib/fastcrc.py, lib/dsg_checksum.py,
 lib/dq381_checksum.py, lib/haldex_checksum.py and the layout numbers in lib/modules/{simos18,simos1810,simos16,simos12,
 simosshared,dq250mqb,dq381,haldex4motion}.py (read 2026-12-16). Copyright (c) 2022-2024, Brian Ledbetter and contributors,
@@ -115,6 +118,8 @@ L_S18_1 = SimosLayout("Simos18.1/18.6", 0xA0800000, 0x7FC00, 4194304, 0x200000, 
 L_S16 = SimosLayout("Simos16", 0xA0800000, 0x7FC00, 4194304, 0x200000, 0x80040000, 0x40000)
 L_S18_10 = SimosLayout("Simos18.10/18.41", 0xA0820000, 0x9FC00, 4194304, 0x220000, 0x80020000, 0x20000)
 L_S12 = SimosLayout("Simos12/12.2", 0xA0040000, 0x6FC00, 4194304, 0x40000, 0x800C0000, 0xC0000)
+L_S8 = SimosLayout("Simos8", 0xA0040000, 0x3C000, 2097152, 0x40000, 0x80080000, 0x80000)
+L_S10 = SimosLayout("Simos10", 0xA01C0000, 0x3C000, 2097152, 0x1C0000, 0x80020000, 0x20000)
 
 
 class SimosCalPlugin(_Base):
@@ -416,6 +421,8 @@ SIMOS18_1 = SimosCalPlugin("vwflash_simos18_1", ("simos18_1",), (L_S18_1,))
 SIMOS18_10 = SimosCalPlugin("vwflash_simos18_10", ("simos18_10", "simos18_41"), (L_S18_10,))
 SIMOS16 = SimosCalPlugin("vwflash_simos16", ("simos16",), (L_S16,))
 SIMOS12 = SimosCalPlugin("vwflash_simos12", ("simos12", "simos12_2"), (L_S12,))
+SIMOS8 = SimosCalPlugin("vwflash_simos8", ("simos8",), (L_S8,))
+SIMOS10 = SimosCalPlugin("vwflash_simos10", ("simos10",), (L_S10,))
 # The existing family key "simos18" (families.py) does not say which Simos18 layout: CAL blocks are told apart by length,
 # a 4 MiB full image is refused as ambiguous.
 SIMOS18_ANY = SimosCalPlugin("vwflash_simos18", ("simos18",), (L_S18_1, L_S18_10))
@@ -423,4 +430,4 @@ DQ250_MQB = Dq250MqbPlugin()
 DQ381 = Dq381Plugin()
 HALDEX4MOTION = HaldexPlugin()
 
-PLUGINS = (SIMOS18_ANY, SIMOS18_1, SIMOS18_10, SIMOS16, SIMOS12, DQ250_MQB, DQ381, HALDEX4MOTION)
+PLUGINS = (SIMOS18_ANY, SIMOS18_1, SIMOS18_10, SIMOS16, SIMOS12, SIMOS10, SIMOS8, DQ250_MQB, DQ381, HALDEX4MOTION)

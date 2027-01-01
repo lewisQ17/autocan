@@ -1,0 +1,182 @@
+{
+ "id": "arm",
+ "title_nl": "Mengsel te arm",
+ "intro_nl": "Zoekt of de motor ergens valse lucht krijgt, verkeerd meet of te weinig brandstof krijgt.",
+ "concepts": [
+  "mixture",
+  "hesitation",
+  "rough_idle",
+  "hard_start"
+ ],
+ "codes": [
+  "P0171",
+  "P0174",
+  "P2177",
+  "P2179",
+  "P2187",
+  "P2189",
+  "P0068"
+ ],
+ "fuel": "benzine",
+ "steps": {
+  "start": {
+   "read": {
+    "trim": {
+     "sum": [
+      "stft_b1",
+      "ltft_b1"
+     ]
+    }
+   },
+   "text": "Zet de auto buiten of in een goed geventileerde ruimte, laat de motor warm worden en daarna stationair draaien.",
+   "seconds": 5,
+   "if": [
+    [
+     [
+      [
+       "trim",
+       ">",
+       8
+      ]
+     ],
+     "gas"
+    ],
+    [
+     [
+      [
+       "trim",
+       "<",
+       -8
+      ]
+     ],
+     "rijk"
+    ]
+   ],
+   "else": "nu_goed",
+   "unknown": "slang"
+  },
+  "rijk": {
+   "end": "mogelijk",
+   "text": "Nu is het mengsel juist te rijk. De code te arm kan van een ander moment zijn.",
+   "next": [
+    "Doe de zoektocht Mengsel te rijk.",
+    "Kijk in de momentopname van de code bij welk toerental hij kwam."
+   ]
+  },
+  "nu_goed": {
+   "ask": "Is er pas iets hersteld aan de inlaat, de luchtfilterkast of de brandstof?",
+   "yes": "hersteld",
+   "no": "alleenrijdt"
+  },
+  "hersteld": {
+   "end": "goed",
+   "text": "De correctie is nu normaal. Waarschijnlijk is het opgelost.",
+   "next": [
+    "Wis de code en kijk over een paar ritten of hij wegblijft."
+   ]
+  },
+  "alleenrijdt": {
+   "end": "mogelijk",
+   "text": "Stilstaand is de correctie normaal. Dan is er vaak pas onder belasting te weinig brandstof.",
+   "next": [
+    "Laat de brandstofdruk meten tijdens het rijden.",
+    "Kijk wanneer het brandstoffilter vervangen is.",
+    "Neem een rit op en kijk naar de correctie bij vol gas."
+   ]
+  },
+  "gas": {
+   "read": {
+    "trim": {
+     "sum": [
+      "stft_b1",
+      "ltft_b1"
+     ]
+    },
+    "rpm": "rpm"
+   },
+   "text": "Hou de motor nu op ongeveer 2500 toeren.",
+   "seconds": 5,
+   "if": [
+    [
+     [
+      [
+       "rpm",
+       "<",
+       1800
+      ]
+     ],
+     "gasfout"
+    ],
+    [
+     [
+      [
+       "trim",
+       "<",
+       6
+      ]
+     ],
+     "lek"
+    ]
+   ],
+   "else": "druk",
+   "unknown": "slang"
+  },
+  "gasfout": {
+   "ask": "Het toerental was te laag om te oordelen. Kun je het op 2500 houden en opnieuw meten?",
+   "yes": "gas",
+   "no": "slang"
+  },
+  "lek": {
+   "end": "waarschijnlijk",
+   "text": "Bij stilstand te arm en bij meer toeren normaal: dat past bij valse lucht na de luchtmeter.",
+   "next": [
+    "Kijk alle slangen en rubbers tussen luchtfilter en motor na op scheuren.",
+    "Kijk de carterontluchting en de slang van de rembekrachtiger na.",
+    "Een rooktest vindt ook kleine lekken."
+   ]
+  },
+  "druk": {
+   "ask": "Is de luchtfilterkast pas open geweest, of is er een luchtfilter met olie geplaatst?",
+   "help": "De luchtmeter is een fijn draadje. Olie of stof maakt dat hij te weinig lucht meet.",
+   "yes": "maf",
+   "no": "pomp"
+  },
+  "maf": {
+   "end": "waarschijnlijk",
+   "text": "De luchtmeter meet waarschijnlijk te weinig lucht.",
+   "next": [
+    "Kijk of de kast goed dicht zit en de stekker vast is.",
+    "Maak de luchtmeter schoon met een spray die daarvoor bedoeld is. Raak het draadje niet aan."
+   ]
+  },
+  "pomp": {
+   "end": "waarschijnlijk",
+   "text": "Ook bij meer toeren te arm: dan is te weinig brandstof waarschijnlijker dan een luchtlek.",
+   "next": [
+    "Laat de brandstofdruk meten.",
+    "Vervang een oud brandstoffilter.",
+    "Meet daarna pas de verstuivers."
+   ]
+  },
+  "slang": {
+   "ask": "Hoor je gesis bij de motor of zie je een losse of gescheurde slang?",
+   "yes": "gesis",
+   "no": "geenmeting"
+  },
+  "gesis": {
+   "end": "waarschijnlijk",
+   "text": "Een lek in de inlaat is de oorzaak die het best past.",
+   "next": [
+    "Herstel de slang en wis daarna de code."
+   ]
+  },
+  "geenmeting": {
+   "end": "onbekend",
+   "text": "Zonder de brandstofcorrectie te meten is er geen eerlijk oordeel.",
+   "next": [
+    "Meet opnieuw met een warme, draaiende motor.",
+    "Vind je niets, laat de werkplaats dan verder meten met deze uitslag erbij."
+   ]
+  }
+ }
+}

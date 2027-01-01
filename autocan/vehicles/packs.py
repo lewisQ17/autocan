@@ -16,6 +16,7 @@ import time
 from pathlib import Path
 from typing import Any
 
+from .. import ownfiles
 from ..core.model import AdapterError
 from ..session.durable import quarantine, write_text_durable
 from ..session.errors import BadRequest, NotFound
@@ -141,7 +142,7 @@ def builtin_packs() -> list[dict]:
     """The packs AutoCAN brings itself (data/packs/ingebouwd): formulas that belong to one engine. Besides the usual fields they name the
     `models`, the `fuel` and how that engine is recognised (`engine_is`, `engine_not`); they are only used for those cars."""
     out = []
-    for p in sorted(BUILTIN.glob("*.json")):
+    for p in ownfiles.files(BUILTIN, "*.json"):
         raw = json.loads(p.read_text(encoding="utf-8"))
         out.append({**validate_pack(raw), **{k: raw[k] for k in ("models", "fuel", "engine_is", "engine_not")}})
     return out

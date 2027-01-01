@@ -365,10 +365,10 @@ def test_agent_policy_allows_a_comfort_recipe(env):
 def test_each_function_says_why_not_and_what_is_needed(env):
     it = item(env, "alfa_front_parking")
     assert it["can_apply"] == "via_tool" and it["apply"]["button"] is False and "8 kanalen" in it["apply"]["why_not_nl"]
-    assert any("adapter" in n for n in it["apply"]["needs_nl"]) and any("Security Gateway-bypass" in n for n in it["apply"]["needs_nl"])
+    assert any("adapter" in n for n in it["apply"]["needs_nl"]) and any("Security Gateway" in n for n in it["apply"]["needs_nl"])
     env.sgw_state = "waarschijnlijk"
     it = item(env)
-    assert it["apply"]["stage"] == "sgw" and "bypass" in " ".join(it["apply"]["needs_nl"]).lower()
+    assert it["apply"]["stage"] == "sgw" and "aanmeldt" in " ".join(it["apply"]["needs_nl"]).lower()
 
 
 def test_unknown_model_asks_for_the_model(tmp_path):

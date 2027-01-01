@@ -145,6 +145,18 @@ X29 = CarProfile(
            "Dat deze auto 29-bit adressen gebruikt is een keuze voor de test; het is niet voor dit model gemeten.",
            "De DBC (chrysler_pacifica_2017_hybrid_private_fusion.dbc) bevat vooral radarberichten met naamloze signalen: de berichten zijn herkenbaar aan hun id's, de waarden zijn ruis."))
 
+KONA = CarProfile(
+    name="kona", label="Hyundai Kona Electric 64 kWh, elektrisch", make="Hyundai", model="Kona Electric", year=2020, fuel="elektrisch",
+    vin=make_vin("KMHK381G?LUTE5T07"), addressing="11", powertrain="ev", fuel_code=0x08, readiness="none", buses=1, broadcast=False,
+    transmission="geen (een vaste overbrenging)",
+    tune=Tune(powertrain="ev", gear_ratios=(1.0,), final_drive=8.0, tyre_circ_m=2.08, acc_scale=1.2, odometer_start_km=61240.0,
+              battery_kwh=64.0, soc_start_pct=62.0, mass_kg=1760.0),
+    summary_nl="Elektrisch, met een accu waarvan elke cel te lezen is. Met kwaal 'cel' is cel 37 zwak.",
+    notes=(_SIM_NOTE, _SERIAL_NOTE, "De indeling van de accuwaarden volgt de open signaallijst van OBDb voor dit model; de getallen zijn verzonnen."))
+
+# cars for one purpose: chosen by name (options, tests), not offered in the list of demo cars
+SPECIAL: dict[str, CarProfile] = {KONA.name: KONA}
+
 PROFILES: dict[str, CarProfile] = {p.name: p for p in (GIULIA, GOLF, COROLLA, FOCUS, EV, OUDE, X29)}
 
 # what tests and the UI import: name, label, make, model, fuel, vin (+ a few more facts)
@@ -158,6 +170,8 @@ def names() -> list[str]:
 def profile(name: str | None) -> CarProfile:
     """The profile for a name (case and spaces ignored). Raises ValueError with a Dutch sentence for an unknown name."""
     key = str(name or DEFAULT_CAR).strip().lower()
+    if key in SPECIAL:
+        return SPECIAL[key]
     if key not in PROFILES:
         raise ValueError(f"onbekende auto {name!r}; kies uit {', '.join(PROFILES)}")
     return PROFILES[key]

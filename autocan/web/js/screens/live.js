@@ -18,6 +18,7 @@ import { listOf, usePoll, confidenceText, PickFile, saveFile } from './export.js
 import { layoutStore } from './dashboards.js';
 import { t } from '../i18n.js';
 import { ValueGraph } from './obdx/graph.js';
+import { Numbers } from './v9/health.js';
 import { decSep } from '../i18n-data.js';
 
 const isBitmapPid = (p) => p % 0x20 === 0 && p <= 0xe0;
@@ -177,7 +178,8 @@ function DpfCard({ fuel, assessor, vals, byPid }) {
         : html`<div class="list">${std.map(([k, s]) => { const a = verdictOf(assessor, k, s, byPid, vals); return html`<div class="li" key=${k} style="padding-left:0;padding-right:0"><span class="grow col" style="gap:1px"><span class="t">${s.last.label_nl}</span><${VerdictLine} plain a=${a} /></span><span class="num nowrap">${autoNum(s.last.value)} ${s.last.unit || ''}</span></div>`; })}
           ${fromScan.map((v) => html`<div class="li" key=${`scan-${v.key}`} style="padding-left:0;padding-right:0"><span class="grow col" style="gap:1px"><span class="t">${v.label_nl}</span><span class="s">${t('Bij het uitlezen gemeten')}</span></span><span class="num nowrap">${v.text}</span></div>`)}
           ${answered.map((v) => html`<div class="li" key=${v.key} style="padding-left:0;padding-right:0"><span class="grow col" style="gap:1px"><span class="t">${v.label_nl}</span><span class="s">${confidenceText(v.confidence)}</span></span><span class="num nowrap">${typeof v.value === 'number' ? autoNum(v.value) : v.value}${v.unit ? ` ${v.unit}` : ''}</span></div>`)}</div>`}
-      <p class="small muted" style="margin:8px 0 0">${t('Welke waarden jouw auto precies over het roetfilter geeft, is niet bevestigd. De lijsten die we kennen komen van eigenaren en zijn niet bevestigd. AutoCAN start zelf geen regeneratie.')} <button type="button" class="help-link" onClick=${() => openHelp('regeneratie')}>${t('wat betekent dit?')}</button></p></div>
+      <p class="small muted" style="margin:8px 0 0">${t('Welke waarden jouw auto precies over het roetfilter geeft, is niet bevestigd. De lijsten die we kennen komen van eigenaren en zijn niet bevestigd. AutoCAN start zelf geen regeneratie.')} <button type="button" class="help-link" onClick=${() => openHelp('regeneratie')}>${t('wat betekent dit?')}</button></p>
+      <p class="small" style="margin:8px 0 0">${t('Een oordeel, de geschiedenis en een waarschuwing tijdens het rijden vind je op Thuis:')} <a href="#home?tab=details">${t('Details van de scan')}</a>.</p></div>
   </div>`;
   return html`<${Card} title=${t('Roetfilter en regeneratie')} icon="info" sub=${t('Voor dieselauto\'s')}>${fuel === 'diesel' ? body : html`<${Disclosure} summary=${html`<span class="small">${t('Heb je een diesel? Lees over het roetfilter')}</span>`}>${body}<//>`}<//>`;
 }
@@ -470,7 +472,8 @@ export function LiveScreen() {
 
     <${Card} title=${t('Grafiek')} icon="activity" sub=${t('Pauzeer, zoom en lees af met de aanwijzer')}>
       ${series.length ? html`<${ValueGraph} series=${series} />
-        <div class="legend-row" style="margin-top:8px">${series.map((x) => html`<span key=${x.key}><i style=${`background:${x.colour}`}></i>${x.label}</span>`)}</div>`
+        <div class="legend-row" style="margin-top:8px">${series.map((x) => html`<span key=${x.key}><i style=${`background:${x.colour}`}></i>${x.label}</span>`)}</div>
+        <${Numbers} head=${[t('Waarde'), t('Nu'), t('Laagste'), t('Hoogste')]} rows=${series.map((x) => { const sr = liveSeries.get(x.key); return [x.label, `${autoNum(sr.last.value)} ${sr.last.unit || ''}`, autoNum(sr.min), autoNum(sr.max)]; })} />`
         : html`<div class="small muted" style="height:80px;display:grid;place-items:center;text-align:center">${live.running ? t('Tik op een waarde hieronder en kies “In grafiek”.') : t('Druk op Start om de grafiek te zien.')}</div>`}
     <//>
 

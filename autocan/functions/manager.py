@@ -51,11 +51,12 @@ PROXI_STEPS_NL = (
 RANK = {"dit_model": 0, "merk_algemeen": 1, "model_onbekend": 2, "ander_model": 3}
 
 ENGINE_RUNNING_RPM = 50
+SHORTEST_BLOCK = 160               # shortest settings block of a Giulia or Stelvio that owners showed (163 bytes, perhaps not complete)
 SGW_BLOCKS = ("aanwezig", "waarschijnlijk")
-SGW_NEEDS_NL = ("Een Security Gateway-bypass (een kabel die de gateway omzeilt).",
-                "Heb je al een bypass aangesloten? Leg dat dan vast: Instellingen > Security Gateway > Bypass.")
+SGW_NEEDS_NL = ("Een garage met een toestel dat zich online bij de fabrikant aanmeldt. AutoCAN kan zich niet aanmelden.",
+                "Weet je zeker dat jouw auto geen Security Gateway heeft? Leg dat dan vast bij Instellingen > Security Gateway.")
 SGW_REFUSAL_NL = ("Deze auto heeft waarschijnlijk een Security Gateway. Die houdt schrijven tegen, dus AutoCAN begint er niet aan. "
-                  "Je hebt een Security Gateway-bypass nodig. Heb je er al een aangesloten, leg dat dan vast bij Instellingen > Security Gateway.")
+                  "Wijzigen kan dan alleen na aanmelding bij de fabrikant, zoals een garage dat doet.")
 ENGINE_REFUSAL_NL = "Zet eerst de motor uit (contact aan laten). AutoCAN schrijft niet terwijl de motor draait."
 NO_BLOCK_NL = ("AutoCAN weet nog niet in welk blok je instellingen staan. Tik op 'Zoek mijn instellingen' en bevestig het gevonden blok: "
                "zolang een mens dat niet deed, schrijft AutoCAN niets.")
@@ -551,6 +552,9 @@ class FunctionsManager:
                     known += 1
             rows.append(row)
         warnings = list(self._dump["warnings"]) if ctx["source"] == "proxi_dump" else []
+        if len(data) < SHORTEST_BLOCK:
+            warnings.append("Dit blok is korter dan de blokken die eigenaars lieten zien: rond 163 tot 173 bytes op oudere auto's en meer dan 202 op een "
+                            "Giulia van 2024. Misschien is niet alles gelezen.")
         if base is None:
             summary = ("De nummering van de bytes (vanaf 0 of vanaf 1) is niet te bepalen uit deze uitlezing. Kies zelf een "
                        "nummering als je die zeker weet; tot dan staat elke byte onder beide mogelijkheden.")

@@ -1,0 +1,154 @@
+{
+ "id": "turbodruk",
+ "title_nl": "Te weinig of te veel turbodruk",
+ "intro_nl": "Zoekt een lek, een klem of een stuurprobleem bij de turbo.",
+ "concepts": [
+  "turbo",
+  "power",
+  "hesitation",
+  "limp",
+  "black_smoke"
+ ],
+ "codes": [
+  "P0234-P0238",
+  "P0299",
+  "P0045-P0049",
+  "P0243-P0250",
+  "P2261-P2263"
+ ],
+ "fuel": "",
+ "steps": {
+  "start": {
+   "read": {
+    "druk": {
+     "diff": [
+      "map",
+      "baro"
+     ]
+    }
+   },
+   "text": "Zet het contact aan, de motor blijft uit.",
+   "seconds": 3,
+   "if": [
+    [
+     [
+      [
+       "druk",
+       ">",
+       5
+      ]
+     ],
+     "sensor"
+    ],
+    [
+     [
+      [
+       "druk",
+       "<",
+       -5
+      ]
+     ],
+     "sensor"
+    ]
+   ],
+   "else": "slang",
+   "unknown": "slang"
+  },
+  "sensor": {
+   "end": "waarschijnlijk",
+   "text": "Met stilstaande motor horen de druk in de inlaat en de buitendruk gelijk te zijn. Nu is dat niet zo, dus meet een sensor verkeerd.",
+   "next": [
+    "Kijk de stekker van de inlaatdruksensor na en maak de sensor schoon.",
+    "Vervang hem als het verschil blijft."
+   ]
+  },
+  "slang": {
+   "ask": "Hoor je gesis of een blazend geluid als je flink gas geeft?",
+   "yes": "lek",
+   "no": "roet"
+  },
+  "lek": {
+   "end": "waarschijnlijk",
+   "text": "Lucht ontsnapt uit een slang of de tussenkoeler.",
+   "next": [
+    "Kijk alle slangen en klemmen tussen turbo en motor na, ook op olie.",
+    "Een druktest van het inlaatsysteem vindt kleine lekken."
+   ]
+  },
+  "roet": {
+   "ask": "Wordt de auto vooral gebruikt voor korte ritten?",
+   "yes": "klem",
+   "no": "stuur"
+  },
+  "klem": {
+   "end": "mogelijk",
+   "text": "Door korte ritten kunnen de schoepen of de klep van de turbo klemmen door roet.",
+   "next": [
+    "Kijk of de arm aan de turbo soepel beweegt als de motor uit en koud is.",
+    "Laat de verstelling nakijken voor je een nieuwe turbo koopt."
+   ]
+  },
+  "stuur": {
+   "ask": "Zijn de dunne vacuümslangetjes naar de turbo heel en vast?",
+   "yes": "klepje",
+   "no": "slangetje"
+  },
+  "slangetje": {
+   "end": "waarschijnlijk",
+   "text": "Zonder vacuüm kan de turbo niet geregeld worden.",
+   "next": [
+    "Vervang het slangetje. Het kost weinig en is een veelvoorkomende oorzaak."
+   ]
+  },
+  "klepje": {
+   "read": {
+    "druk": {
+     "diff": [
+      "map",
+      "baro"
+     ]
+    },
+    "map": "map"
+   },
+   "text": "Rij op een rustige, rechte weg en laat iemand anders naar het scherm kijken. Geef vol gas in de derde versnelling terwijl we meten.",
+   "seconds": 10,
+   "if": [
+    [
+     [
+      [
+       "map.max",
+       "<",
+       115
+      ]
+     ],
+     "geendruk"
+    ]
+   ],
+   "else": "weldruk",
+   "unknown": "onb"
+  },
+  "geendruk": {
+   "end": "waarschijnlijk",
+   "text": "Er komt bijna geen druk bij.",
+   "next": [
+    "Laat de regelklep van de turbo en de turbo zelf nakijken.",
+    "Kijk of het luchtfilter en de inlaat vrij zijn."
+   ]
+  },
+  "weldruk": {
+   "end": "mogelijk",
+   "text": "De turbo bouwt druk op. De klacht komt dan misschien alleen soms.",
+   "next": [
+    "Neem een rit op met gevraagde en werkelijke druk.",
+    "Laat de regelklep van de turbo testen."
+   ]
+  },
+  "onb": {
+   "end": "onbekend",
+   "text": "De druk kon niet gemeten worden.",
+   "next": [
+    "Vind je niets, laat de werkplaats dan verder meten met deze uitslag erbij."
+   ]
+  }
+ }
+}

@@ -12,6 +12,7 @@ import { LiveTab } from './module-live.js';
 import { ActuatorsTab } from './module-actuators.js';
 import { ServiceTab } from './module-service.js';
 import { CodingTab } from './module-coding.js';
+import { ModuleDescription } from '../v9/files-desc.js';
 
 const fallbackTabs = () => [
   { id: 'ident', label: t('Identificatie') }, { id: 'dtc', label: t('Foutcodes') }, { id: 'live', label: t('Live') },
@@ -42,7 +43,8 @@ export function ModuleScreen() {
       ${tabs.map((tb) => html`<button key=${tb.id} role="tab" aria-selected=${tb.id === tab} onClick=${() => setTab(tb.id)}>${t(tb.label)}</button>`)}
     </div>
     <${ErrorLine} err=${res.err} />
-    ${mod ? html`<div class="v6-tabbody" role="tabpanel"><${Tab} key=${mod.key} mod=${mod} reload=${res.reload} /></div>`
+    ${mod ? html`<div class="v6-tabbody" role="tabpanel"><${Tab} key=${mod.key} mod=${mod} reload=${res.reload} />
+        ${tab === 'live' || tab === 'dtc' ? html`<${ModuleDescription} mod=${mod} tab=${tab} />` : null}</div>`
       : (res.loading ? html`<div class="b-empty">${t('Module laden…')}</div>` : null)}
   </section>`;
 }

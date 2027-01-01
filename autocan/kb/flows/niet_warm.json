@@ -1,0 +1,143 @@
+{
+ "id": "niet_warm",
+ "title_nl": "Motor wordt niet warm",
+ "intro_nl": "Kijkt of de thermostaat blijft openstaan of dat de voeler verkeerd meet.",
+ "concepts": [
+  "slow_warm",
+  "heat",
+  "consumption"
+ ],
+ "codes": [
+  "P0125",
+  "P0128",
+  "P0126",
+  "P0116-P0119"
+ ],
+ "fuel": "",
+ "steps": {
+  "start": {
+   "read": {
+    "verschil": {
+     "diff": [
+      "coolant_temp",
+      "intake_temp"
+     ]
+    }
+   },
+   "text": "Meet dit als de auto een paar uur heeft stilgestaan, met het contact aan en de motor uit.",
+   "seconds": 3,
+   "if": [
+    [
+     [
+      [
+       "verschil",
+       ">",
+       15
+      ]
+     ],
+     "warmnog"
+    ],
+    [
+     [
+      [
+       "verschil",
+       "<",
+       -15
+      ]
+     ],
+     "voeler"
+    ]
+   ],
+   "else": "rit",
+   "unknown": "rit"
+  },
+  "warmnog": {
+   "ask": "Heeft de auto de laatste drie uur gereden?",
+   "yes": "rit",
+   "no": "voeler"
+  },
+  "voeler": {
+   "end": "waarschijnlijk",
+   "text": "De voeler van de koelvloeistof meldt een temperatuur die niet kan kloppen.",
+   "next": [
+    "Kijk de stekker na op water of losse pinnen.",
+    "Meet de weerstand van de voeler of vervang hem: het is meestal een goedkoop onderdeel."
+   ]
+  },
+  "rit": {
+   "read": {
+    "temp": "coolant_temp"
+   },
+   "text": "Rij eerst een kwartier en hou de motor daarna draaiend. Meten mag stilstaand.",
+   "seconds": 3,
+   "if": [
+    [
+     [
+      [
+       "temp",
+       "<",
+       70
+      ]
+     ],
+     "peil"
+    ],
+    [
+     [
+      [
+       "temp",
+       ">",
+       108
+      ]
+     ],
+     "heet"
+    ]
+   ],
+   "else": "goed",
+   "unknown": "onb"
+  },
+  "heet": {
+   "end": "waarschijnlijk",
+   "text": "De motor is nu juist te warm.",
+   "next": [
+    "Zet de motor uit en doe de zoektocht Motor wordt te warm."
+   ]
+  },
+  "peil": {
+   "ask": "Staat de koelvloeistof tussen de streepjes? Kijk alleen bij een koude motor.",
+   "help": "Open een warm koelsysteem nooit: er kan kokend water uit spuiten.",
+   "yes": "thermostaat",
+   "no": "bijvullen"
+  },
+  "bijvullen": {
+   "end": "waarschijnlijk",
+   "text": "Bij te weinig koelvloeistof meet de voeler lucht in plaats van vloeistof.",
+   "next": [
+    "Vul bij met de juiste soort.",
+    "Zoek waar de vloeistof gebleven is."
+   ]
+  },
+  "thermostaat": {
+   "end": "waarschijnlijk",
+   "text": "Na een kwartier rijden hoort de motor rond 90 graden te zijn. De thermostaat blijft waarschijnlijk openstaan.",
+   "next": [
+    "Voel na een koude start aan de grote bovenste slang: wordt die meteen lauw, dan staat de thermostaat open.",
+    "Vervang de thermostaat en ontlucht het koelsysteem."
+   ]
+  },
+  "goed": {
+   "end": "goed",
+   "text": "De motor komt nu goed op temperatuur.",
+   "next": [
+    "Kijk of het alleen bij vriesweer of korte ritten gebeurt.",
+    "Wis de code en volg hem."
+   ]
+  },
+  "onb": {
+   "end": "onbekend",
+   "text": "De auto gaf geen temperatuur.",
+   "next": [
+    "Vind je niets, laat de werkplaats dan verder meten met deze uitslag erbij."
+   ]
+  }
+ }
+}

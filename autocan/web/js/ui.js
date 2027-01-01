@@ -20,6 +20,15 @@ export function Card({ title, icon, sub, actions, children, cls = '', flush = fa
   </section>`;
 }
 
+/** Keeps Tab inside an open dialog (WCAG 2.4.3): past the last control comes the first, and the other way round. */
+function keepInside(e, box) {
+  if (e.key !== 'Tab' || !box) return;
+  const all = [...box.querySelectorAll('button:not(:disabled),a[href],input:not(:disabled),select:not(:disabled),textarea:not(:disabled),[tabindex="0"]')].filter((x) => x.offsetParent !== null);
+  if (!all.length) return;
+  const first = all[0], last = all[all.length - 1], at = document.activeElement;
+  if (!box.contains(at) || (e.shiftKey ? at === first : at === last)) { e.preventDefault(); (e.shiftKey ? last : first).focus(); }
+}
+
 let whyId = 0;
 /**
  * Button. `why`: one short line that says why a disabled button cannot be used yet ("Verbind eerst met de auto"); it is shown
@@ -145,7 +154,7 @@ export function Dialog({ open, title, icon, level = 'warn', children, confirmTex
   useEffect(() => {
     if (!open) return undefined;
     const prev = document.activeElement;
-    const onKey = (e) => { if (e.key === 'Escape') onCancel && onCancel(); };
+    const onKey = (e) => { if (e.key === 'Escape') onCancel && onCancel(); else keepInside(e, ref.current); };
     document.addEventListener('keydown', onKey);
     setTimeout(() => { const b = ref.current && ref.current.querySelector('.btns .btn'); if (b) b.focus(); }, 30);
     return () => { document.removeEventListener('keydown', onKey); if (prev && prev.focus) prev.focus(); };
@@ -175,15 +184,17 @@ export function useConfirm() {
 }
 
 export function Sheet({ open, onClose, children, label }) {
+  const ref = useRef(null);
   useEffect(() => {
     if (!open) return undefined;
-    const onKey = (e) => { if (e.key === 'Escape') onClose(); };
+    const prev = document.activeElement;
+    const onKey = (e) => { if (e.key === 'Escape') onClose(); else keepInside(e, ref.current); };
     document.addEventListener('keydown', onKey);
-    return () => document.removeEventListener('keydown', onKey);
+    return () => { document.removeEventListener('keydown', onKey); if (prev && prev.focus) prev.focus(); };
   }, [open]);
   if (!open) return null;
   return html`<div class="sheet-bg" onClick=${(e) => { if (e.target === e.currentTarget) onClose(); }}>
-    <div class="sheet" role="dialog" aria-modal="true" aria-label=${label}><div class="grab"></div>${children}</div>
+    <div class="sheet" role="dialog" aria-modal="true" aria-label=${label} ref=${ref}><div class="grab"></div>${children}</div>
   </div>`;
 }
 

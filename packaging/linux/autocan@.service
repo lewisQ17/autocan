@@ -1,0 +1,29 @@
+# Off until you enable it for your own user:   sudo systemctl enable --now autocan@$USER
+# Pairing code for your phone:                 sudo journalctl -u autocan@$USER | grep koppelcode | tail -1
+# Other options (always connect, record):      sudo systemctl edit autocan@$USER, with for example
+#   [Service]
+#   Environment="AUTOCAN_ARGS=--connect last --opname"
+[Unit]
+Description=AutoCAN for %i (reads your car, web page on your own network)
+Wants=network-online.target bluetooth.target
+After=network-online.target bluetooth.target
+
+[Service]
+Type=simple
+User=%i
+SupplementaryGroups=dialout
+ExecStart=/usr/bin/autocan --lan --no-browser $AUTOCAN_ARGS
+Restart=on-failure
+RestartSec=5
+RestartPreventExitStatus=3
+TimeoutStopSec=120
+NoNewPrivileges=true
+PrivateTmp=true
+ProtectSystem=full
+ProtectKernelTunables=true
+ProtectKernelModules=true
+ProtectControlGroups=true
+RestrictSUIDSGID=true
+
+[Install]
+WantedBy=multi-user.target

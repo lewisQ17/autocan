@@ -23,6 +23,7 @@ SUFFIX = ".script"
 STATE_FILE = "_state.json"
 MAX_SCRIPTS = 200
 _ID = re.compile(r"[a-z0-9](?:[a-z0-9-]{0,62}[a-z0-9])?")
+_HEADER = re.compile(r'^\s*script\s+"([^"]{1,128})"', re.M | re.I)
 EXAMPLES_DIR = Path(__file__).parent / "examples"
 
 
@@ -123,6 +124,17 @@ class ScriptStore:
             except (ScriptNotFound, BadRequest) as e:
                 log.warning("Script %s overgeslagen: %s", i, e)
         return out
+
+    def library(self, name: str) -> tuple[str, str] | None:
+        """(id, text) of the kept script that `gebruik "name"` means: its own name first, else its id."""
+        wanted, by_id = name.strip().lower(), None
+        for s in self.all():
+            m = _HEADER.search(s.text)
+            if m and m.group(1).strip().lower() == wanted:
+                return s.id, s.text
+            if s.id == wanted:
+                by_id = s.id, s.text
+        return by_id
 
     def new_id(self, name: str) -> str:
         base = slugify(name)

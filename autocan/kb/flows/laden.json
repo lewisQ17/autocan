@@ -1,0 +1,222 @@
+{
+ "id": "laden",
+ "title_nl": "Accu loopt leeg of laadt niet",
+ "intro_nl": "Meet de spanning in rust en met draaiende motor.",
+ "concepts": [
+  "battery_flat",
+  "batt_lamp",
+  "no_start"
+ ],
+ "codes": [
+  "P0560-P0563",
+  "P0620-P0626",
+  "P0A08",
+  "P2502-P2504",
+  "P0615-P0617"
+ ],
+ "fuel": "",
+ "steps": {
+  "start": {
+   "read": {
+    "v": "ecu_voltage",
+    "rpm": "rpm"
+   },
+   "text": "Zet het contact aan, de motor blijft uit. Zet lichten en ventilator uit. Het best heeft de auto enkele uren stilgestaan.",
+   "seconds": 3,
+   "if": [
+    [
+     [
+      [
+       "rpm",
+       ">",
+       400
+      ]
+     ],
+     "laad"
+    ],
+    [
+     [
+      [
+       "v",
+       "<",
+       11.8
+      ]
+     ],
+     "leeg"
+    ],
+    [
+     [
+      [
+       "v",
+       "<",
+       12.3
+      ]
+     ],
+     "half"
+    ]
+   ],
+   "else": "laad",
+   "unknown": "meter"
+  },
+  "leeg": {
+   "ask": "Kun je de auto starten, eventueel met startkabels of een lader?",
+   "yes": "laad",
+   "no": "onder"
+  },
+  "onder": {
+   "end": "waarschijnlijk",
+   "text": "De accu is bijna leeg. Alles wat je nu leest kan onzin zijn.",
+   "next": [
+    "Laad de accu eerst helemaal op met een lader.",
+    "Begin daarna opnieuw."
+   ]
+  },
+  "half": {
+   "ask": "Heeft de auto lang stilgestaan of reed hij alleen korte ritten?",
+   "yes": "korterit",
+   "no": "laad"
+  },
+  "korterit": {
+   "end": "waarschijnlijk",
+   "text": "De accu is half leeg door stilstand of korte ritten.",
+   "next": [
+    "Laad hem op met een lader.",
+    "Is hij ouder dan vijf jaar, laat hem dan testen."
+   ]
+  },
+  "laad": {
+   "read": {
+    "v": "ecu_voltage",
+    "rpm": "rpm"
+   },
+   "text": "Start de motor en zet de koplampen en de achterruitverwarming aan.",
+   "seconds": 6,
+   "if": [
+    [
+     [
+      [
+       "rpm",
+       "<",
+       400
+      ]
+     ],
+     "draaitniet"
+    ],
+    [
+     [
+      [
+       "v",
+       ">",
+       15.2
+      ]
+     ],
+     "teveel"
+    ],
+    [
+     [
+      [
+       "v",
+       "<",
+       13.0
+      ]
+     ],
+     "tweede"
+    ]
+   ],
+   "else": "laadtgoed",
+   "unknown": "meter"
+  },
+  "draaitniet": {
+   "end": "onbekend",
+   "text": "De motor draaide niet, dus is het laden niet gemeten.",
+   "next": [
+    "Start de motor en begin opnieuw."
+   ]
+  },
+  "teveel": {
+   "end": "waarschijnlijk",
+   "text": "De dynamo laadt met een te hoge spanning. Dat maakt de accu en de elektronica stuk.",
+   "next": [
+    "Rij zo weinig mogelijk.",
+    "Laat de spanningsregelaar van de dynamo nakijken."
+   ]
+  },
+  "tweede": {
+   "read": {
+    "v": "ecu_voltage"
+   },
+   "text": "Hou de motor een halve minuut op 2000 toeren met de lichten aan. Nieuwe auto's laden soms bewust weinig.",
+   "seconds": 8,
+   "if": [
+    [
+     [
+      [
+       "v",
+       "<",
+       13.0
+      ]
+     ],
+     "riem"
+    ]
+   ],
+   "else": "slimladen",
+   "unknown": "meter"
+  },
+  "slimladen": {
+   "end": "goed",
+   "text": "Bij meer toeren laadt de dynamo wel. Nieuwe auto's regelen dat zelf.",
+   "next": [
+    "Blijft de accu leeglopen, zoek dan iets dat stroom blijft vragen."
+   ]
+  },
+  "riem": {
+   "ask": "Is de riem van de dynamo heel, droog en strak?",
+   "help": "Kijk alleen met de motor uit.",
+   "yes": "dynamo",
+   "no": "riemstuk"
+  },
+  "riemstuk": {
+   "end": "waarschijnlijk",
+   "text": "De riem drijft de dynamo niet goed aan.",
+   "next": [
+    "Vervang de riem en laat de spanner nakijken."
+   ]
+  },
+  "dynamo": {
+   "end": "waarschijnlijk",
+   "text": "De dynamo laadt niet genoeg, of er zit weerstand in de dikke kabel of de massa.",
+   "next": [
+    "Meet de spanning rechtstreeks op de dynamo en op de accu. Meer dan een halve volt verschil wijst op een slechte kabel.",
+    "Laat anders de dynamo testen."
+   ]
+  },
+  "laadtgoed": {
+   "ask": "Is de accu na een nacht stilstaan weer leeg?",
+   "yes": "sluip",
+   "no": "accu"
+  },
+  "sluip": {
+   "end": "waarschijnlijk",
+   "text": "Het laden is goed. Dan vraagt er iets stroom in de geparkeerde auto, of de accu is op.",
+   "next": [
+    "Laat eerst de accu testen.",
+    "Meet daarna de ruststroom. Meer dan ongeveer 50 milliampere na een half uur is te veel.",
+    "Trek zekering per zekering tot de stroom zakt."
+   ]
+  },
+  "accu": {
+   "end": "goed",
+   "text": "Rustspanning en laadspanning zijn nu in orde.",
+   "next": [
+    "Start hij toch traag, doe dan de accutest met startpoging in Details van de scan."
+   ]
+  },
+  "meter": {
+   "end": "onbekend",
+   "text": "De auto geeft de spanning niet door.",
+   "next": [
+    "Meet met een multimeter op de accu: ongeveer 12,6 volt in rust en 13,8 tot 14,7 volt met draaiende motor."
+   ]
+  }
+ }
+}

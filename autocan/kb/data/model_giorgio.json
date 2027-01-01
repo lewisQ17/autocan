@@ -235,7 +235,9 @@
     2020,
     2024
    ],
-   "engines": [],
+   "engines": [
+    "2.0"
+   ],
    "models": [
     "Giulia",
     "Stelvio"

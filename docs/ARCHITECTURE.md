@@ -19,7 +19,7 @@ Goal: **read everything, decode it, explain it in Dutch**, with **any** adapter 
            (adapter-agnostic services)     UDS, VIN, Dutch text)    │
                                                      ┌──────────────┼─────────────────┬──────────────┐
                                                elm327.py      raw_base.py ── isotp ── gvret.py  pythoncan.py  simulator.py
-                                               (ELM/STN)        (ISO-TP over raw frames)                      │
+                                               (ELM/STN)        (ISO-TP over raw frames) j2534.py, doip.py    │
                                                      │                                                  sim/ (VirtualCar,
                                          core/transport.py: serial, BLE, TCP                             ELM + GVRET emulators)
 ```
@@ -29,6 +29,26 @@ Goal: **read everything, decode it, explain it in Dutch**, with **any** adapter 
 `CanFrame`, `AdapterInfo`, `BusInfo`, `Capability`, `DiagRequest`, `DiagResponse`, `ConnState`, the error
 classes and the `Adapter` ABC with its six rules (read the docstring). If you need a change, write it in your
 final report instead of editing these files.
+
+## What came after the first design
+
+The contracts below still hold. Newer parts sit next to them, each in its own package with its own routes, and use the session and the guard; they never
+open an adapter themselves.
+
+| Package | What | Contract |
+|---|---|---|
+| `decode/`, `functions/`, `vehicles/`, `script/`, `agent/`, `extras/` | finding signals, functions and recipes, makes and models, scripts, agents, garage and integrations | V3.md, SCRIPTS.md |
+| `tune/`, `tune/pro/` | tables of the engine computer, limits, writing | V4.md, V5.md |
+| `service/` | workshop: modules, service functions, reports, sharing | V6.md, V7.md |
+| `can/`, `analyse/`, `tabletools/`, `flashtools/`, `obdx/`, `scripttools/` | CAN workbench, recordings, table tools, flash files, OBD over network, trucks and older cars, script tools and the command line | V8.md, CLI.md |
+| `v9/<area>/` | eight areas: giulia, networks, buses, files, knowledge, garage, health, program | V9.md |
+| `desktop/` | the program in its own window | START.md |
+
+`v9/program/` is about the program itself. `startup.py` is the only door to a data folder: it takes the lock (one program per folder), opens the log
+on disk (`crashlog.py`) and puts a prepared backup back (`backup.py`) before anything reads a file. `autoconnect.py` connects without a screen, `plugins.py`
+runs decoders of others in their own thread with copies only, `notify.py` sends what a script reports to receivers a human set up, `updates.py` asks for
+the newest version, `routedoc.py` makes the list of addresses. Something from outside AutoCAN (`script/engine.py`, `outside`) marks every value that is
+calculated from it, and a marked value can never be part of anything that is sent to the car.
 
 ## Module ownership (one owner per file; never edit another owner's files)
 

@@ -34,8 +34,8 @@ export const GLOSSARY = {
   richtwaarde: { t: 'Richtwaarde', x: 'Een gebruikelijk bereik voor een gezonde auto, geen grens van de fabrikant. Een waarde net buiten het bereik is niet meteen een probleem; ze is een reden om beter te kijken, niet om te schrikken.' },
   dpf: { t: 'Roetfilter (DPF)', x: 'Een filter in de uitlaat van een dieselauto dat roetdeeltjes opvangt. Het raakt langzaam vol en brandt zichzelf regelmatig schoon. Dat schoonbranden heet regeneratie.' },
   regeneratie: { t: 'Regeneratie van het roetfilter', x: 'Het roetfilter brandt het opgevangen roet weg door de uitlaat heel heet te maken (ongeveer 550 tot 650 °C). De auto doet dat zelf, meestal tijdens het rijden. Je kunt het merken aan een ventilator die blijft draaien, een iets hoger toerental of verbruik. Lukt het niet omdat je alleen korte ritjes rijdt, dan kan het roetfilterlampje aangaan: een langere rit op constante snelheid helpt dan vaak. AutoCAN start geen regeneratie.' },
-  sgw: { t: 'Security Gateway (SGW)', x: 'Een beveiligde poort tussen de OBD-poort en de modules van de auto, bij auto\'s van sommige merken, vooral uit de FCA-groep, vanaf ongeveer modeljaar 2018. Bij veel andere merken bestaat dit niet. Lezen kan meestal, maar foutcodes wissen of iets instellen wordt tegengehouden tot je je aanmeldt met een erkend diagnoseapparaat of een speciale kabel (bypass) gebruikt. AutoCAN omzeilt de gateway niet.' },
-  tweedecan: { t: 'Tweede CAN-bus (pinnen 12 en 13)', x: 'Naast de gewone diagnosebus heeft de OBD-poort bij sommige auto\'s een tweede snelle bus op de pinnen 12 en 13. Een bypass voor een Security Gateway moet die ook doorgeven. Een gewone Bluetooth- of wifi-adapter heeft maar één bus en kan die tweede niet lezen.' },
+  sgw: { t: 'Security Gateway (SGW)', x: 'Een beveiligde poort tussen de OBD-poort en de modules van de auto, bij auto\'s van sommige merken, vooral uit de FCA-groep, vanaf ongeveer modeljaar 2018. Bij veel andere merken bestaat dit niet. Lezen kan meestal, maar foutcodes wissen of iets instellen wordt tegengehouden tot iemand zich aanmeldt bij de fabrikant, zoals een garage dat doet. AutoCAN kan zich niet aanmelden en omzeilt de gateway niet.' },
+  tweedecan: { t: 'Tweede CAN-bus (pinnen 12 en 13)', x: 'Naast de gewone diagnosebus heeft de OBD-poort bij sommige auto\'s een tweede snelle bus op de pinnen 12 en 13. Een gewone Bluetooth- of wifi-adapter heeft maar één bus en kan die tweede niet lezen.' },
   merkspecifiek: { t: 'Algemeen versus merkspecifiek', x: 'Elke auto spreekt twee talen met een diagnoseadapter: een algemene (OBD-II, voor de uitlaat en motor) en een eigen taal van het merk voor alle andere modules. Een goedkope adapter met een algemene app leest vooral de eerste.' },
   agent: { t: 'Agent', x: 'Een extern programma dat AutoCAN mag gebruiken. Het kan alleen wat jij hier toestaat, en alles wat het doet wordt gelogd.' },
 };
@@ -77,7 +77,7 @@ export function GlossaryScreen() {
   const [q, setQ] = useState('');
   const term = q.trim().toLowerCase();
   const items = Object.entries(GLOSSARY).filter(([k, v]) => !term || `${k} ${v.t} ${v.x} ${t(v.t)} ${t(v.x)}`.toLowerCase().includes(term))
-    .sort((a, b) => t(a[1].t).localeCompare(t(b[1].t), getLang() === 'en' ? 'en' : 'nl'));
+    .sort((a, b) => t(a[1].t).localeCompare(t(b[1].t), getLang()));
   return html`<div class="page">
     <div class="ph"><div><h1>${t('Woordenlijst')}</h1><p>${t('Alle moeilijke woorden, in gewone taal.')}</p></div></div>
     <${SearchInput} value=${q} onInput=${setQ} placeholder=${t('Zoek een woord…')} />

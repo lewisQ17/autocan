@@ -1,0 +1,132 @@
+{
+ "id": "verbruik",
+ "title_nl": "Hoger verbruik dan vroeger",
+ "intro_nl": "Loopt de gewone oorzaken af, van bandenspanning tot sensoren.",
+ "concepts": [
+  "consumption",
+  "fuel_smell"
+ ],
+ "codes": [
+  "P0172",
+  "P0175",
+  "P0116",
+  "P0128"
+ ],
+ "fuel": "",
+ "steps": {
+  "start": {
+   "ask": "Is de bandenspanning de laatste maand nagekeken?",
+   "yes": "rem",
+   "no": "band"
+  },
+  "band": {
+   "end": "mogelijk",
+   "text": "Te zachte banden kosten meteen brandstof.",
+   "next": [
+    "Zet de banden op de druk van de sticker in de deur, bij koude banden.",
+    "Kijk het verbruik daarna over een volle tank na."
+   ]
+  },
+  "rem": {
+   "ask": "Is een van de velgen na een rit veel heter dan de andere?",
+   "help": "Hou je hand in de buurt en raak de velg niet aan.",
+   "yes": "remklem",
+   "no": "temp"
+  },
+  "remklem": {
+   "end": "waarschijnlijk",
+   "text": "Een rem loopt aan. Dat kost brandstof en kan gevaarlijk worden.",
+   "next": [
+    "Laat de remklauw en de parkeerrem nakijken."
+   ]
+  },
+  "temp": {
+   "read": {
+    "temp": "coolant_temp",
+    "trim": {
+     "sum": [
+      "stft_b1",
+      "ltft_b1"
+     ]
+    }
+   },
+   "text": "Rij een kwartier en laat de motor daarna draaien.",
+   "seconds": 5,
+   "if": [
+    [
+     [
+      [
+       "temp",
+       "<",
+       70
+      ]
+     ],
+     "koel"
+    ],
+    [
+     [
+      [
+       "trim",
+       "<",
+       -10
+      ]
+     ],
+     "rijk"
+    ],
+    [
+     [
+      [
+       "trim",
+       ">",
+       12
+      ]
+     ],
+     "arm"
+    ]
+   ],
+   "else": "lek",
+   "unknown": "lek"
+  },
+  "koel": {
+   "end": "waarschijnlijk",
+   "text": "De motor wordt niet goed warm en krijgt daardoor te veel brandstof.",
+   "next": [
+    "Doe de zoektocht Motor wordt niet warm."
+   ]
+  },
+  "rijk": {
+   "end": "waarschijnlijk",
+   "text": "De motor krijgt te veel brandstof.",
+   "next": [
+    "Doe de zoektocht Mengsel te rijk."
+   ]
+  },
+  "arm": {
+   "end": "mogelijk",
+   "text": "De motor corrigeert veel. Er zit valse lucht of een verkeerde meting achter.",
+   "next": [
+    "Doe de zoektocht Mengsel te arm."
+   ]
+  },
+  "lek": {
+   "ask": "Ruik je brandstof rond de auto of zie je een plas?",
+   "yes": "brand",
+   "no": "gedrag"
+  },
+  "brand": {
+   "end": "waarschijnlijk",
+   "text": "Er lekt brandstof.",
+   "next": [
+    "Rij niet verder en laat het meteen herstellen: er is brandgevaar."
+   ]
+  },
+  "gedrag": {
+   "end": "mogelijk",
+   "text": "De motor zelf lijkt goed.",
+   "next": [
+    "Winter, korte ritten, een dakkoffer of winterbanden geven samen al snel een tiende tot een vijfde meer verbruik.",
+    "Hou elke tankbeurt bij in de Garage. Zo zie je of het echt stijgt."
+   ]
+  }
+ }
+}

@@ -18,6 +18,7 @@ from ..session.errors import BadRequest, NotFound
 log = logging.getLogger("autocan.service.report")
 ID_RE = re.compile(r"^[a-f0-9]{12}$")
 MAX_REPORTS = 100
+ENDS_NL = {"waarschijnlijk": "Waarschijnlijk:", "mogelijk": "Mogelijk:", "onbekend": "Niet gevonden:", "goed": "In orde:"}
 NOT_TESTED_NL = "Niet getest op een echte auto: alle functies zijn alleen op de simulator geprobeerd."
 
 
@@ -128,8 +129,16 @@ class WorkshopReport:
         rep["finished"] = self._clock()
         rep["actions"] = self._actions(rep["started"], rep["finished"])
         rep["diff"] = self.diff(rep["before"], rep["after"])
+        rep |= self._looked_at(rep["started"], rep["finished"])
         self._save(rep)
         return rep
+
+    def _looked_at(self, started: float, finished: float) -> dict:
+        """Guided fault finding done during the job, and the calibration list and own values of the car (autocan/v9/knowledge)."""
+        finder, book = getattr(self.s, "faultfinding", None), getattr(self.s, "carbook", None)
+        car = ((getattr(getattr(self.s, "extras", None), "garage", None) and self.s.extras.garage.active()) or {}).get("id")
+        return {"findings": finder.results(started, finished) if finder else [],
+                "car_values": book.lines(car) if book and car else [], "adas": book.adas_lines(car) if book else []}
 
     def get(self, rid: str) -> dict:
         return self._load(rid)
@@ -168,6 +177,17 @@ class WorkshopReport:
         acts = "".join(
             f"<tr><td>{e(str(a.get('recipe_name_nl') or ''))}</td><td>{e(str(a.get('module_name') or ''))}</td><td>{e(str(a.get('state') or ''))}</td>"
             f"<td>{e(checks(a))}</td></tr>" for a in r.get("actions", [])) or "<tr><td colspan=4>Geen handelingen uitgevoerd.</td></tr>"
+        found = "".join(
+            f"<h4>{e(str(f.get('title_nl') or ''))}</h4><ul>" + "".join(
+                f"<li>{e(str(x.get('text_nl') or ''))} <b>{e(str(x.get('answer_nl') or ''))}</b>"
+                + "".join(f"<br>{e(str(v.get('label_nl') or ''))}: {e(str(v.get('text') or ''))}" for v in x.get("values") or []) + "</li>" for x in f.get("trail") or [])
+            + f"</ul><p><b>{e(ENDS_NL.get(f.get('end'), ''))}</b> {e(str(f.get('text_nl') or ''))}</p>" for f in r.get("findings") or [])
+        found = f"<h2>Stap voor stap uitgezocht</h2>{found}" if found else ""
+        if r.get("adas"):
+            found += "<h2>Rijhulp nagekeken</h2><ul>" + "".join(
+                f"<li><b>{e(a['title_nl'])}</b><br>Gedaan: {e(', '.join(a['done']) or 'geen')}<br>Nog open: {e(', '.join(a['open']) or 'geen')}</li>" for a in r["adas"]) + "</ul>"
+        if r.get("car_values"):
+            found += "<h2>Gegevens van deze auto</h2><ul>" + "".join(f"<li>{e(v['label_nl'])}: {e(v['value'])}</li>" for v in r["car_values"]) + "</ul>"
         d = r["diff"]
         li = lambda xs: ", ".join(e(x) for x in xs) or "geen"  # noqa: E731
         return f"""<!DOCTYPE html><html lang="nl"><head><meta charset="utf-8"><title>Werkplaatsrapport {e(r['label'])}</title>
@@ -187,5 +207,6 @@ ul{{margin:0 0 4px;padding-left:18px}} table{{border-collapse:collapse;width:100
 <div class="cols"><div><h3>Voor</h3>{mods(r['before'])}</div><div><h3>Na</h3>{mods(r['after'])}</div></div>
 <h2>Uitgevoerde handelingen</h2>
 <table><thead><tr><th>Handeling</th><th>Module</th><th>Uitkomst</th><th>Controles</th></tr></thead><tbody>{acts}</tbody></table>
+{found}
 <p class="warn">{e(NOT_TESTED_NL)}</p>
 </body></html>"""

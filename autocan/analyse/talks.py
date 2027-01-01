@@ -3,6 +3,8 @@
 Addressing, taken per frame: normal (11-bit 0x600-0x7FF, 29-bit 0x..DA.. / 0x..DB..), extended (first data byte is the target
 address: id 0x6F1 and answers to it, or ids the user marks), mixed (29-bit 0x..CE.. / 0x..CD.., first data byte is the address
 extension). On ids outside the standard diagnosis ranges only messages with a known service id are shown.
+Trucks (J1939), boats (NMEA 2000) and machines (CANopen) have their own conversations: v9/buses/talks.py recognises them and they land in
+the same list, with `proto` set.
 """
 from __future__ import annotations
 
@@ -11,6 +13,7 @@ from collections import deque
 from ..core.model import CanFrame, physical_response_id
 from ..i18n import get_lang, t as _t
 from ..kb import uds_info
+from ..v9.buses import talks as others
 
 MAX_PAYLOAD = 65536
 MAX_OPEN = 256
@@ -28,13 +31,18 @@ def obd_name(mode: int) -> str:
 
 
 def is_diag(arb_id: int, extended: bool) -> bool:
+    """Can this id be part of a conversation, of a car or of another kind of bus?"""
+    return _car(arb_id, extended) or others.wanted(arb_id, extended)
+
+
+def _car(arb_id: int, extended: bool) -> bool:
     if extended:
         return (arb_id >> 16) & 0xFF in (0xDA, 0xDB, 0xCE, 0xCD)
     return 0x600 <= arb_id <= 0x7FF
 
 
 def _standard(arb_id: int, extended: bool) -> bool:
-    return is_diag(arb_id, extended) if extended else 0x7DF <= arb_id <= 0x7EF
+    return _car(arb_id, extended) if extended else 0x7DF <= arb_id <= 0x7EF
 
 
 def _known(sid: int) -> bool:
@@ -47,7 +55,7 @@ def describe(data: bytes) -> tuple[str, str, int, str]:
     sid = data[0]
     if sid == 0x7F and len(data) >= 3:
         asked = data[1]
-        reason = uds_info.nrc_name(data[2]) if get_lang() == "en" else uds_info.nrc_text(data[2])
+        reason = uds_info.nrc_name(data[2]) if get_lang() != "nl" else uds_info.nrc_text(data[2])
         return "neg", _service(asked), asked, f"{reason} (0x{data[2]:02X})"
     response = 0x40 <= sid <= 0x7F or sid >= 0xC0
     asked = sid - 0x40 if response else sid
@@ -56,7 +64,7 @@ def describe(data: bytes) -> tuple[str, str, int, str]:
     if asked == 0x22 and len(rest) >= 2:
         did = int.from_bytes(rest[:2], "big")
         known = uds_info.did(did)
-        name = known.name_en if known and get_lang() == "en" else uds_info.did_name(did)
+        name = known.name_en if known and get_lang() != "nl" else uds_info.did_name(did)
         detail = f"0x{did:04X} {name}"
     elif asked == 0x10 and rest:
         detail = uds_info.session_name(rest[0] & 0x7F)
@@ -72,7 +80,7 @@ def describe(data: bytes) -> tuple[str, str, int, str]:
 def _service(sid: int) -> str:
     if 1 <= sid <= 10:
         return obd_name(sid)
-    if get_lang() == "en" and sid in uds_info.SERVICES:
+    if get_lang() != "nl" and sid in uds_info.SERVICES:
         return uds_info.SERVICES[sid][1]                   # the ISO 14229 name
     return uds_info.service_name(sid)
 
@@ -80,6 +88,9 @@ def _service(sid: int) -> str:
 def localized(msg: dict) -> dict:
     """A stored message with its names in the language of the person asking."""
     data = bytes.fromhex(msg["data"])
+    if msg.get("proto"):
+        service, detail = others.describe(msg, data)
+        return {**msg, "service": service, "detail": detail}
     _direction, service, _sid, detail = describe(data)
     return {**msg, "service": service, "detail": detail}
 
@@ -93,6 +104,7 @@ class Talks:
         self.mode = mode                        # addressing of those ids: "normal" or "extended"
         self._open: dict[tuple, list] = {}      # key -> [length, buffer, next number, time of the last part, start time]
         self._asked: list[tuple[dict, int]] = []
+        self.others = others.BusTalks()
 
     def on_frame(self, f: CanFrame) -> None:
         if not f.error and (is_diag(f.arb_id, f.extended) or f.arb_id in self.extra):
@@ -101,6 +113,12 @@ class Talks:
     def feed(self, bus: int, arb_id: int, extended: bool, data: bytes, ts: float) -> None:
         if not data:
             return
+        if arb_id not in self.extra and others.wanted(arb_id, extended):
+            event = self.others.feed(bus, arb_id, extended, data, ts)
+            if event is not None:
+                self._other(bus, arb_id, extended, event)
+            if event is not None or self.others.consumed(bus, arb_id, extended) or not _car(arb_id, extended):
+                return
         if arb_id in self.extra:
             offset = 1 if self.mode == "extended" else 0
         elif extended:
@@ -143,6 +161,14 @@ class Talks:
             if len(s[1]) >= s[0]:
                 del self._open[key]
                 self._done(key, bytes(s[1][:s[0]]), s[4], ts)
+
+    def _other(self, bus: int, arb_id: int, extended: bool, e: dict) -> None:
+        self.seq += 1
+        if e["key"] is not None:
+            self.others.sent(e, self.seq)
+        self.messages.append({"seq": self.seq, "t": round(e["t"], 4), "bus": bus, "id": arb_id, "x": extended, "addr": e["addr"], "to": e["to"],
+                              "dir": e["dir"], "sid": None, "proto": e["proto"], "what": e["what"], "service": "", "detail": "",
+                              "len": len(e["data"]), "data": e["data"][:SHOWN_BYTES].hex(), "reply_to": e["reply_to"], "ms": e["ms"]})
 
     def _done(self, key: tuple, payload: bytes, start: float, end: float) -> None:
         bus, arb_id, extended, addr = key

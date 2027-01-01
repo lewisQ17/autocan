@@ -1,0 +1,112 @@
+{
+ "make": "Peugeot",
+ "models": [
+  "208",
+  "308"
+ ],
+ "collected": "2027-01-01",
+ "sources": {
+  "p208": {
+   "name": "Handleiding 208 2023",
+   "url": "https://public.servicebox.peugeot.com/APddb/modeles/208.p2/eGuide_p21_ed01-23/pdfs/9999_9999_494_en-GB.pdf"
+  },
+  "p308": {
+   "name": "Handleiding 308 2023",
+   "url": "https://public.servicebox.peugeot.com/APddb/modeles/308.p5/eGuide_p512_ed01-23_dag/pdfs/9999_9999_482_en-GB.pdf"
+  }
+ },
+ "issues": [],
+ "recalls": [],
+ "specs": [],
+ "do": [
+  {
+   "id": "service",
+   "title_nl": "Servicemelding terugzetten",
+   "steps_nl": [
+    "Zet het contact uit.",
+    "Hou de knop aan het eind van de lichthendel ingedrukt.",
+    "Druk een keer op START/STOP zonder te remmen. Het scherm telt af.",
+    "Laat de knop los als er =0 staat. Het sleuteltje verdwijnt."
+   ],
+   "sources": [
+    "p208"
+   ],
+   "models": [
+    "208"
+   ],
+   "years": [
+    2020,
+    2025
+   ],
+   "engines": [],
+   "note_nl": "Maak je daarna de accu los, sluit de auto dan eerst af en wacht 5 minuten."
+  },
+  {
+   "id": "service308",
+   "title_nl": "Servicemelding terugzetten",
+   "steps_nl": [
+    "Zet het contact uit.",
+    "Hou de knop aan het eind van de lichthendel ingedrukt.",
+    "Zet het contact aan zonder de motor te starten. Het scherm telt af.",
+    "Laat de knop los als er =0 staat en de bevestiging komt."
+   ],
+   "sources": [
+    "p308"
+   ],
+   "models": [
+    "308"
+   ],
+   "years": [
+    2021,
+    2025
+   ],
+   "engines": [],
+   "note_nl": "Maak je daarna de accu los, sluit de auto dan eerst af en wacht 5 minuten."
+  },
+  {
+   "id": "banden",
+   "title_nl": "Bandenspanning opnieuw opslaan",
+   "steps_nl": [
+    "Zet de vier banden op de druk van de sticker, terwijl ze koud zijn.",
+    "Zet de auto stil met het contact aan.",
+    "Ga op het scherm naar Instellingen, Voertuig, Veiligheid en kies de bandenspanning.",
+    "Bevestig met Ja. Je hoort een toon en ziet een melding."
+   ],
+   "sources": [
+    "p208"
+   ],
+   "models": [
+    "208"
+   ],
+   "years": [
+    2020,
+    2025
+   ],
+   "engines": []
+  },
+  {
+   "id": "banden308",
+   "title_nl": "Bandenspanning opnieuw opslaan",
+   "steps_nl": [
+    "Zet de vier banden op de druk van de sticker, terwijl ze koud zijn.",
+    "Zet de auto stil met het contact aan.",
+    "Ga op het scherm naar Instellingen, Voertuig, Veiligheid en kies de bandenspanning.",
+    "Bevestig met Ja. Je hoort een toon en ziet een melding."
+   ],
+   "sources": [
+    "p308"
+   ],
+   "models": [
+    "308"
+   ],
+   "years": [
+    2021,
+    2025
+   ],
+   "engines": []
+  }
+ ],
+ "dealer": [],
+ "codes": {},
+ "intervals": []
+}

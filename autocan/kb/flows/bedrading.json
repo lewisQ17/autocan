@@ -1,0 +1,98 @@
+{
+ "id": "bedrading",
+ "title_nl": "Code over een sensor of stroomkring",
+ "intro_nl": "Werkt voor elke code die een te hoog, te laag of onderbroken signaal noemt.",
+ "concepts": [
+  "value",
+  "gauge",
+  "comes_goes"
+ ],
+ "codes": [
+  "P0095-P0114",
+  "P0190-P0194",
+  "P0520-P0523",
+  "P0530-P0534",
+  "P0641-P0653",
+  "P0601-P0609",
+  "P2122-P2128",
+  "P2138"
+ ],
+ "fuel": "",
+ "steps": {
+  "start": {
+   "codes": [
+    "P0641-P0653"
+   ],
+   "yes": "vijfvolt",
+   "no": "zicht"
+  },
+  "vijfvolt": {
+   "end": "waarschijnlijk",
+   "text": "De gedeelde voeding van 5 volt is verstoord. Eén kapotte sensor of één doorgeschuurde draad trekt alle andere mee.",
+   "next": [
+    "Trek een voor een de sensoren op die voeding los. Komt de 5 volt terug, dan heb je de dader.",
+    "Hoe je meet staat bij Stekker en draden nameten."
+   ]
+  },
+  "zicht": {
+   "ask": "Zie je bij de sensor water, groene pinnen, een losse stekker of een doorgeschuurde draad?",
+   "yes": "zichtbaar",
+   "no": "beweeg"
+  },
+  "zichtbaar": {
+   "end": "waarschijnlijk",
+   "text": "De stekker of de draad is de oorzaak.",
+   "next": [
+    "Maak de pinnen schoon en droog, herstel de draad en wis de code."
+   ]
+  },
+  "beweeg": {
+   "ask": "Verandert de waarde of komt de code terug als je voorzichtig aan de kabel beweegt?",
+   "help": "Doe dit met de motor uit en het contact aan, en blijf weg van draaiende en hete delen.",
+   "yes": "breuk",
+   "no": "wissel"
+  },
+  "breuk": {
+   "end": "waarschijnlijk",
+   "text": "Er zit een breuk of een slecht contact op die plek.",
+   "next": [
+    "Zoek de plek op en herstel de draad met een goede verbinding."
+   ]
+  },
+  "wissel": {
+   "ask": "Kun je de stekker losmaken en met een multimeter meten?",
+   "yes": "meet",
+   "no": "niet_gemeten"
+  },
+  "meet": {
+   "ask": "Meet je 5 volt op de voeding en minder dan 0,1 volt op de massa van de stekker?",
+   "help": "Contact aan, stekker los. De voeding van sommige sensoren is 12 volt: kijk dat na in een schema.",
+   "yes": "sensor",
+   "no": "draad"
+  },
+  "draad": {
+   "end": "waarschijnlijk",
+   "text": "De voeding of de massa komt niet aan. De sensor vervangen helpt dan niet.",
+   "next": [
+    "Zoek een onderbreking tussen de sensor en de computer.",
+    "Kijk de zekering en het massapunt na."
+   ]
+  },
+  "sensor": {
+   "end": "mogelijk",
+   "text": "Voeding en stekker lijken goed. Dan is de sensor zelf de eerste verdachte.",
+   "next": [
+    "Vergelijk de waarde met wat logisch is: een koude motor en de buitenlucht horen bijna even warm te zijn.",
+    "Vervang de sensor en wis de code."
+   ]
+  },
+  "niet_gemeten": {
+   "end": "onbekend",
+   "text": "Zonder meten weten we niet of het de sensor, de draad of de voeding is.",
+   "next": [
+    "Leen een multimeter of laat de werkplaats voeding en massa op de stekker meten.",
+    "Vervang de sensor niet op de gok."
+   ]
+  }
+ }
+}

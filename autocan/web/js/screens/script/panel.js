@@ -2,7 +2,7 @@
 import { html, useState, useEffect } from '../../lib.js';
 import { useStore } from '../../store.js';
 import { appState, get, post, del, attempt } from '../../api.js';
-import { Card, Btn, AsyncBtn, Note, Status, Kv, Field } from '../../ui.js';
+import { Card, Btn, AsyncBtn, Note, Status, Kv, Field, Disclosure } from '../../ui.js';
 import { FileBtn } from '../export.js';
 import { dateTime } from '../../format.js';
 import { reportText, parseLines } from './logic.js';
@@ -16,6 +16,7 @@ function Approval({ info, dirty, onChange }) {
   return html`<${Note} level=${info.approved ? 'ok' : 'warn'} title=${info.approved ? t('Dit script mag berichten versturen') : t('Dit script wil zelf berichten versturen')}>
     <div class="col" style="gap:8px">
       <span class="small">${t('De goedkeuring geldt voor precies deze tekst; elke wijziging trekt ze in. Elk bericht gaat daarna nog langs de beveiliging: zenden aan, noodstop, rijkritische berichten, comfortbus, snelheid en tempo.')}</span>
+      ${(info.uses || []).map((u) => html`<${Disclosure} key=${u.id} summary=${html`<span class="small">${t('Dit hoort erbij: de functies uit {name}', { name: u.id })}</span>`}><pre class="prop-pre mono" style="white-space:pre-wrap;overflow-wrap:anywhere;max-height:260px;overflow:auto">${u.text}</pre><//>`)}
       <div>${info.approved ? html`<${AsyncBtn} sm onClick=${revoke}>${t('Trek in')}<//>`
         : html`<${AsyncBtn} sm icon="check" onClick=${approve} disabled=${dirty} why=${t('Bewaar de tekst eerst.')}>${t('Ik heb de tekst gelezen: keur goed')}<//>`}</div>
     </div>

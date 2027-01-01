@@ -33,7 +33,7 @@ async function functionResults(q) {
 // Places inside a screen (a tab). The words of the screens that were merged into a tab stay searchable and land on that tab:
 // "mode 06" finds Zelftests motor, "dyno" finds Meten, "canbus" finds Monitor. Expert tabs only show up in Expert mode.
 export const PLACES = tx([
-  { route: 'home', tab: 'details', title: 'Details van de scan', sub: 'Chassisnummer, accu, keuringstests, modules en historie', icon: 'car', keywords: 'overzicht scan vin chassisnummer keuring readiness keuringstests accutest rapport garage' },
+  { route: 'home', tab: 'details', title: 'Details van de scan', sub: 'Chassisnummer, accu, keuringstests, modules en historie', icon: 'car', keywords: 'overzicht scan vin chassisnummer keuring readiness keuringstests accutest rapport garage aandrijfaccu cellen soh roetfilter dpf adblue nox cilinder misfire overslaan verstuiver compressie' },
   { route: 'dash', tab: 'waarden', title: 'Alle waarden', sub: 'Elke waarde die je auto geeft', icon: 'activity', keywords: 'live waarden pid sensoren grafiek' },
   { route: 'drive', tab: 'ritten', title: 'Ritten', sub: 'Score, gebeurtenissen en tips', icon: 'route', keywords: 'rit verbruik gps gpx' },
   { route: 'drive', tab: 'meten', title: 'Meten', sub: 'Optrekken, vermogen en rondetijden', subSimple: 'Optrekken en tijdmeting', icon: 'timer', keywords: 'prestaties 0-100 optrekken tijdmeting', expertWords: 'dyno vermogen koppel pk rondetijd circuit gps' },

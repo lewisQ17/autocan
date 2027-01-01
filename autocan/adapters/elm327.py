@@ -15,8 +15,11 @@ uploads/2017/01/ELM327DS.pdf) unless noted otherwise:
   * Error messages: "Error Messages and Alerts" section.
   * Version history: v1.5 was never made by Elm Electronics (always a clone); AMC is v2.0+.
 STN-specific (OBDLink): STI/STDI identification, STMA monitor, STP protocol numbers incl. MS-CAN
-51..54 (ISO 11898 / ISO 15765, 11/29-bit, 125 kbit/s) and STPBR baud - from "OBDLink MX protocol commands",
+51..54 (ISO 11898 / ISO 15765, 11/29-bit, 125 kbit/s) and SW-CAN 61..64 (33.3 kbit/s, STCSWM) and STPBR baud - from "OBDLink MX protocol commands",
 scantool.net/downloads/118/mx_protocol_commands.pdf.
+Address byte in front of each frame ("Using CAN Extended Addresses"): AT CEA hh puts it in front of what we send and lets only
+answers through that start with the receive address (default the tester F1; AT CER hh from v2.2, before that AT TA hh). Our own
+flow control then needs the byte too (AT FC SD hh 30 00 00), and with headers on the byte stays in front of the printed data.
 """
 from __future__ import annotations
 
@@ -32,7 +35,7 @@ from typing import Any
 from ..core.adapter import Adapter, FrameCallback, register, wait_for
 from ..core.model import (AdapterError, AdapterInfo, AdapterTimeout, Blocked, BusError, BusInfo, CanFrame,
                           Capability, DiagRequest, DiagResponse, NoData, NotConnected, StillPending, OBD_FUNCTIONAL_11, OBD_FUNCTIONAL_29,
-                          Unsupported, physical_response_id)
+                          Unsupported, ext_reply_byte, physical_response_id)
 from ..core.transport import AUTO_BAUDS, _looks_bluetooth, guess_transport, make_transport
 from ..core.transport_base import Transport
 
@@ -55,10 +58,14 @@ PROTOCOL_NAMES: dict[int, str] = {
 }
 CAN_PROTOCOLS = {6, 7, 8, 9, 10, 11, 12}
 _PROTO_BITRATE = {6: 500000, 7: 500000, 8: 250000, 9: 250000, 10: 250000, 11: 125000, 12: 50000}
-# STN MS-CAN protocol numbers (bus index 1): (raw ISO 11898, ISO 15765) per id width.
-_STN_MS = {False: (51, 53), True: (52, 54)}
+# STN's second and third CAN bus: index -> name, bit/s, protocol numbers (raw ISO 11898, ISO 15765) per id width.
+_STN_BUS = {1: ("OBD 3/11 (MS-CAN)", 125000, {False: (51, 53), True: (52, 54)}),
+            2: ("OBD 1 (SW-CAN)", 33333, {False: (61, 63), True: (62, 64)})}
 _MS_CAN_CHIPS = ("STN1170", "STN2120", "STN2255")
 _MS_CAN_DEVICES = ("OBDLINK MX", "OBDLINK EX")
+_SW_CAN_CHIPS = ("STN1170", "STN2120")          # GM's single wire bus
+_SW_CAN_DEVICES = ("OBDLINK MX",)
+_SW_NORMAL = 3                                  # STCSWM: transceiver awake, normal speed
 
 # Services that may be resent while an ECU keeps answering "responsePending" (read-only / idempotent).
 _REPEATABLE_SIDS = {0x01, 0x02, 0x03, 0x05, 0x06, 0x07, 0x09, 0x0A, 0x10, 0x19, 0x1A, 0x21, 0x22, 0x3E}
@@ -358,7 +365,7 @@ class Elm327Adapter(Adapter):
         self._stn_device = ""
         self._device_desc = ""
         self._stma_ok = True
-        self._ms_can = False
+        self._aux: set[int] = set()          # the STN buses this adapter has
         self._spaces = False
         self._headers = True
         # vehicle protocol / bus state
@@ -371,12 +378,13 @@ class Elm327Adapter(Adapter):
         self._native_ext: bool | None = None
         self._user_b_bitrate: int | None = None
         self._active_bus = 0
-        self._ms_ext = False
-        self._ms_raw = False
-        self._ms_bitrate = 125000
-        self._listen_only = {0: True, 1: True}
+        self._aux_ext = False
+        self._aux_raw = False
+        self._aux_bitrate = {b: rate for b, (_name, rate, _p) in _STN_BUS.items()}
+        self._listen_only = {0: True, 1: True, 2: True}
         # caches of adapter state, so repeated requests to one ECU do not resend AT commands
         self._cache: dict[str, Any] = {}
+        self._cea: int | None = None         # address byte the chip inserts; not in _cache: only a chip reset switches it off
         # monitor
         self._mon_spec: tuple[FrameCallback, int, list[tuple[int, int]] | None] | None = None
         self._mon_task: asyncio.Task | None = None
@@ -762,6 +770,7 @@ class Elm327Adapter(Adapter):
                 self._spaces = spaces
         self._headers = True
         if after_reset:
+            self._cea = None
             self._active_bus = 0
             if self._proto_cmd != "ATSP0" or self._proto is not None:
                 # restore the protocol selection (a reset falls back to the EEPROM default)
@@ -791,8 +800,10 @@ class Elm327Adapter(Adapter):
             await self._detect_clone()
         up_chip = self._stn_chip.upper()
         up_dev = self._stn_device.upper()
-        self._ms_can = bool(self.options.get("ms_can", False)) or (self._is_stn and (
-            any(c in up_chip for c in _MS_CAN_CHIPS) or any(d in up_dev for d in _MS_CAN_DEVICES)))
+        self._aux.clear()
+        for bus, option, chips, devices in ((1, "ms_can", _MS_CAN_CHIPS, _MS_CAN_DEVICES), (2, "sw_can", _SW_CAN_CHIPS, _SW_CAN_DEVICES)):
+            if self.options.get(option) or (self._is_stn and (any(c in up_chip for c in chips) or any(d in up_dev for d in devices))):
+                self._aux.add(bus)
 
     async def _detect_clone(self) -> None:
         """Honest version: Elm Electronics never made v1.5; AMC exists from v2.0, IGN from v1.4 (ELM327DS
@@ -866,14 +877,14 @@ class Elm327Adapter(Adapter):
 
     # ---- info ------------------------------------------------------------------------------
     def _proto_ext(self) -> bool:
-        if self._active_bus == 1:
-            return self._ms_ext
+        if self._active_bus:
+            return self._aux_ext
         if self._proto == 11:
             return self._user_b_ext
         return self._proto in (7, 9, 10)
 
     def _is_can(self) -> bool:
-        return self._active_bus == 1 or self._proto in CAN_PROTOCOLS
+        return self._active_bus != 0 or self._proto in CAN_PROTOCOLS
 
     def _chip_label(self) -> str:
         if self._is_stn:
@@ -933,7 +944,7 @@ class Elm327Adapter(Adapter):
         ev = self._effective_version or (1, 0)
         if self._is_stn or ev >= (1, 4):
             caps.add(Capability.SET_BITRATE)
-        if self._ms_can:
+        if self._aux:
             caps.add(Capability.MULTI_BUS)
         info.capabilities = caps
         info.protocol = self._proto_text
@@ -948,8 +959,7 @@ class Elm327Adapter(Adapter):
         if self._proto == 11:
             b0 = self._user_b_bitrate
         buses = [BusInfo(0, "OBD 6/14 (HS-CAN)", b0, listen_only=self._listen_only[0])]
-        if self._ms_can:
-            buses.append(BusInfo(1, "OBD 3/11 (MS-CAN)", self._ms_bitrate, listen_only=self._listen_only[1]))
+        buses += [BusInfo(b, _STN_BUS[b][0], self._aux_bitrate[b], listen_only=self._listen_only[b]) for b in sorted(self._aux)]
         info.buses = buses
 
     # =========================================================================================
@@ -959,6 +969,7 @@ class Elm327Adapter(Adapter):
         self._require(Capability.DIAG)
         if not req.payload:
             raise AdapterError(_t("Leeg diagnoseverzoek."))
+        req = self._addressed(req)
         # No listen-only check here on purpose: on an ELM327 `_listen_only` only decides whether the raw MONITOR
         # acknowledges frames (ATCSM). Both buses start with it True, and diagnostic requests on the OBD bus are
         # the adapter's core function (an ELM always transmits them); refusing them would make OBD reading
@@ -988,8 +999,8 @@ class Elm327Adapter(Adapter):
                     raise unreliable from e
                 await self._resync(str(e))
                 self._cache.clear()
-                if self._active_bus == 1:
-                    await self._apply_stn_ms()
+                if self._active_bus:
+                    await self._apply_stn()
                 if not _repeatable(bytes(req.payload)):
                     raise unreliable from e      # a write/security/routine service must never be sent twice
         raise AssertionError("unreachable")
@@ -1008,6 +1019,8 @@ class Elm327Adapter(Adapter):
                 ext = bool(req.extended)
             if ext != self._proto_ext():
                 await self._switch_id_width(ext)
+            if req.address_ext is not None and len(payload) > 6:
+                raise Unsupported(_t("Verzoek te lang: naar deze module gaan via een ELM327 hoogstens 6 bytes."))
             if len(payload) > 7 and not self._is_stn:
                 raise Unsupported(_t("Deze ELM327 kan geen verzoek langer dan 7 bytes sturen."))
             if len(payload) > 7 and not self._cache.get("tx_seg"):
@@ -1018,7 +1031,8 @@ class Elm327Adapter(Adapter):
             functional = req.tx_id is None
             tx = (OBD_FUNCTIONAL_29 if ext else OBD_FUNCTIONAL_11) if functional else int(req.tx_id)  # type: ignore[arg-type]
             rx = None if functional else (req.rx_id if req.rx_id is not None else physical_response_id(tx, ext))
-            await self._set_can_addressing(tx, rx, ext)
+            reply = None if req.address_ext is None else ext_reply_byte(tx, req.address_ext)
+            await self._set_can_addressing(tx, rx, ext, req.address_ext, reply)
         else:
             if req.tx_id is not None and not (self.kline and 0 <= req.tx_id <= 0xFF):
                 raise Unsupported(_t("Fysieke adressering werkt alleen op CAN-auto's; deze auto gebruikt {v}.", v=self._proto_text or 'een ouder protocol'))
@@ -1028,7 +1042,7 @@ class Elm327Adapter(Adapter):
                 await self._set_kline_module(req.tx_id)
             else:
                 await self._set_legacy_header()
-            ext, rx = False, None
+            ext, rx, reply = False, None, None
         await self._set_timeout(req.timeout)
         cmd = payload.hex().upper()
         if self._spaces:
@@ -1042,7 +1056,7 @@ class Elm327Adapter(Adapter):
             lines = await self._exchange(cmd, idle=max(req.timeout, 0.2) + 1.5,
                                          cap=max(req.timeout, 0.2) * 3 + 2 * _P2_STAR + 10.0,
                                          pending_aware=True)
-            msgs, pending = self._parse_reply(lines, is_can, rx)
+            msgs, pending = self._parse_reply(lines, is_can, rx, reply)
             kept = [m for m in msgs if _answers(payload, m.payload)]
             if len(kept) != len(msgs):
                 # An ELM327 does not echo which request an answer belongs to. After a late reply or a resync an old
@@ -1079,7 +1093,39 @@ class Elm327Adapter(Adapter):
             order.setdefault(r.rx_id, len(order))
         return sorted(finals, key=lambda r: order[r.rx_id])
 
-    def _parse_reply(self, lines: list[str], is_can: bool, want_rx: int | None
+    async def loose(self, tx: int, data: bytes, rx: int, bus: int = 0, timeout: float = 0.5) -> list[bytes]:
+        """One diagnostic question on an 11-bit id, and the loose messages (no ISO-TP) that come back on `rx` until it stays quiet.
+        For reading GMLAN fault codes (protocols/gmlan.py); nothing else may be asked this way."""
+        if bytes(data[:3]) != b"\x03\xa9\x81" or len(data) != 8:
+            raise Blocked(_t("AutoCAN verstuurt dit niet: alleen foutcodes opvragen mag op deze manier."))
+        self._require(Capability.DIAG)
+        async with self._lock:
+            resume = await self._suspend_monitor()
+            try:
+                return await wait_for(self._loose_locked(tx, data, rx, bus, timeout), 20.0, "foutcodes opvragen")
+            finally:
+                await self._monitor_resume(resume)
+
+    async def _loose_locked(self, tx: int, data: bytes, rx: int, bus: int, timeout: float) -> list[bytes]:
+        await self._select_bus(bus, raw=False, ext=False)
+        if not self._is_can():
+            raise Unsupported(_t("Zenden kan alleen op een CAN-bus."))
+        if self._proto_ext():
+            await self._switch_id_width(False)
+        await self._set_can_addressing(tx, rx, False, None, None)
+        await self._set_timeout(timeout)
+        try:
+            await self._at("ATCAF0")
+            self._cache["caf"] = False
+            lines = await self._exchange(data.hex().upper(), idle=timeout + 1.5, cap=15.0)
+        finally:
+            if self.connected:
+                await self._at_retry("ATCAF1", optional=True)
+                self._cache["caf"] = True
+        frames = (parse_frame_line(ln.strip().upper()) for ln in lines)
+        return [f[2] for f in frames if f is not None and f[0] == rx]
+
+    def _parse_reply(self, lines: list[str], is_can: bool, want_rx: int | None, address: int | None = None
                      ) -> tuple[list[DiagResponse], set[int | None]]:
         data_lines: list[str] = []
         errors: list[tuple[type[AdapterError], str]] = []
@@ -1124,7 +1170,7 @@ class Elm327Adapter(Adapter):
         pending: set[int | None] = set()
         out: list[DiagResponse] = []
         if is_can:
-            msgs = self._parse_can_lines(data_lines)
+            msgs = self._parse_can_lines(data_lines, address)
             for rid, payload in msgs:
                 if want_rx is not None and rid is not None and rid != want_rx:
                     log.debug("antwoord van %X genegeerd (verwacht %X)", rid, want_rx)
@@ -1143,7 +1189,7 @@ class Elm327Adapter(Adapter):
             raise NoData(_t("Geen bruikbaar antwoord van de auto."))
         return out, pending
 
-    def _parse_can_lines(self, data_lines: list[str]) -> list[tuple[int | None, bytes]]:
+    def _parse_can_lines(self, data_lines: list[str], address: int | None = None) -> list[tuple[int | None, bytes]]:
         frames: list[tuple[int, bytes]] = []
         bad = 0
         if self._headers:
@@ -1152,7 +1198,10 @@ class Elm327Adapter(Adapter):
                 if f is None or not f[2]:
                     bad += 1
                     continue
-                frames.append((f[0], f[2]))
+                if address is None:
+                    frames.append((f[0], f[2]))
+                elif f[2][0] == address and len(f[2]) > 1:
+                    frames.append((f[0], f[2][1:]))
         if frames:
             msgs, warnings = isotp_reassemble(frames)
             for w in warnings:
@@ -1193,7 +1242,21 @@ class Elm327Adapter(Adapter):
             await self._at(f"ATST{st:02X}", optional=True)
             self._cache["st"] = st
 
-    async def _set_can_addressing(self, tx: int, rx: int | None, ext: bool) -> None:
+    async def _set_address_byte(self, address: int | None, reply: int | None) -> None:
+        if self._cea == address:
+            return
+        if address is None:
+            await self._at("ATCEA", optional=True)
+        else:
+            if await self._at(f"ATCEA{address:02X}", optional=True) is None:
+                raise Unsupported(_t("Deze adapter kan geen modules aanspreken die een adres voor elk bericht zetten. Een CAN-adapter kan dat wel."))
+            if await self._at(f"ATCER{reply:02X}", optional=True) is None:
+                await self._at(f"ATTA{reply:02X}", optional=True)
+        self._cea = address
+
+    async def _set_can_addressing(self, tx: int, rx: int | None, ext: bool, address: int | None = None,
+                                  reply: int | None = None) -> None:
+        await self._set_address_byte(address, reply)
         if self._cache.get("caf") is not True:
             await self._at("ATCAF1", optional=True)
             self._cache["caf"] = True
@@ -1224,13 +1287,14 @@ class Elm327Adapter(Adapter):
             self._cache["cra"] = rx
         # Flow control: functional -> automatic (mode 0); physical -> our own FC to the request id (mode 1),
         # so non-standard pairs (e.g. 0x6F1/0x6F9, 0x740/0x760) also get a correct flow control frame.
-        fc = "auto" if rx is None else (tx, ext)
+        fc = "auto" if rx is None else (tx, ext, address)
         if self._cache.get("fc") != fc:
             if fc == "auto":
                 await self._at("ATFCSM0", optional=True)
             else:
                 ok = await self._at(f"ATFCSH{tx:08X}" if ext else f"ATFCSH{tx:03X}", optional=True)
-                ok = ok is not None and await self._at("ATFCSD300000", optional=True) is not None
+                fcsd = "ATFCSD300000" if address is None else f"ATFCSD{address:02X}300000"
+                ok = ok is not None and await self._at(fcsd, optional=True) is not None
                 if not ok or await self._at("ATFCSM1", optional=True) is None:
                     log.info("eigen flow control niet mogelijk; automatische flow control blijft actief")
                     await self._at("ATFCSM0", optional=True)
@@ -1266,8 +1330,8 @@ class Elm327Adapter(Adapter):
 
     async def _switch_id_width(self, ext: bool) -> None:
         """Switch between the 11- and 29-bit variant of the current CAN protocol (ATTP: not saved to EEPROM)."""
-        if self._active_bus == 1:
-            self._ms_ext = ext
+        if self._active_bus:
+            self._aux_ext = ext
             await self._apply_stn_ms()
             return
         pairs = {6: 7, 7: 6, 8: 9, 9: 8}
@@ -1295,22 +1359,26 @@ class Elm327Adapter(Adapter):
                 if self._proto_cmd == "ATSP0":
                     self._proto = None
             return
-        if bus != 1 or not self._ms_can:
+        if bus not in self._aux:
             raise Unsupported(_t("Bus {bus} bestaat niet op deze adapter.", bus=bus))
-        want_ext = self._ms_ext if ext is None else bool(ext)
-        if self._active_bus != 1 or self._ms_raw != raw or self._ms_ext != want_ext:
-            self._ms_raw, self._ms_ext = raw, want_ext
-            await self._apply_stn_ms()
+        want_ext = self._aux_ext if ext is None else bool(ext)
+        if self._active_bus != bus or self._aux_raw != raw or self._aux_ext != want_ext:
+            self._aux_raw, self._aux_ext, self._active_bus = raw, want_ext, bus
+            await self._apply_stn()
 
-    async def _apply_stn_ms(self) -> None:
-        proto = _STN_MS[self._ms_ext][0 if self._ms_raw else 1]
-        if await self._at(f"STP{proto}", optional=True) is None:
-            self._ms_can = False
+    async def _apply_stn(self) -> None:
+        bus = self._active_bus
+        _name, rate, protocols = _STN_BUS[bus]
+        if await self._at(f"STP{protocols[self._aux_ext][0 if self._aux_raw else 1]}", optional=True) is None:
+            self._aux.discard(bus)
             self._refresh_info()
-            raise Unsupported(_t("Deze adapter ondersteunt geen MS-CAN (pinnen 3/11)."))
-        if self._ms_bitrate != 125000:
-            await self._at(f"STPBR{self._ms_bitrate}", optional=True)
-        self._active_bus = 1
+            self._active_bus = -1                # no longer sure which bus is on: the next question selects it again
+            raise Unsupported(_t("Deze adapter ondersteunt geen MS-CAN (pinnen 3/11).") if bus == 1 else
+                              _t("Deze adapter ondersteunt geen SW-CAN (pin 1)."))
+        if bus == 2:
+            await self._at(f"STCSWM{_SW_NORMAL}", optional=True)
+        if self._aux_bitrate[bus] != rate:
+            await self._at(f"STPBR{self._aux_bitrate[bus]}", optional=True)
         self._cache.clear()
 
     # =========================================================================================
@@ -1345,6 +1413,7 @@ class Elm327Adapter(Adapter):
             raise Unsupported(_t("Ruwe CAN-berichten meelezen kan alleen op een CAN-auto."))
         if bus == 0 and self._native_ext is not None and self._proto_ext() != self._native_ext:
             await self._switch_id_width(self._native_ext)      # a deep scan may have left the other id width on
+        await self._set_address_byte(None, None)               # else only frames that start with one module's byte come through
         await self._at("ATCAF0", optional=True)
         self._cache["caf"] = False
         if not self._listen_only.get(bus, True):
@@ -1565,6 +1634,7 @@ class Elm327Adapter(Adapter):
             raise Unsupported(_t("Zenden kan alleen op een CAN-bus."))
         if frame.extended != self._proto_ext():
             await self._switch_id_width(frame.extended)
+        await self._set_address_byte(None, None)
         try:
             await self._at("ATCAF0")
             self._cache["caf"] = False
@@ -1596,7 +1666,7 @@ class Elm327Adapter(Adapter):
             raise NotConnected(_t("Geen adapter verbonden."))
         if fd:
             raise Unsupported(_t("CAN FD kan niet via een ELM327-adapter."))
-        if bus not in (0, 1) or (bus == 1 and not self._ms_can):
+        if bus != 0 and bus not in self._aux:
             raise Unsupported(_t("Bus {bus} bestaat niet op deze adapter.", bus=bus))
         if bitrate is not None and Capability.SET_BITRATE not in self.info.capabilities:
             raise Unsupported(_t("Deze adapter laat geen andere bussnelheid toe."))
@@ -1605,11 +1675,11 @@ class Elm327Adapter(Adapter):
             try:
                 if listen_only is not None:
                     self._listen_only[bus] = bool(listen_only)
-                if bus == 1:
+                if bus:
                     if bitrate is not None:
-                        self._ms_bitrate = int(bitrate)
-                        if self._active_bus == 1:
-                            await self._apply_stn_ms()
+                        self._aux_bitrate[bus] = int(bitrate)
+                        if self._active_bus == bus:
+                            await self._apply_stn()
                 elif bitrate is None:
                     pass
                 else:

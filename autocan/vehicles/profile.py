@@ -19,6 +19,7 @@ from typing import Any, Callable
 
 from ..kb import pids as kb_pids
 from ..kb import vin_models
+from ..kb.model_facts import engine_key
 from .commands import Command, Signal
 from .dbcs import fingerprint
 from .labels import ECU_TYPE_NL, group_nl, is_engine_dependent, label_nl
@@ -32,6 +33,7 @@ _DIESEL = re.compile(r"EDC\s?17\s?C\s?69", re.I)
 _PETROL = re.compile(r"IAW\s?10\s?JA|MED\s?17\.?3\.?5", re.I)
 
 
+ENGINE_FUEL = {"2.0": "benzine", "2.2": "diesel", "2.9": "benzine"}      # the three engines of the cars the built-in packs are for
 ENGINE_TX = 0x18DA10F1                            # the engine computer of the cars the built-in packs are for
 
 
@@ -40,6 +42,18 @@ def stated_fuel(engine: str | None) -> str | None:
     t = (engine or "").lower()
     diesel, petrol = bool(re.search(r"diesel|jtd", t)), bool(re.search(r"benzine|petrol|gasoline|turbo b\b", t))
     return None if diesel == petrol else "diesel" if diesel else "benzine"
+
+
+def vin_engine(f: "Facts") -> str | None:
+    """Engine key that the chassis number of a North American Giulia or Stelvio gives, unless the car itself reports another fuel."""
+    key = (vin_models.giorgio_details(f.vin) or {}).get("engine")
+    return key if key and f.fuel in (None, ENGINE_FUEL[key]) else None
+
+
+def giorgio_engine(f: "Facts") -> str | None:
+    """The most likely engine of a Giulia or Stelvio ("2.0", "2.2", "2.9"), good enough to choose what to show: what the person typed or a computer
+    says, else the only diesel there is, else the chassis number."""
+    return engine_key(" ".join([f.engine or "", f.model or "", *f.ecu_names])) or ("2.2" if f.fuel == "diesel" else vin_engine(f))
 
 
 def engine_fits(pack: dict, about: str) -> bool | None:
@@ -287,8 +301,11 @@ class ProfileResolver:
         # 3. the formulas AutoCAN itself keeps for this engine: they go before the model list, which mixes engines
         if self._builtin is None:
             self._builtin = builtin_packs()
-        fuel = facts.fuel or stated_fuel(facts.engine)
         about = " ".join([facts.engine or "", facts.model or "", *facts.ecu_names])
+        # a factory engine number the person typed ("55273835"), or the chassis number of a North American car; never only the fuel
+        key = (engine_key(facts.engine) or vin_engine(facts) or "")
+        fuel = facts.fuel or stated_fuel(facts.engine) or ENGINE_FUEL.get(key)
+        about = f"{about} {key}"
         own = [(pack, sure) for pack in builtin_for(self._builtin, p.make_name or facts.make, p.model_name or facts.model, fuel)
                if (sure := engine_fits(pack, about)) is not None]
         ours: set[tuple] = set()                           # by address, because the lists write the same module in different ways (DA10, 18DA10F1)
@@ -314,7 +331,7 @@ class ProfileResolver:
                 for s in c.signals:
                     s.confidence, s.reason = _confidence(sel.layer, c, s, facts, has_year)
                     s.source = src
-                    if own and c.address is not None and c.address.tx_id == ENGINE_TX:
+                    if any(pack["fuel"] == "benzine" for pack, _ in own) and c.address is not None and c.address.tx_id == ENGINE_TX:
                         s.confidence, s.formula_doubt = "uncertain", True
                         s.reason = "Deze formule staat in een lijst die benzine en diesel door elkaar gebruikt. Voor jouw motor is ze niet bevestigd."
                     if c.ecu_type:

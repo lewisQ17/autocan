@@ -23,7 +23,7 @@ from . import limits as L
 from .errors import ScriptLimit
 from .names import EVENT_NAMES, DTC_LOCAL, canonical
 from .nodes import (Binary, Bool, Call, CallStmt, Compare, Do, Every, Expect, If, Index, ListLit, LogLine, Logic,
-                    Mark, Name, Node, Notify, Num, OnChange, OnControl, OnDtc, OnEngine, OnFrame, OnKey, OnLink, OnTime,
+                    Mark, Name, Node, Notify, Num, OnChange, OnControl, OnDtc, OnEngine, OnFrame, OnKey, OnLink, OnOutside, OnTime,
                     OnTimer, OnTrip, Publish, ReadCar, ReadPid, RecStart, RecStop, Repeat, Return, Say, Script,
                     SendFrame, SetVar, StartTimer, StopTimer, Str, Template, TestBlock, Unary, UserCall, WaitFor,
                     WaitUntil, When, While, WriteCsv, iter_exprs, walk_expr)
@@ -665,6 +665,11 @@ class ScriptRuntime:
             if type(ts.node) is OnKey and ts.node.key == key:
                 self._queue(ts, {}, f'bij toets "{key}"')
 
+    def event_outside(self, name: str, value: Any) -> None:
+        for ts in self.triggers:
+            if type(ts.node) is OnOutside and ts.node.name == name:
+                self._queue(ts, {"waarde": value}, f'bij signaal van buiten "{name}"')
+
     def event_control(self, kind: str, name: str, value: Any) -> None:
         if kind != "knop":
             self.tiles[f"{kind}:{name}"] = value
@@ -1024,7 +1029,7 @@ class ScriptRuntime:
             elif t is Do:
                 yield Act("doe", s.action, s.line)
             elif t is Notify:
-                yield Act("melding", (s.level, self.render(s.text)), s.line)
+                yield Act("melding", (s.level, self.render(s.text), s.to), s.line)
             elif t is LogLine:
                 yield Act("log", self.render(s.text), s.line)
             elif t is Mark:

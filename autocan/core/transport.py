@@ -9,11 +9,13 @@ from __future__ import annotations
 import asyncio
 import logging
 import os
+import re
 import socket
 import sys
 import threading
 from typing import Any
 
+from ..i18n import t as _t
 from .model import AdapterError, AdapterTimeout, NotConnected, Unsupported
 from .transport_base import Transport
 
@@ -139,6 +141,16 @@ def _default_open_timeout(path: str) -> float:
     return 15.0 if (_looks_bluetooth(path) or path.upper().startswith(("COM", "\\\\.\\COM"))) else 8.0
 
 
+_PORT_URL = re.compile(r"(?i)(socket|rfc2217)://[\w.\-]{1,253}:\d{1,5}/?")
+
+
+def check_port_address(address: str) -> None:
+    """pyserial also takes URLs, and some of those open files (spy://..?file=) or load other handlers. Only a serial port that is shared over the
+    network is allowed, without options; everything else with :// is refused. `loop://` is the test port of pyserial and touches nothing."""
+    if "://" in address and address != "loop://" and not _PORT_URL.fullmatch(address):
+        raise AdapterError(_t("Dit is geen geldige poort. Kies een poort uit de lijst."))
+
+
 class SerialTransport(_BufferedTransport):
     kind = "serial"
     supports_baud = True
@@ -161,6 +173,7 @@ class SerialTransport(_BufferedTransport):
 
     def _open_blocking(self) -> Any:
         import serial  # pyserial
+        check_port_address(self.address)
         kwargs: dict[str, Any] = dict(baudrate=self.baud, bytesize=8, parity="N", stopbits=1, timeout=0.05,
                                       write_timeout=2.0, rtscts=False, dsrdtr=False, xonxoff=False)
         if "://" in self.address:            # pyserial URL handlers: rfc2217://, socket://, loop:// (tests)

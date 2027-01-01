@@ -4,6 +4,7 @@
   that is not registered is left out, so the file never promises a route the app does not serve;
 - `/api/agent/tools/{name}` is expanded into one concrete path per tool (operationId = tool name, request body = the
   tool's own JSON Schema), because most agent frameworks want one operation per tool;
+- every other read route (GET) is listed with the query names its handler reads (v9/program/routedoc.py);
 - routes that need the human (UI token) are marked `x-ui-only` and carry no bearer security: an agent cannot use them.
 """
 from __future__ import annotations
@@ -61,6 +62,13 @@ def _registered(app: Any) -> set[tuple[str, str]]:
     return found
 
 
+def _reads(app: Any) -> list[dict]:
+    if app is None:
+        return []
+    from ..v9.program.routedoc import routes
+    return [r for r in routes(app) if r["method"] == "GET" and not r["path"].startswith(("/api/agent/", "/api/openapi.json", "/api/ws"))]
+
+
 def _params(path: str) -> list[dict]:
     names = [seg[1:-1] for seg in path.split("/") if seg.startswith("{") and seg.endswith("}")]
     return [{"name": n, "in": "path", "required": True, "schema": {"type": "string"}} for n in names]
@@ -104,6 +112,12 @@ def build_openapi(app: Any = None, level: int | None = None) -> dict:
                               "400": {"description": "Ongeldige argumenten"}, "401": {"description": "Ongeldige sleutel"},
                               "403": {"description": "Geweigerd"}, "422": {"description": "Niet gelukt"},
                               "429": {"description": "Te veel verzoeken"}}}}
+    for r in _reads(app):
+        op = {"summary": r["doc"] or r["about"] or r["path"], "tags": [r["area"] or "/api"], "responses": {"200": {"description": "Gelezen"}},
+              "parameters": _params(r["path"]) + [{"name": n, "in": "query", "schema": {"type": "string"}} for n in r["query"]]}
+        if r["human"]:
+            op |= {"x-ui-only": True, "responses": {"200": {"description": "Gelezen"}, "403": {"description": "Niet voor agents"}}}
+        paths.setdefault(r["path"], {}).setdefault("get", op)
     doc: dict[str, Any] = {
         "openapi": "3.1.0",
         "info": {"title": "AutoCAN agent-toegang", "version": VERSION,

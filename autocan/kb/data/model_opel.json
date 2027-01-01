@@ -1,0 +1,391 @@
+{
+ "make": "Opel",
+ "models": [
+  "Mokka",
+  "Astra",
+  "Crossland"
+ ],
+ "collected": "2027-01-01",
+ "sources": {
+  "mokka24": {
+   "name": "Handleiding Mokka 2024",
+   "url": "https://public-servicebox.opel.com/OVddb/OV/en_GB/Mokka_B/2021_2025/2024_10/manual_user/OMOKKBO2410en_2_online.pdf"
+  },
+  "astraj": {
+   "name": "Handleiding Astra J 2017",
+   "url": "https://public-servicebox.opel.com/OVddb/OV/en_GB/Astra_J/2017_2022/2017/manual_user/ID-OASJOBSE1608-en_41_online.pdf"
+  },
+  "cross19": {
+   "name": "Handleiding Crossland X 2019",
+   "url": "https://public-servicebox.opel.com/OVddb/OV/en_GB/Crossland_X/2017_2022/2019/manual_user/ID-OCDAOBSE1808-en_8_online.pdf"
+  }
+ },
+ "issues": [],
+ "recalls": [],
+ "specs": [
+  {
+   "group_nl": "Vloeistoffen",
+   "label_nl": "Motorolie 1.2 benzine (EB2)",
+   "value_nl": "ongeveer 4,0 liter met filter",
+   "engines": [],
+   "models": [
+    "Mokka"
+   ],
+   "years": [
+    2021,
+    2025
+   ],
+   "sources": [
+    "mokka24"
+   ]
+  },
+  {
+   "group_nl": "Vloeistoffen",
+   "label_nl": "Motorolie 1.4 benzine (A14XER, B14XER, B14NEL, B14NET)",
+   "value_nl": "dexos 2, ongeveer 4,0 liter met filter",
+   "engines": [],
+   "models": [
+    "Astra"
+   ],
+   "years": [
+    2010,
+    2018
+   ],
+   "sources": [
+    "astraj"
+   ]
+  },
+  {
+   "group_nl": "Vloeistoffen",
+   "label_nl": "Motorolie 1.6 en 1.8 benzine (A16LET, B16XER, A18XER)",
+   "value_nl": "dexos 2, ongeveer 4,5 liter met filter",
+   "engines": [],
+   "models": [
+    "Astra"
+   ],
+   "years": [
+    2010,
+    2018
+   ],
+   "sources": [
+    "astraj"
+   ]
+  },
+  {
+   "group_nl": "Vloeistoffen",
+   "label_nl": "Motorolie 1.6 turbo (A16XHT, B16SHT, B16SHL)",
+   "value_nl": "dexos 2, ongeveer 5,5 liter met filter",
+   "engines": [],
+   "models": [
+    "Astra"
+   ],
+   "years": [
+    2010,
+    2018
+   ],
+   "sources": [
+    "astraj"
+   ]
+  },
+  {
+   "group_nl": "Vloeistoffen",
+   "label_nl": "Motorolie 2.0 turbo (B20NFT)",
+   "value_nl": "dexos 2, ongeveer 6,0 liter met filter",
+   "engines": [],
+   "models": [
+    "Astra"
+   ],
+   "years": [
+    2010,
+    2018
+   ],
+   "sources": [
+    "astraj"
+   ]
+  },
+  {
+   "group_nl": "Vloeistoffen",
+   "label_nl": "Motorolie 1.3 diesel (A13DTE)",
+   "value_nl": "dexos 2, ongeveer 3,5 liter met filter",
+   "engines": [],
+   "models": [
+    "Astra"
+   ],
+   "years": [
+    2010,
+    2018
+   ],
+   "sources": [
+    "astraj"
+   ]
+  },
+  {
+   "group_nl": "Vloeistoffen",
+   "label_nl": "Motorolie 1.6 diesel (B16DTH, B16DTL)",
+   "value_nl": "dexos 2, ongeveer 5,0 liter met filter",
+   "engines": [],
+   "models": [
+    "Astra"
+   ],
+   "years": [
+    2010,
+    2018
+   ],
+   "sources": [
+    "astraj"
+   ]
+  },
+  {
+   "group_nl": "Vloeistoffen",
+   "label_nl": "Motorolie 1.7 diesel (A17DTC, A17DTN, A17DTS)",
+   "value_nl": "dexos 2, ongeveer 5,4 liter met filter",
+   "engines": [],
+   "models": [
+    "Astra"
+   ],
+   "years": [
+    2010,
+    2018
+   ],
+   "sources": [
+    "astraj"
+   ]
+  },
+  {
+   "group_nl": "Vloeistoffen",
+   "label_nl": "Motorolie 2.0 diesel (A20DTH, A20DTR)",
+   "value_nl": "dexos 2, ongeveer 4,5 liter met filter",
+   "engines": [],
+   "models": [
+    "Astra"
+   ],
+   "years": [
+    2010,
+    2018
+   ],
+   "sources": [
+    "astraj"
+   ]
+  },
+  {
+   "group_nl": "Vloeistoffen",
+   "label_nl": "Motorolie 1.2 benzine (D12xE)",
+   "value_nl": "ongeveer 3,25 liter met filter",
+   "engines": [],
+   "models": [
+    "Crossland"
+   ],
+   "years": [
+    2017,
+    2020
+   ],
+   "sources": [
+    "cross19"
+   ]
+  },
+  {
+   "group_nl": "Vloeistoffen",
+   "label_nl": "Motorolie 1.2 turbo (D12xHL, D12xHT)",
+   "value_nl": "ongeveer 3,5 liter met filter",
+   "engines": [],
+   "models": [
+    "Crossland"
+   ],
+   "years": [
+    2017,
+    2020
+   ],
+   "sources": [
+    "cross19"
+   ]
+  },
+  {
+   "group_nl": "Vloeistoffen",
+   "label_nl": "AdBlue tank",
+   "value_nl": "ongeveer 14,8 liter",
+   "engines": [],
+   "models": [
+    "Crossland"
+   ],
+   "years": [
+    2017,
+    2020
+   ],
+   "sources": [
+    "cross19"
+   ]
+  },
+  {
+   "group_nl": "Banden en wielen",
+   "label_nl": "Wielbouten",
+   "value_nl": "115 Nm",
+   "engines": [],
+   "models": [
+    "Mokka"
+   ],
+   "years": [
+    2021,
+    2025
+   ],
+   "sources": [
+    "mokka24"
+   ]
+  },
+  {
+   "group_nl": "Banden en wielen",
+   "label_nl": "Wielmoeren",
+   "value_nl": "140 Nm",
+   "engines": [],
+   "models": [
+    "Astra"
+   ],
+   "years": [
+    2010,
+    2018
+   ],
+   "sources": [
+    "astraj"
+   ]
+  },
+  {
+   "group_nl": "Banden en wielen",
+   "label_nl": "Wielbouten bij stalen velgen",
+   "value_nl": "115 Nm",
+   "engines": [],
+   "models": [
+    "Crossland"
+   ],
+   "years": [
+    2017,
+    2020
+   ],
+   "sources": [
+    "cross19"
+   ]
+  },
+  {
+   "group_nl": "Banden en wielen",
+   "label_nl": "Wielbouten bij lichtmetalen velgen",
+   "value_nl": "100 Nm",
+   "engines": [],
+   "models": [
+    "Crossland"
+   ],
+   "years": [
+    2017,
+    2020
+   ],
+   "sources": [
+    "cross19"
+   ]
+  }
+ ],
+ "do": [
+  {
+   "id": "service",
+   "title_nl": "Servicemelding terugzetten",
+   "steps_nl": [
+    "Zet het contact uit.",
+    "Hou de knop M of CHECK ingedrukt en zet het contact aan. De afstand begint af te tellen.",
+    "Laat de knop los als er =0 staat. Het sleuteltje verdwijnt."
+   ],
+   "sources": [
+    "cross19"
+   ],
+   "models": [
+    "Crossland"
+   ],
+   "years": [
+    2017,
+    2020
+   ],
+   "engines": []
+  },
+  {
+   "id": "service_mokka",
+   "title_nl": "Servicemelding terugzetten",
+   "steps_nl": [
+    "Zet het contact uit.",
+    "Hou de terugzetknop van de service ingedrukt en zet het contact aan. De afstand begint af te tellen.",
+    "Laat de knop los als er =0 staat."
+   ],
+   "sources": [
+    "mokka24"
+   ],
+   "models": [
+    "Mokka"
+   ],
+   "years": [
+    2021,
+    2025
+   ],
+   "engines": [],
+   "note_nl": "Welke knop het is, staat in het boekje bij de servicemelding."
+  },
+  {
+   "id": "olie",
+   "title_nl": "Oliemelding terugzetten",
+   "steps_nl": [
+    "Zet het contact aan, de motor blijft uit.",
+    "Kies met MENU op de richtingaanwijzer het voertuigmenu en draai naar de resterende levensduur van de olie.",
+    "Hou SET/CLR enkele seconden ingedrukt."
+   ],
+   "sources": [
+    "astraj"
+   ],
+   "models": [
+    "Astra"
+   ],
+   "years": [
+    2010,
+    2018
+   ],
+   "engines": [],
+   "note_nl": "Doe dit alleen na een echte olieverversing."
+  },
+  {
+   "id": "ramen",
+   "title_nl": "Ramen opnieuw instellen na een lege accu",
+   "steps_nl": [
+    "Sluit de deuren en zet het contact aan.",
+    "Trek de schakelaar tot het raam dicht is en hou hem nog 2 seconden vast.",
+    "Duw de schakelaar tot het raam helemaal open is en hou hem nog 2 seconden vast.",
+    "Doe dit voor elk raam."
+   ],
+   "sources": [
+    "cross19"
+   ],
+   "models": [
+    "Crossland"
+   ],
+   "years": [
+    2017,
+    2020
+   ],
+   "engines": []
+  }
+ ],
+ "dealer": [],
+ "codes": {},
+ "intervals": [
+  {
+   "preset": "olie",
+   "title_nl": "Onderhoudsbeurt met olie",
+   "km": 30000,
+   "months": 12,
+   "engine_nl": "",
+   "fuel": "",
+   "models": [
+    "Astra"
+   ],
+   "years": [
+    2010,
+    2018
+   ],
+   "sources": [
+    "astraj"
+   ],
+   "note_nl": "Of eerder, als het dashboard het vraagt. Korter bij zwaar gebruik."
+  }
+ ]
+}

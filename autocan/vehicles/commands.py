@@ -171,7 +171,7 @@ def build_request(cmd: Command, timeout: float = 0.4) -> DiagRequest:
     if check is not None and not is_diag_tx(a.tx_id, a.extended) and check(a.tx_id):
         raise ValueError(f"Adres {a.tx_id:X} hoort bij een rijkritisch systeem volgens de DBC; AutoCAN stuurt daar nooit iets heen.")
     return DiagRequest(payload=cmd.payload, tx_id=a.tx_id, rx_id=a.rx_id, extended=a.extended, bus=0, timeout=timeout,
-                       expect_multiple=a.functional)
+                       expect_multiple=a.functional, address_ext=a.address_ext)
 
 
 def command_key(hdr: str, rax: str | None, service: int, pid: bytes) -> str:
@@ -235,11 +235,12 @@ def commands_from_signalset(sset: dict, *, year: int | None, source: str, layer:
             unsupported = "Dit commando hoort bij een oude K-lijn-verbinding (ISO 9141/14230); die ondersteunt AutoCAN niet."
         else:
             try:
-                address = resolve_obdb(hdr, rax or None, raw.get("pri"), raw.get("tst"), raw.get("eax"))
+                address = resolve_obdb(hdr, rax or None, raw.get("pri"), raw.get("tst"), raw.get("eax"), allow_ext=True)
             except AddressError as e:
                 unsupported = str(e)
         ecu_type = _ecu_type(ecu_entries, hdr, rax, raw.get("eax"), year)
-        cmd = Command(command_key(hdr, rax, service, pid), service, pid, address, hdr, rax,
+        key_hdr = f"{hdr}:{str(raw['eax']).upper()}" if raw.get("eax") else hdr       # many modules share one header
+        cmd = Command(command_key(key_hdr, rax, service, pid), service, pid, address, hdr, rax,
                       float(raw["freq"]) if isinstance(raw.get("freq"), (int, float)) else 1.0, [], layer, source,
                       year_uncertain=ok is None, ecu_type=ecu_type, unsupported=unsupported)
         for s in sigs:

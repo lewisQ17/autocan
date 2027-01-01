@@ -188,22 +188,42 @@ class VehicleManager:
             raise BadRequest("Er zijn geen waarden om te proberen. Kies eerst merk en model, of voeg eigen PID's toe.")
         vin = prof.facts.vin
 
-        def save(result: dict) -> None:
-            result["vin"], result["make_left"] = vin, left
-            if earlier:
-                result["commands"] = {**earlier, **result["commands"]}
-                result["counts"] = _counts(result["commands"])
-            self._probe, self._probe_vin = result, vin
-            try:
-                self.dir.mkdir(parents=True, exist_ok=True)
-                write_text_durable(self._probe_path(vin), json.dumps(result, ensure_ascii=False))
-            except OSError:
-                log.exception("proefresultaat bewaren mislukt")
-
         async def run(job: Job) -> None:
-            await self.prober.run(job, cmds, on_partial=save)
+            await self.prober.run(job, cmds, on_partial=lambda r: self._save_probe(r, vin, left, earlier))
 
         return self.jobs.start("probe", run)
+
+    def _save_probe(self, result: dict, vin: str | None, left: int, earlier: dict) -> None:
+        result["vin"], result["make_left"] = vin, left
+        if earlier:
+            result["commands"] = {**earlier, **result["commands"]}
+            result["counts"] = _counts(result["commands"])
+        self._probe, self._probe_vin = result, vin
+        try:
+            self.dir.mkdir(parents=True, exist_ok=True)
+            write_text_durable(self._probe_path(vin), json.dumps(result, ensure_ascii=False))
+        except OSError:
+            log.exception("proefresultaat bewaren mislukt")
+
+    async def probe_own(self, job: Any) -> list[dict]:
+        """Ask, inside a job that is already running, every value of AutoCAN's own list for this engine (or of the model when there is none).
+        Kept with the other probe results. Returns [{id, name, unit, header, command, state, value, text, confidence}]."""
+        prof = self.profile()
+        cmds = [c for c in prof.commands if c.layer == "ingebouwd"] or [c for c in prof.commands if c.layer != "obdb_make"]
+        if not cmds:
+            return []
+        before = self.probe_result() or {}
+        res = await self.prober.run(job, cmds)
+        asked = dict(res["commands"])
+        self._save_probe(res, prof.facts.vin, int(before.get("make_left") or 0), dict(before.get("commands") or {}))
+        out = []
+        for c in cmds:
+            e = asked.get(c.key) or {"state": "niet geprobeerd"}
+            for s in c.signals:
+                v = (e.get("signals") or {}).get(s.id) or {}
+                out.append({"id": s.id, "name": s.label_nl or s.name, "unit": v.get("unit") or "", "header": c.hdr, "command": c.pid.hex().upper(), "state": e["state"],
+                            "value": v.get("value"), "text": v.get("text"), "ok": v.get("state") == "ok", "confidence": s.confidence})
+        return out
 
     # ---- values ------------------------------------------------------------------------------
     def _sig_state(self, cmd: Command, sig: Signal, probe: dict | None) -> tuple[bool | None, str, dict]:

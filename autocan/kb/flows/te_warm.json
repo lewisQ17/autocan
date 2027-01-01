@@ -1,0 +1,123 @@
+{
+ "id": "te_warm",
+ "title_nl": "Motor wordt te warm",
+ "intro_nl": "Zoekt waarom de motor zijn warmte niet kwijt kan.",
+ "concepts": [
+  "overheat",
+  "fan",
+  "fuel_leak"
+ ],
+ "codes": [
+  "P0217",
+  "P0480-P0485",
+  "P0691-P0694",
+  "P2181"
+ ],
+ "fuel": "",
+ "steps": {
+  "start": {
+   "read": {
+    "temp": "coolant_temp"
+   },
+   "text": "Laat de motor draaien. Stop meteen als de wijzer in het rood staat of er stoom komt.",
+   "seconds": 3,
+   "if": [
+    [
+     [
+      [
+       "temp",
+       ">",
+       115
+      ]
+     ],
+     "stop"
+    ]
+   ],
+   "else": "peil",
+   "unknown": "peil"
+  },
+  "stop": {
+   "end": "waarschijnlijk",
+   "text": "De motor is nu te heet. Verder draaien kan hem stukmaken.",
+   "next": [
+    "Zet de motor uit.",
+    "Wacht minstens een uur en open het koelsysteem niet.",
+    "Kijk daarna het peil en begin opnieuw."
+   ]
+  },
+  "peil": {
+   "ask": "Staat de koelvloeistof tussen de streepjes? Kijk alleen bij een koude motor.",
+   "help": "Open een warm koelsysteem nooit: er kan kokend water uit spuiten.",
+   "yes": "wanneer",
+   "no": "kwijt"
+  },
+  "kwijt": {
+   "ask": "Zie je een plas of witte sporen, of is de vloer in de auto nat?",
+   "yes": "lek",
+   "no": "intern"
+  },
+  "lek": {
+   "end": "waarschijnlijk",
+   "text": "Het koelsysteem lekt.",
+   "next": [
+    "Herstel het lek voor je verder rijdt.",
+    "Een natte vloer in de auto wijst op de kachelradiateur."
+   ]
+  },
+  "intern": {
+   "ask": "Komt er witte rook uit de uitlaat bij een warme motor, of zit er mayonaise onder de oliedop?",
+   "yes": "koppakking",
+   "no": "druktest"
+  },
+  "koppakking": {
+   "end": "waarschijnlijk",
+   "text": "Er komt koelvloeistof in de motor. Dat past bij een lekke koppakking.",
+   "next": [
+    "Rij niet verder.",
+    "Laat een test op verbrandingsgas in de koelvloeistof doen."
+   ]
+  },
+  "druktest": {
+   "end": "mogelijk",
+   "text": "Er verdwijnt vloeistof zonder zichtbaar lek.",
+   "next": [
+    "Laat het systeem op druk zetten: dan vindt de werkplaats het lek.",
+    "Vervang een oude dop van het expansievat."
+   ]
+  },
+  "wanneer": {
+   "ask": "Gebeurt het vooral in de file en gaat het beter als je rijdt?",
+   "yes": "ventilator",
+   "no": "snelweg"
+  },
+  "ventilator": {
+   "ask": "Gaat de ventilator draaien als je de airco op koud zet?",
+   "yes": "schakeling",
+   "no": "vent"
+  },
+  "vent": {
+   "end": "waarschijnlijk",
+   "text": "De ventilator werkt niet.",
+   "next": [
+    "Kijk zekering, relais en stekker van de ventilator na.",
+    "Draait hij niet met een rechtstreekse voeding, dan is de motor van de ventilator stuk."
+   ]
+  },
+  "schakeling": {
+   "end": "mogelijk",
+   "text": "De ventilator kan draaien, maar komt misschien te laat aan.",
+   "next": [
+    "Kijk de radiateur na op bladeren en vuil tussen de lamellen.",
+    "Meet of de ventilator aangaat rond 100 graden."
+   ]
+  },
+  "snelweg": {
+   "end": "mogelijk",
+   "text": "Ook bij rijden te warm past bij een thermostaat die klemt, een versleten waterpomp of een verstopte radiateur.",
+   "next": [
+    "Voel of beide grote slangen heet worden. Blijft er een koud, dan klemt de thermostaat.",
+    "Laat de waterpomp nakijken."
+   ]
+  }
+ }
+}

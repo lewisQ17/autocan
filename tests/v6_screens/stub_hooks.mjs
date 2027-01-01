@@ -15,7 +15,9 @@ const st = (v) => ({ get: () => v, set() {}, subscribe: () => () => {} });
   'props.js': `export const propsStore = { get: () => null, set() {}, subscribe: () => () => {} }; export const setProps = () => {}; export const clearProps = () => {}; export const useProps = () => {};`,
   'marks.js': `export function StatusMark() { return null; }`,
   'charts.js': `export function LiveChart() { return null; }`,
-  'format.js': `export const CHART_COLORS = ['a', 'b']; export const dateTime = String;`,
+  'format.js': `export const CHART_COLORS = ['a', 'b']; export const dateTime = String; export const makeOf = () => null;`,
+  'files-desc.js': `export function ModuleDescription() { return null; }`,
+  'knowledge_help.js': `export function CalibrationList() { return null; } export function Procedures() { return null; }`,
   'widgets.js': `export const useExpert = () => false; export const saveBlob = () => {};`,
   'ui.js': `export function Sheet() { return null; }`,
 };

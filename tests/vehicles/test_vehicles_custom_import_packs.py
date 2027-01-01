@@ -48,7 +48,7 @@ def test_obdb_json_import_keeps_the_fmt():
     sset = {"commands": [{"hdr": "7E1", "rax": "7E9", "cmd": {"22": "04FE"}, "freq": 1, "signals": [
         {"id": "ALFAROMEO_ATF_T", "name": "Transmission temperature", "path": "Transmission",
          "fmt": {"len": 8, "max": 300, "min": -30, "mul": 1.8, "add": -40, "unit": "fahrenheit"}}]},
-        {"hdr": "7E0", "eax": "11", "cmd": {"22": "0001"}, "signals": [{"id": "E", "name": "e", "fmt": {"len": 8, "max": 1, "unit": "scalar"}}]}]}
+        {"hdr": "7E0", "eax": "111", "cmd": {"22": "0001"}, "signals": [{"id": "E", "name": "e", "fmt": {"len": 8, "max": 1, "unit": "scalar"}}]}]}
     r = parse_import("alfa.json", json.dumps(sset).encode())
     assert r.format == "obdb-json" and len(r.entries) == 1 and len(r.skipped) == 1 and "eax" in r.skipped[0]["reason"]
     cmd = entry_to_command(r.entries[0])

@@ -281,7 +281,7 @@ def decode(vin: str) -> dict:
                          "bij Europese merken wordt dit teken niet altijd als modeljaar gebruikt).")
     elif vin[9] in "UZ0":
         notes.append("Teken 10 is geen modeljaar-teken (U, Z en 0 worden daarvoor niet gebruikt).")
-    out["plant"] = None
+    out["plant"] = (_vin_models.giorgio_details(vin) or {}).get("plant_nl")
     vm = _vin_models.model_from_vin(vin)
     if vm is not None:
         out["model"], out["model_basis"], out["model_sources"] = vm["model"], vm["basis"], vm["sources"]

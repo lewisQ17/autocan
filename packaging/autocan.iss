@@ -1,7 +1,11 @@
 ; Inno Setup script: wraps dist\AutoCAN (built by build_windows.ps1) in AutoCAN-Setup.exe. Per-user install, no admin rights.
+; The version comes from pyproject.toml: build_windows.ps1 passes /DAppVersion=...
+#ifndef AppVersion
+  #error Geef het versienummer mee: iscc /DAppVersion=x.y.z packaging\autocan.iss
+#endif
 [Setup]
 AppName=AutoCAN
-AppVersion=0.8.0
+AppVersion={#AppVersion}
 DefaultDirName={autopf}\AutoCAN
 DefaultGroupName=AutoCAN
 PrivilegesRequired=lowest

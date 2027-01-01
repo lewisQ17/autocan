@@ -117,6 +117,12 @@ class ServerThread:
                     await app[SESSION_KEY].connect(sim_connect_body(self.sim_args))
                 except Exception as e:  # noqa: BLE001 - the window still opens; the UI shows the error
                     log.error("Simulator verbinden mislukt: %s", e)
+            elif session.last_connection.auto:
+                from ..v9.program.autoconnect import Unattended
+                session.unattended = Unattended(session, "last")
+                session.unattended.start()
+            from ..v9.program.crashlog import CrashLog
+            CrashLog.watch_loop(self._loop)
             log.info("AutoCAN-server draait op %s", self.url)
             self._ready.set()
             await self._stop.wait()

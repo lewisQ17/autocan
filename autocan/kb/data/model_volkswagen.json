@@ -1,0 +1,160 @@
+{
+ "make": "Volkswagen",
+ "models": [
+  "Golf",
+  "Tiguan"
+ ],
+ "collected": "2027-01-01",
+ "sources": {
+  "golf19": {
+   "name": "Werkplaatskaart Golf 2019 (VS)",
+   "url": "https://static.nhtsa.gov/odi/tsbs/2019/MC-10165526-0001.pdf"
+  },
+  "tig21": {
+   "name": "Werkplaatskaart Tiguan 2021 (VS)",
+   "url": "https://static.nhtsa.gov/odi/tsbs/2021/MC-10198229-0001.pdf"
+  }
+ },
+ "issues": [],
+ "recalls": [],
+ "specs": [
+  {
+   "group_nl": "Vloeistoffen",
+   "label_nl": "Motorolie 1.4 TSI (motor DGXA, VS)",
+   "value_nl": "VW 508 00, 0W-20, ongeveer 4,0 liter",
+   "engines": [],
+   "models": [
+    "Golf"
+   ],
+   "years": [
+    2019,
+    2019
+   ],
+   "sources": [
+    "golf19"
+   ]
+  },
+  {
+   "group_nl": "Vloeistoffen",
+   "label_nl": "Motorolie 2.0 TSI GTI (motor DKFA, VS)",
+   "value_nl": "VW 508 00, 0W-20, ongeveer 5,7 liter",
+   "engines": [],
+   "models": [
+    "Golf"
+   ],
+   "years": [
+    2019,
+    2019
+   ],
+   "sources": [
+    "golf19"
+   ]
+  },
+  {
+   "group_nl": "Vloeistoffen",
+   "label_nl": "Motorolie 2.0 TSI (motor DTEA, VS)",
+   "value_nl": "VW 508 00, 0W-20, ongeveer 5,7 liter",
+   "engines": [],
+   "models": [
+    "Tiguan"
+   ],
+   "years": [
+    2021,
+    2021
+   ],
+   "sources": [
+    "tig21"
+   ]
+  },
+  {
+   "group_nl": "Aanhaalmomenten",
+   "label_nl": "Aftapplug van de olie",
+   "value_nl": "30 Nm",
+   "engines": [],
+   "models": [
+    "Golf"
+   ],
+   "years": [
+    2019,
+    2019
+   ],
+   "sources": [
+    "golf19"
+   ]
+  },
+  {
+   "group_nl": "Aanhaalmomenten",
+   "label_nl": "Aftapplug van de olie",
+   "value_nl": "30 Nm",
+   "engines": [],
+   "models": [
+    "Tiguan"
+   ],
+   "years": [
+    2021,
+    2021
+   ],
+   "sources": [
+    "tig21"
+   ]
+  },
+  {
+   "group_nl": "Banden en wielen",
+   "label_nl": "Wielbouten",
+   "value_nl": "120 Nm",
+   "engines": [],
+   "models": [
+    "Golf"
+   ],
+   "years": [
+    2019,
+    2019
+   ],
+   "sources": [
+    "golf19"
+   ]
+  },
+  {
+   "group_nl": "Banden en wielen",
+   "label_nl": "Wielbouten",
+   "value_nl": "140 Nm",
+   "engines": [],
+   "models": [
+    "Tiguan"
+   ],
+   "years": [
+    2021,
+    2021
+   ],
+   "sources": [
+    "tig21"
+   ]
+  }
+ ],
+ "do": [
+  {
+   "id": "service",
+   "title_nl": "Servicemelding terugzetten (dashboard met wijzers)",
+   "steps_nl": [
+    "Zet het contact uit.",
+    "Hou de knop in het dashboard ingedrukt en zet het contact aan.",
+    "Laat de knop los. Het scherm vraagt eerst of het de olieverversing wil terugzetten en daarna de inspectie.",
+    "Druk op de knop bij de vraag die je wilt bevestigen."
+   ],
+   "sources": [
+    "golf19",
+    "tig21"
+   ],
+   "models": [
+    "Golf",
+    "Tiguan"
+   ],
+   "years": null,
+   "engines": [],
+   "note_nl": "Met een volledig digitaal dashboard gaat het alleen via het menu Service. Zet de melding alleen terug na een echte beurt."
+  }
+ ],
+ "dealer": [],
+ "codes": {},
+ "intervals": []
+}

@@ -291,6 +291,24 @@ def model_from_vin(vin: object) -> dict | None:
     return None
 
 
+# What the manufacturer tells the NHTSA about the chassis number of a Giulia or Stelvio for North America (the two guides above). Cars for other
+# countries carry other letters there, so nothing is said unless the check digit, which only North America requires, is right as well.
+_GIORGIO = re.compile(r"^ZA[RS][A-Z](AE|AM|AN|AJ|AK)")
+_GIORGIO_DRIVE = {"AE": "achterwielaandrijving", "AM": "achterwielaandrijving", "AN": "vierwielaandrijving (Q4)", "AJ": "achterwielaandrijving", "AK": "vierwielaandrijving (Q4)"}
+_GIORGIO_ENGINE = {"N": "2.0", "V": "2.9"}
+
+
+def giorgio_details(vin: object) -> dict | None:
+    """{engine: "2.0"|"2.9"|None, drive_nl, plant_nl|None, sources} of a North American Giulia or Stelvio, else None."""
+    from .vin import check_digit                           # here: vin.py itself uses this module
+    v = normalize_vin(vin)
+    m = _GIORGIO.match(v) if _VIN.match(v) else None
+    if m is None or check_digit(v) != v[8]:
+        return None
+    return {"engine": _GIORGIO_ENGINE.get(v[7]), "drive_nl": _GIORGIO_DRIVE[m[1]], "plant_nl": "Cassino (Italië)" if v[10] == "7" else None,
+            "sources": [_GUIDE_GIULIA if m[1] in ("AE", "AM", "AN") else _GUIDE_STELVIO]}
+
+
 def same_make(a: object, b: object) -> bool:
     """Loose make comparison ("Alfa Romeo" == "alfa-romeo" == "alfa_romeo" == "Škoda" == "Skoda")."""
     def f(x: object) -> str:

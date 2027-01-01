@@ -185,3 +185,22 @@ def _flag_extended(text: str) -> str:
             raw |= EXTENDED_FLAG
         return f"{m.group(1)}{raw}{m.group(3)}"
     return _BO_LINE.sub(fix, text)
+
+
+class BroadcastVin:
+    """Chassis number a Giulia or Stelvio sends by itself on the drive bus (0x416: byte 0 is the part, bytes 1 to 7 hold seven characters).
+    Feed it frames; `vin` is there once all three parts were seen and together form 17 allowed characters followed by zeros."""
+    ID = 0x416
+    _OK = re.compile(rb"[A-HJ-NPR-Z0-9]{17}\x00{4}")
+
+    def __init__(self) -> None:
+        self._parts: dict[int, bytes] = {}
+        self.vin: str | None = None
+
+    def feed(self, arb_id: int, data: bytes) -> str | None:
+        if arb_id == self.ID and len(data) == 8 and data[0] < 3:
+            self._parts[data[0]] = bytes(data[1:])
+            whole = b"".join(self._parts.get(i, b"") for i in range(3))
+            if self._OK.fullmatch(whole):
+                self.vin = whole[:17].decode("ascii")
+        return self.vin

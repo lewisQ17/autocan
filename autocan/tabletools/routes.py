@@ -20,7 +20,8 @@ from ..tune.image import ImageError
 from . import defedit, hexview, identify, library, logtools, mapdata, switches, takeover
 
 PREFIX = "/api/v8/tabletools"
-_EXT = {"xdf": ("xdf", "application/xml"), "romraider": ("xml", "application/xml"), "csv": ("csv", "text/csv")}
+_EXT = {"xdf": ("xdf", "application/xml"), "romraider": ("xml", "application/xml"), "csv": ("csv", "text/csv"),
+        "a2l": ("a2l", "text/plain"), "mappack": ("json", "application/json")}
 
 
 def add_routes(app: web.Application, session: Any, tune_mgr: Any) -> None:

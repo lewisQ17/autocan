@@ -1,0 +1,191 @@
+{
+ "id": "rijk",
+ "title_nl": "Mengsel te rijk",
+ "intro_nl": "Zoekt waarom de motor te veel brandstof krijgt.",
+ "concepts": [
+  "mixture",
+  "black_smoke",
+  "fuel_smell",
+  "consumption"
+ ],
+ "codes": [
+  "P0172",
+  "P0175",
+  "P2178",
+  "P2180",
+  "P2188",
+  "P2190"
+ ],
+ "fuel": "benzine",
+ "steps": {
+  "start": {
+   "read": {
+    "trim": {
+     "sum": [
+      "stft_b1",
+      "ltft_b1"
+     ]
+    },
+    "temp": "coolant_temp"
+   },
+   "text": "Zet de auto buiten of in een goed geventileerde ruimte, laat de motor warm worden en daarna stationair draaien.",
+   "seconds": 5,
+   "if": [
+    [
+     [
+      [
+       "temp",
+       "<",
+       60
+      ]
+     ],
+     "koud"
+    ],
+    [
+     [
+      [
+       "trim",
+       "<",
+       -8
+      ]
+     ],
+     "purge"
+    ],
+    [
+     [
+      [
+       "trim",
+       ">",
+       8
+      ]
+     ],
+     "arm"
+    ]
+   ],
+   "else": "goed",
+   "unknown": "geur"
+  },
+  "koud": {
+   "ask": "De motor is nog koud of meldt een lage temperatuur. Heeft hij al een kwartier gereden?",
+   "yes": "voeler",
+   "no": "wacht"
+  },
+  "voeler": {
+   "end": "waarschijnlijk",
+   "text": "De computer denkt dat de motor koud is en geeft daarom extra brandstof.",
+   "next": [
+    "Doe de zoektocht Motor wordt niet warm.",
+    "Meet de voeler van de koelvloeistof en zijn stekker."
+   ]
+  },
+  "wacht": {
+   "end": "onbekend",
+   "text": "Een koude motor draait altijd rijker. Nu meten zegt niets.",
+   "next": [
+    "Laat de motor warm worden en begin opnieuw."
+   ]
+  },
+  "arm": {
+   "end": "mogelijk",
+   "text": "Nu is het mengsel juist te arm.",
+   "next": [
+    "Doe de zoektocht Mengsel te arm."
+   ]
+  },
+  "goed": {
+   "end": "goed",
+   "text": "De correctie is nu normaal.",
+   "next": [
+    "Kijk in de momentopname wanneer de code kwam.",
+    "Wis de code pas als je de oorzaak kent."
+   ]
+  },
+  "purge": {
+   "read": {
+    "purge": "evap_purge"
+   },
+   "text": "We kijken of de klep van het tankdampsysteem openstaat. Laat de motor stationair draaien.",
+   "seconds": 3,
+   "if": [
+    [
+     [
+      [
+       "purge",
+       ">",
+       1
+      ]
+     ],
+     "tankdamp"
+    ]
+   ],
+   "else": "olie",
+   "unknown": "olie"
+  },
+  "tankdamp": {
+   "ask": "Is de auto net volgetankt of stond hij in de hitte?",
+   "yes": "dampnormaal",
+   "no": "dampklep"
+  },
+  "dampnormaal": {
+   "end": "mogelijk",
+   "text": "De motor verbrandt nu tankdamp. Dat maakt het mengsel tijdelijk rijk en is normaal.",
+   "next": [
+    "Rij een half uur en meet opnieuw."
+   ]
+  },
+  "dampklep": {
+   "end": "mogelijk",
+   "text": "Er komt veel tankdamp binnen. De klep kan lekken of de koolstoffilter is vol.",
+   "next": [
+    "Knijp de slang van de klep even dicht en kijk of de correctie naar nul gaat.",
+    "Vervang de klep als dat zo is."
+   ]
+  },
+  "olie": {
+   "ask": "Ruikt de motorolie naar benzine of staat het peil boven het maximum?",
+   "yes": "verdund",
+   "no": "luchtfilter"
+  },
+  "verdund": {
+   "end": "waarschijnlijk",
+   "text": "Er komt brandstof in de olie. Die verdampt en maakt het mengsel te rijk.",
+   "next": [
+    "Ververs de olie en het filter.",
+    "Zoek een lekkende verstuiver of brandstofpomp. Veel korte ritten kunnen het ook geven."
+   ]
+  },
+  "luchtfilter": {
+   "ask": "Is het luchtfilter erg vuil of nat?",
+   "yes": "filter",
+   "no": "druk"
+  },
+  "filter": {
+   "end": "waarschijnlijk",
+   "text": "Een verstopt luchtfilter laat te weinig lucht door.",
+   "next": [
+    "Vervang het luchtfilter en meet opnieuw."
+   ]
+  },
+  "druk": {
+   "end": "mogelijk",
+   "text": "Dan blijven een te hoge brandstofdruk, een lekkende verstuiver of een verkeerd metende luchtmeter over.",
+   "next": [
+    "Laat de brandstofdruk meten, ook nadat de motor is afgezet.",
+    "Vergelijk de gemeten lucht met een gelijke auto."
+   ]
+  },
+  "geur": {
+   "ask": "Ruik je benzine bij de uitlaat of zie je zwarte rook?",
+   "yes": "druk",
+   "no": "niets"
+  },
+  "niets": {
+   "end": "onbekend",
+   "text": "Zonder de brandstofcorrectie te meten is er geen eerlijk oordeel.",
+   "next": [
+    "Meet opnieuw met een warme, draaiende motor.",
+    "Vind je niets, laat de werkplaats dan verder meten met deze uitslag erbij."
+   ]
+  }
+ }
+}

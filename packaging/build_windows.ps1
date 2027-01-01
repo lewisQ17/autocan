@@ -16,5 +16,6 @@ python -m PyInstaller --noconfirm --clean --distpath dist --workpath build\pyi p
 if (-not (Test-Path dist\AutoCAN\AutoCAN.exe)) { throw 'AutoCAN.exe is niet gemaakt' }
 Compress-Archive -Path dist\AutoCAN -DestinationPath dist\AutoCAN-windows.zip -Force
 $iscc = Get-Command iscc -ErrorAction SilentlyContinue
-if ($iscc) { & iscc packaging\autocan.iss; Check 'Inno Setup' } else { Write-Host 'Inno Setup niet gevonden: alleen de zip is gemaakt.' }
+$version = python -c "from importlib.metadata import version; print(version('autocan'))"; Check 'versienummer'
+if ($iscc) { & iscc "/DAppVersion=$version" packaging\autocan.iss; Check 'Inno Setup' } else { Write-Host 'Inno Setup niet gevonden: alleen de zip is gemaakt.' }
 Write-Host 'Klaar: dist\AutoCAN\AutoCAN.exe, dist\AutoCAN-windows.zip'

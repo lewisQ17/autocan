@@ -5,6 +5,7 @@ Not tested on a real car: the report says so itself."""
 from __future__ import annotations
 
 import time
+import unicodedata
 from datetime import datetime
 from typing import Any
 
@@ -20,9 +21,13 @@ _W = [278, 278, 355, 556, 556, 889, 667, 191, 333, 333, 389, 584, 278, 333, 278,
       556, 556, 556, 556, 333, 500, 278, 556, 500, 722, 500, 500, 500, 334, 260, 334, 584]
 
 
+# letters without a decomposition that names in Europe do use
+_PLAIN = str.maketrans({"\u0142": "l", "\u0141": "L", "\u0111": "d", "\u0110": "D", "\u0131": "i", "\u2212": "-", "\u2011": "-"})
+
+
 def _clean(s: Any) -> str:
-    """Make text safe for WinAnsi: unknown characters become '?'. Control characters become spaces."""
-    t = "" if s is None else tr_text(str(s))
+    """Make text safe for WinAnsi: an unknown letter loses its accent, what then is still unknown becomes '?'. Control characters become spaces."""
+    t = "" if s is None else tr_text(str(s)).translate(_PLAIN)
     out = []
     for ch in t:
         if ch in "\n\r\t":
@@ -32,7 +37,7 @@ def _clean(s: Any) -> str:
             ch.encode("cp1252")
             out.append(ch)
         except UnicodeEncodeError:
-            out.append("?")
+            out.append(unicodedata.normalize("NFKD", ch).encode("ascii", "ignore").decode() or "?")
     return "".join(out)
 
 
@@ -112,7 +117,20 @@ class PdfWriter:
     def space(self, h: float = 6) -> None:
         self.y -= h
 
-    def table(self, header: list[str], rows: list[list[str]], widths: list[float], size: float = 9) -> None:
+    def columns(self, blocks: list[tuple[str, list[str]]], size: float = 10) -> None:
+        """Blocks of lines next to each other, each with a small heading (sender and receiver)."""
+        width = (PAGE_W - 2 * MARGIN) / len(blocks)
+        lead = size * 1.3
+        cols = [[(ln, i == 0) for i, s in enumerate([head, *rows]) for ln in wrap(s, size, width - 12, i == 0)] for head, rows in blocks]
+        height = max(len(c) for c in cols) * lead + 8
+        self._ensure(height)
+        for c, col in enumerate(cols):
+            for i, (ln, bold) in enumerate(col, 1):
+                self._put(MARGIN + c * width, self.y - i * lead, ln, size, bold)
+        self.y -= height
+
+    def table(self, header: list[str], rows: list[list[str]], widths: list[float], size: float = 9, align: str = "", bold_last: bool = False) -> None:
+        """`align`: one letter per column, 'r' puts numbers under each other. `bold_last`: the last row is the total."""
         total = PAGE_W - 2 * MARGIN
         cw = [total * w / sum(widths) for w in widths]
         lead = size * 1.3
@@ -127,17 +145,18 @@ class PdfWriter:
                 yy = top - 3
                 for ln in lines:
                     yy -= lead
-                    self._put(x + 3, yy + 2.5, ln, size, bold)
+                    right = cw[i] - 6 - text_width(ln, size, bold) if align[i:i + 1] == "r" else 0
+                    self._put(x + 3 + right, yy + 2.5, ln, size, bold)
                 self.pages[-1].append(f"0.4 w 0.7 G {x:.2f} {top - h:.2f} {cw[i]:.2f} {h:.2f} re S 0 G")
                 x += cw[i]
             self.y = top - h
 
         draw_row(header, True)
-        for r in rows:
+        for n, r in enumerate(rows, 1):
             if self.y - 30 < MARGIN + 18:
                 self._new_page()
                 draw_row(header, True)  # repeat header on a new page
-            draw_row([str(c) for c in r], False)
+            draw_row([str(c) for c in r], bold_last and n == len(rows))
         self.y -= 6
 
     # ---- output ----
@@ -261,6 +280,21 @@ def render_report_pdf(rep: dict, *, vin: str | None = None, mask: bool = True, a
                     "; ".join(f"{x.get('text_nl')}: {x.get('result')}" for x in a.get("verify") or [])] for a in acts], [3, 2, 2, 4])
     else:
         pdf.text("Geen handelingen uitgevoerd.")
+
+    if rep.get("findings"):
+        pdf.heading("Stap voor stap uitgezocht")
+        for f in rep["findings"]:
+            pdf.text(str(f.get("title_nl") or ""), 11, True, gap=2)
+            for x in f.get("trail") or []:
+                vals = "; ".join(f"{v.get('label_nl')}: {v.get('text')}" for v in x.get("values") or [])
+                pdf.text(f"{x.get('text_nl')} {x.get('answer_nl')}" + (f" ({vals})" if vals else ""), indent=8)
+            pdf.text(f"Uitslag: {f.get('text_nl') or ''}", indent=8)
+    if rep.get("adas"):
+        pdf.heading("Rijhulp nagekeken")
+        pdf.table(["Onderdeel", "Gedaan", "Nog open"], [[a["title_nl"], ", ".join(a["done"]) or "geen", ", ".join(a["open"]) or "geen"] for a in rep["adas"]], [2, 4, 4])
+    if rep.get("car_values"):
+        pdf.heading("Gegevens van deze auto")
+        pdf.table(["Gegeven", "Waarde"], [[v["label_nl"], v["value"]] for v in rep["car_values"]], [2, 4])
 
     pdf.heading("Codeerwijzigingen")
     cc = coding_changes or []
