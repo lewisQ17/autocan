@@ -6,6 +6,7 @@ Host/Origin checks of autocan/server/app.py work unchanged: the window IS the hu
 from __future__ import annotations
 
 import asyncio
+import gc
 import logging
 import socket
 import threading
@@ -105,6 +106,7 @@ class ServerThread:
                     break
                 continue
             self.port, self.url = port, f"http://{HOST}:{port}/"
+            gc.freeze()                         # see __main__.py
             break
         if runner is None:
             self.error = last or OSError("geen vrije poort")

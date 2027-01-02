@@ -17,6 +17,7 @@ from __future__ import annotations
 import argparse
 import asyncio
 import contextlib
+import gc
 import logging
 import signal
 import sys
@@ -153,6 +154,7 @@ async def _serve(args: argparse.Namespace, ring, folder) -> int:
         await runner.cleanup()
         return 1
     folder.lock.publish(port=args.port)
+    gc.freeze()                                  # what the program itself consists of stays: clean-up skips it, so talking to a car is held up less
     shown_host = "127.0.0.1" if host in ("0.0.0.0", "::") else host
     url = f"http://{shown_host}:{args.port}/"
     log.info("AutoCAN draait op %s — stoppen met Ctrl+C", url)
