@@ -101,8 +101,10 @@ export function MenuBar({ ctx }) {
     <${Menu} label=${t('Venster')} cls="wide" items=${docs.docs.length ? docs.docs.map((d) => ({ label: t(d.title), checked: d.id === docs.active, run: () => go(d.hash) })) : [{ label: t('Geen open tabs'), run: () => {}, disabled: true }]} />
     <${Menu} label=${t('Help')} cls="keep" items=${[
       { label: t('Hulp bij dit scherm'), run: () => window.dispatchEvent(new CustomEvent('autocan:help')) },
+      { label: t('Handleiding (op internet)'), run: () => window.open(`https://github.com/lewisQ17/autocan/blob/main/docs/${lang === 'nl' ? '' : 'en/'}START.md`, '_blank', 'noopener') },
       { label: t('Woordenlijst'), run: () => go('woorden') },
       { label: t('Rondleiding'), run: () => setTour(true) },
+      { label: t('Probleem melden'), run: () => go('bijdragen?soort=idea') },
       { label: `AutoCAN ${s && s.version ? s.version : ''}`, run: () => {}, disabled: true },
     ]} />
     <button class="b-msearch" onClick=${() => setSearch(true)} aria-label=${t('Zoeken')}><${Icon} name="search" size=${16} /></button>

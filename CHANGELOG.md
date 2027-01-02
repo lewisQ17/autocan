@@ -1,9 +1,13 @@
 # Changelog
 
-What changed for somebody who uses AutoCAN. The form follows [Keep a Changelog](https://keepachangelog.com). The numbers are below 1.0, so anything can
-still change. Every release with its files: [GitHub Releases](https://github.com/lewisQ17/autocan/releases). Nothing in any version was tried on a real car.
+What changed for somebody who uses AutoCAN. The form follows [Keep a Changelog](https://keepachangelog.com). What you can count on in
+1.x is in [docs/STABILITY.md](docs/STABILITY.md). Every release with its files: [GitHub Releases](https://github.com/lewisQ17/autocan/releases). Nothing in any version was tried on a real car.
 
 ## [Unreleased]
+
+## [1.0.0] - 2027-01-02
+
+The first version that is meant to be complete: every screen does what it says, and what it cannot do it says too.
 
 ### Added
 - Backup of everything you made in one file, and back, also on another computer. Passwords and permissions stay out of it, and it says so.
@@ -13,6 +17,15 @@ still change. Every release with its files: [GitHub Releases](https://github.com
 - Plug-ins made by others: decoders that run only after you approved exactly that file.
 - Scripts: use functions of another script, send a message to a receiver you set up, react to a signal from outside (never towards the car).
 - Help on every screen, without internet, and a reference with examples next to the script editor.
+- A promise of what stays the same in 1.x for your data, scripts, plug-ins and the web addresses.
+- The home screen and the status bar say so when the car stops answering, or when a damaged file was set aside.
+- *Help* has the guide and *Report a problem*.
+- Checksums with every release, and a list with the licences of everything inside the packages, with their texts.
+- Older and newer networks: modules over DoIP, older Volkswagen and General Motors cars, K-line cables, trucks, CANopen and boats.
+- A workshop book: customers, work orders, estimates, invoices, tyres and costs.
+- Searching by symptom, recalls and service facts for more makes.
+- Checks of the cylinders, the particulate filter and the battery of electric and hybrid cars.
+- A folder of your own (`eigen`) for facts about your car, that win over the supplied ones.
 - Other languages: a folder is enough, what is missing shows in English.
 - Linux: a `.deb`, an AppImage (also 64-bit ARM) and a container.
 - A button that looks for a newer version. By itself only after you switch that on.
@@ -21,11 +34,21 @@ still change. Every release with its files: [GitHub Releases](https://github.com
 - Map packs (.kp) and tuning projects (.ols) can be opened.
 
 ### Changed
+- The guide starts with the ready-made program; building from source comes last.
 - Two programs on one data folder is refused: the second one shows the address of the first.
 
 ### Fixed
 - Speed above 128 km/h, wheel speeds and acceleration in the signal file of the Giulia.
 - A program without package data showed version 0.1.0.
+- A damaged file in the data folder could keep AutoCAN from starting. It is set aside, and the program says so.
+- The Mac and Windows program said nothing when it could not start.
+- A setting or an item that could not be saved (full disk) looked saved until the next start.
+- Plug-ins and own calculations in Python were always refused on Windows.
+- On Linux the ports of the mainboard were listed as unknown adapters.
+- A computer that answers on two addresses was listed twice.
+
+### Security
+- The address of an adapter could make the program open, and empty, any file of the user. Only real ports are accepted now. Also in 0.8.0: please update.
 
 ## [0.8.0] - 2026-12-31
 

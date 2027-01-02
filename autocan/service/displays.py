@@ -4,6 +4,7 @@ Alleen lezen (0x22 via session.v6.modules.read_dids). Totaal maximaal 20 verzoek
 """
 from __future__ import annotations
 
+from ..safejson import loads as safe_loads
 from ..i18n import t as _t
 import asyncio
 import json
@@ -117,7 +118,7 @@ class DisplayStore:
 
     def _all(self) -> dict[str, dict]:
         try:
-            d = json.loads(self.file.read_text("utf-8"))
+            d = safe_loads(self.file.read_text("utf-8"))
             return d if isinstance(d, dict) else {}
         except (OSError, ValueError):
             return {}

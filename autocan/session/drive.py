@@ -10,6 +10,7 @@ Everything measured here comes from OBD speed/rpm/temperature samples. Nothing h
 """
 from __future__ import annotations
 
+from ..safejson import loads as safe_loads
 from ..i18n import t as _t
 import asyncio
 import json
@@ -356,7 +357,7 @@ class TripRecorder:
             return out
         for p in files:
             try:
-                out.append(json.loads(p.read_text(encoding="utf-8")))
+                out.append(safe_loads(p.read_text(encoding="utf-8")))
             except (OSError, ValueError) as e:
                 log.warning("Rit-overzicht %s onleesbaar: %s", p.name, e)
         return out
@@ -366,7 +367,7 @@ class TripRecorder:
         if self._active is not None and self._active.id == id:
             return self._full(self._active, final=False)
         try:
-            return json.loads(p.read_text(encoding="utf-8"))
+            return safe_loads(p.read_text(encoding="utf-8"))
         except FileNotFoundError:
             raise NotFound(_t("Deze rit bestaat niet (meer).")) from None
         except (OSError, ValueError) as e:
@@ -466,7 +467,9 @@ class TripRecorder:
             if p.name.endswith(".meta.json") or p.name.endswith(".tmp"):
                 continue
             try:
-                d = json.loads(p.read_text(encoding="utf-8"))
+                d = safe_loads(p.read_text(encoding="utf-8"))
+                if not isinstance(d, dict):
+                    raise ValueError("geen rit")
                 if not d.get("open"):
                     if not self._meta_path(d["id"]).exists():
                         _atomic_write(self._meta_path(d["id"]), self._meta(d))
@@ -482,7 +485,7 @@ class TripRecorder:
                 _atomic_write(p, d)
                 _atomic_write(self._meta_path(d["id"]), self._meta(d))
                 log.warning("Onderbroken rit %s afgesloten", d["id"])
-            except (ValueError, KeyError) as e:
+            except (ValueError, KeyError, TypeError, AttributeError, RecursionError) as e:
                 # unreadable (e.g. an empty file after a power cut): set it aside once instead of failing on every start
                 dest = quarantine(p)
                 log.warning("Rit-bestand %s onleesbaar (%s); apart gezet als %s", p.name, e, dest.name if dest else "?")
@@ -1091,7 +1094,9 @@ class PerfTimers:
         if self.path is None or not self.path.exists():
             return
         try:
-            d = json.loads(self.path.read_text(encoding="utf-8"))
+            d = safe_loads(self.path.read_text(encoding="utf-8"))
+            if not isinstance(d, dict) or not isinstance(d.get("results", []), list):
+                raise ValueError("een andere vorm dan verwacht")
             self._results = [r for r in d.get("results", []) if isinstance(r, dict) and "seconds" in r][:200]
         except (OSError, ValueError) as e:
             log.warning("Prestatie-resultaten onleesbaar (%s): %s", self.path, e)

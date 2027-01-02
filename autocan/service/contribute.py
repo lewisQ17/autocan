@@ -21,6 +21,7 @@ import urllib.parse
 from pathlib import Path
 from typing import Any, Callable
 
+from ..safejson import loads as safe_loads
 from ..core.model import Blocked
 from ..i18n import t as _t
 from ..session.errors import BadRequest, NotFound
@@ -222,7 +223,7 @@ class Contributor:
     def _load(self) -> dict:
         st = self._fresh()
         try:
-            d = json.loads(self.path.read_text("utf-8"))
+            d = safe_loads(self.path.read_text("utf-8"))
             st.update({k: d[k] for k in st if k in d and (st[k] is None or isinstance(d[k], type(st[k])))})
             st["waiting"] = [w for w in st["waiting"] if isinstance(w, dict) and isinstance(w.get("item"), dict)]
         except FileNotFoundError:

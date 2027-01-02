@@ -244,7 +244,11 @@ class ConnectionManager:
             raise errors[0][1]
         first = errors[0][1]
         parts = "; ".join(f"{'ELM327' if k == 'elm327' else k.upper()}: {e}" for k, e in errors)
-        raise type(first)(f"Geen bekende adapter herkend op {address}. {parts}")
+        log.warning("Niets herkend op %s: %s", address, parts)
+        if any(isinstance(e.__cause__, OSError) or "toegang" in str(e).lower() or "permission" in str(e).lower() for _k, e in errors):
+            raise first                          # the port itself does not open: that sentence says what to do about it
+        err = type(first)(_t("Er antwoordt geen adapter op {adres}. Steekt hij goed in de OBD-poort en staat het contact aan? Kijk ook bij Adapter testen.", adres=address))
+        raise err
 
     # ---- link loss / reconnect --------------------------------------------------------------
     def _lost_from_any_thread(self, reason: str) -> None:

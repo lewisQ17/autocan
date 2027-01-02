@@ -82,7 +82,9 @@ def add_routes(app: web.Application, session: Any, tune_mgr: Any) -> None:
 
     def car_notes(r: web.Request, b: dict) -> dict:
         cid = garage.get(r.match_info["id"])["id"]
-        book.forget({c["id"] for c in garage.list()["cars"]})
+        known = garage.list()
+        if not known["load_error"]:              # an empty garage after a damaged file says nothing about which cars there are
+            book.forget({c["id"] for c in known["cars"]})
         return {"notes": book.set_notes(cid, b)}
     change("/car/{id}/notes", car_notes, "PUT")
     change("/models", lambda r, b: book.add_model(b))

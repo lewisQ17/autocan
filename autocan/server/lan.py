@@ -11,6 +11,7 @@ Honest limit: plain HTTP. Anyone able to listen on the same wifi can read the tr
 """
 from __future__ import annotations
 
+from ..safejson import loads as safe_loads
 from ..i18n import t as _t
 import hashlib
 import html
@@ -161,7 +162,7 @@ class LanAccess:
 
     def _load(self) -> None:
         try:
-            raw = json.loads(self.path.read_text(encoding="utf-8"))
+            raw = safe_loads(self.path.read_text(encoding="utf-8"))
         except FileNotFoundError:
             return
         except (OSError, ValueError) as e:

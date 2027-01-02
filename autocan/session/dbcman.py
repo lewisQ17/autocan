@@ -8,6 +8,7 @@ also recognised from another sender, with that address behind its name (EEC1_SA2
 """
 from __future__ import annotations
 
+from ..safejson import loads as safe_loads
 from ..i18n import t as _t
 import asyncio
 import copy
@@ -114,13 +115,13 @@ class DbcManager:
         names = DEFAULT_LOADED
         try:
             if self._options_file.exists():
-                raw = json.loads(self._options_file.read_text(encoding="utf-8"))
+                raw = safe_loads(self._options_file.read_text(encoding="utf-8"))
                 self._options = {str(k): v for k, v in raw.items() if isinstance(v, dict)} if isinstance(raw, dict) else {}
         except (OSError, ValueError) as e:
             log.warning("Keuzes bij signaalbestanden niet leesbaar: %s", e)
         try:
             if self._state_file.exists():
-                raw = json.loads(self._state_file.read_text(encoding="utf-8"))
+                raw = safe_loads(self._state_file.read_text(encoding="utf-8"))
                 if isinstance(raw, list):
                     names = [str(x) for x in raw]
         except (OSError, ValueError) as e:

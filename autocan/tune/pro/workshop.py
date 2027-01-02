@@ -9,6 +9,7 @@ Honesty: the report lists what the workshop typed in. AutoCAN measured nothing o
 """
 from __future__ import annotations
 
+from ...safejson import loads as safe_loads
 from ...i18n import t as _t
 import html
 import json
@@ -109,7 +110,7 @@ class WorkshopStore:
     def _read(self, rid: str) -> tuple[dict, bool]:
         p = self._path(rid)
         try:
-            raw = json.loads(p.read_text(encoding="utf-8"))
+            raw = safe_loads(p.read_text(encoding="utf-8"))
         except FileNotFoundError:
             raise NotFound(_t("Dit bestaat niet (meer).")) from None
         except (OSError, ValueError):

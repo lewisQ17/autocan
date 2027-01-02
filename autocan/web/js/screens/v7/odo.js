@@ -10,6 +10,8 @@ import { localeTag } from '../../i18n-data.js';
 const km = (v) => (v == null ? '\u2013' : `${Math.round(v).toLocaleString(localeTag())} km`);
 const ST_NL = {   // Dutch source, shown via t(ST_NL[..])
   gelezen: 'Gelezen', leren_nodig: 'Leren nodig', niet_ondersteund: 'Geen antwoord op dit nummer', geen_antwoord: 'Geen antwoord', ongeldig: 'Ongeldig antwoord', niet_gevonden: 'Module niet gevonden' };
+const SRC_KIND = { kilometerstand: 'Kilometerstand', afstand_na_wissen: 'Afstand sinds het wissen', vriesbeeld: 'Meetwaarden bij een foutcode' };
+const SRC_ST = { publiek: 'Algemeen bekend', geleerd: 'Geleerd', simulatie: 'Simulatie', leren_nodig: 'Leren nodig' };
 
 export function OdoScreen() {
   const expert = useExpert();
@@ -45,6 +47,6 @@ export function OdoScreen() {
     ${r && (r.cannot_see_nl || []).length ? html`<div><${Sec} title=${t('Wat AutoCAN niet kan zien')} /><ul>${r.cannot_see_nl.map((x, i) => html`<li key=${i}>${x}</li>`)}</ul>
       <p><a href="#leren" onClick=${(e) => { e.preventDefault(); go('leren'); }}>${t('Meer modules leren met Meekijken en leren')}</a></p></div>` : null}
     ${expert && src.data ? html`<div><${Sec} title=${t('Bronnen')} /><div class="v7-tablewrap"><table class="b-t"><thead><tr><th>${t('Bron')}</th><th>${t('Soort')}</th><th>${t('Status')}</th></tr></thead>
-      <tbody>${(src.data.items || []).map((s) => html`<tr key=${s.id}><td class="v7-wrap">${s.label_nl}</td><td class="d">${s.kind}</td><td>${s.status}</td></tr>`)}</tbody></table></div></div>` : null}
+      <tbody>${(src.data.items || []).map((s) => html`<tr key=${s.id}><td class="v7-wrap">${s.label_nl}</td><td class="d">${SRC_KIND[s.kind] ? t(SRC_KIND[s.kind]) : s.kind}</td><td>${SRC_ST[s.status] ? t(SRC_ST[s.status]) : s.status}</td></tr>`)}</tbody></table></div></div>` : null}
   </div>`;
 }

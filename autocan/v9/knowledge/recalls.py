@@ -147,9 +147,7 @@ def _rows(raw: bytes) -> list[dict]:
 class Recalls:
     def __init__(self, home: Path, get: Getter = http_json, clock: Callable[[], float] = time.time):
         self._get, self._clock = get, clock
-        self._store = JsonStore(Path(home) / "terugroepacties.json", dict)
-        d = self._store.data if isinstance(self._store.data, dict) else {}
-        self._store.data = {k: d[k] if isinstance(d.get(k), type(empty)) else empty for k, empty in (("found", {}), ("eu", {}), ("rdw_types", []), ("rdw", {}))}
+        self._store = JsonStore(Path(home) / "terugroepacties.json", lambda: {"found": {}, "eu": {}, "rdw_types": [], "rdw": {}})
 
     @staticmethod
     def _car(make: Any, model: Any, year: Any) -> tuple[str, str, int | None]:
@@ -198,7 +196,7 @@ class Recalls:
         found[key] = {"at": self._clock(), "items": items, "errors": errors}
         while len(found) > MAX_CACHE:
             del found[next(iter(found))]
-        await asyncio.to_thread(self._store.save)
+        await self._store.asave()
         return self.view(mk, md, yr)
 
     async def load_file(self, raw: bytes) -> dict:
@@ -222,5 +220,5 @@ class Recalls:
             d["rdw_types"] = types[:40000] or d["rdw_types"]
             d["rdw"] = {**d["rdw"], **actions}
             n = len(types) or len(actions)
-        await asyncio.to_thread(self._store.save)
+        await self._store.asave()
         return {"loaded": n, "files": {"eu": len(d["eu"]), "rdw": len(d["rdw"])}}

@@ -13,6 +13,7 @@ import time
 from pathlib import Path
 from typing import Any
 
+from ..safejson import loads as safe_loads
 from . import limits as L
 from .builtins import format_value
 from .store import _atomic_write, valid_id
@@ -42,7 +43,7 @@ class _JsonMap:
         if path is None:
             return
         try:
-            raw = json.loads(path.read_text(encoding="utf-8"))
+            raw = safe_loads(path.read_text(encoding="utf-8"))
         except FileNotFoundError:
             return
         except (OSError, ValueError) as e:

@@ -1,6 +1,7 @@
 """Voor/na-werkplaatsrapport: foutcodes en accu voor en na, uitgevoerde handelingen, afdrukbaar als losse HTML (A4)."""
 from __future__ import annotations
 
+from ..safejson import loads as safe_loads
 from ..i18n import t as _t
 import html
 import json
@@ -50,7 +51,7 @@ class WorkshopReport:
 
     def _load(self, rid: str) -> dict:
         try:
-            return json.loads(self._path(rid).read_text("utf-8"))
+            return safe_loads(self._path(rid).read_text("utf-8"))
         except (OSError, ValueError) as e:
             raise NotFound(_t("Dit rapport bestaat niet.")) from e
 
@@ -147,7 +148,7 @@ class WorkshopReport:
         out = []
         for p in sorted(self.dir.glob("*.json"), key=lambda p: p.stat().st_mtime, reverse=True) if self.dir.is_dir() else []:
             try:
-                r = json.loads(p.read_text("utf-8"))
+                r = safe_loads(p.read_text("utf-8"))
                 out.append({k: r.get(k) for k in ("id", "label", "started", "finished", "vin_masked", "car_nl")})
             except (OSError, ValueError):
                 continue

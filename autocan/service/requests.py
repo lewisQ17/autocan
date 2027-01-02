@@ -2,6 +2,7 @@
 hands the human the normal preflight. Nothing here ever starts a run."""
 from __future__ import annotations
 
+from ..safejson import loads as safe_loads
 from ..i18n import t as _t
 import json
 import os
@@ -24,7 +25,7 @@ class RequestStore:
 
     def _load(self) -> list[dict]:
         try:
-            data = json.loads(self.path.read_text(encoding="utf-8"))
+            data = safe_loads(self.path.read_text(encoding="utf-8"))
         except (FileNotFoundError, ValueError, OSError):
             return []
         return [d for d in data if isinstance(d, dict)] if isinstance(data, list) else []

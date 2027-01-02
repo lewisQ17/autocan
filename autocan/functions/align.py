@@ -19,6 +19,7 @@ import time
 from collections import Counter
 from typing import Any, Awaitable, Callable
 
+from ..safejson import loads as safe_loads
 from ..core.model import AdapterError, Blocked
 from ..i18n import t as _t
 from ..protocols.uds import UdsNegative
@@ -196,7 +197,7 @@ class AlignManager:
             if self._coding is None:
                 return None
             try:
-                run = json.loads(self._coding.align_file().read_text(encoding="utf-8"))
+                run = safe_loads(self._coding.align_file().read_text(encoding="utf-8"))
                 run["explain"] = run["explain"] or self._interrupted(run)
             except FileNotFoundError:
                 return None

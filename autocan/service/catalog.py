@@ -15,6 +15,7 @@ import logging
 import re
 from pathlib import Path
 from typing import Any
+from ..safejson import loads as safe_loads
 
 log = logging.getLogger("autocan.service.catalog")
 
@@ -361,7 +362,7 @@ def _load_dir(directory: Path) -> tuple[list[dict], list[tuple[str, str]]]:
     ids: set[str] = set()
     for f in sorted(directory.glob("*.json")):
         try:
-            doc = json.loads(f.read_text(encoding="utf-8"))
+            doc = safe_loads(f.read_text(encoding="utf-8"))
             _need(isinstance(doc, dict) and doc.get("schema") == SCHEMA and isinstance(doc.get("items"), list),
                   f"{f.name}: verwacht schema {SCHEMA} met een lijst 'items'")
         except (OSError, ValueError) as e:

@@ -19,6 +19,7 @@ import time
 from pathlib import Path
 from typing import Any
 
+from ...safejson import loads as safe_loads
 from ...agent.untrusted import VIN_RE, mask_vin
 from ...session.durable import write_text_durable
 
@@ -95,7 +96,7 @@ class CrashLog:
 
     def _unclean(self) -> dict | None:
         try:
-            d = json.loads(self.mark.read_text(encoding="utf-8"))
+            d = safe_loads(self.mark.read_text(encoding="utf-8"))
         except FileNotFoundError:
             return None
         except (OSError, ValueError):

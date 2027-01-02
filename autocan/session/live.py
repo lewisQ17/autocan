@@ -21,6 +21,7 @@ from .signals import SignalBus
 log = logging.getLogger("autocan.session.live")
 
 MAX_PIDS = 48
+SILENT_AFTER = 15.0
 ROUND_TIMEOUT = 20.0
 MISS_BACKOFF_AFTER = 3        # consecutive misses before a PID is polled less often
 MISS_EVERY = 10               # a backed-off PID is retried every N rounds
@@ -45,10 +46,13 @@ class LivePoller:
         self._round = 0
         self.last_error: str | None = None
         self._err_logged = 0.0
+        self._heard: float | None = None         # when this car last answered; None: it never did, and some cars do not know these values at all
+        self._misses = 0
+        self.silent = False                      # asked for SILENT_AFTER seconds without one answer
         self._lock = asyncio.Lock()      # serialises start/stop: two concurrent starts must not leave an orphan loop
 
     def status(self) -> dict:
-        return {"running": self.running, "pids": list(self.pids), "interval_ms": self.interval_ms}
+        return {"running": self.running, "pids": list(self.pids), "interval_ms": self.interval_ms, "silent": self.silent}
 
     @staticmethod
     def validate(pids, interval_ms) -> tuple[list[int], int | None]:
@@ -84,6 +88,7 @@ class LivePoller:
             self._miss = {}
             self._round = 0
             self.last_error = None
+            self.silent, self._misses = False, 0
             self.running = True
             self._task = asyncio.create_task(self._loop(), name="live-poll")
         log.info("Live-waarden gestart: %d PID('s), elke %d ms", len(pids), interval_ms)
@@ -98,6 +103,7 @@ class LivePoller:
 
     async def _stop_locked(self) -> None:
         was = self.running
+        self.silent = False
         self.running = False
         task, self._task = self._task, None
         if task is not None and not task.done():
@@ -131,6 +137,8 @@ class LivePoller:
             while self.running:
                 ad = self._get_adapter()
                 if ad is None or not ad.connected:
+                    self._listen(True)
+                    self._heard = None
                     await asyncio.sleep(IDLE_WAIT)       # link down: reconnect logic runs elsewhere
                     continue
                 t0 = loop.time()
@@ -149,6 +157,7 @@ class LivePoller:
                     res = {}
                     self._log_err(str(e))
                 self._publish(due, res)
+                self._listen(bool(res))
                 spent = loop.time() - t0
                 wait = self.interval_ms / 1000 - spent
                 if not res:
@@ -159,6 +168,18 @@ class LivePoller:
         except Exception:  # noqa: BLE001 - must not die silently: log and mark stopped
             log.exception("live-lus crashte")
             self.running = False
+            self._on_state()
+
+    def _listen(self, answered: bool) -> None:
+        now = time.monotonic()
+        if answered:
+            self._heard, self._misses = now, 0
+        else:
+            self._misses += 1
+        silent = self._heard is not None and self._misses >= 5 and now - self._heard > SILENT_AFTER
+        if silent != self.silent:
+            self.silent = silent
+            log.info("De auto antwoordt niet" if silent else "De auto antwoordt weer")
             self._on_state()
 
     def _log_err(self, msg: str) -> None:

@@ -29,6 +29,7 @@ from pathlib import Path
 from types import MappingProxyType
 from typing import Any, Callable
 
+from ...safejson import loads as safe_loads
 from ...core.model import CanFrame
 from ...i18n import t as _t
 from ...session.durable import write_text_durable
@@ -218,7 +219,7 @@ class Plugins:
     # ---- approval ----
     def _approved(self) -> dict[str, str]:
         try:
-            d = json.loads((self.dir / APPROVED).read_text(encoding="utf-8"))
+            d = safe_loads((self.dir / APPROVED).read_text(encoding="utf-8"))
         except (OSError, ValueError):
             return {}
         files = d.get("files") if isinstance(d, dict) else None

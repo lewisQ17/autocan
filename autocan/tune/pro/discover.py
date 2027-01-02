@@ -18,6 +18,7 @@ is evidence, not proof; nothing here has been tested on a real car. Sources: doc
 """
 from __future__ import annotations
 
+from ...safejson import loads as safe_loads
 from ...i18n import t as _t
 import asyncio
 import hashlib
@@ -819,7 +820,7 @@ class DiscoverStore:
         if not p.exists():
             return
         try:
-            raw = json.loads(p.read_text(encoding="utf-8"))
+            raw = safe_loads(p.read_text(encoding="utf-8"))
             body = {k: raw[k] for k in ("proposals", "requests", "confirmed")}
             if not all(isinstance(v, list) for v in body.values()):
                 raise ValueError("vorm")
@@ -850,7 +851,7 @@ class DiscoverStore:
     def load_trace(self, trace_id: str) -> dict:
         p = self.trace_path(trace_id)
         try:
-            return json.loads(p.read_text(encoding="utf-8"))
+            return safe_loads(p.read_text(encoding="utf-8"))
         except FileNotFoundError:
             raise NotFound(_t("Deze opname bestaat niet (meer).")) from None
         except (OSError, ValueError):
@@ -868,7 +869,7 @@ class DiscoverStore:
         out = []
         for f in sorted(d.glob("tr_*.json")) if d.exists() else []:
             try:
-                t = json.loads(f.read_text(encoding="utf-8"))
+                t = safe_loads(f.read_text(encoding="utf-8"))
                 out.append({"id": t["id"], "name": t.get("name", ""), "ecu": t.get("ecu", ""), "dids": t.get("dids", []),
                             "rows": len(t.get("t", [])), "started": t.get("started"), "stopped_reason": t.get("stopped_reason")})
             except (OSError, ValueError, KeyError):

@@ -35,7 +35,7 @@ const EMPTY = { kind: 'lock', lock: LOCK, idea: '', part: { what: 'setting', nam
 export function HelpMee({ recipes }) {
   const st = useGet(P);
   const act = useAction();
-  const [f, setF] = useState(() => ({ ...EMPTY, lock: { ...LOCK, want: (hashParam('wil') || '').slice(0, 1000) } }));   // #bijdragen?wil=...: from "AutoCAN kan dit nog niet"
+  const [f, setF] = useState(() => ({ ...EMPTY, lock: { ...LOCK, want: (hashParam('wil') || '').slice(0, 1000) }, ...(hashParam('soort') === 'idea' ? { kind: 'idea' } : {}) }));   // #bijdragen?wil=...: from "AutoCAN kan dit nog niet"
   const [parts, setParts] = useState(null);
   const [pre, setPre] = useState(null);
   const [note, setNote] = useState(null);
@@ -66,6 +66,8 @@ export function HelpMee({ recipes }) {
   const fromFile = async (e) => { const file = e.currentTarget.files[0]; if (file) change({ part: { ...f.part, name: file.name.slice(0, 80), text: await file.text() } }); };
   const count = pre ? Object.values(pre.redactions || {}).reduce((a, b) => a + b, 0) : 0;
   const kinds = KIND();
+  const need = f.kind === 'lock' ? [f.lock.want, t('Wat wil je kunnen?')] : f.kind === 'idea' ? [f.idea, t('Vertel het in je eigen woorden')] : null;
+  const missing = need && !need[0].trim() ? need[1] : null;
   const what = WHAT();
 
   return html`<div data-helpmee>
@@ -107,7 +109,7 @@ export function HelpMee({ recipes }) {
       <label class="b-field">${t('Wat doet het, en op welke auto heb je het geprobeerd?')} <textarea rows="2" maxlength="1000" value=${f.part.about} onInput=${part('about')}></textarea></label>
       <label class="b-field v6-check"><input type="checkbox" checked=${f.part.own_work} onChange=${(e) => change({ part: { ...f.part, own_work: e.currentTarget.checked } })} /><span>${t('Ik maakte dit zelf of mag het delen, en het mag in AutoCAN komen (GPL-3.0). Er zit geen sleutel in.')}</span></label>` : null}
 
-    <div class="row v7-row"><button class="b-btn pri" data-help-look disabled=${act.busy} onClick=${look}>${t('Bekijk wat er gedeeld wordt')}</button></div>
+    <div class="row v7-row"><button class="b-btn pri" data-help-look disabled=${act.busy || !!missing} onClick=${look}>${t('Bekijk wat er gedeeld wordt')}</button>${missing ? html`<span class="d">${t('Vul eerst in: {vak}', { vak: missing })}</span>` : null}</div>
     ${pre ? html`<div data-help-preview><p class="d">${count ? tn('Er is {n} gevoelig stukje verwijderd.', 'Er zijn {n} gevoelige stukjes verwijderd.', count) : t('Er is niets gevonden dat verwijderd moest worden. Lees de tekst toch zelf na.')}</p>
       <textarea readonly rows="12" class="mono" aria-label=${t('Dit is alles wat gedeeld wordt')} value=${JSON.stringify(pre.item, null, 2)}></textarea>
       <div class="row v7-row"><button class="b-btn pri" data-help-add disabled=${act.busy} onClick=${add}>${t('Zet in mijn lijst')}</button></div></div>` : null}

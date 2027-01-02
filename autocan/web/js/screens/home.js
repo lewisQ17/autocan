@@ -174,7 +174,9 @@ export function HomeScreen({ go }) {
     </div>
     <${DemoNote} />
     <${DueBanner} />
-    <${HelpAsk} />
+    ${s && (s.set_aside || []).length > 0 && html`<${Note} level="warn" title=${t('Een bestand met je gegevens was beschadigd')}>${t('AutoCAN zette het apart en begon met een leeg bestand: {namen}. Heb je een reservekopie, zet die dan terug bij Exporteren.', { namen: s.set_aside.join(', ') })}<//>`}
+    ${s && (s.unread || []).length > 0 && html`<${Note} level="warn" title=${t('Een bestand met je gegevens kon niet gelezen worden')}>${t('{namen}. Het staat er nog en AutoCAN verandert er niets aan. Sluit AutoCAN en start opnieuw.', { namen: s.unread.join(', ') })}<//>`}
+    ${s && s.polling && s.polling.silent && html`<${Note} level="warn" title=${t('Je auto antwoordt niet')}>${t('De adapter is er wel. Zet het contact aan en kijk of hij goed in de OBD-poort steekt. Helpt dat niet, trek hem er tien seconden uit.')} <a href="#connect?tab=test">${t('Adapter testen ›')}</a><//>`}
     ${s && s.lan && s.lan.enabled && s.lan.code && html`<${Note} level="ok" title=${t('Telefoon koppelen')}>${t('Open')} <b class="mono">${s.lan.url || t('het adres van deze computer')}</b> ${t('op je telefoon en typ koppelcode')} <b class="mono">${s.lan.code}</b>.<//>`}
 
     <div class=${`hm-grid${sel ? ' has-sel' : ''}${d3 ? ' hm-grid--3d' : ''}`}>
@@ -199,6 +201,7 @@ export function HomeScreen({ go }) {
     </div></section>`}
     ${!wide && panel}
 
+    ${v && v.scanned_at && html`<${HelpAsk} />`}
     <p class="tiny faint" style="margin:0 2px">${t('Dit is een inschatting op basis van wat de auto zelf meldt. AutoCAN is nog nooit op een echte auto getest. Waarschuwingslampjes op je dashboard en je eigen gevoel gaan altijd voor.')}</p>
   </div>`;
 }

@@ -8,7 +8,7 @@ from srv_helpers import connect_sim, parked, sess, ui_headers, wait_job, ws_coll
 
 from autocan.server.app import SESSION_KEY
 
-STATE_KEYS = {"conn", "vehicle", "jobs", "live", "monitor", "recording", "settings", "version", "sgw", "trip", "scripts", "agent", "lan", "polling", "drive_watch", "demo", "dev_tools", "car"}
+STATE_KEYS = {"conn", "vehicle", "jobs", "live", "monitor", "recording", "settings", "version", "sgw", "trip", "scripts", "agent", "lan", "polling", "drive_watch", "set_aside", "unread", "demo", "dev_tools", "car"}
 
 
 async def _err(r, status: int, code: str) -> dict:

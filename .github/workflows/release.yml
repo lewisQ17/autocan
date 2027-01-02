@@ -1,5 +1,5 @@
 # Builds the unsigned programs (macOS, Windows, Linux) and attaches them to a GitHub Release.
-# Trigger: push a tag like v0.8.0 (git tag v0.8.0 && git push origin v0.8.0), or run it by hand (workflow_dispatch builds only, no release).
+# Trigger: push a tag like v1.0.0 (git tag v1.0.0 && git push origin v1.0.0), or run it by hand (workflow_dispatch builds only, no release).
 # Only the "publish" job has write access; the build jobs run with read-only permissions. No secrets are used.
 name: Release
 on:
@@ -134,6 +134,7 @@ jobs:
           GH_REPO: ${{ github.repository }}
           TAG: ${{ github.ref_name }}
         run: |
+          (cd release && sha256sum -- * > SHA256SUMS.txt)
           ls -l release
           gh release view "$TAG" >/dev/null 2>&1 || gh release create "$TAG" --title "AutoCAN $TAG" --generate-notes \
             --notes "Niet ondertekend / unsigned. macOS: Open via Privacy en beveiliging > Toch openen. Windows: Meer info > Toch uitvoeren. Linux: .deb or .AppImage (chmod +x). Not tested on a real car yet."

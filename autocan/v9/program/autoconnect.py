@@ -13,6 +13,7 @@ import shutil
 from pathlib import Path
 from typing import Any
 
+from ...safejson import loads as safe_loads
 from ...core.model import AdapterError, ConnState
 from ...i18n import t as _t
 from ...session.durable import write_text_durable
@@ -35,7 +36,7 @@ class LastConnection:
         self.last: dict | None = None
         self.auto = False
         try:
-            d = json.loads(self.path.read_text(encoding="utf-8"))
+            d = safe_loads(self.path.read_text(encoding="utf-8"))
         except (OSError, ValueError):
             return
         if isinstance(d, dict):

@@ -6,6 +6,7 @@ Seed en sleutel van SecurityAccess (0x27) worden bij het ontleden vervangen door
 """
 from __future__ import annotations
 
+from ..safejson import loads as safe_loads
 from ..i18n import t as _t
 import hashlib
 import json
@@ -255,7 +256,7 @@ class TapLearner:
         out = []
         for p in sorted(self.dir.glob("*.json"), key=lambda p: p.stat().st_mtime, reverse=True) if self.dir.is_dir() else []:
             try:
-                t = json.loads(p.read_text("utf-8"))
+                t = safe_loads(p.read_text("utf-8"))
                 out.append({k: t[k] for k in ("id", "started", "ended", "bus", "tool_nl", "label_nl")} |
                            {"transactions": len(t.get("transactions", [])), "marks": len(t.get("marks", []))})
             except (OSError, ValueError, KeyError):
@@ -265,7 +266,7 @@ class TapLearner:
     def trace(self, tid: str) -> dict:
         p = self.dir / f"{_safe_id(tid)}.json"
         try:
-            return json.loads(p.read_text("utf-8"))
+            return safe_loads(p.read_text("utf-8"))
         except (OSError, ValueError) as e:
             raise NotFound(_t("Deze opname bestaat niet.")) from e
 

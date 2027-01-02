@@ -13,6 +13,7 @@ import unicodedata
 from dataclasses import dataclass
 from pathlib import Path
 
+from ..safejson import loads as safe_loads
 from . import limits as L
 from .errors import ScriptNotFound
 from ..session.errors import BadRequest
@@ -65,7 +66,7 @@ class ScriptStore:
     def _load_state(self) -> dict[str, bool]:
         path = self.dir / STATE_FILE
         try:
-            raw = json.loads(path.read_text(encoding="utf-8"))
+            raw = safe_loads(path.read_text(encoding="utf-8"))
         except FileNotFoundError:
             return {}
         except (OSError, ValueError) as e:

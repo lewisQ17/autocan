@@ -15,7 +15,7 @@
 - **macOS**: open the `.dmg` and drag AutoCAN to Applications. The first time, right-click (or ctrl-click) AutoCAN and choose
   *Open* > *Open*. If that is not offered: *System Settings > Privacy & Security > Open Anyway*.
 - **Windows**: in the SmartScreen dialog choose *More info > Run anyway*.
-- **Linux** (from the next version on): the `.deb` (`sudo apt install ./AutoCAN-Linux-x64.deb`, then `autocan`) or the `.AppImage` (make it executable and open it).
+- **Linux**: the `.deb` (`sudo apt install ./AutoCAN-Linux-x64.deb`, then `autocan`) or the `.AppImage` (make it executable and open it).
 - Prefer to run from source? Use `start.command` / `start.bat` / `start.sh` (below).
 
 **Safety in short.** AutoCAN is read-only by default. Writing to the car (UDS write services, free CAN frames, tuning) is off until you
@@ -38,7 +38,7 @@ AutoCAN reads what your car tells you through the OBD port and explains it in pl
 It runs entirely on your own computer (also without internet, so also in the car) and you operate it in your browser.
 There is no account, no subscription and no chatbot. AutoCAN sends nothing to the internet unless you switch on a connection yourself. To share what you learned, AutoCAN makes a GitHub post that you read and post yourself ([what is in it](docs/CONTRIBUTIONS.md)).
 
-**How to start.** You do not need to know anything about terminals. Double-click the start file for your computer (`start.command` on a Mac, `start.bat` on Windows, `start.sh` on Linux). The first time, it sets itself up and opens the browser; the first screen shows, in steps and drawings, which plug you need and how to connect it. Everything is in **[docs/en/START.md](docs/en/START.md)**.
+**How to start.** You do not need to know anything about terminals. Download the program for your computer and open it; the first screen shows, in steps and drawings, which plug you need and how to connect it. Everything is in **[docs/en/START.md](docs/en/START.md)**.
 
 **Which cars?** The basic readout (fault codes, self-tests, battery, standard values, the chassis number with an explanation) follows the standard that cars in Europe have had to follow since 2001 (petrol) or 2004 (diesel). In practice, cars sometimes report less than the standard requires, and we have not yet been able to try it on a single real car. On top of that comes extra data per make, from open sources and always with a confidence level attached:
 
@@ -90,7 +90,7 @@ Alfa Romeo is **one example** of what make-specific support looks like (see *Exa
 
 ## Installing and starting
 
-The short way, for everyone: unpack the folder and double-click. The first time, the start file creates its own environment and installs what is needed (1 to 3 minutes, internet required), and then opens the browser. It tells you in plain language what is wrong if there is no Python, if the Python is too old, or if there is no internet.
+Most people take the ready-made program, see [docs/en/START.md](docs/en/START.md). From the source code: unpack the folder and double-click. The first time, the start file creates its own environment and installs what is needed (1 to 3 minutes, internet required), and then opens the browser. It tells you in plain language what is wrong if there is no Python, if the Python is too old, or if there is no internet.
 
 | System | Start |
 |---|---|
@@ -98,7 +98,7 @@ The short way, for everyone: unpack the folder and double-click. The first time,
 | Windows | Double-click `start.bat`. |
 | Linux / Raspberry Pi | Double-click `start.sh`, or type `./start.sh` in a terminal. |
 
-You need **Python 3.11 or newer**. If you do not have it, the start file tells you where to get it. Everything about problems, installing without internet and the phone is in **[docs/en/START.md](docs/en/START.md)**. To stop: close the window or press **Ctrl+C**; the adapter is then shut down cleanly.
+You need **Python 3.11 or newer** and [Rust](https://rustup.rs). If you do not have it, the start file tells you where to get it. Everything about problems, installing without internet and the phone is in **[docs/en/START.md](docs/en/START.md)**. To stop: close the window or press **Ctrl+C**; the adapter is then shut down cleanly.
 
 You can also install it yourself, for example to set AutoCAN up as a program in its own environment:
 

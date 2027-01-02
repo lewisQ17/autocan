@@ -7,6 +7,7 @@ from __future__ import annotations
 from ..i18n import t as _t
 import asyncio
 import logging
+import re
 import time
 from collections import deque
 from typing import Any
@@ -172,6 +173,25 @@ def _parse_dtc_hex(dtc_hex: Any) -> bytes:
     return bytes.fromhex(h)
 
 
+def _one_per_computer(mods: list[dict]) -> list[dict]:
+    """A computer can answer on the 11-bit address of OBD and on its own 29-bit one. Shown once, on its own address; what the other way found goes along."""
+    def eleven(m: dict) -> bool:
+        return bool(re.fullmatch(r"(0x)?7E[0-7]", str(m["address"]).strip(), re.I))
+
+    out = []
+    for m in mods:
+        twins = [x for x in mods if m["role"] and x["role"] == m["role"]]
+        same = [x for x in twins if not eleven(x) and len(str(x["address"]).replace("0x", "")) == 8 and x.get("bus") == m.get("bus")] if eleven(m) else []
+        if len(same) != 1 or sum(eleven(x) for x in twins) != 1:           # two engine computers stay two
+            out.append(m)
+            continue
+        x = same[0]
+        x["also"] = m["address"]
+        if x["dtc_count"] is None and m["dtc_count"] is not None:
+            x["dtc_count"], x["status"] = m["dtc_count"], m["status"]
+    return out
+
+
 class ModuleService:
     def __init__(self, session: Any, clock=time.time):
         self.s = session
@@ -233,6 +253,7 @@ class ModuleService:
                  "afwezig": "Geen Security Gateway", "omzeild": "Security Gateway omzeild (bypass)"}.get(str(eff), "Niet gekend")
         present = True if eff in ("aanwezig", "waarschijnlijk", "omzeild") else (False if eff == "afwezig" else None)
         mods = [self._brief(e) for e in v.get("ecus") or [] if isinstance(e, dict) and e.get("tx_id") is not None]
+        mods = _one_per_computer(mods)
         return {"scanned_at": v.get("scanned_at"), "buses": buses, "gateway": {"present": present, "state": eff, "label_nl": label},
                 "modules": mods}
 

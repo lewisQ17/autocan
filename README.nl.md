@@ -11,7 +11,7 @@ English: [README.md](README.md)
 - **macOS**: open de `.dmg` en sleep AutoCAN naar Programma's. De eerste keer: klik met rechts (of ctrl-klik) op AutoCAN en kies
   *Open* > *Open*. Als dat niet kan: *Systeeminstellingen > Privacy en beveiliging > Toch openen*.
 - **Windows**: kies in het SmartScreen-scherm *Meer info > Toch uitvoeren*.
-- **Linux** (vanaf de volgende versie): het `.deb`-bestand (`sudo apt install ./AutoCAN-Linux-x64.deb`, daarna `autocan`) of de `.AppImage`
+- **Linux**: het `.deb`-bestand (`sudo apt install ./AutoCAN-Linux-x64.deb`, daarna `autocan`) of de `.AppImage`
   (uitvoerbaar maken en openen).
 - Liever zelf starten? Gebruik `start.command` / `start.bat` / `start.sh` (hieronder).
 
@@ -27,8 +27,7 @@ motorlampje, live-waarden. Het is bedoeld voor **auto's met een OBD-poort, van e
 Het draait volledig op je eigen computer (ook zonder internet, dus ook in de auto) en je bedient het in de browser.
 Er is geen account, geen abonnement en geen chatbot. AutoCAN stuurt niets naar het internet, tenzij je zelf een koppeling aanzet. Wil je delen wat je leerde, dan maakt AutoCAN een GitHub-bericht dat je zelf naleest en plaatst ([wat erin staat](docs/CONTRIBUTIONS.md)).
 
-**Zo begin je.** Je hoeft geen terminal te kennen. Dubbelklik op het startbestand voor jouw computer (`start.command` op een Mac,
-`start.bat` op Windows, `start.sh` op Linux). De eerste keer zet het zichzelf klaar en opent het de browser; op het eerste scherm
+**Zo begin je.** Je hoeft geen terminal te kennen. Download het programma voor jouw computer en open het; op het eerste scherm
 staat in stappen en tekeningen welke stekker je nodig hebt en hoe je hem aansluit. Alles staat in **[docs/START.md](docs/START.md)**.
 
 **Welke auto's?** Het basis-uitlezen (foutcodes, zelftests, accu, standaardwaarden, het chassisnummer met uitleg) volgt de norm die

@@ -6,6 +6,7 @@ in de functies zodat dit bestand ook alleen kan worden geladen.
 """
 from __future__ import annotations
 
+from ..safejson import loads as safe_loads
 from ..i18n import t as _t
 import copy
 import json
@@ -86,7 +87,7 @@ class OwnerRecipeStore:
     # ---- read ---------------------------------------------------------------------------------------------
     def _load(self, p: Path) -> dict | None:
         try:
-            rec = json.loads(p.read_text("utf-8"))
+            rec = safe_loads(p.read_text("utf-8"))
         except (OSError, ValueError):
             log.warning("eigen recept onleesbaar: %s", p.name)
             return None

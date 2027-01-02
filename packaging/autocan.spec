@@ -18,7 +18,11 @@ try:
 except ImportError:
     raise SystemExit("autocan_native ontbreekt: bouw eerst het Rust-onderdeel (maturin build --release in native/) en installeer de wheel.")
 
-datas = [(str(ROOT / "LICENSE"), "."), (str(ROOT / "THIRD_PARTY.md"), ".")] + collect_data_files("autocan") + copy_metadata("autocan")          # its version number; autocan/web, dbc, kb, ... (everything that is not .py)
+sys.path.insert(0, str(ROOT / "packaging"))
+import licences  # noqa: E402
+licences.write(ROOT / "build" / "licences")
+
+datas = [(str(ROOT / "build" / "licences"), "licences"), (str(ROOT / "LICENSE"), "."), (str(ROOT / "THIRD_PARTY.md"), ".")] + collect_data_files("autocan") + copy_metadata("autocan")          # its version number; autocan/web, dbc, kb, ... (everything that is not .py)
 hidden = (
     collect_submodules("autocan")
     + ([] if LINUX else collect_submodules("webview"))

@@ -24,6 +24,7 @@ from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 from typing import Any, Callable
 
+from ..safejson import loads as safe_loads
 from ..i18n import t as _t
 from ..session.errors import BadRequest
 
@@ -361,7 +362,7 @@ class Settings:
 
     def get(self) -> dict:
         try:
-            d = json.loads(self.path.read_text("utf-8"))
+            d = safe_loads(self.path.read_text("utf-8"))
         except (OSError, ValueError):
             d = {}
         return {"community_updates": d.get("community_updates") is True}

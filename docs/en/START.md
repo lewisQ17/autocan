@@ -3,19 +3,84 @@
 AutoCAN reads what your car reports itself (fault codes, battery voltage, live values) and explains it in plain language. It works for any car with an OBD port, of any make. Everything stays on your own computer.
 
 > **Honest up front.** AutoCAN has never been tried on a real car. It only reads and by default changes nothing in your car.
-> The start files for Mac have really been tried out (installing, starting, error messages). Those for Windows and Linux have been written
-> but not yet run on those systems. If something goes wrong there, please report it.
+> Start with reading, and [tell what did and did not work](https://github.com/lewisQ17/autocan/issues).
 
 ## What do you need?
 
 | What | Why |
 |---|---|
-| A computer (Mac, Windows or Linux, also a Raspberry Pi) | AutoCAN runs on it; you operate it in your browser |
-| An OBD plug | The small plug that fits the port in your car. Which one suits you best is shown in AutoCAN on the card *Which plug suits me?* (screen *Test adapter*) |
-| Internet, **only the first time** | To download some parts (about 10 to 20 megabytes). Not needed afterwards, also not in the car |
-| Python 3.11 or newer | The software AutoCAN runs on. If you do not have it yet, the start file tells you exactly what to do |
+| A computer (Mac, Windows or Linux, also a Raspberry Pi) | AutoCAN runs on it |
+| An OBD adapter | The small plug that fits the port of your car. Which one suits you best is shown in AutoCAN at *Test adapter* |
+| Internet, **only for the download** | Not needed afterwards, also not in the car |
 
-## Starting in three steps
+## Installing
+
+Pick your file on **[GitHub Releases](https://github.com/lewisQ17/autocan/releases/latest)**. The program is not signed (that costs money every year), so your computer warns you the first time.
+
+| Computer | File | How to open it |
+|---|---|---|
+| **Mac** with an Apple chip | `AutoCAN-macOS-arm64.dmg` | Drag AutoCAN to Applications and open it. If your Mac refuses, go to *System Settings > Privacy & Security* and choose *Open Anyway* |
+| **Mac** with Intel | `AutoCAN-macOS-intel.dmg` | As above. The Apple menu, *About This Mac*, tells which chip you have |
+| **Windows** | `AutoCAN-Windows-Setup.exe` | Double-click. At *Windows protected your PC*: *More info*, then *Run anyway*. Rather not install anything: unzip `AutoCAN-Windows.zip` and open `AutoCAN.exe` |
+| **Linux**: Ubuntu 22.04, Debian 12 or newer | `AutoCAN-Linux-x64.deb` | `sudo apt install ./AutoCAN-Linux-x64.deb`, then AutoCAN is in your menu |
+| **Linux**: others | `AutoCAN-Linux-x64.AppImage` | Right-click, *Properties*, *Allow executing*, and open it |
+| **Raspberry Pi** (64-bit) | `AutoCAN-Linux-arm64.deb` | As for Ubuntu |
+
+Want to be sure the file arrived intact? Every release has a `SHA256SUMS.txt`. Type `shasum -a 256 <file>` (Mac, Linux) or `certutil -hashfile <file> SHA256` (Windows) and compare.
+
+On Mac and Windows you get a window of its own. When you close it, AutoCAN stops and lets go of your adapter. On Linux your browser opens; there AutoCAN stops when you close the terminal window or type *Ctrl+C* in it.
+
+![The first screen](../screenshots/home.png)
+
+## Connecting your car
+
+On the first screen (*Home*) there is a card **New here? This is how you start** with drawings. In short:
+
+1. Find the OBD port: a slot with 16 holes, usually under the dashboard on the driver's side.
+2. Push the adapter in. Switch the ignition on (the engine may stay off).
+3. Connect the adapter to your computer, in one of three ways:
+   - **Cable**: cable into the computer.
+   - **Bluetooth**: pair the adapter in your computer's Bluetooth settings (if it asks for a code: 1234 or 0000). An adapter labelled "Bluetooth LE" or "BLE" does not need pairing.
+   - **Wi-Fi**: connect your computer to the Wi-Fi network of the adapter (the name is on the adapter). Your computer then has no internet for a while.
+4. Go to **Connect**, press *Search again* and then *Connect* next to your adapter.
+5. Go to *Home* and press *Start scan*. After 10 to 30 seconds you see whether your car has fault codes, what they mean and whether you can drive.
+
+![Connect](../screenshots/connect.png)
+
+## When the adapter or the car does not cooperate
+
+| What you see | What to do |
+|---|---|
+| Your adapter is not in the list | **Cable**: another USB port, no hub. **Bluetooth**: pair it first in the settings of your computer. **Wi-Fi**: your computer has to be on the Wi-Fi network of the adapter. Then press *Search again* |
+| *No adapter answers* | See whether a light is on. Pull it out for ten seconds and try again. Close other apps that use it, also on your phone |
+| *Your car does not answer* | Switch the ignition on, or start the engine. An electric car: put it in *Ready* |
+| Connecting works, but little comes in | Cheap adapters can do less. *Test adapter* says in plain words what yours can and cannot do |
+| Some modules say nothing | They may sit on other pins of the port, or behind the security gateway of the car. That is not your mistake |
+| *A file with your data was damaged* | Put your latest backup back (see below). The old file is still there, with `.corrupt` after its name |
+
+Does AutoCAN do something odd? *Help > Report a problem* makes a message that you read and post yourself. *Settings > Log > Save the log* gives a file without chassis numbers that you can add.
+
+## Watching on your phone
+
+Double-click **`start-telefoon`** (`.command`, `.bat` or `.sh`) instead of `start`. The home screen then shows an address and a pairing code. Open that address on your phone (it must be on the same Wi-Fi as your computer) and type the code once. Use this only on a Wi-Fi network you trust, never on a public network. If your computer is connected to the Wi-Fi of a Wi-Fi adapter, your phone usually cannot reach it.
+
+With the `.deb` program from *Installing* this also works on Linux: start `autocan --lan` in a terminal. On Mac and Windows you need the start files for it.
+
+## Keeping your data or taking it along
+
+At the bottom of *Export*: **Make a backup**. Everything you made in AutoCAN is then in one file. Save it on another disk and write down the restore code if there is one. On another computer choose *Restore from a backup* there, close AutoCAN and start it again. Passwords and permissions are not in it.
+
+## Updating and removing
+
+- **Updating**: install the new version over the old one. *Settings* tells you whether there is a new one. Your data is kept apart, in `.autocan` in your personal folder, so it stays. What stays the same in versions 1.x is in [STABILITY.md](../STABILITY.md).
+- **Removing**: throw AutoCAN away (Mac), or remove it like any other program (Windows, Linux). If you also want to get rid of your data, delete the `.autocan` folder in your personal folder.
+
+## Starting from the source code
+
+For those who want to help build, or would rather not use a ready-made program. The start files do all the work, but you need:
+
+- **Python 3.11 or newer**. If you do not have it yet, the start file tells you exactly what to do.
+- **[Rust](https://rustup.rs)**, because one small part is built on your own computer. On a Mac also `xcode-select --install`, on Windows also *Visual Studio Build Tools* (workload "Desktop development with C++").
 
 1. **Unpack the folder.** You got AutoCAN as a zip file. Double-click it and drag the folder to your Desktop or Documents. Do not start the program from inside the zip file itself.
 2. **Double-click the start file for your computer:**
@@ -30,39 +95,9 @@ AutoCAN reads what your car reports itself (fault codes, battery voltage, live v
 
 Keep the black window open as long as you use AutoCAN. Close the window to stop. If you double-click the start file again while AutoCAN is already running, it simply opens the browser.
 
-Starting from source builds one small part on your own computer. That needs build tools: on Windows *Visual Studio Build Tools* (workload "Desktop development with C++") and [Rust](https://rustup.rs), on a Mac `xcode-select --install` and Rust. If you would rather not, use the ready-made program below.
+A window of its own is possible too: `pip install -e '.[desktop]'` and then `autocan-desktop`.
 
-## Connecting your car
-
-On the first screen (*Home*) there is a card **New here? This is how you start** with drawings. In short:
-
-1. Find the OBD port: a slot with 16 holes, usually under the dashboard on the driver's side.
-2. Plug the plug in. Switch the ignition on (the engine may stay off).
-3. Connect the plug to your computer, in one of three ways:
-   - **Cable**: cable into the computer.
-   - **Bluetooth**: pair the plug in your computer's Bluetooth settings (if it asks for a code: 1234 or 0000). A plug labelled "Bluetooth LE" or "BLE" does not need pairing.
-   - **Wi-Fi**: connect your computer to the Wi-Fi network of the plug (the name is on the plug). Your computer then has no internet for a while.
-4. Go to **Connect**, press *Search again* and then *Connect* next to your plug.
-5. Go to *Home* and press *Start scan*. After 10 to 30 seconds you see whether your car has fault codes, what they mean and whether you can drive.
-
-## As a program in its own window (without a browser)
-
-Besides the start files, you can also get AutoCAN as an ordinary program: its own window, no browser needed. It is the same AutoCAN, with the same safety rules.
-
-1. **Download.** Pick your file on **[GitHub Releases](https://github.com/lewisQ17/autocan/releases/latest)**: the `.dmg` for your Mac (Apple Silicon or Intel), or the zip or installer for Windows. The build tests itself (the program starts and stops again), but nobody has used it with a real car yet. Please report it if something goes wrong.
-2. **Mac.** Open `AutoCAN.dmg` and drag AutoCAN to Applications. The first time: right-click AutoCAN, choose *Open* and then *Open* again (the program is not signed). If your Mac does not offer that: *System Settings > Privacy & Security > Open Anyway*.
-3. **Windows.** Unzip the zip file and double-click `AutoCAN.exe` (or run `AutoCAN-Setup.exe`). If Windows shows *Windows protected your PC*, click *More info* and then *Run anyway*.
-4. **Using it.** The window opens by itself. If you close the window, AutoCAN stops and your OBD plug is released properly. If you start AutoCAN a second time while it is already running, it says that it is already running (only one AutoCAN at a time can use the plug).
-
-If you have Python, you can also start the window without building: `pip install -e '.[desktop]'` and then `autocan-desktop`. Like the start files, your data is kept in `.autocan` in your personal folder.
-
-## Watching on your phone
-
-Double-click **`start-telefoon`** (`.command`, `.bat` or `.sh`) instead of `start`. The home screen then shows an address and a pairing code. Open that address on your phone (it must be on the same Wi-Fi as your computer) and type the code once. Use this only on a Wi-Fi network you trust, never on a public network. If your computer is connected to the Wi-Fi of a Wi-Fi plug, your phone usually cannot reach it.
-
-## When something goes wrong
-
-The start file tells you in plain language what is wrong. The most common messages:
+The start file tells you in plain language what is wrong:
 
 | Message or problem | What to do |
 |---|---|
@@ -78,11 +113,9 @@ The start file tells you in plain language what is wrong. The most common messag
 | *Poort is niet beschikbaar* (port is not available) | Is AutoCAN already running somewhere? Close the other window, or start with `start.sh --port 8743` (or the same addition in `start.bat`). |
 | The window closes immediately | Start the file from a terminal, then the message stays visible. |
 
-AutoCAN runs but does something odd? *Settings > Log > Save the log* gives a file without chassis numbers that you can add to a report.
+Still not working? Add `install.log` to your report, from the `.autocan` folder in your personal folder.
 
-Still not working? The message contains the log (`install.log` in the `.autocan` folder in your personal folder). Open an issue on GitHub and add it; take out anything personal first.
-
-## Installing without internet
+### Installing without internet
 
 On a computer **with** internet, with the same operating system and the same Python version as the computer without internet:
 
@@ -92,16 +125,7 @@ python scripts/download-onderdelen.py
 
 Then copy the whole AutoCAN folder (with `install/wheels` in it) to the other computer and double-click the start file there. It uses that folder and needs no internet. (A computer with a different Python or a different system needs different parts.)
 
-## Keeping your data or taking it along
-
-At the bottom of *Export*: **Make a backup**. Everything you made in AutoCAN is then in one file. Save it on another disk and write down the restore code if there is one. On another computer choose *Restore from a backup* there, close AutoCAN and start it again. Passwords and permissions are not in it.
-
-## Updating and removing
-
-- **Updating**: unpack the new version in a new folder and double-click the start file there. Your data (settings, recordings, scans) is not in the program folder but in `.autocan` in your personal folder, so it stays.
-- **Removing**: throw away the AutoCAN folder. If you also want to get rid of your data, delete the `.autocan` folder in your personal folder. Nothing else is installed on your computer.
-
-## For those who want to do it in a terminal
+### For those who want to do it in a terminal
 
 ```
 python3 install/bootstrap.py            # same as double-clicking

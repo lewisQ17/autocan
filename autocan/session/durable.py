@@ -35,12 +35,22 @@ def _fsync_dir(d: Path) -> None:
         os.close(fd)
 
 
+SET_ASIDE: list[str] = []            # what this process moved aside; the home screen names it
+UNREAD: list[str] = []               # what it could not read, and therefore will not overwrite
+
+
 def quarantine(path: Path) -> Path | None:
-    """Move an unreadable file aside as `<name>.corrupt` so it is never retried or silently overwritten."""
+    """Move an unreadable file aside as `<name>.corrupt` (then .corrupt2 ...), so it is never retried or silently overwritten."""
     path = Path(path)
     dest = path.with_name(path.name + ".corrupt")
+    for n in range(2, 10):
+        if not dest.exists():
+            break
+        dest = path.with_name(f"{path.name}.corrupt{n}")
     try:
         os.replace(path, dest)
+        if len(SET_ASIDE) < 20:
+            SET_ASIDE.append(dest.name)
         return dest
     except OSError:
         log.exception("onleesbaar bestand %s kon niet apart gezet worden", path)

@@ -23,6 +23,7 @@ from ..protocols.obd import Obd
 from ..service import preconditions as pc
 from ..session import scan
 from ..session.core import ConfirmRequired, is_diag_id
+from ..session.durable import write_text_durable
 from ..session.errors import BadRequest
 
 log = logging.getLogger("autocan.obdx")
@@ -56,7 +57,7 @@ def _save(home: Path, folder: str, data: dict) -> str:
     d = home / folder
     d.mkdir(parents=True, exist_ok=True)
     name = time.strftime("%Y%m%d-%H%M%S") + f"-{uuid.uuid4().hex[:4]}.json"
-    (d / name).write_text(json.dumps(data, ensure_ascii=False, indent=1, default=str), encoding="utf-8")
+    write_text_durable(d / name, json.dumps(data, ensure_ascii=False, indent=1, default=str))
     return name
 
 

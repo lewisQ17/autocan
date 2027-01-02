@@ -14,6 +14,7 @@ What this module is and is not
 """
 from __future__ import annotations
 
+from ..safejson import loads as safe_loads
 from ..i18n import t as _t
 import asyncio
 import csv
@@ -470,7 +471,7 @@ class TuneLogger:
         if not p.exists() and not self._path(log_id, "csv").exists():
             raise DatalogError(_t("Log niet gevonden."))
         try:
-            m = json.loads(p.read_text(encoding="utf-8")) if p.exists() else {"id": log_id, "name": log_id}
+            m = safe_loads(p.read_text(encoding="utf-8")) if p.exists() else {"id": log_id, "name": log_id}
         except (OSError, ValueError):
             raise DatalogError(_t("De gegevens van deze log zijn niet leesbaar.")) from None
         notes = m.setdefault("annotations", [])
@@ -490,7 +491,7 @@ class TuneLogger:
             if not LOG_ID_RE.match(p.stem):
                 continue
             try:
-                m = json.loads(p.read_text(encoding="utf-8"))
+                m = safe_loads(p.read_text(encoding="utf-8"))
             except (OSError, ValueError):
                 continue
             if not isinstance(m, dict):
@@ -512,7 +513,7 @@ class TuneLogger:
             raise DatalogError(_t("Dit log loopt nog; stop het eerst."))
         p = self._path(log_id, "json")
         try:
-            m = json.loads(p.read_text(encoding="utf-8"))
+            m = safe_loads(p.read_text(encoding="utf-8"))
         except (OSError, ValueError):
             raise DatalogError(_t("Log niet gevonden.")) from None
         if role is not None:
@@ -551,7 +552,7 @@ def load_log(log_id: str, home: Path | None = None) -> Log:
     if not cp.exists():
         raise DatalogError(_t("Log niet gevonden."))
     try:
-        meta = json.loads(mp.read_text(encoding="utf-8")) if mp.exists() else {"id": log_id, "name": log_id}
+        meta = safe_loads(mp.read_text(encoding="utf-8")) if mp.exists() else {"id": log_id, "name": log_id}
     except (OSError, ValueError):
         meta = {"id": log_id, "name": log_id}
     t: list[float] = []

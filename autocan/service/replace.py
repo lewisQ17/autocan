@@ -6,6 +6,7 @@ VIN en serienummer worden nooit gekopieerd.
 """
 from __future__ import annotations
 
+from ..safejson import loads as safe_loads
 from ..i18n import t as _t
 import json
 import re
@@ -88,7 +89,7 @@ class ModuleReplacement:
 
     def _get(self, kind: str, rid: str) -> dict:
         try:
-            return json.loads(self._file(kind, rid).read_text("utf-8"))
+            return safe_loads(self._file(kind, rid).read_text("utf-8"))
         except (OSError, ValueError) as e:
             raise NotFound(_t("Dit bestaat niet (meer).")) from e
 

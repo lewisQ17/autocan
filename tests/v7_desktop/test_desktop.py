@@ -195,7 +195,7 @@ def test_explicit_busy_port_is_an_error_not_silently_replaced():
 
 
 def test_missing_webview_is_a_clear_exit(monkeypatch, capsys):
-    monkeypatch.setattr(dm, "_import_webview", lambda: None)
+    monkeypatch.setattr(dm, "_import_webview", lambda *_a: None)
     assert dm.main(["--no-single"]) == dm.EXIT_NO_WINDOW
 
 

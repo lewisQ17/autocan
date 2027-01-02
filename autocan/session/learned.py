@@ -5,6 +5,8 @@ press. There is no way to hand this store arbitrary frames over HTTP, from a scr
 """
 from __future__ import annotations
 
+from ..safejson import loads as safe_loads
+from .durable import quarantine
 from ..i18n import t as _t
 import asyncio
 import hashlib
@@ -101,23 +103,17 @@ class LearnedStore:
     # ---- persistence -------------------------------------------------------------------------
     def _load(self) -> None:
         try:
-            raw = self._path.read_text(encoding="utf-8")
+            items = safe_loads(self._path.read_text(encoding="utf-8"))
+            if not isinstance(items, list) or not all(isinstance(i, dict) and "id" in i for i in items):
+                raise ValueError("onverwachte vorm")
         except FileNotFoundError:
             return
         except OSError as e:
             log.error("geleerde items niet leesbaar: %s", e)
             return
-        try:
-            items = json.loads(raw)
-            if not isinstance(items, list) or not all(isinstance(i, dict) and "id" in i for i in items):
-                raise ValueError("onverwachte vorm")
         except ValueError as e:
-            keep = self._path.with_suffix(self._path.suffix + ".corrupt")
-            log.error("geleerde items onleesbaar (%s); bewaard als %s", e, keep.name)
-            try:
-                os.replace(self._path, keep)
-            except OSError:
-                log.exception("onleesbaar bestand kon niet apart gezet worden")
+            log.error("geleerde items onleesbaar (%s); apart gezet", e)
+            quarantine(self._path)
             return
         good = []
         for i in items:

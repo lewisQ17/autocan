@@ -83,7 +83,7 @@ function Catalogue() {
           <td><${Badge} recipe=${x} /></td><td>${x.name_nl}</td><td class="d c-kind">${tm(KIND_NL, x.kind, x.kind)}</td><td class="d c-ex"><div class="v6-clip2" title=${x.explain_nl || x.what_nl}>${x.explain_nl || x.what_nl}</div></td>
           <td class="r">${x.status === 'leren_nodig' ? html`<a class="b-btn" href="#leren">${t('Leren')}</a>`
             : k ? html`<button class="b-btn" onClick=${(e) => { e.stopPropagation(); open(x); }}>${t('Openen')}</button>`
-            : html`<span class="d" title=${t('Deze module zit niet in de laatste scan.')}>${t('module niet gevonden')}</span>`}</td></tr>`; })}
+            : html`<a class="d" href="#topologie" onClick=${(e) => e.stopPropagation()}>${t('Niet in de laatste scan. Scan opnieuw')}</a>`}</td></tr>`; })}
         </tbody>`)}</table></div>`}
   </section>`;
 }

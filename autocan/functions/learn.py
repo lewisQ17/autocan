@@ -21,6 +21,7 @@ from datetime import datetime, timezone
 from pathlib import Path
 from typing import Any, Callable
 
+from ..safejson import loads as safe_loads
 from ..session.durable import write_text_durable
 from ..session.errors import BadRequest, NotFound
 from . import proxi as px
@@ -213,7 +214,7 @@ class LearnStore:
             return out
         for p in sorted(self.dir.glob("geleerd-*.json")):
             try:
-                rec = json.loads(p.read_text("utf-8"))
+                rec = safe_loads(p.read_text("utf-8"))
             except (OSError, ValueError):
                 log.warning("geleerd recept onleesbaar: %s", p.name)
                 continue
@@ -272,7 +273,7 @@ class LearnStore:
     def get(self, rid: str, car: dict | None = None) -> dict:
         p = self._path(rid)
         try:
-            rec = json.loads(p.read_text("utf-8"))
+            rec = safe_loads(p.read_text("utf-8"))
             if not isinstance(rec, dict):
                 raise ValueError("geen recept")
             return self._public(self._check_sig(rec), car)
@@ -323,7 +324,7 @@ class LearnStore:
         exists = (self.dir / f"{rid}.json").exists()
         if exists:
             try:
-                old = json.loads((self.dir / f"{rid}.json").read_text("utf-8"))
+                old = safe_loads((self.dir / f"{rid}.json").read_text("utf-8"))
             except (OSError, ValueError):
                 old = {}                     # unreadable file: it is replaced by the new, signed recipe
             if isinstance(old, dict) and old.get("human_confirmed") and self._signed_ok(old) and not human:

@@ -6,6 +6,7 @@ import threading
 from pathlib import Path
 from typing import Any
 
+from ..safejson import loads as safe_loads
 from ..session.durable import write_text_durable
 
 LOCK = threading.RLock()
@@ -13,7 +14,7 @@ LOCK = threading.RLock()
 
 def load(home: Path, name: str, default: Any) -> Any:
     try:
-        doc = json.loads((Path(home) / "tune" / f"{name}.json").read_text(encoding="utf-8"))
+        doc = safe_loads((Path(home) / "tune" / f"{name}.json").read_text(encoding="utf-8"))
     except (OSError, ValueError):
         return default
     return doc if isinstance(doc, type(default)) else default

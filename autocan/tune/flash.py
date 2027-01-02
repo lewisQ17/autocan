@@ -23,6 +23,7 @@ has been erased only the computer itself, the link or the human can stop a job: 
 """
 from __future__ import annotations
 
+from ..safejson import loads as safe_loads
 from ..i18n import t as _t
 import asyncio
 import hashlib
@@ -556,7 +557,7 @@ class FlashBackups:
         if not isinstance(backup_id, str) or not backup_id or _SAFE.sub("_", backup_id) != backup_id:
             return None
         try:
-            rec = json.loads((self.dir / f"{backup_id}.json").read_text(encoding="utf-8"))
+            rec = safe_loads((self.dir / f"{backup_id}.json").read_text(encoding="utf-8"))
         except (OSError, ValueError):
             return None
         return rec if isinstance(rec, dict) and rec.get("id") == backup_id else None
@@ -614,7 +615,7 @@ def interrupted_flash(home: Path) -> dict | None:
     """The flash that was in progress when AutoCAN last stopped (report at start), or None. `trusted`: written by AutoCAN and not
     changed since; only then is it used to recover."""
     try:
-        data = json.loads(journal_path(home).read_text(encoding="utf-8"))
+        data = safe_loads(journal_path(home).read_text(encoding="utf-8"))
     except FileNotFoundError:
         return None
     except (OSError, ValueError):

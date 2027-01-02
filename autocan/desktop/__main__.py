@@ -9,6 +9,7 @@ import argparse
 import logging
 import sys
 
+from . import message
 from .instance import AlreadyRunning, InstanceLock, default_lock_path
 from .runner import ServerThread, smoke_check
 
@@ -48,38 +49,44 @@ def open_window(url: str, webview_module) -> None:
     webview_module.start()
 
 
-def _import_webview():
+def _import_webview(tell=None):
     try:
         import webview
         return webview
     except Exception as e:  # noqa: BLE001 - ImportError, or a missing system web engine on Linux
-        print("Het venster kan niet openen: onderdeel pywebview ontbreekt of werkt niet "
-              f"({e}). Gebruik de AutoCAN-app, of installeer met: pip install 'autocan[desktop]'.", file=sys.stderr)
+        text = f"Het venster kan niet openen: onderdeel pywebview ontbreekt of werkt niet ({e}). Gebruik de AutoCAN-app, of installeer met: pip install 'autocan[desktop]'."
+        tell(text) if tell else print(text, file=sys.stderr)
         return None
 
 
 def main(argv: list[str] | None = None, *, webview_module=None, lock_path=None) -> int:
     args = parse_args(argv)
+
+    def tell(text: str) -> None:            # the packaged program has no terminal: without a dialog a failed start looks like nothing at all
+        message.tell(text, dialog=bool(getattr(sys, "frozen", False)) and not args.smoke)
+
     from ..__main__ import setup_logging
     ring = setup_logging(args.debug)
     folder = None
     if not args.no_single:
         from ..session.core import _version
         from ..session.paths import home
-        from ..v9.program.startup import DataFolder
-        folder = DataFolder(home(), _version(), InstanceLock(lock_path or default_lock_path()))
+        from ..v9.program.startup import DataFolder, no_folder
         try:
-            folder.open()
+            folder = DataFolder(home(), _version(), InstanceLock(lock_path or default_lock_path())).open()
         except AlreadyRunning as e:
             port = e.info.get("port")
-            print("AutoCAN draait al. Zoek het AutoCAN-venster" + (f" (poort {port})." if port else "."), file=sys.stderr)
+            tell("AutoCAN draait al. Zoek het AutoCAN-venster" + (f" (poort {port})." if port else "."))
             return EXIT_ALREADY
+        except OSError as e:
+            tell(no_folder(e))
+            return EXIT_ERROR
     server = ServerThread(port=args.port, sim_args=args, ring=ring)
     try:
         try:
             url = server.start()
         except RuntimeError as e:
-            print(str(e), file=sys.stderr)
+            tell(f"{e}" + (f" Meer in het logboek: {folder.home / 'logs'}" if folder is not None else ""))
             return EXIT_ERROR
         if folder is not None:
             folder.lock.publish(port=server.port)
@@ -89,10 +96,15 @@ def main(argv: list[str] | None = None, *, webview_module=None, lock_path=None) 
                 print(line, file=sys.stderr)
             print("smoke: ok" if not problems else "smoke: mislukt")
             return EXIT_OK if not problems else EXIT_ERROR
-        wv = webview_module or _import_webview()
+        wv = webview_module or _import_webview(tell)
         if wv is None:
             return EXIT_NO_WINDOW
-        open_window(url, wv)
+        try:
+            open_window(url, wv)
+        except Exception as e:  # noqa: BLE001 - a broken or missing system web engine; the browser can still show the same screens
+            log.exception("venster openen mislukte")
+            tell(f"Het venster van AutoCAN kan niet openen ({type(e).__name__}: {e}). Installeer de nieuwste systeemupdates en probeer opnieuw.")
+            return EXIT_NO_WINDOW
         return EXIT_OK
     finally:
         server.stop()

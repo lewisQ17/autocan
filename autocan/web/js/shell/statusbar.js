@@ -51,6 +51,10 @@ export function StatusBar({ status }) {
   // Accu: the one battery value and word of the whole app (battery.js: live while fresh, else the scan), like Alle waarden and Thuis
   const segs = statusSegments(status, app).map((s) => (s.id === 'accu' && batt.v != null
     ? { ...s, value: `${batt.v.toFixed(1).replace('.', decSep())} V`, word: `${t(batt.text)}${batt.source === 'scan' ? ` ${t('(van de laatste scan)')}` : ''}`, mark: BATT_MARK[batt.level] ?? s.mark } : s));
+  if (app && app.polling && app.polling.silent) {
+    const i = segs.findIndex((s) => s.id === 'adapter');
+    if (i >= 0) segs[i] = { ...segs[i], word: t('de auto antwoordt niet'), mark: 'warn' };
+  }
   // a running CAN recording stays visible on every screen (it fills the disk): elapsed time and size
   if (rec) segs.splice(3, 0, { id: 'opname', label: t('Opname'), value: `${recFor != null ? `${elapsedClock(recFor)} · ` : ''}${bytesText(rec.bytes)}`, word: t('loopt'), mark: 'run' });
   return html`<footer class="b-stat" role="status" aria-live="off" aria-label=${t('Status')}>

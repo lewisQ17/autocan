@@ -13,6 +13,7 @@ Steps are append-only: nobody (human or agent) edits or deletes a step; a correc
 """
 from __future__ import annotations
 
+from ..safejson import loads as safe_loads
 from ..i18n import t as _t
 import json
 import re
@@ -53,7 +54,7 @@ class SessionStore:
     def _read(self, sid: str) -> tuple[dict, bool]:
         p = self._path(sid)
         try:
-            raw = json.loads(p.read_text(encoding="utf-8"))
+            raw = safe_loads(p.read_text(encoding="utf-8"))
         except FileNotFoundError:
             raise NotFound(_t("Dit werkboek bestaat niet.")) from None
         except (OSError, ValueError):

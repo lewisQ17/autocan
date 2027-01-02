@@ -25,6 +25,7 @@ from functools import lru_cache
 from pathlib import Path
 from typing import Any
 
+from ...safejson import loads as safe_loads
 from ...core.model import AdapterError, NotConnected
 from ...extras.common import JsonStore
 from ...i18n import t as _t
@@ -101,7 +102,7 @@ def load() -> dict[str, dict]:
     out = {}
     for p in sorted(DIR.glob("*.json")):
         try:
-            flow = json.loads(p.read_text(encoding="utf-8"))
+            flow = safe_loads(p.read_text(encoding="utf-8"))
             bad = problems(flow)
         except (OSError, ValueError, TypeError, AttributeError) as e:
             bad, flow = [str(e)], {}
@@ -206,7 +207,7 @@ class Runner:
             self._store.data["results"] = [*self._store.data["results"], {
                 "id": run["saved"], "car_id": self._car_id(), "at": time.time(), "flow": run["flow"]["id"], "title_nl": run["flow"]["title_nl"],
                 "end": step["end"], "text_nl": step["text"], "trail": [{k: x[k] for k in ("text_nl", "answer_nl", "values")} for x in run["trail"]]}][-MAX_RESULTS:]
-            await asyncio.to_thread(self._store.save)
+            await self._store.asave()
         return self._view(run)
 
     def _view(self, run: dict) -> dict:

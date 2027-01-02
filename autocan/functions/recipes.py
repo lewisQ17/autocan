@@ -17,6 +17,7 @@ import unicodedata
 from pathlib import Path
 from typing import Any, Iterable
 
+from ..safejson import loads as safe_loads
 from .. import ownfiles
 from ..kb import coding_giulia as giulia_cat
 
@@ -281,7 +282,7 @@ def _own_readings(group: str) -> dict:
     """What bytes mean, from the person's own folder (ownfiles): text only. Recipes never come from there, they go through the import with its checks."""
     f = ownfiles.path(KB_DATA / f"readings_{group}.json")
     try:
-        d = json.loads(f.read_text(encoding="utf-8")) if f.is_file() else {}
+        d = safe_loads(f.read_text(encoding="utf-8")) if f.is_file() else {}
         return {k: d[k] for k in ("byte_hints", "byte_readings") if isinstance(d.get(k), list)}
     except (OSError, ValueError, AttributeError):
         log.exception("eigen uitleg bij %s niet leesbaar", group)
@@ -291,7 +292,7 @@ def _own_readings(group: str) -> dict:
 def load_group(path: Path) -> dict:
     """One recipe file. Raises RecipeError."""
     try:
-        data = json.loads(path.read_text(encoding="utf-8"))
+        data = safe_loads(path.read_text(encoding="utf-8"))
     except (OSError, ValueError) as e:
         raise RecipeError(f"{path.name}: niet leesbaar ({e})") from e
     if not isinstance(data, dict) or data.get("schema") != 1 or not isinstance(data.get("items"), list):

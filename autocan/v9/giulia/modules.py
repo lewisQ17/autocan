@@ -9,6 +9,7 @@ import re
 from functools import lru_cache
 from pathlib import Path
 
+from ...safejson import loads as safe_loads
 from ... import ownfiles
 from ...kb import model_facts
 
@@ -29,7 +30,7 @@ SILENT = "Deze computers zitten op een bus die AutoCAN bereikt, maar ze antwoord
 @lru_cache(maxsize=1)
 def table() -> list[dict]:
     f = ownfiles.path(FILE)
-    return json.loads(f.read_text(encoding="utf-8"))["modules"] if f.is_file() else []
+    return safe_loads(f.read_text(encoding="utf-8"))["modules"] if f.is_file() else []
 
 
 def address_of(ecu: dict) -> int | None:

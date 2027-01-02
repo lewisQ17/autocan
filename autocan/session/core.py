@@ -38,6 +38,7 @@ from .dbcman import DbcManager
 from .derived import DerivedSignals
 from .didscan import DidScanner
 from .drive import AlertMonitor, PerfTimers, TripRecorder
+from .durable import SET_ASIDE, UNREAD
 from .errors import BadRequest, NotFound
 from .guard import Guard, simulator_traffic
 from .insights import Insights
@@ -514,7 +515,7 @@ class Session:
                 "sgw": self._sgw_brief(), "trip": self.trips.status(), "scripts": self.scripts.status(),
                 "agent": {"level": self.agent.store.level, "pending": self.agent.proposals.pending_count()},
                 "lan": self.lan_status() if self.lan_status is not None else {"enabled": False},
-                "polling": self.live.status(), "drive_watch": "watch" in self._polls, "demo": self._is_simulation(),
+                "set_aside": list(SET_ASIDE), "unread": sorted(set(UNREAD)), "polling": self.live.status(), "drive_watch": "watch" in self._polls, "demo": self._is_simulation(),
                 "car": {**carinfo.traits(self.vehicle), "gear_estimate": bool(self.derived.gear_profile_ok)}}
 
     def _is_simulation(self) -> bool:

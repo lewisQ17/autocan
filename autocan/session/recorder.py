@@ -13,6 +13,7 @@ Writing happens in a worker thread every 0.5 s so file I/O never blocks the even
 """
 from __future__ import annotations
 
+from ..safejson import loads as safe_loads
 from ..i18n import t as _t
 import asyncio
 import json
@@ -309,7 +310,7 @@ def list_recordings() -> list[dict]:
         meta = _meta_path(p)
         try:
             if meta.exists():
-                m = json.loads(meta.read_text(encoding="utf-8"))
+                m = safe_loads(meta.read_text(encoding="utf-8"))
                 info.update(frames=m.get("frames"), started=m.get("started", info["started"]),
                             duration_s=m.get("duration_s"))
             elif p.stat().st_size <= 300 * 1024 * 1024:

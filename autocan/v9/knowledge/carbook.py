@@ -8,9 +8,11 @@ from functools import lru_cache
 from pathlib import Path
 from typing import Any
 
+from ...safejson import loads as safe_loads
 from ...extras.common import JsonStore, text
 from ...i18n import t as _t
 from ...kb import model_facts
+from ...session.durable import write_text_durable
 from ...session.errors import BadRequest
 
 log = logging.getLogger("autocan.v9.knowledge")
@@ -27,7 +29,7 @@ _ITEM = {"specs": ("group_nl", "label_nl", "value_nl"), "do": ("id", "title_nl",
 
 @lru_cache(maxsize=1)
 def adas() -> dict:
-    return json.loads((KB / "adas.json").read_text(encoding="utf-8"))
+    return safe_loads((KB / "adas.json").read_text(encoding="utf-8"))
 
 
 def check_model(d: Any) -> dict:
@@ -128,7 +130,7 @@ class CarBook:
         out = []
         for p in sorted(self._dir.glob("*.json"))[:MAX_MODEL_FILES] if self._dir.is_dir() else []:
             try:
-                out.append({**check_model(json.loads(p.read_text(encoding="utf-8"))), "file": p.name})
+                out.append({**check_model(safe_loads(p.read_text(encoding="utf-8"))), "file": p.name})
             except (OSError, ValueError, BadRequest) as e:
                 log.warning("eigen modelbestand %s overgeslagen: %s", p.name, e)
         return out
@@ -139,7 +141,7 @@ class CarBook:
             raise BadRequest(_t("Er zijn al veel eigen modelbestanden. Verwijder er eerst een."))
         self._dir.mkdir(parents=True, exist_ok=True)
         name = re.sub(r"[^a-z0-9]+", "-", " ".join([d["make"], *d["models"]]).lower()).strip("-")[:60] or "model"
-        (self._dir / f"{name}.json").write_text(json.dumps(d, ensure_ascii=False, indent=1), encoding="utf-8")
+        write_text_durable(self._dir / f"{name}.json", json.dumps(d, ensure_ascii=False, indent=1))
         return {"make": d["make"], "models": d["models"], "file": f"{name}.json"}
 
     def delete_model(self, name: str) -> None:

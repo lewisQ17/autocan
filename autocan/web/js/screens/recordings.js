@@ -40,7 +40,7 @@ export function RecordScreen({ go }) {
     if (r) { toast(r.warnings.length ? 'warn' : 'ok', [t('Ingelezen als {name}.', { name: r.name }), ...r.warnings].join(' '), 9000); load(); }
   };
   const load = async () => {
-    try { const r = await get('/api/recordings'); setList({ items: r.items || [], error: null }); }
+    try { const r = await get('/api/recordings', { timeout: 120000 /* a long recording that was cut off is counted once */ }); setList({ items: r.items || [], error: null }); }
     catch (e) { setList((l) => ({ ...l, error: errText(e) })); }
   };
   useEffect(() => { load(); }, [rec.running]);

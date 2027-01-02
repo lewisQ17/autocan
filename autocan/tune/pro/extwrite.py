@@ -17,6 +17,7 @@ clearing of DTCs, no adaptation resets. Whatever is not verified from a source s
 """
 from __future__ import annotations
 
+from ...safejson import loads as safe_loads
 from ...i18n import t as _t
 import hashlib
 import io
@@ -213,7 +214,7 @@ class ExtWrite:
             return
         for p in sorted(self.dir.glob("xw_*/job.json")):
             try:
-                job = json.loads(p.read_text(encoding="utf-8"))
+                job = safe_loads(p.read_text(encoding="utf-8"))
                 if isinstance(job, dict) and JOB_RE.match(str(job.get("id"))):
                     self.jobs[job["id"]] = job
             except (OSError, ValueError):

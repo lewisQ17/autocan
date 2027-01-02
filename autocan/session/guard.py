@@ -9,6 +9,7 @@ an ECU without a reported name all mean "refuse", with a Dutch reason the UI can
 """
 from __future__ import annotations
 
+from ..safejson import loads as safe_loads
 from ..i18n import t as _t
 import json
 import logging
@@ -587,11 +588,11 @@ class Guard:
             raw = self._store.read_text(encoding="utf-8")
         except FileNotFoundError:
             return
-        except OSError as e:
+        except (OSError, ValueError) as e:
             self._trip_unreadable(str(e))
             return
         try:
-            data = json.loads(raw)
+            data = safe_loads(raw)
             if not isinstance(data, dict) or not isinstance(data.get("estop"), bool):
                 raise ValueError("onverwachte vorm")
         except ValueError as e:

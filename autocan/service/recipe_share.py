@@ -8,6 +8,7 @@ re-validates); even then every run still needs the owner's per-run approval. Nev
 """
 from __future__ import annotations
 
+from ..safejson import loads as safe_loads
 from ..i18n import t as _t
 import copy
 import hashlib
@@ -260,7 +261,7 @@ class ImportStore:
         out = []
         for p in sorted(self.dir.glob("*.json")) if self.dir.is_dir() else []:
             try:
-                rec = json.loads(p.read_text("utf-8"))
+                rec = safe_loads(p.read_text("utf-8"))
                 r = rec["recipe"]
                 out.append({"id": r["id"], "name_nl": r.get("name_nl"), "what_nl": r.get("what_nl"),
                             "status": IMPORT_STATUS, "author": rec.get("author"), "runnable": False,
@@ -272,7 +273,7 @@ class ImportStore:
     def get(self, rid: str) -> dict:
         p = self._path(rid)
         try:
-            return json.loads(p.read_text("utf-8"))["recipe"]
+            return safe_loads(p.read_text("utf-8"))["recipe"]
         except (OSError, ValueError, KeyError):
             raise NotFound(_t("Dit geïmporteerde recept bestaat niet.")) from None
 

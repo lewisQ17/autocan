@@ -18,6 +18,7 @@ numbers, ISO 14229 service 0x22); no third-party code.
 """
 from __future__ import annotations
 
+from ...safejson import loads as safe_loads
 from ...i18n import t as _t
 import asyncio
 import json
@@ -1146,7 +1147,7 @@ class FirstTest:
             for p in sorted(self.dir.glob("ft_*.json")):
                 if SAVED_RE.match(p.stem):
                     try:
-                        d = json.loads(p.read_text(encoding="utf-8"))
+                        d = safe_loads(p.read_text(encoding="utf-8"))
                         out.append({"id": p.stem, "generated": d.get("generated"), "verdict": (d.get("overall") or {}).get("verdict"),
                                     "simulator": d.get("simulator")})
                     except (OSError, ValueError):
@@ -1158,6 +1159,6 @@ class FirstTest:
             raise NotFound(_t("Dit rapport bestaat niet."))
         p = self.dir / f"{rid}.json"
         try:
-            return {"json": json.loads(p.read_text(encoding="utf-8")), "markdown": (self.dir / f"{rid}.md").read_text(encoding="utf-8")}
+            return {"json": safe_loads(p.read_text(encoding="utf-8")), "markdown": (self.dir / f"{rid}.md").read_text(encoding="utf-8")}
         except (OSError, ValueError) as e:
             raise NotFound(_t("Dit rapport bestaat niet.")) from e

@@ -23,6 +23,7 @@ from datetime import datetime
 from pathlib import Path
 from typing import Any
 
+from ..safejson import loads as safe_loads
 from ..core.model import AdapterError, NoData
 from ..protocols.uds import UdsNegative
 from . import modules as mods
@@ -48,7 +49,7 @@ CANNOT_SEE_NL = [
 
 
 def load_data() -> dict:
-    return json.loads(DATA.read_text(encoding="utf-8"))
+    return safe_loads(DATA.read_text(encoding="utf-8"))
 
 
 def tolerance(kms: list[float], data: dict | None = None) -> float:
@@ -70,7 +71,7 @@ def load_learned(home: Path | None) -> dict[str, dict]:
         return {}
     f = Path(home) / "service" / "odo_learned.json"
     try:
-        raw = json.loads(f.read_text(encoding="utf-8"))
+        raw = safe_loads(f.read_text(encoding="utf-8"))
     except (OSError, ValueError):
         return {}
     out: dict[str, dict] = {}

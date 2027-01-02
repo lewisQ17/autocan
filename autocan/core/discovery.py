@@ -8,6 +8,7 @@ from __future__ import annotations
 import asyncio
 import logging
 import subprocess
+import re
 import sys
 import threading
 from typing import Any
@@ -80,6 +81,8 @@ def _serial_entry(p: Any) -> dict | None:
     if sys.platform == "darwin" and low.startswith("/dev/tty."):
         return None                           # the matching /dev/cu.* is listed too; cu never blocks on DCD
     vid, pid = getattr(p, "vid", None), getattr(p, "pid", None)
+    if vid is None and re.fullmatch(r"/dev/tty(S|AMA|O|mxc|THS)\d+", path) and "bluetooth" not in str(p.description).lower():
+        return None                           # a port on the board itself; a Linux computer lists dozens, connected or not. Typing the address still works
     text = " ".join(str(x) for x in (p.description, getattr(p, "product", None),
                                      getattr(p, "manufacturer", None), path) if x)
     tl = text.lower()

@@ -10,6 +10,7 @@ could be ratcheted). The stock image cannot be deleted. Nothing here has been te
 """
 from __future__ import annotations
 
+from ..safejson import loads as safe_loads
 from ..i18n import t as _t
 import hashlib
 import hmac
@@ -137,7 +138,7 @@ class ImageStore:
     def _read_meta(self, image_id: str) -> dict:
         _, jp = self._paths(image_id)
         try:
-            meta = json.loads(jp.read_text(encoding="utf-8"))
+            meta = safe_loads(jp.read_text(encoding="utf-8"))
         except FileNotFoundError:
             raise ImageError(_t("Dit beeld bestaat niet.")) from None
         except (OSError, ValueError) as e:

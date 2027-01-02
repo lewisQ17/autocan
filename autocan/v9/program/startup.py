@@ -2,6 +2,7 @@
 from __future__ import annotations
 
 import logging
+import os
 from pathlib import Path
 
 from ...desktop.instance import InstanceLock, default_lock_path
@@ -9,6 +10,13 @@ from . import backup
 from .crashlog import CrashLog
 
 log = logging.getLogger("autocan.program")
+
+
+def no_folder(e: OSError) -> str:
+    """Why AutoCAN cannot start without its data folder, and the way out."""
+    home = os.environ.get("AUTOCAN_HOME") or Path.home() / ".autocan"
+    return (f"AutoCAN kan niet schrijven in de map met je gegevens: {home} ({e.strerror or e}). Controleer of de schijf vol is en of die map van jou is. "
+            "Een andere map kan ook: zet AUTOCAN_HOME op een map waar je mag schrijven.")
 
 
 class DataFolder:
@@ -25,7 +33,11 @@ class DataFolder:
 
     def open(self) -> "DataFolder":
         self.lock.acquire()
-        self.log.open()
+        try:
+            self.log.open()
+        except OSError:
+            self.lock.release()
+            raise
         try:
             self.restored = backup.apply_pending(self.home, self.version)
         except Exception as e:  # noqa: BLE001 - a restore that fails must not keep AutoCAN from starting

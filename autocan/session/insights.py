@@ -25,6 +25,7 @@ from datetime import datetime
 from pathlib import Path
 from typing import Any, Callable
 
+from ..safejson import loads as safe_loads
 from ..kb import dtc as kb_dtc
 from ..kb import vin as kb_vin
 from .durable import write_text_durable
@@ -210,7 +211,7 @@ class Insights:
     # ---- battery ------------------------------------------------------------------------------------------------------
     def last_battery(self) -> dict | None:
         try:
-            return json.loads(self.battery_path.read_text(encoding="utf-8")).get("last")
+            return safe_loads(self.battery_path.read_text(encoding="utf-8")).get("last")
         except FileNotFoundError:
             return None
         except (OSError, ValueError) as e:
@@ -281,7 +282,7 @@ class Insights:
         try:
             old: list = []
             try:
-                old = json.loads(self.battery_path.read_text(encoding="utf-8")).get("history", [])
+                old = safe_loads(self.battery_path.read_text(encoding="utf-8")).get("history", [])
             except (OSError, ValueError):
                 old = []
             head = {"t": res["t"], "datum": res["datum"], "verdict": res["verdict"],
@@ -411,7 +412,7 @@ class Insights:
 
     def _read_hist(self, path: Path) -> dict:
         try:
-            d = json.loads(path.read_text(encoding="utf-8"))
+            d = safe_loads(path.read_text(encoding="utf-8"))
             if isinstance(d, dict) and isinstance(d.get("scans"), list):
                 return d
         except FileNotFoundError:

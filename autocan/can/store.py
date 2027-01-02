@@ -6,6 +6,7 @@ import logging
 from pathlib import Path
 from typing import Any
 
+from ..safejson import loads as safe_loads
 from ..i18n import t as _t
 from ..session.durable import quarantine, write_text_durable
 from ..session.errors import BadRequest
@@ -24,7 +25,7 @@ class JsonFile:
         try:
             if self.path.stat().st_size > MAX_FILE:
                 raise ValueError("te groot")
-            return json.loads(self.path.read_text(encoding="utf-8"))
+            return safe_loads(self.path.read_text(encoding="utf-8"))
         except FileNotFoundError:
             return None
         except (OSError, ValueError) as e:

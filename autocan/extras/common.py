@@ -5,6 +5,7 @@ power without warning; an unreadable file is moved aside as `<name>.corrupt` and
 """
 from __future__ import annotations
 
+import asyncio
 import json
 import logging
 import math
@@ -15,7 +16,9 @@ import uuid
 from pathlib import Path
 from typing import Any, Callable
 
-from ..session.durable import quarantine, write_text_durable
+from ..safejson import loads as safe_loads
+from ..i18n import t as _t
+from ..session.durable import UNREAD, quarantine, write_text_durable
 from ..session.errors import BadRequest, NotFound
 
 log = logging.getLogger("autocan.extras")
@@ -89,42 +92,100 @@ def iso_date(value: Any, what: str) -> str | None:
     return value
 
 
+def _fits(data: Any, model: Any) -> bool:
+    """The kind of document and of its named lists and dicts; a part that is missing is filled from the model."""
+    if isinstance(model, dict):
+        return isinstance(data, dict) and all(k not in data or isinstance(data[k], type(v)) for k, v in model.items() if isinstance(v, (dict, list)))
+    return isinstance(data, type(model))
+
+
 class JsonStore:
-    """One JSON document on disk. Thread-safe; load failures give `default()` and quarantine the damaged file."""
+    """One JSON document on disk. Thread-safe. A damaged file (not JSON, or not this kind of document) is set aside and gives `default()`;
+    one that could not be read, or not set aside, is never overwritten; a save that fails puts `data` back to what was last saved."""
 
     def __init__(self, path: Path, default: Callable[[], Any]):
         self.path = Path(path)
         self._default = default
         self._lock = threading.Lock()
         self.load_error: str | None = None
+        self._unread = False
+        self._good: str | None = None            # what is on disk, as far as this program knows
         self.data: Any = self._load()
+
+    def _parse(self, raw: str) -> Any:
+        data, model = safe_loads(raw), self._default()
+        if not _fits(data, model):
+            raise ValueError("een andere vorm dan verwacht")
+        return {**model, **data} if isinstance(model, dict) else data
 
     def _load(self) -> Any:
         try:
             raw = self.path.read_text(encoding="utf-8")
+            data = self._parse(raw)
         except FileNotFoundError:
             return self._default()
         except OSError as e:
             log.warning("%s niet leesbaar: %s", self.path.name, e)
-            self.load_error = str(e)
+            self.load_error, self._unread = str(e), True
+            UNREAD.append(self.path.name)
             return self._default()
-        try:
-            data = json.loads(raw)
-        except ValueError as e:
+        except ValueError as e:                  # also bytes that are no text
             log.warning("%s is beschadigd (%s); bestand apart gezet", self.path.name, e)
             self.load_error = "Het bestand was beschadigd en is apart gezet (.corrupt)."
-            quarantine(self.path)
+            if quarantine(self.path) is None:
+                self._unread = True
+                UNREAD.append(self.path.name)
             return self._default()
+        self._good = raw
         return data
 
-    def save(self) -> None:
+    def settle(self) -> None:
+        """Call after the owner completed `data` in its constructor: a failed save then goes back to the completed form."""
+        self._good = json.dumps(self.data, ensure_ascii=False)
+
+    def _back(self) -> None:
+        self.data = self._parse(self._good) if self._good is not None else self._default()
+
+    def _text(self) -> str:
+        if self._unread:
+            self._back()
+            raise BadRequest(_t("{naam} kon bij het starten niet gelezen worden en wordt daarom niet overschreven. Sluit AutoCAN en start opnieuw.", naam=self.path.name))
+        try:
+            text = json.dumps(self.data, ensure_ascii=False, indent=1)
+            text.encode("utf-8")
+            return text
+        except (ValueError, TypeError) as e:     # half of an emoji, a number that is no number: nothing was written
+            log.error("%s bewaren mislukt: %s", self.path.name, e)
+            self._back()
+            raise BadRequest(_t("Bewaren mislukt: {fout}", fout=_t("er staat een teken in dat niet bewaard kan worden"))) from None
+
+    def _write(self, text: str) -> None:
         with self._lock:
             try:
                 self.path.parent.mkdir(parents=True, exist_ok=True)
-                write_text_durable(self.path, json.dumps(self.data, ensure_ascii=False, indent=1))
+                write_text_durable(self.path, text)
+                self._good = text
             except OSError as e:
                 log.error("%s bewaren mislukt: %s", self.path.name, e)
-                raise BadRequest(f"Bewaren mislukt: {e.strerror or e}") from None
+                raise BadRequest(_t("Bewaren mislukt: {fout}", fout=e.strerror or str(e))) from None
+
+    def save(self) -> None:
+        text = self._text()
+        try:
+            self._write(text)
+        except BadRequest:
+            self._back()
+            raise
+
+    async def asave(self) -> None:
+        """Save without holding up the program. Somebody else may change `data` meanwhile: then only their own save decides about it."""
+        text = self._text()
+        try:
+            await asyncio.to_thread(self._write, text)
+        except BadRequest:
+            if json.dumps(self.data, ensure_ascii=False, indent=1) == text:
+                self._back()
+            raise
 
 
 def find(items: list[dict], ident: str, what: str = "Item") -> dict:

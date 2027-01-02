@@ -30,6 +30,7 @@ from fnmatch import fnmatch
 from pathlib import Path
 from typing import Any, BinaryIO, Callable, Iterator
 
+from ...safejson import loads as safe_loads
 from ...i18n import t as _t
 from ...session.durable import write_text_durable
 from ...session.errors import BadRequest, NotFound
@@ -60,7 +61,7 @@ SECRET = ("*.secret.json", "*secret*", "*password*", "*wachtwoord*", "*token*", 
 PERMISSION = ("noodstop.json", "can/door.json", "scripts/_approved.json", "scripts/_state.json", "tune/manager.json", "tune/requests.json",
               "tune/proposals.json", "tune/ownread.json", "plugins/goedgekeurd.json", "contribute.json", "community.json", "verbinding.json", "update.json",
               "*.inflight.json")
-CACHE = ("analyse-cache/*", "exports/*", "tune/exports/*", "logs/*", "*.tmp", "*.part", "*.lock", "*.corrupt", ".ds_store", "*/.ds_store", "*/__pycache__/*",
+CACHE = ("analyse-cache/*", "exports/*", "tune/exports/*", "logs/*", "*.tmp", "*.part", "*.lock", "*.corrupt", "*.corrupt?", ".ds_store", "*/.ds_store", "*/__pycache__/*",
          "__pycache__/*", f"{DIR}/*", f"{STAGE}/*")
 _SECRET_FIELD = re.compile(r"^(password|wachtwoord|passwd|token|access_token|refresh_token|secret|client_secret|api_?key)$", re.I)
 
@@ -84,7 +85,7 @@ def _holds_secret(path: Path) -> bool:
     try:
         if path.suffix != ".json" or path.stat().st_size > CHUNK:
             return False
-        todo: list[Any] = [json.loads(path.read_text(encoding="utf-8"))]
+        todo: list[Any] = [safe_loads(path.read_text(encoding="utf-8"))]
     except (OSError, ValueError, RecursionError):
         return False
     while todo:
@@ -164,7 +165,7 @@ def _signers(home: Path) -> list[tuple[str, Callable[[Path, dict], str]]]:
 
 def _record(path: Path) -> dict | None:
     try:
-        rec = json.loads(path.read_text(encoding="utf-8"))
+        rec = safe_loads(path.read_text(encoding="utf-8"))
     except (OSError, ValueError, RecursionError):
         return None
     return rec if isinstance(rec, dict) and isinstance(rec.get("mac"), str) else None
@@ -405,7 +406,7 @@ def _scripts_off(home: Path, changed: list[str]) -> None:
     """A script whose text came from the backup does not run before somebody switches it on here."""
     path = home / "scripts" / "_state.json"
     try:
-        d = json.loads(path.read_text(encoding="utf-8"))
+        d = safe_loads(path.read_text(encoding="utf-8"))
         d["enabled"] = {k: v is True and plain(k) not in changed for k, v in d["enabled"].items()}
         write_text_durable(path, json.dumps(d, indent=1, sort_keys=True))
     except FileNotFoundError:
@@ -476,7 +477,7 @@ def stage(home: Path, path: Path, code: str | None = None, progress: Callable[[f
 def pending(home: Path) -> dict | None:
     """What is ready to be put back at the next start."""
     try:
-        d = json.loads((home / STAGE / PENDING).read_text(encoding="utf-8"))
+        d = safe_loads((home / STAGE / PENDING).read_text(encoding="utf-8"))
     except (OSError, ValueError):
         return None
     if not isinstance(d, dict) or not isinstance(d.get("files"), list):
@@ -507,7 +508,7 @@ def _inside(home: Path, parts: list[str]) -> Path | None:
 def _sending_off(path: Path) -> None:
     """A restored link to another server stays off: sending data away is a choice for this computer."""
     try:
-        d = json.loads(path.read_text(encoding="utf-8"))
+        d = safe_loads(path.read_text(encoding="utf-8"))
         for v in [*d.values(), *(d.get("targets") or [])]:
             if isinstance(v, dict) and "enabled" in v:
                 v["enabled"] = False
@@ -520,7 +521,7 @@ def apply_pending(home: Path, version: str = "") -> dict | None:
     """At start, before anything is loaded: back up what is here, then swap the files in. Files that are not in the backup stay."""
     target = home / STAGE
     try:
-        plan = json.loads((target / PENDING).read_text(encoding="utf-8"))
+        plan = safe_loads((target / PENDING).read_text(encoding="utf-8"))
         files = [f for f in plan["files"] if safe_parts(f) is not None and why_left_out(f) is None]
     except FileNotFoundError:
         if target.exists():

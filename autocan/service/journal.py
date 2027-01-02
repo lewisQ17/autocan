@@ -8,6 +8,7 @@ import json
 import logging
 import os
 from pathlib import Path
+from ..safejson import loads as safe_loads
 
 log = logging.getLogger("autocan.service.journal")
 
@@ -27,7 +28,7 @@ class Journal:
 
     def read(self) -> dict | None:
         try:
-            data = json.loads(self.path.read_text(encoding="utf-8"))
+            data = safe_loads(self.path.read_text(encoding="utf-8"))
         except FileNotFoundError:
             return None
         except (OSError, ValueError):

@@ -137,7 +137,7 @@ class Visits:
         r["told"] = old.get("told") or {}
         r["seconds"] = round(time.time() - r["at"])
         self.store.data[car["vin"] or "onbekend"] = r
-        await asyncio.to_thread(self.store.save)
+        await self.store.asave()
         job.result = {"kind": "giulia_visit"}
         s.mark_state()
 

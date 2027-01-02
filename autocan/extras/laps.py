@@ -20,6 +20,7 @@ import time
 from pathlib import Path
 from typing import Callable
 
+from ..safejson import loads as safe_loads
 from ..i18n import t as _t
 from ..session.durable import write_text_durable
 from ..session.errors import BadRequest, NotFound
@@ -405,17 +406,16 @@ class LapTimer:
         if s is None:
             return self.status()
         s["ended"] = self._clock()
-        self.session = None
-        self._lap_start = None
-        track, self._track = self._track, []
         if s["laps"]:
-            s["has_track"] = self._save_track(s["id"], track)
+            s["has_track"] = self._save_track(s["id"], self._track)
             sess = self._store.data["sessions"]
             sess.append(s)
-            for old in sess[:-MAX_SESSIONS]:
-                self._drop_track(old["id"])
+            gone = [x["id"] for x in sess[:-MAX_SESSIONS]]
             del sess[:-MAX_SESSIONS]
-            self._store.save()
+            self._store.save()                   # fails: the laps are still here, and Stop can be pressed again
+            for old in gone:
+                self._drop_track(old)
+        self.session, self._lap_start, self._track = None, None, []
         return {**self.status(), "finished": {k: v for k, v in s.items() if k != "laps"} | {"lap_count": len(s["laps"])},
                 "summary": self.summary(s)}
 
@@ -442,10 +442,11 @@ class LapTimer:
         done["has_track"] = self._save_track(done["id"], track)
         sess = self._store.data["sessions"]
         sess.append(done)
-        for old in sess[:-MAX_SESSIONS]:
-            self._drop_track(old["id"])
+        gone = [x["id"] for x in sess[:-MAX_SESSIONS]]
         del sess[:-MAX_SESSIONS]
         self._store.save()
+        for old in gone:
+            self._drop_track(old)
         return {**done, "summary": self.summary(done)}
 
     def _time(self, fixes: list[dict], line: dict) -> dict:
@@ -490,7 +491,7 @@ class LapTimer:
     def track(self, sid: str) -> list[dict]:
         """Fixes of a saved session as {t, lat, lon, spd, acc, hdg, alt} (unknown = None); [] when none were saved."""
         try:
-            raw = json.loads(self._track_path(sid).read_text(encoding="utf-8"))
+            raw = safe_loads(self._track_path(sid).read_text(encoding="utf-8"))
         except FileNotFoundError:
             return []
         except (OSError, ValueError) as e:
@@ -509,8 +510,8 @@ class LapTimer:
         self._store.data["sessions"] = [s for s in sess if s["id"] != sid]
         if len(self._store.data["sessions"]) == before:
             raise NotFound("Deze sessie bestaat niet (meer).")
-        self._drop_track(sid)
         self._store.save()
+        self._drop_track(sid)
         return self.status()
 
     # ---- compare two laps -----------------------------------------------------------------------------------------------

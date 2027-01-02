@@ -285,5 +285,32 @@
  "Oudere reservekopieën op deze computer bevatten deze klant misschien nog. Je wist ze bij Instellingen, Reservekopie.": "Older backups on this computer may still contain this customer. You can delete them in Settings, Backup.",
  "Je klanten en facturen op deze computer blijven zoals ze zijn: {nos} staat hier al met een andere inhoud.": "Your customers and invoices on this computer stay as they are: {nos} already exists here with other contents.",
  "Dit bestand start niet binnen {n} seconden. Het blijft uit.": "This file does not start within {n} seconds. It stays off.",
- "vul het webadres van {name} opnieuw in (Instellingen, Koppelingen).": "fill in the web address of {name} again (Settings, Integrations)."
+ "vul het webadres van {name} opnieuw in (Instellingen, Koppelingen).": "fill in the web address of {name} again (Settings, Integrations).",
+ "{naam} kon bij het starten niet gelezen worden en wordt daarom niet overschreven. Sluit AutoCAN en start opnieuw.": "{naam} could not be read at the start and is therefore not overwritten. Close AutoCAN and start it again.",
+ "Bewaren mislukt: {fout}": "Saving failed: {fout}",
+ "Er antwoordt geen adapter op {adres}. Steekt hij goed in de OBD-poort en staat het contact aan? Kijk ook bij Adapter testen.": "No adapter answers on {adres}. Is it pushed well into the OBD port and is the ignition on? Also have a look at Test adapter.",
+ "{modules} modules · {bussen} bussen · foutcodes per module nog niet gelezen": "{modules} modules · {bussen} buses · fault codes per module not read yet",
+ "Afstand sinds het wissen": "Distance since clearing",
+ "Meetwaarden bij een foutcode": "Values stored with a fault code",
+ "Algemeen bekend": "Publicly known",
+ "Geleerd": "Learned",
+ "Een bestand met je gegevens was beschadigd": "A file with your data was damaged",
+ "Niet in de laatste scan. Scan opnieuw": "Not in the last scan. Scan again",
+ "Vul eerst in: {vak}": "First fill in: {vak}",
+ "Handleiding (op internet)": "Guide (on the internet)",
+ "Probleem melden": "Report a problem",
+ "de auto antwoordt niet": "the car does not answer",
+ "Je auto antwoordt niet": "Your car does not answer",
+ "De adapter is er wel. Zet het contact aan en kijk of hij goed in de OBD-poort steekt. Helpt dat niet, trek hem er tien seconden uit.": "The adapter is there. Switch the ignition on and check that it is pushed well into the OBD port. If that does not help, pull it out for ten seconds.",
+ "Adapter testen ›": "Test adapter ›",
+ "Foutcodes begrijpen": "Understanding fault codes",
+ "AutoCAN zette het apart en begon met een leeg bestand: {namen}. Heb je een reservekopie, zet die dan terug bij Exporteren.": "AutoCAN set it aside and started with an empty file: {namen}. If you have a backup, restore it at Export.",
+ "{n} sleutel": [
+  "{n} key",
+  "{n} keys"
+ ],
+ "Dit recept staat op \"leren nodig\" en kan niet gestart worden. AutoCAN kan sensoren nog niet inschrijven.": "This recipe is marked \"learning needed\" and cannot be started. AutoCAN cannot register sensors yet.",
+ "Een bestand met je gegevens kon niet gelezen worden": "A file with your data could not be read",
+ "{namen}. Het staat er nog en AutoCAN verandert er niets aan. Sluit AutoCAN en start opnieuw.": "{namen}. It is still there and AutoCAN does not touch it. Close AutoCAN and start it again.",
+ "er staat een teken in dat niet bewaard kan worden": "it contains a character that cannot be saved"
 }

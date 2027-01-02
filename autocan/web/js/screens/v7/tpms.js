@@ -41,6 +41,6 @@ export function TpmsScreen() {
       <p><a href="#leren" onClick=${(e) => { e.preventDefault(); go('leren'); }}>${t('Naar Meekijken en leren')}</a></p></div>` : null}
     <${TyreTools} own=${!!src.data && src.data.status !== 'leren_nodig'} />
     ${expert && relearn.data ? html`<div><${Sec} title=${t('Sensor opnieuw aanleren')} /><p class="d">${relearn.data.what_nl || relearn.data.name_nl || t('Beschrijving van het recept.')}</p>
-      <div class="b-note warn"><p>${t('Dit recept staat op "leren nodig" en kan niet gestart worden. AutoCAN heeft in v7 geen schrijfpad voor sensoren.')}</p></div></div>` : null}
+      <div class="b-note warn"><p>${t('Dit recept staat op "leren nodig" en kan niet gestart worden. AutoCAN kan sensoren nog niet inschrijven.')}</p></div></div>` : null}
   </div>`;
 }

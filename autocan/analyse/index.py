@@ -17,6 +17,7 @@ import threading
 from pathlib import Path
 from typing import Callable, Iterator
 
+from ..safejson import loads as safe_loads
 from ..extras import logfmt
 from ..i18n import t as _t
 from ..session import recorder
@@ -154,7 +155,7 @@ def load(path: Path) -> Index | None:
     """The index of a recording when it is there and belongs to this version of the file."""
     folder = _folder(path.name)
     try:
-        meta = json.loads((folder / "meta.json").read_text(encoding="utf-8"))
+        meta = safe_loads((folder / "meta.json").read_text(encoding="utf-8"))
     except (OSError, ValueError):
         return None
     if meta.get("version") != VERSION or meta.get("source") != _source(path):

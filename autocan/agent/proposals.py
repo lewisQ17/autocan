@@ -10,6 +10,7 @@ mislukt and never resumed (the car may or may not have received it; a human must
 """
 from __future__ import annotations
 
+from ..safejson import loads as safe_loads
 from ..i18n import t as _t
 import json
 import logging
@@ -41,7 +42,7 @@ class ProposalStore:
         if self.path is None or not self.path.exists():
             return
         try:
-            raw = json.loads(self.path.read_text(encoding="utf-8"))
+            raw = safe_loads(self.path.read_text(encoding="utf-8"))
             if not isinstance(raw, list):
                 raise ValueError("geen lijst")
         except (OSError, ValueError) as e:

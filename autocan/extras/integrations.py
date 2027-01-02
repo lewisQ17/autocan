@@ -35,6 +35,7 @@ from urllib.parse import urlsplit
 
 import aiohttp
 
+from ..safejson import loads as safe_loads
 from ..core.model import AdapterError, Blocked
 from ..session.errors import BadRequest
 from .common import JsonStore, num, text
@@ -69,7 +70,7 @@ SECRET_FIELDS = {"mqtt": "password", "http": "token", "influx": "token"}
 # ---- secrets: a separate 0600 file, never returned ---------------------------------------------------------------------------
 def read_secrets(path: Path) -> dict:
     try:
-        d = json.loads(path.read_text(encoding="utf-8"))
+        d = safe_loads(path.read_text(encoding="utf-8"))
         return d if isinstance(d, dict) else {}
     except (OSError, ValueError):
         return {}
@@ -169,6 +170,7 @@ class Integrations:
             else:
                 cfg.setdefault(k, v)
         self._store.data = cfg
+        self._store.settle()
         self._secrets = self._load_secrets()
         self._tasks: dict[str, asyncio.Task] = {}
         self.state: dict[str, dict] = {k: self._blank_state() for k in SECRET_FIELDS}

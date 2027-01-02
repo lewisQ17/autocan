@@ -18,6 +18,7 @@ What it never does
 """
 from __future__ import annotations
 
+from ...safejson import loads as safe_loads
 from ...i18n import t as _t
 import asyncio
 import json
@@ -374,7 +375,7 @@ class OwnRead:
     def reload(self) -> None:
         self.configs, self.warning_nl = [], None
         try:
-            raw = json.loads(self.path.read_text(encoding="utf-8"))
+            raw = safe_loads(self.path.read_text(encoding="utf-8"))
         except FileNotFoundError:
             return
         except (OSError, ValueError):

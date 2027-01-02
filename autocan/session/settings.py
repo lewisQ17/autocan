@@ -1,6 +1,7 @@
 """Persistent user settings (docs/API.md `Settings`), stored as JSON in <home>/settings.json."""
 from __future__ import annotations
 
+from ..safejson import loads as safe_loads
 from ..i18n import t as _t
 import json
 import logging
@@ -74,13 +75,14 @@ class Settings:
         if not self.path.exists():
             return
         try:
-            raw = json.loads(self.path.read_text(encoding="utf-8"))
-        except (OSError, ValueError) as e:
+            raw = safe_loads(self.path.read_text(encoding="utf-8"))
+        except (OSError, ValueError, RecursionError) as e:
             log.warning("Instellingen niet leesbaar (%s); standaardwaarden gebruikt.", e)
             quarantine(self.path)            # keep the damaged file for inspection instead of silently overwriting it
             return
         if not isinstance(raw, dict):
             log.warning("Instellingenbestand heeft een onverwachte vorm; standaardwaarden gebruikt.")
+            quarantine(self.path)
             return
         for k, v in raw.items():
             if k in _RETIRED or k in EPHEMERAL:
@@ -96,6 +98,7 @@ class Settings:
             write_text_durable(self.path, json.dumps(stored, indent=2), tmp_suffix=".tmp")
         except OSError as e:
             log.error("Instellingen bewaren mislukt: %s", e)
+            raise BadRequest(_t("Bewaren mislukt: {fout}", fout=e.strerror or str(e))) from None
 
     def get(self, key: str) -> Any:
         return self._v[key]
@@ -107,6 +110,13 @@ class Settings:
         if not isinstance(patch, dict):
             raise BadRequest(_t("Instellingen moeten als JSON-object doorgegeven worden."))
         clean = {k: _validate(k, v) for k, v in patch.items()}
+        old = dict(self._v)
         self._v.update(clean)
-        self._save()
+        if clean.keys() <= set(EPHEMERAL):          # never on disk: switching sending off may not depend on a working disk
+            return self.as_dict()
+        try:
+            self._save()
+        except BadRequest:
+            self._v = {**old, **{k: v for k, v in clean.items() if k in EPHEMERAL and not v}}
+            raise
         return self.as_dict()

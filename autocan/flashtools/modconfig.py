@@ -15,6 +15,7 @@ import time
 from pathlib import Path
 from typing import Any
 
+from ..safejson import loads as safe_loads
 from ..core.model import AdapterError, NotConnected, Unsupported
 from ..i18n import t as _t
 from ..kb.uds_info import did_name
@@ -142,7 +143,7 @@ def load(home: Path, ref: Any) -> dict:
     if isinstance(ref, dict):
         return validate(ref)
     try:
-        return validate(json.loads(path_of(home, ref).read_text(encoding="utf-8")))
+        return validate(safe_loads(path_of(home, ref).read_text(encoding="utf-8")))
     except ValueError:
         raise BadRequest(_t("Dit is geen configuratieback-up van AutoCAN, of het bestand is beschadigd.")) from None
 

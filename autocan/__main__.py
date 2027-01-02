@@ -108,11 +108,10 @@ async def serve(args: argparse.Namespace, ring) -> int:
     from .desktop.instance import AlreadyRunning
     from .session.core import _version
     from .session.paths import home
-    from .v9.program.startup import DataFolder
+    from .v9.program.startup import DataFolder, no_folder
 
-    folder = DataFolder(home(), _version())
     try:
-        folder.open()
+        folder = DataFolder(home(), _version()).open()
     except AlreadyRunning as e:
         port = e.info.get("port")
         log.error("AutoCAN draait al met deze gegevensmap%s. Een tweede ernaast kan met een eigen map: zet AUTOCAN_HOME op een andere map.",
@@ -120,6 +119,9 @@ async def serve(args: argparse.Namespace, ring) -> int:
         if port and not args.no_browser:             # a second click on the icon: show the one that runs
             await asyncio.to_thread(webbrowser.open, f"http://127.0.0.1:{int(port)}/")
         return 3
+    except OSError as e:
+        log.error("%s", no_folder(e))
+        return 1
     try:
         folder.log.watch_loop(asyncio.get_running_loop())
         return await _serve(args, ring, folder)
@@ -161,7 +163,7 @@ async def _serve(args: argparse.Namespace, ring, folder) -> int:
 
     stop = asyncio.Event()
     loop = asyncio.get_running_loop()
-    for sig in (signal.SIGINT, signal.SIGTERM):
+    for sig in (signal.SIGINT, signal.SIGTERM, *([signal.SIGHUP] if hasattr(signal, "SIGHUP") else [])):           # HUP: the terminal was closed
         with contextlib.suppress(NotImplementedError, RuntimeError, ValueError):   # Windows: no handlers
             loop.add_signal_handler(sig, stop.set)
 

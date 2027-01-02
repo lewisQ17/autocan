@@ -10,6 +10,7 @@
 """
 from __future__ import annotations
 
+from ..safejson import loads as safe_loads
 from ..i18n import t as _t
 import hashlib
 import hmac
@@ -59,7 +60,7 @@ class AgentStore:
         if self.path is None or not self.path.exists():
             return
         try:
-            raw = json.loads(self.path.read_text(encoding="utf-8"))
+            raw = safe_loads(self.path.read_text(encoding="utf-8"))
             if not isinstance(raw, dict):
                 raise ValueError("geen object")
             level = parse_level(raw.get("level", DEFAULT_LEVEL))

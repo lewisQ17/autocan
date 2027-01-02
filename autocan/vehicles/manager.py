@@ -19,6 +19,7 @@ import time
 from pathlib import Path
 from typing import Any, Callable
 
+from ..safejson import loads as safe_loads
 from ..core.adapter import Adapter
 from ..session.durable import quarantine, write_text_durable
 from ..session.errors import BadRequest
@@ -85,7 +86,7 @@ class VehicleManager:
     def _load_choice(self) -> dict:
         p = self.dir / "choice.json"
         try:
-            d = json.loads(p.read_text(encoding="utf-8"))
+            d = safe_loads(p.read_text(encoding="utf-8"))
             return d if isinstance(d, dict) else {}
         except FileNotFoundError:
             return {}
@@ -158,7 +159,7 @@ class VehicleManager:
             return self._probe
         self._probe_vin = vin
         try:
-            self._probe = json.loads(self._probe_path(vin).read_text(encoding="utf-8"))
+            self._probe = safe_loads(self._probe_path(vin).read_text(encoding="utf-8"))
         except (OSError, ValueError):
             self._probe = None
         return self._probe

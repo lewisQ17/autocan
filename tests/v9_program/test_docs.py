@@ -25,7 +25,7 @@ def test_every_command_and_option_is_documented():
 
 
 @pytest.mark.parametrize("doc", ["README.md", "README.nl.md", "CONTRIBUTING.md", "ROADMAP.md", "GOVERNANCE.md", "CHANGELOG.md", "docs/API.md", "docs/API-ROUTES.md", "docs/CLI.md",
-                                 "docs/PLUGINS.md", "docs/examples/README.md", "docs/START.md", "docs/en/START.md", "docs/HARDWARE.md"])
+                                 "docs/PLUGINS.md", "docs/STABILITY.md", "docs/examples/README.md", "docs/START.md", "docs/en/START.md", "docs/HARDWARE.md"])
 def test_links_lead_somewhere(doc):
     p = ROOT / doc
     for target in re.findall(r"\]\((?!https?:|#|mailto:)([^)#\s]+)", p.read_text("utf-8")):

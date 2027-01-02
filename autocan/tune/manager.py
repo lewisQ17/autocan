@@ -8,6 +8,7 @@ Nothing here has been tested on a real car or a real engine computer.
 """
 from __future__ import annotations
 
+from ..safejson import loads as safe_loads
 from ..i18n import t as _t
 import asyncio
 import hashlib
@@ -256,7 +257,7 @@ class DefStore:
     def forbidden_places(self, def_id: str) -> list[list]:
         """[[from, to, table name]] in the image, the axes of the table included."""
         try:
-            kept = json.loads(self._path(def_id, "forbidden.json").read_text(encoding="utf-8"))
+            kept = safe_loads(self._path(def_id, "forbidden.json").read_text(encoding="utf-8"))
             if isinstance(kept, dict) and kept.get("rules") == FORBIDDEN_RULES and isinstance(kept.get("spans"), list):
                 return kept["spans"]
         except (OSError, ValueError):
@@ -265,7 +266,7 @@ class DefStore:
 
     def meta(self, def_id: str) -> dict:
         try:
-            m = json.loads(self._path(def_id, "json").read_text(encoding="utf-8"))
+            m = safe_loads(self._path(def_id, "json").read_text(encoding="utf-8"))
         except FileNotFoundError:
             raise NotFound(_t("Deze definitie bestaat niet (meer).")) from None
         except (OSError, ValueError) as e:
@@ -296,7 +297,7 @@ class DefStore:
         """The human's role tags. They pick the T3 delta per table, so the file carries an HMAC (like images); a file
         that was written or edited by hand fails closed to {} (no role = the strictest reading)."""
         try:
-            doc = json.loads(self._path(def_id, "roles.json").read_text(encoding="utf-8"))
+            doc = safe_loads(self._path(def_id, "roles.json").read_text(encoding="utf-8"))
         except (OSError, ValueError):
             return {}
         if not isinstance(doc, dict) or not isinstance(doc.get("roles"), dict) or self._store is None or \
@@ -408,7 +409,7 @@ class TuneManager:
         (images.key); an unsigned or altered file fails closed to the defaults: no ceiling, plug-ins off."""
         self.state_warning: str | None = None
         try:
-            raw = json.loads(self._state_path.read_text(encoding="utf-8"))
+            raw = safe_loads(self._state_path.read_text(encoding="utf-8"))
         except FileNotFoundError:
             raw = {}
         except (OSError, ValueError):
@@ -1024,7 +1025,7 @@ class TuneManager:
     # ---- stored proposals (signed like manager.json, so a file edited outside AutoCAN is not shown as an agent's) ----
     def _load_proposals(self) -> list[dict]:
         try:
-            raw = json.loads(self._proposals_path.read_text(encoding="utf-8"))
+            raw = safe_loads(self._proposals_path.read_text(encoding="utf-8"))
         except FileNotFoundError:
             return []
         except (OSError, ValueError):

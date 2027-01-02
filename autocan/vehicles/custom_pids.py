@@ -18,6 +18,7 @@ import time
 from pathlib import Path
 from typing import Any
 
+from ..safejson import loads as safe_loads
 from ..core.model import AdapterError
 from ..session.durable import quarantine, write_text_durable
 from ..session.errors import BadRequest, NotFound
@@ -121,7 +122,7 @@ class CustomPidStore:
         if not self.path.exists():
             return
         try:
-            data = json.loads(self.path.read_text(encoding="utf-8"))
+            data = safe_loads(self.path.read_text(encoding="utf-8"))
             if not isinstance(data, dict) or not isinstance(data.get("pids"), list):
                 raise ValueError("onverwachte vorm")
         except (OSError, ValueError) as e:

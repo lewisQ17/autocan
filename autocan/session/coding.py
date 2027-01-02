@@ -6,6 +6,7 @@ plan can only touch the listed bytes and bits. SecurityAccess (0x27) is not impl
 """
 from __future__ import annotations
 
+from ..safejson import loads as safe_loads
 from ..i18n import t as _t
 import asyncio
 import contextlib
@@ -311,7 +312,7 @@ class CodingManager:
     def interrupted_write(self) -> dict | None:
         """The write that was in flight when AutoCAN last stopped, or None. Cleared by dismiss_interrupted_write."""
         try:
-            data = json.loads(self._journal_path().read_text(encoding="utf-8"))
+            data = safe_loads(self._journal_path().read_text(encoding="utf-8"))
         except FileNotFoundError:
             return None
         except (OSError, ValueError):
@@ -374,7 +375,7 @@ class CodingManager:
             return items
         for p in paths:
             try:
-                items.append(json.loads(p.read_text(encoding="utf-8")))
+                items.append(safe_loads(p.read_text(encoding="utf-8")))
             except (OSError, ValueError) as e:
                 log.warning("back-up %s niet leesbaar: %s", p.name, e)
         return items
@@ -408,7 +409,7 @@ class CodingManager:
         vin_dir, name = backup_id.split("__", 1)
         path = self._dir / vin_dir / f"{name}.json"
         try:
-            item = json.loads(path.read_text(encoding="utf-8"))
+            item = safe_loads(path.read_text(encoding="utf-8"))
         except FileNotFoundError as e:
             raise NotFound(_t("Deze back-up bestaat niet.")) from e
         except (OSError, ValueError) as e:

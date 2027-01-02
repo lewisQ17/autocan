@@ -13,6 +13,7 @@ Nothing here has been tested on a real car or a real engine computer.
 """
 from __future__ import annotations
 
+from ..safejson import loads as safe_loads
 from ..i18n import t as _t
 import hashlib
 import json
@@ -93,7 +94,7 @@ class RequestStore:
     def read(self) -> tuple[list[dict], bool]:
         """(items, trusted). An unsigned or altered file is never trusted; its items are shown but nothing runs."""
         try:
-            raw = json.loads(self.path.read_text(encoding="utf-8"))
+            raw = safe_loads(self.path.read_text(encoding="utf-8"))
         except FileNotFoundError:
             return [], True
         except (OSError, ValueError):

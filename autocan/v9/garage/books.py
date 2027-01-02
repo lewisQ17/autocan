@@ -20,6 +20,7 @@ from datetime import date, timedelta
 from pathlib import Path
 from typing import Any, Callable
 
+from ...safejson import loads as safe_loads
 from ...extras.common import JsonStore, find, iso_date, new_id, num
 from ...extras.garage import VIN_RE
 from ...i18n import t as _t
@@ -60,7 +61,7 @@ class Ledger:
             self._docs, self.unreadable = {}, []
             for f in sorted(self.dir.glob("*.json")) if self.dir.is_dir() else []:
                 try:
-                    doc = json.loads(f.read_text("utf-8"))
+                    doc = safe_loads(f.read_text("utf-8"))
                     if not NO_RE.match(doc["no"]) or doc["no"] != f.stem:
                         raise ValueError("nummer")
                     self._docs[doc["no"]] = doc

@@ -65,9 +65,9 @@ export function TopologyScreen() {
   }, [selMod && selMod.key, selMod && selMod.status, data && data.scanned_at, modules.length]);
 
   const scanning = !!jobId;
-  const dtcTotal = modules.reduce((n, m) => n + (m.dtc_count || 0), 0);
+  const dtcTotal = modules.some((m) => m.dtc_count != null) ? modules.reduce((n, m) => n + (m.dtc_count || 0), 0) : null;      // null: nobody asked the modules yet
   const head = html`<${PageHead} title=${t('Topologie')} sub=${t('Alle modules van je auto en via welke bus ze praten. Kies een module om ze te openen.')} /><${Sec} right=${html`<span>${data && data.scanned_at ? t('Gescand {tijd}', { tijd: fmtTime(data.scanned_at) }) : t('Nog niet gescand')}</span>`}>
-    <span>${t('{modules} modules · {bussen} bussen · {codes} foutcodes', { modules: modules.length, bussen: data && data.buses ? data.buses.length : 0, codes: dtcTotal })}</span></${Sec}>`;
+    <span>${dtcTotal == null ? t('{modules} modules · {bussen} bussen · foutcodes per module nog niet gelezen', { modules: modules.length, bussen: data && data.buses ? data.buses.length : 0 }) : t('{modules} modules · {bussen} bussen · {codes} foutcodes', { modules: modules.length, bussen: data && data.buses ? data.buses.length : 0, codes: dtcTotal })}</span></${Sec}>`;
   const toolbar = html`<div class="b-toolbar">
     <div class="b-tabs" role="tablist" aria-label=${t('Weergave')}>
       <button role="tab" aria-selected=${view === 'kaart'} onClick=${() => setView('kaart')}>${t('Kaart')}</button>

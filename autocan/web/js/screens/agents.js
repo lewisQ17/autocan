@@ -6,7 +6,7 @@ import { get, post, put, del, toast, errText, attempt } from '../api.js';
 import { Card, Btn, AsyncBtn, Status, Empty, Note, ErrorNote, Field, Disclosure, Seg, Toggle, useConfirm } from '../ui.js';
 import { dateTime, ago, clock } from '../format.js';
 import { CopyBlock, copyText, listOf, usePoll, useExpert, FileBtn } from './export.js';
-import { t } from '../i18n.js';
+import { t, tn } from '../i18n.js';
 
 export const LEVELS = () => ([
   { n: 0, name: t('Uit'), short: t('Geen toegang'), can: t('Geen enkel programma van buitenaf kan met AutoCAN praten, ook niet om te kijken.'), lvl: 'off' },
@@ -256,7 +256,7 @@ export function AgentsScreen() {
     ${!err && !st && html`<${Card}><div class="prog ind"><i></i></div><//>`}
     ${st && html`
       <${Card} title=${t('Wat mogen agents?')} icon="shield" sub=${cur ? `Nu: ${cur.name}` : t('Niveau onbekend')}
-        actions=${cur && html`<${Status} level=${cur.lvl}>${cur.n === 0 ? t('Uit') : `${tokens.length} ${tokens.length === 1 ? 'sleutel' : 'sleutels'}`}<//>`}>
+        actions=${cur && html`<${Status} level=${cur.lvl}>${cur.n === 0 ? t('Uit') : tn('{n} sleutel', '{n} sleutels', tokens.length)}<//>`}>
         <div class="col" style="gap:12px">
           <${LevelPicker} level=${level} onPick=${pick} busy=${saving} />
           <${Toggle} checked=${!!st.share_vin} disabled=${level == null} onChange=${setShareVin} title=${t('Chassisnummer delen')} sub=${t('Standaard uit. Zonder dit krijgen agents alleen technische waarden, niet wie of welke auto het is.')} />

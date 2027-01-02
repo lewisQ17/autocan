@@ -17,6 +17,7 @@ import re
 from pathlib import Path
 from typing import Any, Callable
 
+from ..safejson import loads as safe_loads
 from ..i18n import t as _t
 from ..session.errors import BadRequest, NotFound
 from .community import INDEX_URL, Settings, http_get
@@ -110,7 +111,7 @@ class Knowledge:
     def data(self) -> dict:
         if self._data is None:
             try:
-                d = json.loads(self.path.read_text("utf-8"))
+                d = safe_loads(self.path.read_text("utf-8"))
                 self._data = {"cars": parse_cars(json.dumps({"schema": 1, "cars": d["cars"]}).encode()),
                               "parts": parse_parts(json.dumps({"schema": 1, "parts": d["parts"]}).encode())}
             except (OSError, ValueError, KeyError, TypeError, BadRequest):
