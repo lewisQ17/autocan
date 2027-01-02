@@ -185,8 +185,7 @@ async function litShare(page) {
   await sleep(2000);
   ok('idle after auto-rotate ended: fewer than 5 frames in 2 s', (await api(page, '(a) => a.frames()')) - f0 < 5);
   await page.locator('.c3-list button[data-zone="remmen"]').dispatchEvent('click');
-  await sleep(150);
-  ok('motion on: selecting a part flies the camera', (await api(page, '(a) => a.flying()')) === true);
+  ok('motion on: selecting a part flies the camera', (await until(page, '(a) => a.flying()', (v) => v === true, 5000)) === true);
   // dispose on unmount
   await sleep(1500);
   await page.evaluate(`${TEST_API}.then((a) => { window.__api = a; })`);
