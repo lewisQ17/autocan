@@ -1,5 +1,5 @@
 # Builds the unsigned programs (macOS, Windows, Linux) and attaches them to a GitHub Release.
-# Trigger: push a tag like v1.0.0 (git tag v1.0.0 && git push origin v1.0.0), or run it by hand (workflow_dispatch builds only, no release).
+# Trigger: push a tag like v1.1.0 (git tag v1.1.0 && git push origin v1.1.0), or run it by hand (workflow_dispatch builds only, no release).
 # Only the "publish" job has write access; the build jobs run with read-only permissions. No secrets are used.
 name: Release
 on:
