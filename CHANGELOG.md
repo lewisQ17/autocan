@@ -5,6 +5,10 @@ What changed for somebody who uses AutoCAN. The form follows [Keep a Changelog](
 
 ## [Unreleased]
 
+## [1.1.0] - 2027-01-02
+
+What AutoCAN does not know about your car, you can now find out, use and share yourself. And a full scan finds all computers of more makes.
+
 ### Added
 - Learn a setting on **any make**: AutoCAN reads a computer, you change one thing in the car, AutoCAN shows what became different. It remembers in which
   computer it is, can apply it and put it back (a person, standing still, a cable, a backup first, read back after), and you can share it.
@@ -19,6 +23,7 @@ What changed for somebody who uses AutoCAN. The form follows [Keep a Changelog](
   computers stayed unseen. They answer at addresses of their own, and those are asked now.
 - The first questions of a scan could run out when the program had only just started; they are asked again then.
 - Leaving a page with the 3D car very quickly could give an error on a slow computer.
+- The make of an Opel was shown as "VauxhallOpel".
 
 ## [1.0.0] - 2027-01-02
 
