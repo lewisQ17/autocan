@@ -507,10 +507,12 @@ async def test_an_elm327_in_front_of_each_car_finds_the_protocol_and_reads_the_v
         assert await c.lines("ATSP0") == ["OK"]
         first = await c.lines("0100")
         assert first[0] == "SEARCHING..." and first[1].startswith("4100")
-        lines = await c.lines("0902")
-        data = [bytes.fromhex(ln.split(":")[1]) for ln in lines if ":" in ln][:3]          # the first ECU's three lines
-        assert b"".join(data)[3:].decode("latin-1") == car.vin, lines
-        await c.lines("ATH1")
+        assert any(":" in ln for ln in await c.lines("0902"))
+        await c.lines("ATH1")                                        # two computers may answer through each other: the header tells them apart
+        lines, n = await c.lines("0902"), 8 if car.extended else 3
+        who = lines[0][:n]
+        data = [bytes.fromhex(ln[n:]) for ln in lines if ln.startswith(who)][:3]
+        assert (data[0][2:] + data[1][1:] + data[2][1:])[3:20].decode("latin-1") == car.vin, lines
         head = (await c.lines("0100"))[0]
         assert head.startswith("18DAF1") if car.extended else head.startswith("7E8"), head
     finally:
