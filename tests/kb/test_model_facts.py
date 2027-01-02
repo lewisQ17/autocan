@@ -9,7 +9,7 @@ def texts(f, key, field):
 
 def test_only_for_the_model_and_the_engine_it_belongs_to():
     petrol = for_car("Alfa Romeo", "Giulia", 2024, "2.0 turbo")
-    assert petrol["engine"] == "2.0 benzine" and "5,2 liter" in texts(petrol, "specs", "value_nl") and "5W-40" not in texts(petrol, "specs", "value_nl")
+    assert petrol["engine"] == "2.0 benzine" and "5,0 liter" in texts(petrol, "specs", "value_nl") and "5W-40" not in texts(petrol, "specs", "value_nl")
     v6 = for_car("Alfa Romeo", "Giulia Quadrifoglio", 2018, "2.9 V6")
     assert "5W-40" in texts(v6, "specs", "value_nl") and "5,2 liter" not in texts(v6, "specs", "value_nl")
     unsure = for_car("Alfa Romeo", "Giulia")
@@ -20,7 +20,7 @@ def test_only_for_the_model_and_the_engine_it_belongs_to():
 
 def test_years_and_model_filter_recalls():
     new, old = for_car("Alfa Romeo", "Giulia", 2024, "2.0"), for_car("Alfa Romeo", "Giulia", 2018, "2.0")
-    assert "koplampen" in texts(new, "recalls", "text_nl") and "brandstofpomp" not in texts(new, "recalls", "text_nl")
+    assert "grootlicht" in texts(new, "recalls", "text_nl") and "brandstofpomp" not in texts(new, "recalls", "text_nl")
     assert "brandstofpomp" in texts(old, "recalls", "text_nl")
     assert "achterklep" not in texts(old, "recalls", "text_nl")                                                      # that one is only for the Stelvio
 

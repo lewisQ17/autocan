@@ -12,7 +12,7 @@ NODE = shutil.which("node")
 
 
 @pytest.mark.skipif(not NODE, reason="node ontbreekt")
-async def test_modules_screen(app, monkeypatch):
+async def test_modules_screen_and_car_card(app, monkeypatch):
     from autocan.vehicles import probe
     monkeypatch.setattr(Visits, "listen_s", 1.0)
     monkeypatch.setattr(probe, "PACE_S", 0.0)
@@ -31,4 +31,4 @@ async def test_modules_screen(app, monkeypatch):
     got = json.loads(out.decode().strip().splitlines()[-1])
     bad = [s for s in got["steps"] if not s[1]]
     assert not bad, json.dumps(bad[:2], ensure_ascii=False)[:3000]
-    assert not got["errors"] and len(got["steps"]) >= 8, got["errors"][:3]
+    assert not got["errors"] and len(got["steps"]) >= 12, got["errors"][:3]

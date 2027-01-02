@@ -34,6 +34,8 @@ used, nothing of it is shipped) and a Giulia Veloce, engine not stated, probably
 | 0x4B2 OIL_TEMP, OIL_PRESSURE | - | added | temperature median 2 degrees off; pressure not comparable, 1.0 to 5.9 bar seen |
 | 0x384 DNA_MODE, OUTSIDE_TEMP | 3 unnamed bits | added | outside temperature 1 degree off, only tried between -1 and 22; mode from three descriptions that agree |
 | 0x1F7 TURBINE_SPEED, 0x256 PARK_BRAKE_ON, 0x1FC DAMPING_MODE, 0x73E *_TURN_LAMP | - | added | from descriptions of owners, plausible in the recordings, not compared |
+| 0x416 VIN | 21 unnamed bytes | added | the ReCAN recording gives the same 17 characters in every round, starting with ZAR, followed by four zero bytes |
+| 0x545 HEADLIGHTS_ON | - | added | from [GiuliaAndStelvioDPFMonitor](https://github.com/dixtone/GiuliaAndStelvioDPFMonitor) @ 2214237 (MIT); the recording only shows it as 0, so "on" was never seen |
 
 On cars with a security gateway (from about 2018) these messages are said not to reach the OBD port. Values for which the only source forbids
 commercial use (BACCAble) were not taken over.

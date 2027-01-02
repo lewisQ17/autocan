@@ -1,0 +1,985 @@
+{
+ "make": "Alfa Romeo",
+ "collected": "2026-12-31",
+ "source": "https://www.nhtsa.gov/nhtsa-datasets-and-apis",
+ "read_in_full": 99,
+ "titles": [
+  [
+   "Schoonmaakmiddelen",
+   "Cleaning products"
+  ],
+  [
+   "Pakkingen van het inlaatspruitstuk",
+   "Gaskets of the intake manifold"
+  ],
+  [
+   "Melding dat de ruitensproeier leeg is terwijl hij vol is",
+   "Message that the washer is empty while it is full"
+  ],
+  [
+   "Informatieblad bij de veiligheidsgordels",
+   "Information sheet with the seat belts"
+  ],
+  [
+   "Nieuwe software voor de motorcomputer",
+   "New software for the engine computer"
+  ],
+  [
+   "Administratie voor de dealer",
+   "Paperwork for the dealer"
+  ],
+  [
+   "Starten op afstand werkt niet of stopt meteen",
+   "Remote start does not work or stops at once"
+  ],
+  [
+   "Ratelend geluid vooraan bij het sturen",
+   "Chattering noise at the front while steering"
+  ],
+  [
+   "Nieuwe software voor de carrosseriecomputer",
+   "New software for the body computer"
+  ],
+  [
+   "Motor verliest of verbruikt olie",
+   "Engine loses or uses oil"
+  ],
+  [
+   "Scharnier of slot van een deur",
+   "Hinge or lock of a door"
+  ],
+  [
+   "Nieuwe software of vervanging van de radio",
+   "New software or replacement of the radio"
+  ],
+  [
+   "Klem van de koelslang vervangen",
+   "Replacing the clip of the coolant hose"
+  ],
+  [
+   "Gaspedaal: eerst de codes nagaan",
+   "Accelerator pedal: check the codes first"
+  ],
+  [
+   "Welke olie en welk filter",
+   "Which oil and which filter"
+  ],
+  [
+   "Nieuwe software voor de automaat",
+   "New software for the automatic gearbox"
+  ],
+  [
+   "Nieuwe software voor de adaptieve cruisecontrol",
+   "New software for the adaptive cruise control"
+  ],
+  [
+   "Nieuwe software voor de klimaatregeling",
+   "New software for the climate control"
+  ],
+  [
+   "Instrumentenpaneel: geluid, software of teller",
+   "Instrument panel: noise, software or counter"
+  ],
+  [
+   "Versterker van het geluid",
+   "Sound amplifier"
+  ],
+  [
+   "Temperatuursensor van de uitlaatgassen kan barsten",
+   "Temperature sensor of the exhaust gas can crack"
+  ],
+  [
+   "Koelslang van de turbo lekt",
+   "Coolant hose of the turbo leaks"
+  ],
+  [
+   "Nieuwe software of kabelboom van de carrosseriecomputer",
+   "New software or harness of the body computer"
+  ],
+  [
+   "Sleutelontvanger",
+   "Key receiver"
+  ],
+  [
+   "Geur uit de motorruimte",
+   "Smell from the engine bay"
+  ],
+  [
+   "Airco werkt niet: druksensor",
+   "Air conditioning does not work: pressure sensor"
+  ],
+  [
+   "Nieuwe software voor de remcomputer",
+   "New software for the brake computer"
+  ],
+  [
+   "Buitenspiegel klapt traag of ongelijk uit",
+   "Door mirror unfolds slowly or unevenly"
+  ],
+  [
+   "Accu testen en garantie",
+   "Testing the battery and warranty"
+  ],
+  [
+   "Keerring aan de ingang van de bak",
+   "Seal at the input of the gearbox"
+  ],
+  [
+   "Code P0456: klein lek in de tankontluchting testen",
+   "Code P0456: testing a small leak in the tank ventilation"
+  ],
+  [
+   "Standpunt over onderdelen en schadeherstel",
+   "Position on parts and body repair"
+  ],
+  [
+   "Onderdelen van de luchtvering",
+   "Parts of the air suspension"
+  ],
+  [
+   "CarPlay, Android Auto of telefoon verbindt niet",
+   "CarPlay, Android Auto or phone does not connect"
+  ],
+  [
+   "Sleutel programmeren: pincode wordt geweigerd",
+   "Programming a key: pin code is refused"
+  ],
+  [
+   "Start-stop werkt niet boven 1600 meter hoogte",
+   "Start-stop does not work above 1600 metres altitude"
+  ],
+  [
+   "Camera achter de voorruit: fout of beperkte werking",
+   "Camera behind the windscreen: fault or limited operation"
+  ],
+  [
+   "Campagne W05: nieuwe software voor de motorcomputer",
+   "Campaign W05: new software for the engine computer"
+  ],
+  [
+   "Start-stop werkt niet: toestand van de bestuurdersdeur",
+   "Start-stop does not work: state of the driver's door"
+  ],
+  [
+   "Start niet en veel computers antwoorden niet",
+   "Does not start and many computers do not answer"
+  ],
+  [
+   "Veel meldingen tegelijk op het dashboard",
+   "Many messages on the dashboard at once"
+  ],
+  [
+   "Oliemelding komt te vroeg",
+   "Oil message comes too early"
+  ],
+  [
+   "Carrosseriecomputer opnieuw instellen voor de botswaarschuwing",
+   "Setting the body computer again for the collision warning"
+  ],
+  [
+   "Code U04B1: verkeerde gegevens van de accusensor",
+   "Code U04B1: wrong data from the battery sensor"
+  ],
+  [
+   "Melding om het stuur vast te houden",
+   "Message to hold the steering wheel"
+  ],
+  [
+   "Rijdt minder goed op winterbenzine in warm weer",
+   "Runs less well on winter fuel in warm weather"
+  ],
+  [
+   "Start-stop werkt niet na een werkplaatsbeurt",
+   "Start-stop does not work after a workshop visit"
+  ],
+  [
+   "Start soms niet bij de eerste druk op de knop",
+   "Sometimes does not start at the first press of the button"
+  ],
+  [
+   "Rijstandknop (DNA) werkt niet",
+   "Drive mode knob (DNA) does not work"
+  ],
+  [
+   "Code P00C0: stekker van de omloopklep van de turbo",
+   "Code P00C0: connector of the turbo bypass valve"
+  ],
+  [
+   "Motor trekt ongelijk of geeft P0299 na een software-update",
+   "Engine surges or gives P0299 after a software update"
+  ],
+  [
+   "Dodehoek of parkeerhulp waarschuwt zonder reden",
+   "Blind spot or parking aid warns without reason"
+  ],
+  [
+   "Airco werkt niet na het vervangen van een computer (B1938)",
+   "Air conditioning does not work after replacing a computer (B1938)"
+  ],
+  [
+   "Kapje van het kofferslot",
+   "Cover of the boot lock"
+  ],
+  [
+   "Motorlampje brandt",
+   "Engine light is on"
+  ],
+  [
+   "Omvormer: hoeveel hij aankan",
+   "Inverter: how much it can handle"
+  ],
+  [
+   "Code P0244: overdrukklep van de turbo",
+   "Code P0244: wastegate of the turbo"
+  ],
+  [
+   "Motorlampje met wisselende codes over de verbinding",
+   "Engine light with changing codes about the connection"
+  ],
+  [
+   "Turbo lekt olie: eerst de olieleiding nakijken",
+   "Turbo leaks oil: check the oil line first"
+  ],
+  [
+   "Nieuwe software voor de rijstandknop (DNA)",
+   "New software for the drive mode knob (DNA)"
+  ],
+  [
+   "Motor loopt ruw na een koude start",
+   "Engine runs rough after a cold start"
+  ],
+  [
+   "Nieuwe software voor de stuurbekrachtiging",
+   "New software for the power steering"
+  ],
+  [
+   "Fluitend geluid uit het dashboard bij recirculatie",
+   "Whistling noise from the dashboard with recirculation"
+  ],
+  [
+   "Airco koelt slecht",
+   "Air conditioning cools badly"
+  ],
+  [
+   "Krakend geluid aan de voorkant",
+   "Creaking noise at the front"
+  ],
+  [
+   "Nieuwe software: starten op afstand stopt meteen",
+   "New software: remote start stops at once"
+  ],
+  [
+   "Koppelomvormer van de automaat",
+   "Torque converter of the automatic gearbox"
+  ],
+  [
+   "Bochtverlichting: hoe ze werkt",
+   "Cornering light: how it works"
+  ],
+  [
+   "Automaat schakelt slecht: kleppenblok nakijken",
+   "Automatic gearbox shifts badly: check the valve body"
+  ],
+  [
+   "Accu loopt leeg: wat de USB-poorten verbruiken",
+   "Battery drains: what the USB ports consume"
+  ],
+  [
+   "Parkeersensoren werken niet of geven een melding",
+   "Parking sensors do not work or give a message"
+  ],
+  [
+   "Sleutel werkt enkel van dichtbij",
+   "Key only works from close by"
+  ],
+  [
+   "Herstelset voor een kabelboom of stekker",
+   "Repair kit for a harness or connector"
+  ],
+  [
+   "Schuifdak: glas of afdichting",
+   "Sunroof: glass or seal"
+  ],
+  [
+   "Uitlaat",
+   "Exhaust"
+  ],
+  [
+   "Nokkenas aan de inlaatkant",
+   "Intake camshaft"
+  ],
+  [
+   "Middenconsole",
+   "Centre console"
+  ],
+  [
+   "Wiellager",
+   "Wheel bearing"
+  ],
+  [
+   "Motor wordt te warm na het vervangen van de motor",
+   "Engine gets too hot after an engine replacement"
+  ],
+  [
+   "Start niet: afstemmen van de computers lukt niet",
+   "Does not start: aligning the computers does not succeed"
+  ],
+  [
+   "Code P1CEA: tankontluchting aan de turbokant",
+   "Code P1CEA: tank ventilation on the boost side"
+  ],
+  [
+   "Lading van de accu lezen bij een nieuwe auto",
+   "Reading the battery charge of a new car"
+  ],
+  [
+   "Radar vooraan: melding van botswaarschuwing of cruisecontrol",
+   "Front radar: message of collision warning or cruise control"
+  ],
+  [
+   "Draadloos opladen werkt niet",
+   "Wireless charging does not work"
+  ],
+  [
+   "Motor schokt: draad in de bobine zit dubbel",
+   "Engine misfires: double wire in the ignition coil"
+  ],
+  [
+   "Start niet na een update of nieuwe motorcomputer (P0513)",
+   "Does not start after an update or a new engine computer (P0513)"
+  ],
+  [
+   "Demper van de stuurinrichting",
+   "Steering damper"
+  ],
+  [
+   "Koplamp of achterlicht",
+   "Headlight or tail light"
+  ],
+  [
+   "Campagne Z17: nieuwe software voor de automaat",
+   "Campaign Z17: new software for the automatic gearbox"
+  ],
+  [
+   "Airco: werkwijze en bediening",
+   "Air conditioning: procedure and controls"
+  ],
+  [
+   "Adaptieve cruisecontrol en start-stop niet beschikbaar (C1452)",
+   "Adaptive cruise control and start-stop not available (C1452)"
+  ],
+  [
+   "Nieuwe software voor de box van noodoproep en app",
+   "New software for the box of emergency call and app"
+  ],
+  [
+   "Motorlampje door overslaande ontsteking",
+   "Engine light because of misfires"
+  ],
+  [
+   "Box voor noodoproep en app: software of melding",
+   "Box for emergency call and app: software or message"
+  ],
+  [
+   "Bewegingssensor van het alarm",
+   "Motion sensor of the alarm"
+  ],
+  [
+   "Roest of blaasjes op aluminium plaatwerk",
+   "Corrosion or bubbles on aluminium panels"
+  ],
+  [
+   "Motor draait rond maar slaat niet aan",
+   "Engine turns over but does not start"
+  ],
+  [
+   "Start-stop en accumelding: de accusensor",
+   "Start-stop and battery message: the battery sensor"
+  ],
+  [
+   "Juist water bij de koelvloeistof",
+   "The right water with the coolant"
+  ],
+  [
+   "Botssensor rechts (B2768)",
+   "Impact sensor on the right (B2768)"
+  ],
+  [
+   "Campagne 46A: nieuwe software die de bobines spaart",
+   "Campaign 46A: new software that spares the ignition coils"
+  ],
+  [
+   "Kapje van de kinderzitbevestiging breekt",
+   "Cover of the child seat fastening breaks"
+  ],
+  [
+   "Scherm toont verkeerde temperatuur van de aandrijving",
+   "Screen shows the wrong drivetrain temperature"
+  ],
+  [
+   "Raamschakelaar van de passagier",
+   "Window switch of the passenger"
+  ],
+  [
+   "Stekker van de vochtsensor ontbreekt",
+   "Connector of the humidity sensor is missing"
+  ],
+  [
+   "Voorremmen trillen of bonken",
+   "Front brakes pulsate or thump"
+  ],
+  [
+   "Campagne 10A: bandenreparatieset",
+   "Campaign 10A: tyre repair kit"
+  ],
+  [
+   "Alarm werkt niet (B1073)",
+   "Alarm does not work (B1073)"
+  ],
+  [
+   "Middelste achterstoel klapt traag",
+   "Middle rear seat folds slowly"
+  ],
+  [
+   "Klepstoters: wat normaal is",
+   "Valve lifters: what is normal"
+  ],
+  [
+   "Navigatie start telkens opnieuw na een update",
+   "Navigation restarts all the time after an update"
+  ],
+  [
+   "Startknop en sleutellampje: wat normaal is",
+   "Start button and key light: what is normal"
+  ],
+  [
+   "Radio meldt een fout van de satellietontvangst",
+   "Radio reports a satellite error"
+  ],
+  [
+   "Achterste schokdemper lekt olie of maakt geluid",
+   "Rear shock absorber leaks oil or makes noise"
+  ],
+  [
+   "Actief koolfilter van de tankontluchting",
+   "Charcoal canister of the tank ventilation"
+  ],
+  [
+   "Lampje na het vervangen van airbagcomputer of camera",
+   "Light after replacing the airbag computer or camera"
+  ],
+  [
+   "Rubber van de voordeur is vervormd",
+   "Rubber of the front door is deformed"
+  ],
+  [
+   "Schokdempers beoordelen: wanneer wel en niet vervangen",
+   "Judging shock absorbers: when to replace and when not"
+  ],
+  [
+   "Olie lekt langs het deksel van de distributie",
+   "Oil leaks along the timing cover"
+  ],
+  [
+   "Ruitenwissers strepen of klapperen",
+   "Wipers streak or chatter"
+  ],
+  [
+   "Luidspreker in de deur werkt niet",
+   "Speaker in the door does not work"
+  ],
+  [
+   "Vocht in koplampen of achterlichten",
+   "Moisture in headlights or tail lights"
+  ],
+  [
+   "Sierlijst van deur of dak laat los",
+   "Moulding of door or roof comes loose"
+  ],
+  [
+   "Reserveaccu van de noodoproep (B1E21)",
+   "Backup battery of the emergency call (B1E21)"
+  ],
+  [
+   "Campagne 64C: kabelboom van de motorcomputer van de V6",
+   "Campaign 64C: wiring harness of the engine computer of the V6"
+  ],
+  [
+   "Waterpomp lekt koelvloeistof",
+   "Water pump leaks coolant"
+  ],
+  [
+   "Bout",
+   "Bolt"
+  ],
+  [
+   "Campagne 22D voor de zelfcontrole van de V6",
+   "Campaign 22D for the self-checks of the V6"
+  ],
+  [
+   "Blijvende code P0440 gaat niet weg (campagne 51C)",
+   "Permanent code P0440 does not go away (campaign 51C)"
+  ]
+ ],
+ "items": [
+  {"id": "11041086", "no": "51C Dealer REV 1", "date": "2026-12-11", "title": 128, "models": ["Giulia", "Stelvio"], "years": [2017, 2025], "engines": [], "codes": ["P0440"], "url": "https://static.nhtsa.gov/odi/tsbs/2026/MC-11041086-0001.pdf"},
+  {"id": "11041085", "no": "51C Dealer", "date": "2026-12-10", "title": 128, "models": ["Giulia", "Stelvio"], "years": [2017, 2025], "engines": ["2.0"], "codes": ["P0440"], "url": "https://static.nhtsa.gov/odi/tsbs/2026/MC-11041085-0001.pdf"},
+  {"id": "11038778", "no": "S1705000002 REV.B", "date": "2026-10-16", "title": 105, "models": ["Giulia", "Stelvio"], "years": [2017, 2026], "engines": [], "codes": [], "url": "https://static.nhtsa.gov/odi/tsbs/2026/MC-11038778-0001.pdf"},
+  {"id": "11037356", "no": "22D Combo Rev1", "date": "2026-09-10", "title": 127, "models": ["Giulia", "Stelvio"], "years": [2017, 2022], "engines": ["2.9"], "codes": [], "url": "https://static.nhtsa.gov/odi/tsbs/2026/MC-11037356-0001.pdf"},
+  {"id": "11037271", "no": "22D Combo", "date": "2026-09-02", "title": 127, "models": ["Giulia", "Stelvio"], "years": [2017, 2022], "engines": ["2.9"], "codes": [], "url": "https://static.nhtsa.gov/odi/tsbs/2026/MC-11037271-0001.pdf"},
+  {"id": "11034335", "no": "112842", "date": "2026-06-18", "title": 126, "models": ["Giulia", "Stelvio"], "years": [2017, 2026], "engines": [], "codes": [], "url": "https://static.nhtsa.gov/odi/tsbs/2026/MC-11034335-0001.pdf"},
+  {"id": "11034923", "no": "2623000037 REV.A", "date": "2026-06-05", "title": 121, "models": ["Giulia", "Stelvio"], "years": [2017, 2026], "engines": [], "codes": [], "url": "https://static.nhtsa.gov/odi/tsbs/2026/MC-11034923-0001.pdf"},
+  {"id": "11033309", "no": "S2623000037", "date": "2026-05-28", "title": 121, "models": ["Giulia", "Stelvio"], "years": [2017, 2026], "engines": [], "codes": [], "url": "https://static.nhtsa.gov/odi/tsbs/2026/MC-11033309-0001.pdf"},
+  {"id": "11032849", "no": "01-001-26", "date": "2026-05-16", "title": 41, "models": ["Giulia", "Stelvio"], "years": [2018, 2026], "engines": ["2.0"], "codes": [], "url": "https://static.nhtsa.gov/odi/tsbs/2026/MC-11032849-0001.pdf"},
+  {"id": "11030138", "no": "S2621000003 REV.A", "date": "2026-03-09", "title": 68, "models": ["Giulia", "Stelvio"], "years": [2017, 2026], "engines": [], "codes": ["P0716", "P0733", "P07E4", "P1B13", "P1B14", "P1D90", "P1DB2", "P1DB7"], "url": "https://static.nhtsa.gov/odi/tsbs/2026/MC-11030138-0001.pdf"},
+  {"id": "11030035", "no": "S1408000384 REV.J", "date": "2026-03-04", "title": 97, "models": ["Giulia", "Stelvio"], "years": [2017, 2026], "engines": [], "codes": ["B2193", "U113E"], "url": "https://static.nhtsa.gov/odi/tsbs/2026/MC-11030035-0001.pdf"},
+  {"id": "11030015", "no": "23-005-26", "date": "2026-03-04", "title": 119, "models": ["Giulia", "Stelvio"], "years": [2023, 2026], "engines": [], "codes": [], "url": "https://static.nhtsa.gov/odi/tsbs/2026/MC-11030015-0001.pdf"},
+  {"id": "11028904", "no": "S1408000384 REV.I", "date": "2026-02-14", "title": 97, "models": ["Giulia", "Stelvio"], "years": [2017, 2024], "engines": [], "codes": ["B2193", "P00FD", "U113E"], "url": "https://static.nhtsa.gov/odi/tsbs/2026/MC-11028904-0001.pdf"},
+  {"id": "11028893", "no": "S2607000003", "date": "2026-02-12", "title": 125, "models": ["Giulia", "Stelvio"], "years": [2024, 2025], "engines": [], "codes": [], "url": "https://static.nhtsa.gov/odi/tsbs/2026/MC-11028893-0001.pdf"},
+  {"id": "11027645", "no": "64C Combo", "date": "2026-01-06", "title": 124, "models": ["Giulia"], "years": [2017, 2025], "engines": ["2.9"], "codes": [], "url": "https://static.nhtsa.gov/odi/tsbs/2026/MC-11027645-0001.pdf"},
+  {"id": "11026677", "no": "08-394-25 REV. A", "date": "2025-12-12", "title": 123, "models": ["Giulia", "Stelvio"], "years": [2019, 2026], "engines": [], "codes": ["B1E21"], "url": "https://static.nhtsa.gov/odi/tsbs/2025/MC-11026677-0001.pdf"},
+  {"id": "11026660", "no": "9100734", "date": "2025-12-10", "title": 123, "models": ["Giulia", "Stelvio"], "years": [2019, 2026], "engines": [], "codes": ["B1E21"], "url": "https://static.nhtsa.gov/odi/tsbs/2025/MC-11026660-0001.pdf"},
+  {"id": "11026549", "no": "08-394-25", "date": "2025-12-05", "title": 123, "models": ["Giulia", "Stelvio"], "years": [2019, 2026], "engines": [], "codes": ["B1E21"], "url": "https://static.nhtsa.gov/odi/tsbs/2025/MC-11026549-0001.pdf"},
+  {"id": "11026575", "no": "108687", "date": "2025-12-02", "title": 11, "models": ["Giulia", "Stelvio"], "years": [2021, 2026], "engines": [], "codes": [], "url": "https://static.nhtsa.gov/odi/tsbs/2025/MC-11026575-0001.pdf"},
+  {"id": "11026566", "no": "108688", "date": "2025-12-01", "title": 11, "models": ["Giulia", "Stelvio"], "years": [2024, 2026], "engines": [], "codes": [], "url": "https://static.nhtsa.gov/odi/tsbs/2025/MC-11026566-0001.pdf"},
+  {"id": "11025514", "no": "S2508000101", "date": "2025-11-07", "title": 93, "models": ["Giulia", "Stelvio"], "years": [2020, 2025], "engines": [], "codes": ["B1560", "B1561", "B1562", "B22A9"], "url": "https://static.nhtsa.gov/odi/tsbs/2025/MC-11025514-0001.pdf"},
+  {"id": "11024570", "no": "23-039-25", "date": "2025-10-25", "title": 122, "models": ["Giulia"], "years": [2024, 2025], "engines": [], "codes": [], "url": "https://static.nhtsa.gov/odi/tsbs/2025/MC-11024570-0001.pdf"},
+  {"id": "11024308", "no": "23-037-25", "date": "2025-10-11", "title": 122, "models": ["Giulia"], "years": [2025, 2025], "engines": [], "codes": [], "url": "https://static.nhtsa.gov/odi/tsbs/2025/MC-11024308-0001.pdf"},
+  {"id": "11024035", "no": "9100325 Rev 1", "date": "2025-10-02", "title": 80, "models": ["Giulia", "Stelvio"], "years": [2017, 2024], "engines": [], "codes": ["P1CEA"], "url": "https://static.nhtsa.gov/odi/tsbs/2025/MC-11024035-0001.pdf"},
+  {"id": "11023326", "no": "23-008-25 REV. A", "date": "2025-09-18", "title": 121, "models": ["Giulia", "Stelvio"], "years": [2021, 2025], "engines": [], "codes": [], "url": "https://static.nhtsa.gov/odi/tsbs/2025/MC-11023326-0001.pdf"},
+  {"id": "11023327", "no": "9100668", "date": "2025-09-16", "title": 5, "models": ["Giulia", "Stelvio"], "years": [2020, 2023], "engines": [], "codes": [], "url": "https://static.nhtsa.gov/odi/tsbs/2025/MC-11023327-0001.pdf"},
+  {"id": "11023168", "no": "02-002-25 REV. A", "date": "2025-09-12", "title": 117, "models": ["Giulia", "Stelvio"], "years": [2019, 2025], "engines": [], "codes": [], "url": "https://static.nhtsa.gov/odi/tsbs/2025/MC-11023168-0001.pdf"},
+  {"id": "11022011", "no": "31-001-25 REV. B", "date": "2025-08-16", "title": 95, "models": ["Giulia", "Stelvio"], "years": [2017, 2025], "engines": [], "codes": [], "url": "https://static.nhtsa.gov/odi/tsbs/2025/MC-11022011-0001.pdf"},
+  {"id": "11022012", "no": "31-001-25 REV. A", "date": "2025-08-14", "title": 95, "models": ["Giulia", "Stelvio"], "years": [2017, 2025], "engines": [], "codes": [], "url": "https://static.nhtsa.gov/odi/tsbs/2025/MC-11022012-0001.pdf"},
+  {"id": "11022003", "no": "31-001-25", "date": "2025-08-13", "title": 95, "models": ["Giulia", "Stelvio"], "years": [2017, 2025], "engines": [], "codes": [], "url": "https://static.nhtsa.gov/odi/tsbs/2025/MC-11022003-0001.pdf"},
+  {"id": "11021581", "no": "S258A000017", "date": "2025-08-02", "title": 120, "models": ["Giulia", "Stelvio"], "years": [2020, 2024], "engines": [], "codes": [], "url": "https://static.nhtsa.gov/odi/tsbs/2025/MC-11021581-0001.pdf"},
+  {"id": "11021029", "no": "23-006-25 REV. B", "date": "2025-07-24", "title": 119, "models": ["Giulia", "Stelvio"], "years": [2023, 2025], "engines": [], "codes": [], "url": "https://static.nhtsa.gov/odi/tsbs/2025/MC-11021029-0001.pdf"},
+  {"id": "11019431", "no": "09-013-25 REV. B", "date": "2025-06-05", "title": 118, "models": ["Giulia", "Stelvio"], "years": [2020, 2024], "engines": ["2.0"], "codes": [], "url": "https://static.nhtsa.gov/odi/tsbs/2025/MC-11019431-0001.pdf"},
+  {"id": "11018868", "no": "09-013-25 REV. A", "date": "2025-05-30", "title": 118, "models": ["Giulia", "Stelvio"], "years": [2020, 2024], "engines": [], "codes": []},
+  {"id": "11018862", "no": "09-013-25", "date": "2025-05-29", "title": 118, "models": ["Giulia", "Stelvio"], "years": [2020, 2024], "engines": ["2.0"], "codes": [], "url": "https://static.nhtsa.gov/odi/tsbs/2025/MC-11018862-0001.pdf"},
+  {"id": "11018676", "no": "02-002-25", "date": "2025-05-21", "title": 117, "models": ["Giulia", "Stelvio"], "years": [2019, 2025], "engines": [], "codes": [], "url": "https://static.nhtsa.gov/odi/tsbs/2025/MC-11018676-0001.pdf"},
+  {"id": "11017362", "no": "23-020-25", "date": "2025-04-23", "title": 116, "models": ["Stelvio"], "years": [2023, 2024], "engines": [], "codes": [], "url": "https://static.nhtsa.gov/odi/tsbs/2025/MC-11017362-0001.pdf"},
+  {"id": "11015885", "no": "18-006-25 REV. A", "date": "2025-03-20", "title": 4, "models": ["Stelvio"], "years": [2024, 2024], "engines": ["2.9"], "codes": ["P0606"], "url": "https://static.nhtsa.gov/odi/tsbs/2025/MC-11015885-0001.pdf"},
+  {"id": "11015907", "no": "18-005-25 REV. A", "date": "2025-03-19", "title": 4, "models": ["Giulia"], "years": [2024, 2024], "engines": ["2.9"], "codes": ["P0606"], "url": "https://static.nhtsa.gov/odi/tsbs/2025/MC-11015907-0001.pdf"},
+  {"id": "11015906", "no": "18-004-25 REV. A", "date": "2025-03-19", "title": 4, "models": ["Giulia"], "years": [2023, 2023], "engines": ["2.9"], "codes": ["P0606"], "url": "https://static.nhtsa.gov/odi/tsbs/2025/MC-11015906-0001.pdf"},
+  {"id": "11015905", "no": "18-003-25 REV. A", "date": "2025-03-19", "title": 4, "models": ["Stelvio"], "years": [2023, 2023], "engines": ["2.9"], "codes": ["P0606"], "url": "https://static.nhtsa.gov/odi/tsbs/2025/MC-11015905-0001.pdf"},
+  {"id": "11015810", "no": "9100471", "date": "2025-03-17", "title": 114, "models": ["Giulia", "Stelvio"], "years": [2020, 2025], "engines": [], "codes": [], "url": "https://static.nhtsa.gov/odi/tsbs/2025/MC-11015810-0001.pdf"},
+  {"id": "11015647", "no": "18-018-25", "date": "2025-03-12", "title": 4, "models": ["Giulia"], "years": [2020, 2020], "engines": ["2.9"], "codes": ["P0072", "P0073", "P00B2", "P0607"], "url": "https://static.nhtsa.gov/odi/tsbs/2025/MC-11015647-0001.pdf"},
+  {"id": "11015639", "no": "18-017-25", "date": "2025-03-12", "title": 4, "models": ["Giulia"], "years": [2019, 2019], "engines": ["2.9"], "codes": ["P0072", "P0073", "P008A", "P00B2", "P02CC", "P02CD", "P02CE", "P02CF", "P02D0", "P02D1", "P02D2", "P02D3", "P02D4", "P02D5", "P02D6", "P02D7", "P032D", "P034C", "P0607"], "url": "https://static.nhtsa.gov/odi/tsbs/2025/MC-11015639-0001.pdf"},
+  {"id": "11015638", "no": "18-016-25", "date": "2025-03-12", "title": 4, "models": ["Giulia"], "years": [2019, 2019], "engines": ["2.9"], "codes": ["P0072", "P0073", "P008A", "P00B2", "P02CC", "P02CD", "P02CE", "P02CF", "P02D0", "P02D1", "P02D2", "P02D3", "P02D4", "P02D5", "P02D6", "P02D7", "P032D", "P034C", "P0607"], "url": "https://static.nhtsa.gov/odi/tsbs/2025/MC-11015638-0001.pdf"},
+  {"id": "11015637", "no": "18-015-25", "date": "2025-03-12", "title": 4, "models": ["Giulia"], "years": [2020, 2020], "engines": ["2.9"], "codes": ["P0072", "P0073", "P00B2", "P0607"], "url": "https://static.nhtsa.gov/odi/tsbs/2025/MC-11015637-0001.pdf"},
+  {"id": "11015633", "no": "18-014-25", "date": "2025-03-11", "title": 4, "models": ["Giulia"], "years": [2022, 2022], "engines": ["2.9"], "codes": ["P0072", "P0073", "P00B2", "P02D2", "P0300", "P0335", "P043E", "P0606", "P0607", "P2C33", "P2C91", "P304A", "P304E"], "url": "https://static.nhtsa.gov/odi/tsbs/2025/MC-11015633-0001.pdf"},
+  {"id": "11015528", "no": "18-013-25", "date": "2025-03-08", "title": 4, "models": ["Stelvio"], "years": [2022, 2022], "engines": ["2.9"], "codes": ["P0072", "P0073", "P00B2", "P02D2", "P043E", "P0606", "P0607", "P2C33", "P2C91", "P304A", "P304E"], "url": "https://static.nhtsa.gov/odi/tsbs/2025/MC-11015528-0001.pdf"},
+  {"id": "11015526", "no": "18-012-25", "date": "2025-03-08", "title": 4, "models": ["Giulia"], "years": [2021, 2021], "engines": ["2.9"], "codes": ["P0072", "P0073", "P00B2", "P02D2", "P043E", "P0606", "P0607", "P2C33", "P2C91", "P304A", "P304E"], "url": "https://static.nhtsa.gov/odi/tsbs/2025/MC-11015526-0001.pdf"},
+  {"id": "11014704", "no": "18-007-25", "date": "2025-02-26", "title": 4, "models": ["Stelvio"], "years": [2021, 2021], "engines": ["2.9"], "codes": ["P0072", "P0073", "P00B2", "P02D2", "P043E", "P0606", "P0607", "P2C33", "P2C91", "P304A", "P304E"], "url": "https://static.nhtsa.gov/odi/tsbs/2025/MC-11014704-0001.pdf"},
+  {"id": "11014165", "no": "18-006-25", "date": "2025-02-08", "title": 4, "models": ["Stelvio"], "years": [2024, 2024], "engines": ["2.9"], "codes": ["P0606"], "url": "https://static.nhtsa.gov/odi/tsbs/2025/MC-11014165-0001.pdf"},
+  {"id": "11014162", "no": "18-005-25", "date": "2025-02-08", "title": 4, "models": ["Giulia"], "years": [2024, 2024], "engines": ["2.9"], "codes": ["P0606"], "url": "https://static.nhtsa.gov/odi/tsbs/2025/MC-11014162-0001.pdf"},
+  {"id": "11014160", "no": "18-004-25", "date": "2025-02-08", "title": 4, "models": ["Giulia"], "years": [2023, 2023], "engines": ["2.9"], "codes": ["P0606"], "url": "https://static.nhtsa.gov/odi/tsbs/2025/MC-11014160-0001.pdf"},
+  {"id": "11014159", "no": "18-003-25", "date": "2025-02-08", "title": 4, "models": ["Stelvio"], "years": [2023, 2023], "engines": ["2.9"], "codes": ["P0606"], "url": "https://static.nhtsa.gov/odi/tsbs/2025/MC-11014159-0001.pdf"},
+  {"id": "11013171", "no": "S1408000384 REV.H", "date": "2025-01-25", "title": 97, "models": ["Giulia", "Stelvio"], "years": [2017, 2024], "engines": [], "codes": []},
+  {"id": "11013151", "no": "S1705000002 REV.A", "date": "2025-01-25", "title": 105, "models": ["Giulia", "Stelvio"], "years": [2017, 2024], "engines": [], "codes": [], "url": "https://static.nhtsa.gov/odi/tsbs/2025/MC-11013151-0001.pdf"},
+  {"id": "11027740", "no": "9100751", "date": "2025-01-12", "title": 115, "models": ["Giulia", "Stelvio"], "years": [2024, 2024], "engines": [], "codes": ["B12C7", "B12C8"], "url": "https://static.nhtsa.gov/odi/tsbs/2026/MC-11027740-0001.pdf"},
+  {"id": "11012777", "no": "S1408000384 REV.G", "date": "2025-01-07", "title": 97, "models": ["Giulia", "Stelvio"], "years": [2017, 2024], "engines": [], "codes": ["B2193", "P00FD", "U113E"], "url": "https://static.nhtsa.gov/odi/tsbs/2025/MC-11012777-0001.pdf"},
+  {"id": "11012035", "no": "S2408000056 REV.A", "date": "2024-12-20", "title": 82, "models": ["Giulia", "Stelvio"], "years": [2019, 2024], "engines": [], "codes": ["C1409", "C1417", "C1418"], "url": "https://static.nhtsa.gov/odi/tsbs/2024/MC-11012035-0001.pdf"},
+  {"id": "11012010", "no": "9100468", "date": "2024-12-17", "title": 114, "models": ["Giulia", "Stelvio"], "years": [2017, 2025], "engines": [], "codes": [], "url": "https://static.nhtsa.gov/odi/tsbs/2024/MC-11012010-0001.pdf"},
+  {"id": "11011985", "no": "9100469", "date": "2024-12-16", "title": 114, "models": ["Giulia", "Stelvio"], "years": [2018, 2025], "engines": [], "codes": [], "url": "https://static.nhtsa.gov/odi/tsbs/2024/MC-11011985-0001.pdf"},
+  {"id": "11011935", "no": "17-004-24", "date": "2024-12-14", "title": 113, "models": ["Stelvio"], "years": [2024, 2024], "engines": [], "codes": [], "url": "https://static.nhtsa.gov/odi/tsbs/2024/MC-11011935-0001.pdf"},
+  {"id": "11011713", "no": "S2418000016", "date": "2024-12-11", "title": 54, "models": ["Giulia", "Stelvio"], "years": [2021, 2024], "engines": [], "codes": ["P0606"], "url": "https://static.nhtsa.gov/odi/tsbs/2024/MC-11011713-0001.pdf"},
+  {"id": "11010645", "no": "01-002-24", "date": "2024-11-16", "title": 41, "models": ["Giulia", "Stelvio"], "years": [2018, 2025], "engines": ["2.0"], "codes": [], "url": "https://static.nhtsa.gov/odi/tsbs/2024/MC-11010645-0001.pdf"},
+  {"id": "11007954", "no": "S228A000017 REV.A", "date": "2024-09-17", "title": 69, "models": ["Giulia", "Stelvio"], "years": [2019, 2024], "engines": [], "codes": [], "url": "https://static.nhtsa.gov/odi/tsbs/2024/MC-11007954-0001.pdf"},
+  {"id": "11005320", "no": "31-001-24", "date": "2024-07-24", "title": 95, "models": ["Giulia", "Stelvio"], "years": [2017, 2025], "engines": [], "codes": [], "url": "https://static.nhtsa.gov/odi/tsbs/2024/MC-11005320-0001.pdf"},
+  {"id": "11004995", "no": "S248A000010", "date": "2024-07-20", "title": 112, "models": ["Giulia"], "years": [2022, 2024], "engines": [], "codes": [], "url": "https://static.nhtsa.gov/odi/tsbs/2024/MC-11004995-0001.pdf"},
+  {"id": "11002828", "no": "S1408000384 REV.F", "date": "2024-06-25", "title": 97, "models": ["Giulia", "Stelvio"], "years": [2017, 2024], "engines": [], "codes": ["B2193", "P00FD", "U113E"], "url": "https://static.nhtsa.gov/odi/tsbs/2024/MC-11002828-0001.pdf"},
+  {"id": "11001493", "no": "S2308000065 REV.A", "date": "2024-06-11", "title": 111, "models": ["Stelvio"], "years": [2023, 2024], "engines": [], "codes": [], "url": "https://static.nhtsa.gov/odi/tsbs/2024/MC-11001493-0001.pdf"},
+  {"id": "11001492", "no": "S2408000056", "date": "2024-06-08", "title": 82, "models": ["Giulia", "Stelvio"], "years": [2019, 2024], "engines": [], "codes": ["C1409", "C1417", "C1418"], "url": "https://static.nhtsa.gov/odi/tsbs/2024/MC-11001492-0001.pdf"},
+  {"id": "11001323", "no": "08-133-24 REV. A", "date": "2024-05-29", "title": 91, "models": ["Stelvio"], "years": [2022, 2022], "engines": [], "codes": [], "url": "https://static.nhtsa.gov/odi/tsbs/2024/MC-11001323-0001.pdf"},
+  {"id": "11001314", "no": "08-132-24 REV. A", "date": "2024-05-29", "title": 91, "models": ["Giulia"], "years": [2022, 2022], "engines": [], "codes": [], "url": "https://static.nhtsa.gov/odi/tsbs/2024/MC-11001314-0001.pdf"},
+  {"id": "11001312", "no": "08-131-24 REV. A", "date": "2024-05-29", "title": 91, "models": ["Stelvio"], "years": [2021, 2021], "engines": [], "codes": [], "url": "https://static.nhtsa.gov/odi/tsbs/2024/MC-11001312-0001.pdf"},
+  {"id": "11001311", "no": "08-130-24 REV. A", "date": "2024-05-29", "title": 91, "models": ["Stelvio"], "years": [2023, 2023], "engines": [], "codes": []},
+  {"id": "11001309", "no": "08-135-24", "date": "2024-05-25", "title": 91, "models": ["Giulia"], "years": [2021, 2021], "engines": [], "codes": [], "url": "https://static.nhtsa.gov/odi/tsbs/2024/MC-11001309-0001.pdf"},
+  {"id": "11001308", "no": "08-134-24", "date": "2024-05-25", "title": 91, "models": ["Giulia"], "years": [2023, 2023], "engines": [], "codes": [], "url": "https://static.nhtsa.gov/odi/tsbs/2024/MC-11001308-0001.pdf"},
+  {"id": "11001306", "no": "08-133-24", "date": "2024-05-25", "title": 91, "models": ["Stelvio"], "years": [2022, 2022], "engines": [], "codes": [], "url": "https://static.nhtsa.gov/odi/tsbs/2024/MC-11001306-0001.pdf"},
+  {"id": "11001303", "no": "08-132-24", "date": "2024-05-25", "title": 91, "models": ["Giulia"], "years": [2022, 2022], "engines": [], "codes": [], "url": "https://static.nhtsa.gov/odi/tsbs/2024/MC-11001303-0001.pdf"},
+  {"id": "11001301", "no": "08-131-24", "date": "2024-05-25", "title": 91, "models": ["Stelvio"], "years": [2021, 2021], "engines": [], "codes": [], "url": "https://static.nhtsa.gov/odi/tsbs/2024/MC-11001301-0001.pdf"},
+  {"id": "11001300", "no": "08-130-24", "date": "2024-05-25", "title": 91, "models": ["Stelvio"], "years": [2023, 2023], "engines": [], "codes": [], "url": "https://static.nhtsa.gov/odi/tsbs/2024/MC-11001300-0001.pdf"},
+  {"id": "11001000", "no": "S2418000007", "date": "2024-05-18", "title": 54, "models": ["Stelvio"], "years": [2024, 2024], "engines": [], "codes": []},
+  {"id": "11000807", "no": "9100351", "date": "2024-05-17", "title": 82, "models": ["Giulia", "Stelvio"], "years": [2023, 2025], "engines": [], "codes": ["C1409", "C1417", "C1418"]},
+  {"id": "10251848", "no": "0800624A", "date": "2024-01-17", "title": 110, "models": ["Giulia"], "years": [2021, 2024], "engines": [], "codes": []},
+  {"id": "10251847", "no": "2300124A", "date": "2024-01-13", "title": 18, "models": ["Giulia"], "years": [2024, 2024], "engines": [], "codes": []},
+  {"id": "10251783", "no": "S1408000384", "date": "2024-01-10", "title": 97, "models": ["Giulia", "Stelvio"], "years": [2017, 2024], "engines": [], "codes": []},
+  {"id": "10251823", "no": "2300124", "date": "2024-01-05", "title": 18, "models": ["Giulia"], "years": [2023, 2023], "engines": [], "codes": []},
+  {"id": "10248929", "no": "0824323", "date": "2023-11-15", "title": 11, "models": ["Giulia", "Stelvio"], "years": [2020, 2022], "engines": [], "codes": []},
+  {"id": "10248966", "no": "9100264", "date": "2023-11-08", "title": 9, "models": ["Giulia", "Stelvio"], "years": [2022, 2023], "engines": [], "codes": []},
+  {"id": "10244356", "no": "9100229", "date": "2023-09-20", "title": 109, "models": ["Giulia", "Stelvio"], "years": [2017, 2024], "engines": [], "codes": []},
+  {"id": "10248570", "no": "S2323000075", "date": "2023-09-19", "title": 108, "models": ["Giulia", "Stelvio"], "years": [2022, 2024], "engines": [], "codes": []},
+  {"id": "10248509", "no": "9100226", "date": "2023-09-15", "title": 72, "models": ["Giulia", "Stelvio"], "years": [2017, 2024], "engines": [], "codes": []},
+  {"id": "10244348", "no": "9100226", "date": "2023-09-15", "title": 72, "models": ["Giulia", "Stelvio"], "years": [2017, 2024], "engines": [], "codes": []},
+  {"id": "10248556", "no": "S2208000011", "date": "2023-09-09", "title": 83, "models": ["Giulia", "Stelvio"], "years": [2020, 2024], "engines": [], "codes": []},
+  {"id": "10244395", "no": "S2208000011", "date": "2023-09-09", "title": 83, "models": ["Giulia", "Stelvio"], "years": [2020, 2024], "engines": [], "codes": []},
+  {"id": "10243290", "no": "2306123", "date": "2023-08-31", "title": 101, "models": ["Stelvio"], "years": [2022, 2022], "engines": [], "codes": []},
+  {"id": "10243209", "no": "93120", "date": "2023-08-30", "title": 5, "models": ["Giulia", "Stelvio"], "years": [2017, 2024], "engines": [], "codes": []},
+  {"id": "10243208", "no": "93023", "date": "2023-08-30", "title": 5, "models": ["Giulia", "Stelvio"], "years": [2017, 2024], "engines": [], "codes": []},
+  {"id": "10243274", "no": "0820523", "date": "2023-08-25", "title": 107, "models": ["Stelvio"], "years": [2021, 2022], "engines": [], "codes": ["B1073"]},
+  {"id": "10243273", "no": "0820423", "date": "2023-08-25", "title": 107, "models": ["Giulia"], "years": [2021, 2022], "engines": [], "codes": ["B1073"]},
+  {"id": "10243271", "no": "2400623", "date": "2023-08-24", "title": 89, "models": ["Giulia", "Stelvio"], "years": [2021, 2024], "engines": [], "codes": []},
+  {"id": "10243160", "no": "S2308000095A", "date": "2023-08-12", "title": 70, "models": ["Giulia", "Stelvio"], "years": [2023, 2024], "engines": [], "codes": []},
+  {"id": "10243139", "no": "S2308000095", "date": "2023-08-03", "title": 70, "models": ["Giulia", "Stelvio"], "years": [2023, 2023], "engines": [], "codes": []},
+  {"id": "10242780", "no": "10A", "date": "2023-07-28", "title": 106, "models": ["Stelvio"], "years": [2023, 2023], "engines": [], "codes": []},
+  {"id": "10242717", "no": "9100196", "date": "2023-07-27", "title": 14, "models": ["Giulia", "Stelvio"], "years": [2017, 2023], "engines": [], "codes": []},
+  {"id": "10242761", "no": "S2308000089", "date": "2023-07-21", "title": 22, "models": ["Giulia"], "years": [2017, 2023], "engines": [], "codes": []},
+  {"id": "10242807", "no": "0500423", "date": "2023-07-14", "title": 105, "models": ["Stelvio"], "years": [2021, 2022], "engines": [], "codes": []},
+  {"id": "10242750", "no": "S2208000011", "date": "2023-07-14", "title": 83, "models": ["Giulia", "Stelvio"], "years": [2020, 2023], "engines": [], "codes": []},
+  {"id": "10242796", "no": "0816423", "date": "2023-07-12", "title": 104, "models": ["Giulia"], "years": [2017, 2018], "engines": [], "codes": []},
+  {"id": "10241147", "no": "1808123", "date": "2023-06-30", "title": 4, "models": ["Giulia"], "years": [2021, 2021], "engines": [], "codes": ["P0072", "P0073", "P00B2", "P02D2", "P043E", "P0607", "P2C33", "P2C91", "P304A", "P304E"]},
+  {"id": "10241143", "no": "2101823", "date": "2023-06-30", "title": 15, "models": ["Giulia"], "years": [2021, 2021], "engines": [], "codes": ["P0072", "P0073", "P00B2", "P02D2", "P043E", "P0607", "P2C33", "P2C91", "P304A", "P304E"]},
+  {"id": "10241141", "no": "2101723", "date": "2023-06-30", "title": 15, "models": ["Stelvio"], "years": [2021, 2021], "engines": [], "codes": ["P0072", "P0073", "P00B2", "P02D2", "P043E", "P0607", "P2C33", "P2C91", "P304A", "P304E"]},
+  {"id": "10241139", "no": "1808023", "date": "2023-06-30", "title": 4, "models": ["Stelvio"], "years": [2021, 2021], "engines": [], "codes": []},
+  {"id": "10241149", "no": "1804223A", "date": "2023-06-29", "title": 54, "models": ["Giulia"], "years": [2022, 2022], "engines": [], "codes": []},
+  {"id": "10241137", "no": "1804123", "date": "2023-06-29", "title": 4, "models": ["Stelvio"], "years": [2022, 2022], "engines": [], "codes": ["P1CEA", "P2AC0"]},
+  {"id": "10241132", "no": "1802223", "date": "2023-06-29", "title": 4, "models": ["Giulia"], "years": [2023, 2023], "engines": [], "codes": ["P1CEA", "P2300", "P2303", "P2306", "P2309"]},
+  {"id": "10241131", "no": "1804223", "date": "2023-06-29", "title": 4, "models": ["Giulia"], "years": [2022, 2022], "engines": [], "codes": ["P1CEA", "P2AC0"]},
+  {"id": "10241148", "no": "9100160", "date": "2023-06-23", "title": 103, "models": ["Giulia", "Stelvio"], "years": [2022, 2023], "engines": [], "codes": []},
+  {"id": "10241027", "no": "S238A000029", "date": "2023-06-21", "title": 102, "models": ["Giulia", "Stelvio"], "years": [2022, 2023], "engines": [], "codes": []},
+  {"id": "10241060", "no": "1804123A", "date": "2023-06-02", "title": 4, "models": ["Stelvio"], "years": [2022, 2022], "engines": [], "codes": ["P2AC0"]},
+  {"id": "10241059", "no": "2306123", "date": "2023-06-01", "title": 101, "models": ["Stelvio"], "years": [2022, 2022], "engines": [], "codes": []},
+  {"id": "10241053", "no": "Reference46A", "date": "2023-06-01", "title": 100, "models": ["Giulia", "Stelvio"], "years": [2023, 2023], "engines": [], "codes": []},
+  {"id": "10240000", "no": "9100153A", "date": "2023-05-18", "title": 99, "models": ["Giulia", "Stelvio"], "years": [2023, 2023], "engines": [], "codes": ["B2768"]},
+  {"id": "10239957", "no": "0700723", "date": "2023-05-18", "title": 98, "models": ["Giulia", "Stelvio"], "years": [2017, 2024], "engines": [], "codes": []},
+  {"id": "10236969", "no": "9100142", "date": "2023-04-25", "title": 27, "models": ["Giulia", "Stelvio"], "years": [2019, 2023], "engines": [], "codes": []},
+  {"id": "10236962", "no": "1802323", "date": "2023-04-18", "title": 4, "models": ["Stelvio"], "years": [2023, 2023], "engines": [], "codes": []},
+  {"id": "10236936", "no": "1802223", "date": "2023-04-18", "title": 4, "models": ["Giulia"], "years": [2023, 2023], "engines": [], "codes": ["P1CEA", "P2300", "P2303", "P2306", "P2309"]},
+  {"id": "10236933", "no": "1804823", "date": "2023-04-15", "title": 30, "models": ["Giulia", "Stelvio"], "years": [2017, 2023], "engines": [], "codes": ["P0456"]},
+  {"id": "10236927", "no": "2100923", "date": "2023-04-14", "title": 15, "models": ["Stelvio"], "years": [2022, 2022], "engines": [], "codes": ["P0072", "P0073", "P00B2", "P02D2", "P043E", "P0607", "P2C33", "P2C91", "P304A", "P304E"]},
+  {"id": "10236925", "no": "1804623", "date": "2023-04-14", "title": 4, "models": ["Giulia"], "years": [2019, 2019], "engines": [], "codes": ["P0106", "P013A", "P015A", "P026E", "P0331", "P1CEA", "U1008"]},
+  {"id": "10236922", "no": "1804523", "date": "2023-04-14", "title": 4, "models": ["Stelvio"], "years": [2019, 2019], "engines": [], "codes": ["P0106", "P013A", "P015A", "P026E", "P0331", "P1CEA", "U1008"]},
+  {"id": "10236918", "no": "2101023", "date": "2023-04-14", "title": 15, "models": ["Giulia"], "years": [2022, 2022], "engines": [], "codes": ["P0072", "P0073", "P00B2", "P02D2", "P043E", "P0607", "P2C33", "P2C91", "P304A", "P304E"]},
+  {"id": "10236917", "no": "1804423", "date": "2023-04-14", "title": 4, "models": ["Giulia"], "years": [2022, 2022], "engines": [], "codes": ["P0072", "P0073", "P00B2", "P02D2", "P043E", "P0607", "P2C33", "P2C91", "P304A", "P304E"]},
+  {"id": "10236913", "no": "1804323", "date": "2023-04-14", "title": 4, "models": ["Stelvio"], "years": [2022, 2022], "engines": [], "codes": ["P0072", "P0073", "P00B2", "P02D2", "P043E", "P0607", "P2C33", "P2C91", "P304A", "P304E"]},
+  {"id": "10236967", "no": "Newsletter", "date": "2023-04-05", "title": 5, "models": ["Giulia", "Stelvio"], "years": [2022, 2023], "engines": [], "codes": []},
+  {"id": "10236963", "no": "1804223", "date": "2023-04-01", "title": 4, "models": ["Giulia"], "years": [2022, 2022], "engines": [], "codes": []},
+  {"id": "10236901", "no": "1804123", "date": "2023-04-01", "title": 4, "models": ["Stelvio"], "years": [2022, 2022], "engines": [], "codes": ["P1CEA", "P2AC0"]},
+  {"id": "10248038", "no": "1802323", "date": "2023-02-24", "title": 4, "models": ["Stelvio"], "years": [2023, 2023], "engines": [], "codes": ["P1CEA"]},
+  {"id": "10248037", "no": "1802223", "date": "2023-02-24", "title": 4, "models": ["Giulia"], "years": [2023, 2023], "engines": [], "codes": ["P1CEA"]},
+  {"id": "10234511", "no": "1802323", "date": "2023-02-24", "title": 4, "models": ["Stelvio"], "years": [2023, 2023], "engines": [], "codes": ["P1CEA"]},
+  {"id": "10234510", "no": "1802223", "date": "2023-02-24", "title": 4, "models": ["Giulia"], "years": [2023, 2023], "engines": [], "codes": ["P1CEA"]},
+  {"id": "10234420", "no": "S1408000384", "date": "2023-02-14", "title": 97, "models": ["Giulia", "Stelvio"], "years": [2017, 2023], "engines": [], "codes": []},
+  {"id": "10247995", "no": "3100123", "date": "2023-02-03", "title": 95, "models": ["Giulia", "Stelvio"], "years": [2017, 2023], "engines": [], "codes": []},
+  {"id": "10234468", "no": "3100123", "date": "2023-02-03", "title": 95, "models": ["Giulia", "Stelvio"], "years": [2017, 2023], "engines": [], "codes": []},
+  {"id": "10231729", "no": "S2308000004", "date": "2023-01-19", "title": 96, "models": ["Giulia", "Stelvio"], "years": [2018, 2020], "engines": [], "codes": []},
+  {"id": "10229810", "no": "31-002-22", "date": "2022-12-15", "title": 95, "models": ["Giulia", "Stelvio"], "years": [2017, 2023], "engines": [], "codes": []},
+  {"id": "10230413", "no": "9100105", "date": "2022-11-28", "title": 73, "models": ["Giulia", "Stelvio"], "years": [2022, 2023], "engines": [], "codes": []},
+  {"id": "10230412", "no": "9100104", "date": "2022-11-28", "title": 94, "models": ["Giulia", "Stelvio"], "years": [2022, 2023], "engines": [], "codes": []},
+  {"id": "10230411", "no": "9100103", "date": "2022-11-28", "title": 14, "models": ["Giulia", "Stelvio"], "years": [2022, 2023], "engines": [], "codes": []},
+  {"id": "10230405", "no": "9100008", "date": "2022-11-10", "title": 93, "models": ["Giulia", "Stelvio"], "years": [2021, 2022], "engines": [], "codes": []},
+  {"id": "10230407", "no": "9100096", "date": "2022-11-04", "title": 87, "models": ["Giulia", "Stelvio"], "years": [2021, 2022], "engines": [], "codes": []},
+  {"id": "10226029", "no": "0100122", "date": "2022-09-13", "title": 41, "models": ["Giulia", "Stelvio"], "years": [2018, 2023], "engines": [], "codes": []},
+  {"id": "10229499", "no": "S2218000018", "date": "2022-08-20", "title": 92, "models": ["Giulia", "Stelvio"], "years": [2017, 2020], "engines": [], "codes": []},
+  {"id": "10225356", "no": "S2218000018", "date": "2022-08-20", "title": 92, "models": ["Giulia", "Stelvio"], "years": [2017, 2020], "engines": [], "codes": []},
+  {"id": "10225219", "no": "S2218000018", "date": "2022-08-20", "title": 92, "models": ["Giulia", "Stelvio"], "years": [2017, 2020], "engines": [], "codes": []},
+  {"id": "10229572", "no": "3100122", "date": "2022-08-19", "title": 31, "models": ["Giulia", "Stelvio"], "years": [2017, 2022], "engines": [], "codes": []},
+  {"id": "10225424", "no": "3100122", "date": "2022-08-19", "title": 31, "models": ["Giulia", "Stelvio"], "years": [2017, 2022], "engines": [], "codes": []},
+  {"id": "10225287", "no": "3100122", "date": "2022-08-19", "title": 31, "models": ["Giulia", "Stelvio"], "years": [2017, 2023], "engines": [], "codes": []},
+  {"id": "10229539", "no": "2400322", "date": "2022-08-04", "title": 63, "models": ["Stelvio"], "years": [2022, 2022], "engines": [], "codes": []},
+  {"id": "10225391", "no": "2400322", "date": "2022-08-04", "title": 63, "models": ["Stelvio"], "years": [2022, 2022], "engines": [], "codes": []},
+  {"id": "10225254", "no": "2400322", "date": "2022-08-04", "title": 63, "models": ["Stelvio"], "years": [2023, 2023], "engines": [], "codes": []},
+  {"id": "10230312", "no": "S2008000078RevA", "date": "2022-07-22", "title": 46, "models": ["Giulia"], "years": [2017, 2018], "engines": [], "codes": []},
+  {"id": "10223776", "no": "S2008000078RevA", "date": "2022-07-22", "title": 46, "models": ["Giulia"], "years": [2017, 2018], "engines": [], "codes": []},
+  {"id": "10230338", "no": "0814222", "date": "2022-07-13", "title": 91, "models": ["Giulia", "Stelvio"], "years": [2020, 2022], "engines": [], "codes": []},
+  {"id": "10223802", "no": "0814222", "date": "2022-07-13", "title": 91, "models": ["Giulia", "Stelvio"], "years": [2020, 2022], "engines": [], "codes": []},
+  {"id": "10221443", "no": "S2224000008", "date": "2022-06-24", "title": 63, "models": ["Giulia", "Stelvio"], "years": [2022, 2022], "engines": [], "codes": []},
+  {"id": "10221417", "no": "S2223000047", "date": "2022-06-09", "title": 90, "models": ["Giulia", "Stelvio"], "years": [2017, 2022], "engines": [], "codes": ["C1452"]},
+  {"id": "10221381", "no": "83674", "date": "2022-06-01", "title": 89, "models": ["Giulia", "Stelvio"], "years": [2022, 2022], "engines": [], "codes": []},
+  {"id": "10214590", "no": "Z17", "date": "2022-05-27", "title": 88, "models": ["Stelvio"], "years": [2022, 2022], "engines": [], "codes": []},
+  {"id": "10214629", "no": "08-111-22", "date": "2022-05-21", "title": 17, "models": ["Stelvio"], "years": [2022, 2022], "engines": [], "codes": []},
+  {"id": "10214628", "no": "08-110-22", "date": "2022-05-21", "title": 17, "models": ["Giulia"], "years": [2022, 2022], "engines": [], "codes": []},
+  {"id": "10214611", "no": "18-069-22", "date": "2022-05-14", "title": 4, "models": ["Stelvio"], "years": [2022, 2022], "engines": [], "codes": ["P2AC0"]},
+  {"id": "10214522", "no": "9004531", "date": "2022-05-04", "title": 23, "models": ["Giulia", "Stelvio"], "years": [2022, 2022], "engines": [], "codes": []},
+  {"id": "10227978", "no": "82975", "date": "2022-04-28", "title": 10, "models": ["Giulia", "Stelvio"], "years": [2022, 2022], "engines": [], "codes": []},
+  {"id": "10227977", "no": "83052", "date": "2022-04-22", "title": 23, "models": ["Giulia", "Stelvio"], "years": [2022, 2022], "engines": [], "codes": []},
+  {"id": "10227976", "no": "83020", "date": "2022-04-22", "title": 86, "models": ["Giulia", "Stelvio"], "years": [2022, 2022], "engines": [], "codes": []},
+  {"id": "10227975", "no": "82973", "date": "2022-04-21", "title": 87, "models": ["Giulia", "Stelvio"], "years": [2022, 2022], "engines": [], "codes": []},
+  {"id": "10228069", "no": "0808322", "date": "2022-04-15", "title": 17, "models": ["Giulia"], "years": [2020, 2020], "engines": [], "codes": []},
+  {"id": "10228068", "no": "0808222", "date": "2022-04-15", "title": 17, "models": ["Stelvio"], "years": [2020, 2020], "engines": [], "codes": []},
+  {"id": "10228067", "no": "0808122", "date": "2022-04-15", "title": 17, "models": ["Giulia"], "years": [2021, 2021], "engines": [], "codes": []},
+  {"id": "10228066", "no": "0808022", "date": "2022-04-15", "title": 17, "models": ["Stelvio"], "years": [2021, 2021], "engines": [], "codes": []},
+  {"id": "10227974", "no": "82837", "date": "2022-04-13", "title": 86, "models": ["Giulia", "Stelvio"], "years": [2022, 2022], "engines": [], "codes": []},
+  {"id": "10227983", "no": "S2209000004", "date": "2022-04-02", "title": 14, "models": ["Giulia", "Stelvio"], "years": [2017, 2022], "engines": [], "codes": []},
+  {"id": "10229159", "no": "2100622", "date": "2022-03-22", "title": 15, "models": ["Stelvio"], "years": [2022, 2022], "engines": [], "codes": []},
+  {"id": "10223197", "no": "2100622", "date": "2022-03-22", "title": 15, "models": ["Stelvio"], "years": [2022, 2022], "engines": [], "codes": []},
+  {"id": "10220815", "no": "2100622", "date": "2022-03-22", "title": 15, "models": ["Stelvio"], "years": [2022, 2022], "engines": [], "codes": []},
+  {"id": "10212419", "no": "2100622", "date": "2022-03-22", "title": 15, "models": ["Stelvio"], "years": [2022, 2022], "engines": [], "codes": []},
+  {"id": "10229059", "no": "S2208000073", "date": "2022-03-17", "title": 85, "models": ["Giulia", "Stelvio"], "years": [2018, 2022], "engines": [], "codes": ["P0513"]},
+  {"id": "10223097", "no": "S2208000073", "date": "2022-03-17", "title": 85, "models": ["Giulia", "Stelvio"], "years": [2018, 2022], "engines": [], "codes": ["P0513"]},
+  {"id": "10220715", "no": "S2208000073", "date": "2022-03-17", "title": 85, "models": ["Giulia", "Stelvio"], "years": [2018, 2022], "engines": [], "codes": ["P0513"]},
+  {"id": "10212318", "no": "S2208000073", "date": "2022-03-17", "title": 85, "models": ["Giulia", "Stelvio"], "years": [2018, 2022], "engines": [], "codes": ["P0513"]},
+  {"id": "10229045", "no": "S2208000011", "date": "2022-03-10", "title": 83, "models": ["Giulia", "Stelvio"], "years": [2020, 2021], "engines": [], "codes": []},
+  {"id": "10223083", "no": "S2208000011", "date": "2022-03-10", "title": 83, "models": ["Giulia", "Stelvio"], "years": [2020, 2021], "engines": [], "codes": []},
+  {"id": "10220701", "no": "S2208000011", "date": "2022-03-10", "title": 83, "models": ["Giulia", "Stelvio"], "years": [2020, 2021], "engines": [], "codes": []},
+  {"id": "10212304", "no": "S2208000011 RevB", "date": "2022-03-10", "title": 83, "models": ["Giulia", "Stelvio"], "years": [2020, 2021], "engines": [], "codes": []},
+  {"id": "10229041", "no": "S1708000118", "date": "2022-03-09", "title": 69, "models": ["Giulia", "Stelvio"], "years": [2017, 2022], "engines": [], "codes": []},
+  {"id": "10223079", "no": "S1708000118", "date": "2022-03-09", "title": 69, "models": ["Giulia", "Stelvio"], "years": [2017, 2022], "engines": [], "codes": []},
+  {"id": "10220697", "no": "S1708000118", "date": "2022-03-09", "title": 69, "models": ["Giulia", "Stelvio"], "years": [2017, 2022], "engines": [], "codes": []},
+  {"id": "10212300", "no": "S1708000118 RevB", "date": "2022-03-09", "title": 69, "models": ["Giulia", "Stelvio"], "years": [2017, 2022], "engines": [], "codes": []},
+  {"id": "10223001", "no": "0900222", "date": "2022-01-25", "title": 84, "models": ["Giulia", "Stelvio"], "years": [2021, 2022], "engines": [], "codes": ["P0301", "P0302", "P0303", "P0304"]},
+  {"id": "10222926", "no": "S2208000011", "date": "2022-01-01", "title": 83, "models": ["Giulia", "Stelvio"], "years": [2020, 2021], "engines": [], "codes": []},
+  {"id": "10222914", "no": "S2208000011A", "date": "2022-01-01", "title": 83, "models": ["Giulia", "Stelvio"], "years": [2021, 2021], "engines": [], "codes": []},
+  {"id": "10204355", "no": "S2108000280", "date": "2021-11-30", "title": 82, "models": ["Giulia", "Stelvio"], "years": [2020, 2021], "engines": [], "codes": []},
+  {"id": "10204334", "no": "S2108000271", "date": "2021-11-17", "title": 36, "models": ["Giulia", "Stelvio"], "years": [2020, 2021], "engines": [], "codes": ["U0422"]},
+  {"id": "10218507", "no": "S2108000198", "date": "2021-08-18", "title": 33, "models": ["Giulia", "Stelvio"], "years": [2018, 2022], "engines": [], "codes": []},
+  {"id": "10219958", "no": "S2108000196", "date": "2021-08-14", "title": 81, "models": ["Giulia", "Stelvio"], "years": [2021, 2021], "engines": [], "codes": []},
+  {"id": "10218498", "no": "S2108000196", "date": "2021-08-14", "title": 81, "models": ["Giulia", "Stelvio"], "years": [2021, 2021], "engines": [], "codes": []},
+  {"id": "10230221", "no": "S2125000003", "date": "2021-07-29", "title": 80, "models": ["Giulia", "Stelvio"], "years": [2020, 2021], "engines": [], "codes": ["P1CEA"]},
+  {"id": "10221635", "no": "S2125000003", "date": "2021-07-29", "title": 80, "models": ["Giulia", "Stelvio"], "years": [2020, 2021], "engines": [], "codes": ["P1CEA"]},
+  {"id": "10223648", "no": "0806217", "date": "2021-07-15", "title": 19, "models": ["Giulia"], "years": [2017, 2017], "engines": [], "codes": []},
+  {"id": "10230183", "no": "S2108000163", "date": "2021-07-09", "title": 79, "models": ["Giulia", "Stelvio"], "years": [2017, 2021], "engines": [], "codes": []},
+  {"id": "10221597", "no": "S2108000163", "date": "2021-07-09", "title": 79, "models": ["Giulia", "Stelvio"], "years": [2017, 2021], "engines": [], "codes": []},
+  {"id": "10230180", "no": "S2109000004", "date": "2021-07-06", "title": 78, "models": ["Giulia", "Stelvio"], "years": [2017, 2022], "engines": [], "codes": []},
+  {"id": "10221594", "no": "S2109000004", "date": "2021-07-06", "title": 78, "models": ["Giulia", "Stelvio"], "years": [2017, 2022], "engines": [], "codes": []},
+  {"id": "10212445", "no": "75745", "date": "2021-06-30", "title": 77, "models": ["Giulia", "Stelvio"], "years": [2021, 2021], "engines": [], "codes": []},
+  {"id": "10212444", "no": "75610", "date": "2021-06-29", "title": 76, "models": ["Giulia", "Stelvio"], "years": [2021, 2021], "engines": [], "codes": []},
+  {"id": "10212443", "no": "75567", "date": "2021-06-24", "title": 10, "models": ["Giulia", "Stelvio"], "years": [2021, 2021], "engines": [], "codes": []},
+  {"id": "10212446", "no": "75490", "date": "2021-06-22", "title": 75, "models": ["Giulia", "Stelvio"], "years": [2021, 2021], "engines": [], "codes": []},
+  {"id": "10212436", "no": "75227", "date": "2021-06-21", "title": 74, "models": ["Giulia", "Stelvio"], "years": [2021, 2021], "engines": [], "codes": []},
+  {"id": "10221288", "no": "S2125000002", "date": "2021-06-18", "title": 4, "models": ["Giulia", "Stelvio"], "years": [2020, 2021], "engines": [], "codes": []},
+  {"id": "10212447", "no": "S2125000002", "date": "2021-06-18", "title": 4, "models": ["Giulia", "Stelvio"], "years": [2020, 2021], "engines": [], "codes": []},
+  {"id": "10212438", "no": "75446", "date": "2021-06-17", "title": 73, "models": ["Giulia", "Stelvio"], "years": [2021, 2021], "engines": [], "codes": []},
+  {"id": "10221277", "no": "S1809000007RevC", "date": "2021-06-16", "title": 9, "models": ["Giulia", "Stelvio"], "years": [2017, 2021], "engines": [], "codes": []},
+  {"id": "10212473", "no": "S1809000007", "date": "2021-06-16", "title": 9, "models": ["Giulia", "Stelvio"], "years": [2017, 2021], "engines": [], "codes": []},
+  {"id": "10212437", "no": "75267", "date": "2021-06-14", "title": 21, "models": ["Giulia", "Stelvio"], "years": [2021, 2021], "engines": [], "codes": []},
+  {"id": "10221228", "no": "9004386", "date": "2021-06-09", "title": 72, "models": ["Giulia", "Stelvio"], "years": [2017, 2020], "engines": [], "codes": []},
+  {"id": "10230115", "no": "2400321", "date": "2021-05-12", "title": 17, "models": ["Giulia"], "years": [2020, 2020], "engines": [], "codes": ["B10C8"]},
+  {"id": "10230114", "no": "2400621", "date": "2021-05-12", "title": 17, "models": ["Stelvio"], "years": [2021, 2021], "engines": [], "codes": ["B10C8"]},
+  {"id": "10230112", "no": "2400421", "date": "2021-05-12", "title": 17, "models": ["Stelvio"], "years": [2020, 2020], "engines": [], "codes": ["B10C8"]},
+  {"id": "10230111", "no": "2400521", "date": "2021-05-12", "title": 17, "models": ["Giulia"], "years": [2021, 2021], "engines": [], "codes": ["B10C8"]},
+  {"id": "10223491", "no": "2400321", "date": "2021-05-12", "title": 17, "models": ["Giulia"], "years": [2020, 2020], "engines": [], "codes": ["B10C8"]},
+  {"id": "10223490", "no": "2400621", "date": "2021-05-12", "title": 17, "models": ["Stelvio"], "years": [2021, 2021], "engines": [], "codes": ["B10C8"]},
+  {"id": "10223488", "no": "2400421", "date": "2021-05-12", "title": 17, "models": ["Stelvio"], "years": [2020, 2020], "engines": [], "codes": ["B10C8"]},
+  {"id": "10223487", "no": "2400521", "date": "2021-05-12", "title": 17, "models": ["Giulia"], "years": [2021, 2021], "engines": [], "codes": ["B10C8"]},
+  {"id": "10223343", "no": "2400321", "date": "2021-05-12", "title": 17, "models": ["Giulia"], "years": [2020, 2020], "engines": [], "codes": ["B10C8"]},
+  {"id": "10223342", "no": "2400621", "date": "2021-05-12", "title": 17, "models": ["Stelvio"], "years": [2021, 2021], "engines": [], "codes": ["B10C8"]},
+  {"id": "10223340", "no": "2400421", "date": "2021-05-12", "title": 17, "models": ["Stelvio"], "years": [2020, 2020], "engines": [], "codes": ["B10C8"]},
+  {"id": "10223339", "no": "2400521", "date": "2021-05-12", "title": 17, "models": ["Giulia"], "years": [2021, 2021], "engines": [], "codes": ["B10C8"]},
+  {"id": "10198437", "no": "24-003-21", "date": "2021-05-12", "title": 17, "models": ["Giulia"], "years": [2020, 2020], "engines": [], "codes": ["B10C8"]},
+  {"id": "10198436", "no": "24-006-21", "date": "2021-05-12", "title": 17, "models": ["Stelvio"], "years": [2021, 2021], "engines": [], "codes": ["B10C8"]},
+  {"id": "10198433", "no": "24-005-21", "date": "2021-05-12", "title": 17, "models": ["Giulia"], "years": [2021, 2021], "engines": [], "codes": ["B10C8"]},
+  {"id": "10230018", "no": "S2108000109", "date": "2021-05-06", "title": 71, "models": ["Giulia"], "years": [2021, 2021], "engines": [], "codes": []},
+  {"id": "10223406", "no": "S2108000109", "date": "2021-05-06", "title": 71, "models": ["Giulia"], "years": [2021, 2021], "engines": [], "codes": []},
+  {"id": "10223246", "no": "S2108000109", "date": "2021-05-06", "title": 71, "models": ["Giulia"], "years": [2021, 2021], "engines": [], "codes": []},
+  {"id": "10198340", "no": "S2108000109", "date": "2021-05-06", "title": 71, "models": ["Giulia"], "years": [2021, 2021], "engines": [], "codes": []},
+  {"id": "10221172", "no": "S2108000105", "date": "2021-04-30", "title": 70, "models": ["Stelvio"], "years": [2021, 2021], "engines": [], "codes": []},
+  {"id": "10194025", "no": "S2108000105", "date": "2021-04-30", "title": 70, "models": ["Stelvio"], "years": [2021, 2021], "engines": [], "codes": []},
+  {"id": "10221164", "no": "S1708000118", "date": "2021-04-24", "title": 69, "models": ["Stelvio"], "years": [2018, 2021], "engines": [], "codes": []},
+  {"id": "10194017", "no": "S1708000118 Rev.", "date": "2021-04-24", "title": 69, "models": ["Stelvio"], "years": [2018, 2021], "engines": [], "codes": []},
+  {"id": "10221154", "no": "S2008000113", "date": "2021-04-17", "title": 47, "models": ["Giulia", "Stelvio"], "years": [2017, 2021], "engines": [], "codes": []},
+  {"id": "10221153", "no": "S1608000226", "date": "2021-04-17", "title": 28, "models": ["Giulia", "Stelvio"], "years": [2017, 2021], "engines": [], "codes": []},
+  {"id": "10194007", "no": "S2008000113 Rev.", "date": "2021-04-17", "title": 47, "models": ["Giulia", "Stelvio"], "years": [2017, 2021], "engines": [], "codes": []},
+  {"id": "10221152", "no": "S16080002261", "date": "2021-04-16", "title": 28, "models": ["Giulia", "Stelvio"], "years": [2017, 2021], "engines": [], "codes": []},
+  {"id": "10221150", "no": "S1821000001", "date": "2021-04-16", "title": 68, "models": ["Giulia", "Stelvio"], "years": [2017, 2021], "engines": [], "codes": []},
+  {"id": "10221131", "no": "S2108000089", "date": "2021-04-08", "title": 67, "models": ["Giulia"], "years": [2020, 2021], "engines": [], "codes": []},
+  {"id": "10193984", "no": "S2108000089", "date": "2021-04-08", "title": 67, "models": ["Giulia"], "years": [2020, 2021], "engines": [], "codes": []},
+  {"id": "10221097", "no": "9004009", "date": "2021-04-07", "title": 66, "models": ["Giulia", "Stelvio"], "years": [2017, 2022], "engines": [], "codes": ["P0740", "P2764"]},
+  {"id": "10190667", "no": "S1809000007 Rev.", "date": "2021-03-31", "title": 9, "models": ["Giulia", "Stelvio"], "years": [2017, 2021], "engines": [], "codes": []},
+  {"id": "10220960", "no": "0803821", "date": "2021-03-17", "title": 65, "models": ["Stelvio"], "years": [2020, 2020], "engines": [], "codes": []},
+  {"id": "10220959", "no": "0803921", "date": "2021-03-17", "title": 65, "models": ["Giulia"], "years": [2020, 2020], "engines": [], "codes": []},
+  {"id": "10220881", "no": "S2123000016", "date": "2021-03-17", "title": 64, "models": ["Stelvio"], "years": [2018, 2021], "engines": [], "codes": []},
+  {"id": "10190707", "no": "08-038-21", "date": "2021-03-17", "title": 65, "models": ["Stelvio"], "years": [2020, 2020], "engines": [], "codes": []},
+  {"id": "10190706", "no": "08-039-21", "date": "2021-03-17", "title": 65, "models": ["Giulia"], "years": [2020, 2020], "engines": [], "codes": []},
+  {"id": "10190628", "no": "S2123000016", "date": "2021-03-17", "title": 64, "models": ["Stelvio"], "years": [2018, 2021], "engines": [], "codes": []},
+  {"id": "10220891", "no": "S2124000004", "date": "2021-03-16", "title": 63, "models": ["Giulia", "Stelvio"], "years": [2019, 2021], "engines": [], "codes": []},
+  {"id": "10220618", "no": "0100121", "date": "2021-02-20", "title": 41, "models": ["Giulia", "Stelvio"], "years": [2018, 2021], "engines": [], "codes": []},
+  {"id": "10188822", "no": "01-001-21", "date": "2021-02-20", "title": 41, "models": ["Giulia", "Stelvio"], "years": [2018, 2021], "engines": [], "codes": []},
+  {"id": "10220520", "no": "S2124000002", "date": "2021-02-16", "title": 62, "models": ["Stelvio"], "years": [2019, 2021], "engines": [], "codes": []},
+  {"id": "10188724", "no": "S2124000002", "date": "2021-02-16", "title": 62, "models": ["Stelvio"], "years": [2019, 2020], "engines": [], "codes": []},
+  {"id": "10220610", "no": "0802521", "date": "2021-02-12", "title": 61, "models": ["Stelvio"], "years": [2019, 2019], "engines": [], "codes": []},
+  {"id": "10188814", "no": "08-025-21", "date": "2021-02-12", "title": 61, "models": ["Stelvio"], "years": [2019, 2019], "engines": [], "codes": []},
+  {"id": "10220605", "no": "1801721", "date": "2021-02-09", "title": 4, "models": ["Stelvio"], "years": [2018, 2018], "engines": [], "codes": ["P008A", "P032D", "P034C", "P051B"]},
+  {"id": "10188809", "no": "18-017-21", "date": "2021-02-09", "title": 4, "models": ["Stelvio"], "years": [2018, 2018], "engines": [], "codes": ["P008A", "P032D", "P034C", "P051B"]},
+  {"id": "10220595", "no": "0802321", "date": "2021-02-03", "title": 59, "models": ["Giulia"], "years": [2019, 2019], "engines": [], "codes": ["B1603", "U0011", "U0012", "U1700", "U1A20"]},
+  {"id": "10188799", "no": "08-023-21", "date": "2021-02-03", "title": 59, "models": ["Giulia"], "years": [2019, 2019], "engines": [], "codes": ["B1603", "U0011", "U0012", "U1700", "U1A20"]},
+  {"id": "10220593", "no": "0802221", "date": "2021-02-02", "title": 59, "models": ["Stelvio"], "years": [2019, 2019], "engines": [], "codes": ["B1603", "U0011", "U0012", "U1700", "U1A18"]},
+  {"id": "10220592", "no": "0802021", "date": "2021-02-02", "title": 59, "models": ["Stelvio"], "years": [2020, 2020], "engines": [], "codes": ["B1603", "U0011", "U0012", "U1700", "U1A18"]},
+  {"id": "10220591", "no": "0802121", "date": "2021-02-02", "title": 59, "models": ["Giulia"], "years": [2020, 2020], "engines": [], "codes": ["B1603", "U0011", "U0012", "U1700", "U1A18"]},
+  {"id": "10188797", "no": "08-022-21", "date": "2021-02-02", "title": 59, "models": ["Stelvio"], "years": [2019, 2019], "engines": [], "codes": ["B1603", "U0011", "U0012", "U1700", "U1A18"]},
+  {"id": "10188796", "no": "08-020-21", "date": "2021-02-02", "title": 59, "models": ["Stelvio"], "years": [2020, 2020], "engines": [], "codes": ["B1603", "U0011", "U0012", "U1700", "U1A18"]},
+  {"id": "10188795", "no": "08-021-21", "date": "2021-02-02", "title": 59, "models": ["Giulia"], "years": [2020, 2020], "engines": [], "codes": ["B1603", "U0011", "U0012", "U1700", "U1A18"]},
+  {"id": "10215873", "no": "S2108000005 Rev.", "date": "2021-01-16", "title": 6, "models": ["Giulia", "Stelvio"], "years": [2020, 2020], "engines": [], "codes": []},
+  {"id": "10187052", "no": "S2108000005 Rev.", "date": "2021-01-16", "title": 6, "models": ["Giulia", "Stelvio"], "years": [2020, 2020], "engines": [], "codes": []},
+  {"id": "10215855", "no": "S2108000005", "date": "2021-01-08", "title": 6, "models": ["Giulia", "Stelvio"], "years": [2020, 2020], "engines": [], "codes": []},
+  {"id": "10187034", "no": "S2108000005", "date": "2021-01-08", "title": 6, "models": ["Giulia", "Stelvio"], "years": [2020, 2020], "engines": [], "codes": []},
+  {"id": "10187719", "no": "24-002-20", "date": "2020-12-23", "title": 17, "models": ["Giulia"], "years": [2020, 2020], "engines": [], "codes": ["B10C8"]},
+  {"id": "10187718", "no": "24-003-20", "date": "2020-12-23", "title": 17, "models": ["Stelvio"], "years": [2020, 2020], "engines": [], "codes": ["B10C8"]},
+  {"id": "10187712", "no": "08-104-20 REV. A", "date": "2020-12-18", "title": 59, "models": ["Giulia"], "years": [2020, 2020], "engines": [], "codes": ["B1603", "U0011", "U0012", "U1700", "U1A18"]},
+  {"id": "10187711", "no": "08-103-20 REV. A", "date": "2020-12-18", "title": 59, "models": ["Stelvio"], "years": [2020, 2020], "engines": [], "codes": ["B1603", "U0011", "U0012", "U1700", "U1A18"]},
+  {"id": "10187709", "no": "08-106-20", "date": "2020-12-16", "title": 59, "models": ["Stelvio"], "years": [2019, 2019], "engines": [], "codes": ["U1700", "U1A18"]},
+  {"id": "10187708", "no": "08-107-20", "date": "2020-12-16", "title": 59, "models": ["Giulia"], "years": [2019, 2019], "engines": [], "codes": ["U1700", "U1A20"]},
+  {"id": "10187651", "no": "S2018000014", "date": "2020-12-12", "title": 60, "models": ["Giulia", "Stelvio"], "years": [2019, 2020], "engines": [], "codes": ["P0300"]},
+  {"id": "10187696", "no": "08-103-20", "date": "2020-12-09", "title": 59, "models": ["Stelvio"], "years": [2020, 2020], "engines": [], "codes": ["B1603", "U0011", "U0012", "U1700", "U1A18"]},
+  {"id": "10187694", "no": "08-104-20", "date": "2020-12-09", "title": 59, "models": ["Giulia"], "years": [2020, 2020], "engines": [], "codes": ["B1603", "U0011", "U0012", "U1700", "U1A18"]},
+  {"id": "10224003", "no": "9004335", "date": "2020-11-25", "title": 58, "models": ["Giulia", "Stelvio"], "years": [2017, 2020], "engines": [], "codes": []},
+  {"id": "10184680", "no": "9004335", "date": "2020-11-25", "title": 58, "models": ["Giulia", "Stelvio"], "years": [2017, 2020], "engines": [], "codes": []},
+  {"id": "10184380", "no": "9004335", "date": "2020-11-25", "title": 58, "models": ["Giulia", "Stelvio"], "years": [2017, 2020], "engines": [], "codes": []},
+  {"id": "10224037", "no": "S1708000262", "date": "2020-11-17", "title": 57, "models": ["Giulia", "Stelvio"], "years": [2017, 2019], "engines": [], "codes": []},
+  {"id": "10184714", "no": "S1708000262 Rev.", "date": "2020-11-17", "title": 57, "models": ["Giulia", "Stelvio"], "years": [2017, 2019], "engines": [], "codes": []},
+  {"id": "10184414", "no": "S1708000262 Rev.", "date": "2020-11-17", "title": 57, "models": ["Giulia", "Stelvio"], "years": [2017, 2019], "engines": [], "codes": []},
+  {"id": "10224025", "no": "S2018000012", "date": "2020-11-06", "title": 56, "models": ["Giulia", "Stelvio"], "years": [2017, 2021], "engines": [], "codes": ["P0244"]},
+  {"id": "10184702", "no": "S2018000012", "date": "2020-11-06", "title": 56, "models": ["Giulia", "Stelvio"], "years": [2017, 2021], "engines": [], "codes": ["P0244"]},
+  {"id": "10184402", "no": "S2018000012", "date": "2020-11-06", "title": 56, "models": ["Giulia", "Stelvio"], "years": [2017, 2020], "engines": [], "codes": ["P0244"]},
+  {"id": "10224022", "no": "S1908000102", "date": "2020-11-05", "title": 55, "models": ["Stelvio"], "years": [2018, 2019], "engines": [], "codes": []},
+  {"id": "10184699", "no": "S1908000028 Rev.", "date": "2020-11-05", "title": 55, "models": ["Stelvio"], "years": [2018, 2019], "engines": [], "codes": []},
+  {"id": "10184399", "no": "S1908000028 Rev.", "date": "2020-11-05", "title": 55, "models": ["Stelvio"], "years": [2018, 2019], "engines": [], "codes": []},
+  {"id": "10223927", "no": "S2018000011", "date": "2020-10-27", "title": 50, "models": ["Giulia", "Stelvio"], "years": [2017, 2019], "engines": [], "codes": ["P0299", "P0300", "P0301", "P0302", "P0303", "P0304"]},
+  {"id": "10183038", "no": "S2018000011", "date": "2020-10-27", "title": 50, "models": ["Giulia", "Stelvio"], "years": [2017, 2019], "engines": [], "codes": ["P0299", "P0300", "P0301", "P0302", "P0303", "P0304"]},
+  {"id": "10223933", "no": "S2008000163", "date": "2020-10-24", "title": 54, "models": ["Giulia"], "years": [2020, 2020], "engines": [], "codes": []},
+  {"id": "10183044", "no": "S2008000163", "date": "2020-10-24", "title": 54, "models": ["Giulia"], "years": [2020, 2020], "engines": [], "codes": []},
+  {"id": "10223962", "no": "0809320", "date": "2020-10-09", "title": 16, "models": ["Giulia", "Stelvio"], "years": [2020, 2020], "engines": [], "codes": ["U148A"]},
+  {"id": "10183073", "no": "08-093-20", "date": "2020-10-09", "title": 16, "models": ["Giulia", "Stelvio"], "years": [2020, 2020], "engines": [], "codes": ["U148A"]},
+  {"id": "10181575", "no": "S2023000039", "date": "2020-09-23", "title": 53, "models": ["Stelvio"], "years": [2020, 2020], "engines": [], "codes": []},
+  {"id": "10221839", "no": "S2024000006", "date": "2020-08-27", "title": 52, "models": ["Giulia", "Stelvio"], "years": [2019, 2020], "engines": [], "codes": ["B1938"]},
+  {"id": "10180229", "no": "S2024000006", "date": "2020-08-27", "title": 52, "models": ["Giulia", "Stelvio"], "years": [2019, 2020], "engines": [], "codes": ["B1938"]},
+  {"id": "10221787", "no": "9003637", "date": "2020-08-19", "title": 33, "models": ["Giulia", "Stelvio"], "years": [2017, 2021], "engines": [], "codes": []},
+  {"id": "10180177", "no": "9003637", "date": "2020-08-19", "title": 33, "models": ["Giulia", "Stelvio"], "years": [2017, 2020], "engines": [], "codes": []},
+  {"id": "10221875", "no": "0804520REVA", "date": "2020-08-18", "title": 42, "models": ["Giulia", "Stelvio"], "years": [2020, 2020], "engines": [], "codes": ["B1006", "C141C", "C1999"]},
+  {"id": "10180265", "no": "08-045-20 REV. A", "date": "2020-08-18", "title": 42, "models": ["Giulia", "Stelvio"], "years": [2020, 2020], "engines": [], "codes": ["B1006", "C141C", "C1999"]},
+  {"id": "10221813", "no": "S2008000113", "date": "2020-08-01", "title": 47, "models": ["Giulia", "Stelvio"], "years": [2017, 2020], "engines": [], "codes": []},
+  {"id": "10180203", "no": "S2008000113", "date": "2020-08-01", "title": 47, "models": ["Giulia", "Stelvio"], "years": [2017, 2020], "engines": [], "codes": []},
+  {"id": "10229285", "no": "S2008000010", "date": "2020-07-03", "title": 33, "models": ["Giulia", "Stelvio"], "years": [2018, 2020], "engines": [], "codes": []},
+  {"id": "10221715", "no": "S2008000010", "date": "2020-07-03", "title": 33, "models": ["Giulia", "Stelvio"], "years": [2018, 2020], "engines": [], "codes": []},
+  {"id": "10178642", "no": "S2008000010", "date": "2020-07-03", "title": 33, "models": ["Giulia", "Stelvio"], "years": [2018, 2020], "engines": [], "codes": []},
+  {"id": "10223559", "no": "S2008000093", "date": "2020-06-30", "title": 51, "models": ["Giulia", "Stelvio"], "years": [2017, 2020], "engines": [], "codes": []},
+  {"id": "10177504", "no": "S2008000093", "date": "2020-06-30", "title": 51, "models": ["Giulia", "Stelvio"], "years": [2017, 2020], "engines": [], "codes": []},
+  {"id": "10223595", "no": "0806520", "date": "2020-06-24", "title": 11, "models": ["Giulia", "Stelvio"], "years": [2017, 2019], "engines": [], "codes": []},
+  {"id": "10177540", "no": "08-065-20", "date": "2020-06-24", "title": 11, "models": ["Giulia", "Stelvio"], "years": [2017, 2019], "engines": [], "codes": []},
+  {"id": "10223593", "no": "0806420", "date": "2020-06-20", "title": 11, "models": ["Giulia", "Stelvio"], "years": [2020, 2020], "engines": [], "codes": []},
+  {"id": "10177538", "no": "08-064-20", "date": "2020-06-20", "title": 11, "models": ["Giulia"], "years": [2020, 2020], "engines": [], "codes": []},
+  {"id": "10223589", "no": "1805120", "date": "2020-06-19", "title": 49, "models": ["Giulia"], "years": [2017, 2019], "engines": [], "codes": ["P00C0"]},
+  {"id": "10223551", "no": "S2018000008", "date": "2020-06-19", "title": 50, "models": ["Giulia", "Stelvio"], "years": [2019, 2020], "engines": [], "codes": ["P0299"]},
+  {"id": "10177534", "no": "18-051-20", "date": "2020-06-19", "title": 49, "models": ["Giulia"], "years": [2017, 2019], "engines": [], "codes": ["P00C0"]},
+  {"id": "10223536", "no": "S2008000082", "date": "2020-06-06", "title": 48, "models": ["Stelvio"], "years": [2019, 2020], "engines": [], "codes": []},
+  {"id": "10177481", "no": "S2008000082", "date": "2020-06-06", "title": 48, "models": ["Stelvio"], "years": [2019, 2020], "engines": [], "codes": []},
+  {"id": "10223522", "no": "S2008000079", "date": "2020-06-03", "title": 18, "models": ["Giulia"], "years": [2017, 2019], "engines": [], "codes": []},
+  {"id": "10223523", "no": "S2008000080", "date": "2020-06-02", "title": 47, "models": ["Giulia"], "years": [2017, 2019], "engines": [], "codes": []},
+  {"id": "10177468", "no": "S2008000080", "date": "2020-06-02", "title": 47, "models": ["Giulia"], "years": [2017, 2019], "engines": [], "codes": []},
+  {"id": "10176550", "no": "S2008000078", "date": "2020-05-30", "title": 46, "models": ["Giulia"], "years": [2017, 2018], "engines": [], "codes": []},
+  {"id": "10176478", "no": "9004199", "date": "2020-05-27", "title": 36, "models": ["Giulia", "Stelvio"], "years": [2020, 2020], "engines": [], "codes": ["B1006", "B1007", "C141C", "C1999"]},
+  {"id": "10175743", "no": "23-015-20", "date": "2020-04-30", "title": 0, "models": ["Giulia", "Stelvio"], "years": [2017, 2020], "engines": [], "codes": []},
+  {"id": "10175735", "no": "08-049-20", "date": "2020-04-22", "title": 28, "models": ["Giulia", "Stelvio"], "years": [2017, 2020], "engines": [], "codes": []},
+  {"id": "10175733", "no": "18-039-20", "date": "2020-04-21", "title": 45, "models": ["Giulia", "Stelvio"], "years": [2017, 2020], "engines": [], "codes": []},
+  {"id": "10175674", "no": "S2019000002", "date": "2020-04-17", "title": 44, "models": ["Giulia", "Stelvio"], "years": [2017, 2020], "engines": [], "codes": []},
+  {"id": "10175728", "no": "21-032-20", "date": "2020-04-16", "title": 15, "models": ["Giulia"], "years": [2018, 2018], "engines": [], "codes": ["P0002", "P026E", "P1066", "P26E4", "P2B61", "P2BC1", "U1008"]},
+  {"id": "10175670", "no": "S2018000004", "date": "2020-04-15", "title": 43, "models": ["Giulia", "Stelvio"], "years": [2017, 2019], "engines": [], "codes": ["U04B1"]},
+  {"id": "10175724", "no": "08-045-20", "date": "2020-04-09", "title": 42, "models": ["Giulia", "Stelvio"], "years": [2020, 2020], "engines": [], "codes": ["B1006", "C141C", "C1999"]},
+  {"id": "10175722", "no": "01-001-20", "date": "2020-04-08", "title": 41, "models": ["Giulia", "Stelvio"], "years": [2018, 2019], "engines": [], "codes": []},
+  {"id": "10175659", "no": "S2008000032", "date": "2020-04-07", "title": 40, "models": ["Stelvio"], "years": [2020, 2020], "engines": [], "codes": []},
+  {"id": "10175655", "no": "S1808000005", "date": "2020-04-04", "title": 39, "models": ["Stelvio"], "years": [2018, 2020], "engines": [], "codes": []},
+  {"id": "10175580", "no": "18-027-20", "date": "2020-03-25", "title": 4, "models": ["Giulia"], "years": [2017, 2018], "engines": [], "codes": ["P0002", "P0087", "P0106", "P0139", "P013A", "P015A", "P0171", "P0191", "P01BA", "P0236", "P0244", "P024A", "P026E", "P0363", "P0440", "P0441", "P0455", "P04DB", "P062A", "P164E", "P1CEA", "P2097", "P2172", "P2299", "P24D6", "P250B", "P2B2F", "U1008"]},
+  {"id": "10175579", "no": "18-025-20", "date": "2020-03-25", "title": 4, "models": ["Giulia"], "years": [2019, 2019], "engines": [], "codes": ["P0106", "P013A", "P015A", "P026E", "P1CEA", "U1008"]},
+  {"id": "10175578", "no": "18-026-20", "date": "2020-03-25", "title": 4, "models": ["Stelvio"], "years": [2018, 2018], "engines": [], "codes": ["P0096", "P0106", "P013A", "P015A", "P0191", "P01BA", "P024A", "P026E", "P04DB", "P164E", "P1CEA", "P2097", "P2299", "P24D6", "P2B2F", "U1008"]},
+  {"id": "10175576", "no": "18-024-20", "date": "2020-03-25", "title": 4, "models": ["Stelvio"], "years": [2019, 2019], "engines": [], "codes": ["P0106", "P013A", "P015A", "P026E", "P1CEA", "U1008"]},
+  {"id": "10175167", "no": "18-027-20", "date": "2020-03-25", "title": 4, "models": ["Giulia"], "years": [2017, 2018], "engines": [], "codes": ["P0002", "P0087", "P0106", "P0139", "P013A", "P015A", "P0171", "P0191", "P01BA", "P0236", "P0244", "P024A", "P026E", "P0363", "P0440", "P0441", "P0455", "P04DB", "P062A", "P164E", "P1CEA", "P2097", "P2172", "P2299", "P24D6", "P250B", "P2B2F", "U1008"]},
+  {"id": "10175166", "no": "18-025-20", "date": "2020-03-25", "title": 4, "models": ["Giulia"], "years": [2019, 2019], "engines": [], "codes": ["P0106", "P013A", "P015A", "P026E", "P1CEA", "U1008"]},
+  {"id": "10175165", "no": "18-026-20", "date": "2020-03-25", "title": 4, "models": ["Stelvio"], "years": [2018, 2018], "engines": [], "codes": ["P0096", "P0106", "P013A", "P015A", "P0191", "P01BA", "P024A", "P026E", "P04DB", "P164E", "P1CEA", "P2097", "P2299", "P24D6", "P2B2F", "U1008"]},
+  {"id": "10175163", "no": "18-024-20", "date": "2020-03-25", "title": 4, "models": ["Stelvio"], "years": [2019, 2019], "engines": [], "codes": ["P0106", "P013A", "P015A", "P026E", "P1CEA", "U1008"]},
+  {"id": "10174247", "no": "18-027-20", "date": "2020-03-25", "title": 4, "models": ["Giulia"], "years": [2017, 2018], "engines": [], "codes": ["P0002", "P0087", "P0106", "P0139", "P013A", "P015A", "P0171", "P0191", "P01BA", "P0236", "P0244", "P024A", "P026E", "P0363", "P0440", "P0441", "P0455", "P04DB", "P062A", "P164E", "P1CEA", "P2097", "P2172", "P2299", "P24D6", "P250B", "P2B2F", "U1008"]},
+  {"id": "10174246", "no": "18-025-20", "date": "2020-03-25", "title": 4, "models": ["Giulia"], "years": [2019, 2019], "engines": [], "codes": ["P0106", "P013A", "P015A", "P026E", "P1CEA", "U1008"]},
+  {"id": "10174245", "no": "18-026-20", "date": "2020-03-25", "title": 4, "models": ["Stelvio"], "years": [2018, 2018], "engines": [], "codes": ["P0096", "P0106", "P013A", "P015A", "P0191", "P01BA", "P024A", "P026E", "P04DB", "P164E", "P1CEA", "P2097", "P2299", "P24D6", "P2B2F", "U1008"]},
+  {"id": "10174243", "no": "18-024-20", "date": "2020-03-25", "title": 4, "models": ["Stelvio"], "years": [2019, 2019], "engines": [], "codes": ["P0106", "P013A", "P015A", "P026E", "P1CEA", "U1008"]},
+  {"id": "10175482", "no": "S2008000021", "date": "2020-03-13", "title": 38, "models": ["Giulia", "Stelvio"], "years": [2017, 2020], "engines": [], "codes": []},
+  {"id": "10175070", "no": "S2008000021", "date": "2020-03-13", "title": 38, "models": ["Giulia", "Stelvio"], "years": [2017, 2020], "engines": [], "codes": []},
+  {"id": "10174150", "no": "S2008000021", "date": "2020-03-13", "title": 38, "models": ["Giulia", "Stelvio"], "years": [2017, 2019], "engines": [], "codes": []},
+  {"id": "10175524", "no": "W05", "date": "2020-03-10", "title": 37, "models": ["Giulia", "Stelvio"], "years": [2017, 2019], "engines": [], "codes": []},
+  {"id": "10175111", "no": "W05", "date": "2020-03-10", "title": 37, "models": ["Giulia", "Stelvio"], "years": [2017, 2019], "engines": [], "codes": []},
+  {"id": "10174191", "no": "W05", "date": "2020-03-10", "title": 37, "models": ["Giulia", "Stelvio"], "years": [2017, 2019], "engines": [], "codes": []},
+  {"id": "10175537", "no": "08-029-20", "date": "2020-03-05", "title": 11, "models": ["Stelvio"], "years": [2018, 2018], "engines": [], "codes": []},
+  {"id": "10175471", "no": "S2008000001", "date": "2020-03-05", "title": 36, "models": ["Giulia"], "years": [2020, 2020], "engines": [], "codes": []},
+  {"id": "10175124", "no": "08-029-20", "date": "2020-03-05", "title": 11, "models": ["Stelvio"], "years": [2018, 2018], "engines": [], "codes": []},
+  {"id": "10175059", "no": "S2008000001", "date": "2020-03-05", "title": 36, "models": ["Giulia", "Stelvio"], "years": [2020, 2020], "engines": [], "codes": []},
+  {"id": "10174204", "no": "08-029-20", "date": "2020-03-05", "title": 11, "models": ["Stelvio"], "years": [2018, 2018], "engines": [], "codes": []},
+  {"id": "10174139", "no": "S2008000001", "date": "2020-03-05", "title": 36, "models": ["Giulia", "Stelvio"], "years": [2020, 2020], "engines": [], "codes": []},
+  {"id": "10175467", "no": "S2008000017", "date": "2020-03-04", "title": 35, "models": ["Giulia", "Stelvio"], "years": [2017, 2020], "engines": [], "codes": []},
+  {"id": "10175055", "no": "S2008000017", "date": "2020-03-04", "title": 35, "models": ["Giulia", "Stelvio"], "years": [2017, 2020], "engines": [], "codes": []},
+  {"id": "10174135", "no": "S2008000017", "date": "2020-03-04", "title": 35, "models": ["Giulia", "Stelvio"], "years": [2017, 2019], "engines": [], "codes": []},
+  {"id": "10175530", "no": "08-025-20", "date": "2020-03-03", "title": 11, "models": ["Giulia"], "years": [2017, 2018], "engines": [], "codes": []},
+  {"id": "10175117", "no": "08-025-20", "date": "2020-03-03", "title": 11, "models": ["Giulia"], "years": [2017, 2018], "engines": [], "codes": []},
+  {"id": "10174197", "no": "08-025-20", "date": "2020-03-03", "title": 11, "models": ["Giulia"], "years": [2017, 2018], "engines": [], "codes": []},
+  {"id": "10173328", "no": "S2008000013", "date": "2020-02-26", "title": 34, "models": ["Giulia", "Stelvio"], "years": [2017, 2019], "engines": [], "codes": []},
+  {"id": "10173305", "no": "S2008000010", "date": "2020-02-06", "title": 33, "models": ["Giulia", "Stelvio"], "years": [2018, 2019], "engines": [], "codes": []},
+  {"id": "10170404", "no": "18-103-19", "date": "2019-12-19", "title": 4, "models": ["Stelvio"], "years": [2019, 2019], "engines": [], "codes": ["P0096", "P013A", "P015A", "P0191", "P01BA", "P024A", "P026E", "P04DB", "P164E", "P1CEA", "P2097", "P2299", "P24D6", "P2B2F", "U1008"]},
+  {"id": "10170399", "no": "18-101-19", "date": "2019-12-17", "title": 4, "models": ["Stelvio"], "years": [2019, 2019], "engines": [], "codes": ["P013A", "P015A", "P026E", "P1CEA", "U1008"]},
+  {"id": "10170397", "no": "21-044-19", "date": "2019-12-17", "title": 15, "models": ["Stelvio"], "years": [2019, 2019], "engines": [], "codes": ["P0002", "P026E", "P1066", "P26E4", "P2B61", "P2BC1", "U1008"]},
+  {"id": "10170394", "no": "21-045-19", "date": "2019-12-14", "title": 15, "models": ["Giulia"], "years": [2019, 2019], "engines": [], "codes": ["P0002", "P026E", "P1066", "P26E4", "P2B61", "P2BC1", "U1008"]},
+  {"id": "10170393", "no": "18-098-19", "date": "2019-12-14", "title": 4, "models": ["Giulia"], "years": [2019, 2019], "engines": [], "codes": ["P013A", "P015A", "P026E", "P1CEA", "U1008"]},
+  {"id": "10170388", "no": "18-097-19", "date": "2019-12-14", "title": 4, "models": ["Giulia"], "years": [2017, 2018], "engines": [], "codes": ["P0002", "P0087", "P0128", "P0139", "P013A", "P015A", "P0171", "P0191", "P01BA", "P0236", "P0244", "P024A", "P026E", "P0363", "P0440", "P0441", "P0455", "P04DB", "P062A", "P164E", "P1CEA", "P2097", "P2172", "P2299", "P24D6", "P250B", "P2B2F", "U1008"]},
+  {"id": "10170314", "no": "9004022", "date": "2019-12-11", "title": 32, "models": ["Giulia", "Stelvio"], "years": [2017, 2018], "engines": [], "codes": []},
+  {"id": "10220101", "no": "3100519", "date": "2019-11-20", "title": 31, "models": ["Giulia", "Stelvio"], "years": [2017, 2019], "engines": [], "codes": []},
+  {"id": "10220099", "no": "3100319", "date": "2019-11-20", "title": 31, "models": ["Giulia", "Stelvio"], "years": [2017, 2019], "engines": [], "codes": []},
+  {"id": "10220098", "no": "3100419", "date": "2019-11-20", "title": 31, "models": ["Giulia", "Stelvio"], "years": [2017, 2019], "engines": [], "codes": []},
+  {"id": "10220097", "no": "3100619", "date": "2019-11-20", "title": 31, "models": ["Giulia", "Stelvio"], "years": [2017, 2019], "engines": [], "codes": []},
+  {"id": "10169249", "no": "31-005-19", "date": "2019-11-20", "title": 31, "models": ["Giulia", "Stelvio"], "years": [2017, 2019], "engines": [], "codes": []},
+  {"id": "10169247", "no": "31-003-19", "date": "2019-11-20", "title": 31, "models": ["Giulia"], "years": [2017, 2017], "engines": [], "codes": []},
+  {"id": "10169246", "no": "31-004-19", "date": "2019-11-20", "title": 31, "models": ["Giulia", "Stelvio"], "years": [2017, 2019], "engines": [], "codes": []},
+  {"id": "10169245", "no": "31-006-19", "date": "2019-11-20", "title": 31, "models": ["Giulia"], "years": [2017, 2017], "engines": [], "codes": []},
+  {"id": "10220071", "no": "1808919", "date": "2019-11-01", "title": 30, "models": ["Giulia", "Stelvio"], "years": [2017, 2020], "engines": [], "codes": ["P0456"]},
+  {"id": "10220070", "no": "1808819", "date": "2019-11-01", "title": 4, "models": ["Stelvio"], "years": [2019, 2019], "engines": [], "codes": ["P008A", "P032D", "P034C"]},
+  {"id": "10169219", "no": "18-089-19", "date": "2019-11-01", "title": 30, "models": ["Giulia", "Stelvio"], "years": [2017, 2019], "engines": [], "codes": ["P0456"]},
+  {"id": "10169218", "no": "18-088-19", "date": "2019-11-01", "title": 4, "models": ["Stelvio"], "years": [2019, 2019], "engines": [], "codes": ["P008A", "P032D", "P034C"]},
+  {"id": "10168388", "no": "9004150", "date": "2019-10-17", "title": 29, "models": ["Giulia", "Stelvio"], "years": [2019, 2019], "engines": [], "codes": []},
+  {"id": "10166551", "no": "9004130", "date": "2019-08-28", "title": 28, "models": ["Stelvio"], "years": [2018, 2019], "engines": [], "codes": []},
+  {"id": "10166537", "no": "9003220", "date": "2019-08-07", "title": 11, "models": ["Giulia", "Stelvio"], "years": [2017, 2019], "engines": [], "codes": []},
+  {"id": "10166576", "no": "08-081-19", "date": "2019-08-02", "title": 11, "models": ["Giulia", "Stelvio"], "years": [2018, 2019], "engines": [], "codes": []},
+  {"id": "10162536", "no": "23-014-19", "date": "2019-05-04", "title": 27, "models": ["Giulia"], "years": [2018, 2018], "engines": [], "codes": []},
+  {"id": "10162531", "no": "08-043-19", "date": "2019-05-01", "title": 26, "models": ["Giulia"], "years": [2017, 2017], "engines": [], "codes": []},
+  {"id": "10162530", "no": "08-044-19", "date": "2019-05-01", "title": 26, "models": ["Stelvio"], "years": [2018, 2018], "engines": [], "codes": []},
+  {"id": "10162528", "no": "08-042-19", "date": "2019-05-01", "title": 26, "models": ["Giulia"], "years": [2018, 2018], "engines": [], "codes": []},
+  {"id": "10217499", "no": "18-030-17", "date": "2017-11-17", "title": 4, "models": ["Giulia"], "years": [2017, 2017], "engines": [], "codes": ["P0002", "P0087", "P0128", "P0139", "P015A", "P0171", "P0191", "P01BA", "P0236", "P0244", "P024A", "P026E", "P0363", "P0440", "P0441", "P0455", "P04DB", "P0514", "P062A", "P164E", "P1CEA", "P2097", "P2172", "P2299", "P24D6", "P250B", "P2B2F", "U1008"]},
+  {"id": "10216318", "no": "18-030-17", "date": "2017-11-17", "title": 4, "models": ["Giulia"], "years": [2017, 2017], "engines": [], "codes": ["P0002", "P0087", "P0128", "P0139", "P015A", "P0171", "P0191", "P01BA", "P0236", "P0244", "P024A", "P026E", "P0363", "P0440", "P0441", "P0455", "P04DB", "P0514", "P062A", "P164E", "P1CEA", "P2097", "P2172", "P2299", "P24D6", "P250B", "P2B2F", "U1008"]},
+  {"id": "10217463", "no": "D-17-21", "date": "2017-11-08", "title": 11, "models": ["Giulia", "Stelvio"], "years": [2018, 2018], "engines": [], "codes": []},
+  {"id": "10217451", "no": "9003293", "date": "2017-11-08", "title": 25, "models": ["Giulia", "Stelvio"], "years": [2017, 2018], "engines": [], "codes": []},
+  {"id": "10216110", "no": "9003293", "date": "2017-11-08", "title": 25, "models": ["Giulia", "Stelvio"], "years": [2017, 2018], "engines": [], "codes": []},
+  {"id": "10224927", "no": "0802717REVB", "date": "2017-10-04", "title": 8, "models": ["Giulia"], "years": [2017, 2018], "engines": [], "codes": []},
+  {"id": "10121816", "no": "23-037-17 REV. A", "date": "2017-09-23", "title": 24, "models": ["Giulia"], "years": [2017, 2017], "engines": [], "codes": [], "url": "https://static.nhtsa.gov/odi/tsbs/2017/MC-10121816-9999.pdf"},
+  {"id": "10121742", "no": "9003723", "date": "2017-09-06", "title": 19, "models": ["Giulia"], "years": [2017, 2017], "engines": [], "codes": [], "url": "https://static.nhtsa.gov/odi/tsbs/2017/MC-10121742-9999.pdf"},
+  {"id": "10224754", "no": "0900517", "date": "2017-08-22", "title": 21, "models": ["Giulia"], "years": [2017, 2017], "engines": ["2.0"], "codes": []},
+  {"id": "10224770", "no": "D1704", "date": "2017-08-17", "title": 5, "models": ["Giulia"], "years": [2017, 2017], "engines": ["2.0"], "codes": []},
+  {"id": "10224721", "no": "0900517REVA", "date": "2017-08-03", "title": 21, "models": ["Giulia"], "years": [2017, 2017], "engines": ["2.0"], "codes": []},
+  {"id": "10223655", "no": "0806917", "date": "2017-07-27", "title": 23, "models": ["Giulia"], "years": [2017, 2017], "engines": [], "codes": []},
+  {"id": "10223634", "no": "0802717", "date": "2017-07-27", "title": 22, "models": ["Giulia"], "years": [2017, 2017], "engines": [], "codes": []},
+  {"id": "10223656", "no": "0900517", "date": "2017-07-26", "title": 21, "models": ["Giulia"], "years": [2017, 2017], "engines": [], "codes": []},
+  {"id": "10223651", "no": "0806517", "date": "2017-07-22", "title": 20, "models": ["Giulia"], "years": [2017, 2017], "engines": [], "codes": []},
+  {"id": "10223650", "no": "0806417", "date": "2017-07-21", "title": 19, "models": ["Giulia"], "years": [2017, 2017], "engines": [], "codes": []},
+  {"id": "10223658", "no": "1803017", "date": "2017-07-20", "title": 4, "models": ["Giulia"], "years": [2017, 2017], "engines": [], "codes": []},
+  {"id": "10223657", "no": "1802517", "date": "2017-07-20", "title": 4, "models": ["Giulia"], "years": [2017, 2017], "engines": [], "codes": []},
+  {"id": "10223649", "no": "0806317", "date": "2017-07-20", "title": 18, "models": ["Giulia"], "years": [2017, 2017], "engines": [], "codes": []},
+  {"id": "10223682", "no": "2400217", "date": "2017-07-14", "title": 17, "models": ["Giulia"], "years": [2017, 2017], "engines": [], "codes": []},
+  {"id": "10223646", "no": "0806017", "date": "2017-07-14", "title": 16, "models": ["Giulia"], "years": [2017, 2017], "engines": [], "codes": []},
+  {"id": "10223674", "no": "2103217", "date": "2017-07-13", "title": 15, "models": ["Giulia"], "years": [2017, 2017], "engines": [], "codes": []},
+  {"id": "10223731", "no": "0804117", "date": "2017-07-01", "title": 11, "models": ["Giulia"], "years": [2017, 2017], "engines": [], "codes": []},
+  {"id": "10223636", "no": "0804117A", "date": "2017-07-01", "title": 11, "models": ["Giulia"], "years": [2017, 2017], "engines": [], "codes": []},
+  {"id": "10138872", "no": "9003749", "date": "2017-06-28", "title": 11, "models": ["Giulia"], "years": [2017, 2017], "engines": [], "codes": [], "url": "https://static.nhtsa.gov/odi/tsbs/2017/MC-10138872-9999.pdf"},
+  {"id": "10138863", "no": "9003357", "date": "2017-06-21", "title": 14, "models": ["Giulia"], "years": [2017, 2017], "engines": [], "codes": [], "url": "https://static.nhtsa.gov/odi/tsbs/2017/MC-10138863-9999.pdf"},
+  {"id": "10219831", "no": "9003413", "date": "2017-06-14", "title": 13, "models": ["Giulia", "Stelvio"], "years": [2017, 2017], "engines": [], "codes": ["P2122", "P2127", "P2299"]},
+  {"id": "10138856", "no": "9003413", "date": "2017-06-14", "title": 13, "models": ["Giulia"], "years": [2017, 2017], "engines": [], "codes": ["P2122", "P2127", "P2299"], "url": "https://static.nhtsa.gov/odi/tsbs/2017/MC-10138856-9999.pdf"},
+  {"id": "10219918", "no": "07-004-17 REV. A", "date": "2017-06-10", "title": 12, "models": ["Giulia"], "years": [2017, 2017], "engines": [], "codes": []},
+  {"id": "10138940", "no": "07-004-17 REV. A", "date": "2017-06-10", "title": 12, "models": ["Giulia"], "years": [2017, 2017], "engines": ["2.9"], "codes": [], "url": "https://static.nhtsa.gov/odi/tsbs/2017/MC-10138940-9999.pdf"},
+  {"id": "10138905", "no": "18-030-17 REV. B", "date": "2017-06-09", "title": 4, "models": ["Giulia"], "years": [2017, 2017], "engines": ["2.0"], "codes": ["P0002", "P0087", "P0128", "P0139", "P015A", "P0171", "P0236", "P0244", "P0363", "P0402", "P0440", "P0441", "P0455", "P0456", "P0514", "P062A", "P1300", "P1CEA", "P2172", "P250B", "P2AC0", "P2B89"], "url": "https://static.nhtsa.gov/odi/tsbs/2017/MC-10138905-9999.pdf"},
+  {"id": "10219830", "no": "9003109", "date": "2017-06-07", "title": 2, "models": ["Giulia", "Stelvio"], "years": [2017, 2018], "engines": [], "codes": []},
+  {"id": "10138855", "no": "9003109", "date": "2017-06-07", "title": 2, "models": ["Giulia", "Stelvio"], "years": [2017, 2018], "engines": [], "codes": [], "url": "https://static.nhtsa.gov/odi/tsbs/2017/MC-10138855-9999.pdf"},
+  {"id": "10138891", "no": "08-041-17", "date": "2017-06-01", "title": 11, "models": ["Giulia"], "years": [2017, 2017], "engines": [], "codes": [], "url": "https://static.nhtsa.gov/odi/tsbs/2017/MC-10138891-9999.pdf"},
+  {"id": "10217524", "no": "9003696", "date": "2017-03-29", "title": 10, "models": ["Giulia", "Stelvio"], "years": [2017, 2018], "engines": [], "codes": []},
+  {"id": "10139992", "no": "9003696", "date": "2017-03-29", "title": 10, "models": ["Giulia", "Stelvio"], "years": [2017, 2018], "engines": [], "codes": [], "url": "https://static.nhtsa.gov/odi/tsbs/2017/MC-10139992-9999.pdf"},
+  {"id": "10140044", "no": "18-030-17", "date": "2017-03-23", "title": 4, "models": ["Giulia"], "years": [2017, 2017], "engines": ["2.0"], "codes": ["P0002", "P0128", "P0244", "P0402", "P0440", "P0441", "P0456", "P0514", "P062A", "P1300", "P2AC0", "P2B89"], "url": "https://static.nhtsa.gov/odi/tsbs/2017/MC-10140044-9999.pdf"},
+  {"id": "10217521", "no": "9003694", "date": "2017-03-15", "title": 9, "models": ["Giulia", "Stelvio"], "years": [2017, 2017], "engines": [], "codes": ["P06DD"]},
+  {"id": "10139989", "no": "9003694", "date": "2017-03-15", "title": 9, "models": ["Giulia"], "years": [2017, 2017], "engines": [], "codes": ["P06DD"], "url": "https://static.nhtsa.gov/odi/tsbs/2017/MC-10139989-9999.pdf"},
+  {"id": "10140031", "no": "08-026-17 REV. A", "date": "2017-03-11", "title": 6, "models": ["Giulia"], "years": [2017, 2017], "engines": [], "codes": [], "url": "https://static.nhtsa.gov/odi/tsbs/2017/MC-10140031-9999.pdf"},
+  {"id": "10140030", "no": "08-027-17", "date": "2017-03-11", "title": 8, "models": ["Giulia"], "years": [2017, 2017], "engines": ["2.9"], "codes": [], "url": "https://static.nhtsa.gov/odi/tsbs/2017/MC-10140030-9999.pdf"},
+  {"id": "10140026", "no": "02-003-17", "date": "2017-03-10", "title": 7, "models": ["Giulia"], "years": [2017, 2017], "engines": [], "codes": [], "url": "https://static.nhtsa.gov/odi/tsbs/2017/MC-10140026-9999.pdf"},
+  {"id": "10140023", "no": "08-026-17", "date": "2017-03-08", "title": 6, "models": ["Giulia"], "years": [2017, 2017], "engines": [], "codes": [], "url": "https://static.nhtsa.gov/odi/tsbs/2017/MC-10140023-9999.pdf"},
+  {"id": "10139978", "no": "9003687", "date": "2017-03-08", "title": 3, "models": ["Giulia"], "years": [2017, 2017], "engines": [], "codes": [], "url": "https://static.nhtsa.gov/odi/tsbs/2018/MC-10139978-9999.pdf"},
+  {"id": "10217544", "no": "D-17-10 Rev. A", "date": "2017-03-07", "title": 5, "models": ["Giulia"], "years": [2017, 2017], "engines": [], "codes": []},
+  {"id": "10140012", "no": "D-17-10 Rev. A", "date": "2017-03-07", "title": 5, "models": ["Giulia"], "years": [2017, 2017], "engines": [], "codes": [], "url": "https://static.nhtsa.gov/odi/tsbs/2017/MC-10140012-9999.pdf"},
+  {"id": "10140019", "no": "18-025-17", "date": "2017-03-03", "title": 4, "models": ["Giulia"], "years": [2017, 2017], "engines": ["2.9"], "codes": ["P0513"], "url": "https://static.nhtsa.gov/odi/tsbs/2017/MC-10140019-9999.pdf"},
+  {"id": "10139985", "no": "9003681", "date": "2017-03-01", "title": 3, "models": ["Giulia"], "years": [2017, 2017], "engines": [], "codes": [], "url": "https://static.nhtsa.gov/odi/tsbs/2018/MC-10139985-9999.pdf"},
+  {"id": "10223855", "no": "05152029", "date": "2016-09-07", "title": 2, "models": ["Giulia", "Stelvio"], "years": [2017, 2018], "engines": [], "codes": []},
+  {"id": "10121657", "no": "68232614A", "date": "2016-07-06", "title": 1, "models": ["Giulia"], "years": [2017, 2017], "engines": [], "codes": [], "url": "https://static.nhtsa.gov/odi/tsbs/2016/MC-10121657-9999.pdf"},
+  {"id": "10129008", "no": "9002519", "date": "2013-03-20", "title": 0, "models": ["Giulia", "Stelvio"], "years": [2017, 2018], "engines": [], "codes": [], "url": "https://static.nhtsa.gov/odi/tsbs/2018/MC-10129008-9999.pdf"}
+ ]
+}

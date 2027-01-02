@@ -54,7 +54,7 @@ export function ModelFacts({ car }) {
     ${f.specs.length > 0 && html`<${Fold} title=${t('Vloeistoffen, banden, maten en onderhoud')}>
       ${groups.map((g) => html`<div key=${g}><h4 class="small" style="margin:0 0 4px">${g}</h4>
         <table class="tbl small"><tbody>${f.specs.filter((s) => s.group_nl === g).map((s, k) => html`<tr key=${k}><td class="muted">${s.label_nl}${only(s) ? html` <span class="faint">(${only(s)})</span>` : ''}</td><td>${s.value_nl}</td></tr>`)}</tbody></table></div>`)}
-      <p class="small muted" style="margin:0">${t('Dit staat in de handleidingen van de fabrikant. Wijkt jouw boekje of de sticker in de deur af, volg dan die.')}</p>
+      <p class="small muted" style="margin:0">${t('Het meeste komt uit de handleidingen van de fabrikant; is het van iemand anders, dan staat dat erbij. Wijkt jouw boekje of de sticker in de deur af, volg dan die.')}</p>
       <${SourceLinks} list=${[...new Map(f.specs.flatMap((s) => s.sources).map((s) => [s.name, s])).values()]} /><//>`}
     ${f.do.length > 0 && html`<${Fold} title=${t('Zelf doen zonder gereedschap')} n=${f.do.length}>
       ${f.do.map((d) => html`<div class="col" style="gap:3px" key=${d.id}><b class="small">${d.title_nl}</b>

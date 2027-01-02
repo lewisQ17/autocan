@@ -365,7 +365,7 @@ def test_truth_table_shape_levels_and_export():
     rows = variety.truth_table()
     exact = [r for r in rows if r["truth"] == "exact"]
     from_dbc = [r for r in rows if r["truth"] == "dbc"]
-    assert len(exact) == len(variety.MESSAGES) and len(from_dbc) == 44 + 9
+    assert len(exact) == len(variety.MESSAGES) and len(from_dbc) == 45 + 9
     for r in rows:
         assert {"bus", "id", "extended", "name", "dlc", "period_ms", "truth", "source", "fields"} <= set(r)
         assert r["fields"], r["name"]

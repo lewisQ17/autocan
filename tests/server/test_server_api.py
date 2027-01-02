@@ -311,7 +311,7 @@ async def test_dbc_endpoints(client, home):
     assert {"fca_giorgio", "obd2_responses"} <= {x["name"] for x in d["available"]}
     r = await client.post("/api/dbc/load", json={"name": "fca_giorgio"})
     loaded = (await r.json())["loaded"]
-    assert any(x["name"] == "fca_giorgio" and x["messages"] == 44 and x["source"] == "meegeleverd" for x in loaded)
+    assert any(x["name"] == "fca_giorgio" and x["messages"] == 45 and x["source"] == "meegeleverd" for x in loaded)
     await _err(await client.post("/api/dbc/load", json={"name": "bestaat_niet"}), 404, "bad_request")
     dbc_text = ('VERSION ""\n\nBU_: X\n\nBO_ 291 TEST_MSG: 2 X\n'
                 ' SG_ Speed : 0|16@1+ (0.1,0) [0|6553.5] "km/h" X\n')

@@ -34,8 +34,8 @@ def test_data_texts_have_english():
     for f in flows.load().values():
         want |= set(_texts(f, ("ask", "help", "text", "next")))
     for f in model_facts._files():
-        if f["make"] != "Alfa Romeo":
-            want |= set(_texts({k: f.get(k) for k in ("specs", "do", "intervals")})) | {s["name"] for s in f["sources"].values()}
+        parts = ("specs", "do", "intervals") + (("issues", "recalls", "codes") if f["make"] == "Alfa Romeo" else ())
+        want |= set(_texts({k: f.get(k) for k in parts})) | {s["name"] for s in f["sources"].values()}
     for how, conds in inspection.HOW.values():
         want |= {how, *(c[3] for c in conds)}
     want |= {x for _i, label, example in carbook.FIELDS for x in (label, example)}

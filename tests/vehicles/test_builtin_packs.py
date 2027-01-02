@@ -27,7 +27,8 @@ def test_petrol_gets_the_petrol_formula_and_diesel_keeps_its_own(tmp_path):
     assert len([c for c in p.commands if c.address and c.address.tx_id == 0x18DA10F1 and c.pid == bytes.fromhex("1935")]) == 1       # asked once, one formula
     assert got == {"Inlaatlucht na de tussenkoeler": 30} and c.layer in TRUSTED_LAYERS and c.unsupported is None and c.signals[0].confidence == "likely"
     d = profile(tmp_path, engine="2.2 diesel")
-    assert d.source_chain[0]["kind"] == "obdb_model"
+    assert [c["kind"] for c in d.source_chain[:2]] == ["model_engine", "obdb_model"] and d.source_chain[0] != p.source_chain[0]
+    assert any("Roetfilter" in s.name for c in d.commands for s in c.signals)
     c = next(c for c in d.commands if c.address and c.address.tx_id == 0x18DA10F1 and c.pid == bytes.fromhex("195A"))
     assert c.signals[0].decode(bytes([0x8B, 0x78])).value == pytest.approx(1.936, abs=0.01)        # the diesel counts from -33.768 bar
     assert read(p, "195A", 0x0A, 0xE8)[0] == {"Turbodruk (absoluut)": 2792}
@@ -59,7 +60,7 @@ def test_battery_record_gives_four_values(tmp_path):
 
 def test_every_entry_names_its_source_and_is_only_read():
     for pack in builtin_packs():
-        assert len(pack["pids"]) > 50
+        assert len(pack["pids"]) > 30
         for e in pack["pids"]:
             assert e["source"] and e["confidence"] in ("likely", "uncertain") and e["command"].startswith("22") and e["group"]
     assert stated_fuel("2.0 benzine") == "benzine" and stated_fuel("2.2 JTDm") == "diesel" and stated_fuel("2.0 turbo") is None

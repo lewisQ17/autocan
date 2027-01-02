@@ -188,29 +188,29 @@ BO_ 1042 ENGINE_4: 5 ENGINE
  SG_ ENGINE_LOAD : 7|8@0+ (0.392157,0) [0|100] "percent" XXX
  SG_ PEDAL_SENSOR : 31|8@0+ (0.392157,0) [0|100] "percent" XXX
 
-BO_ 1046 NEW_MSG_416: 8 XXX
+BO_ 1046 VIN: 8 XXX
  SG_ MUX M : 1|2@0+ (1,0) [0|3] "" XXX
- SG_ UNKNOWN_M0_1 m0 : 15|8@0+ (1,0) [0|255] "" XXX
- SG_ UNKNOWN_M0_2 m0 : 23|8@0+ (1,0) [0|255] "" XXX
- SG_ UNKNOWN_M0_3 m0 : 31|8@0+ (1,0) [0|255] "" XXX
- SG_ UNKNOWN_M0_4 m0 : 39|8@0+ (1,0) [0|255] "" XXX
- SG_ UNKNOWN_M0_5 m0 : 47|8@0+ (1,0) [0|255] "" XXX
- SG_ UNKNOWN_M0_6 m0 : 55|8@0+ (1,0) [0|255] "" XXX
- SG_ UNKNOWN_M0_7 m0 : 63|8@0+ (1,0) [0|255] "" XXX
- SG_ UNKNOWN_M1_1 m1 : 15|8@0+ (1,0) [0|255] "" XXX
- SG_ UNKNOWN_M1_2 m1 : 23|8@0+ (1,0) [0|255] "" XXX
- SG_ UNKNOWN_M1_3 m1 : 31|8@0+ (1,0) [0|255] "" XXX
- SG_ UNKNOWN_M1_4 m1 : 39|8@0+ (1,0) [0|255] "" XXX
- SG_ UNKNOWN_M1_5 m1 : 47|8@0+ (1,0) [0|255] "" XXX
- SG_ UNKNOWN_M1_6 m1 : 55|8@0+ (1,0) [0|255] "" XXX
- SG_ UNKNOWN_M1_7 m1 : 63|8@0+ (1,0) [0|255] "" XXX
- SG_ UNKNOWN_M2_1 m2 : 15|8@0+ (1,0) [0|255] "" XXX
- SG_ UNKNOWN_M2_2 m2 : 23|8@0+ (1,0) [0|255] "" XXX
- SG_ UNKNOWN_M2_3 m2 : 31|8@0+ (1,0) [0|255] "" XXX
- SG_ UNKNOWN_M2_4 m2 : 39|8@0+ (1,0) [0|255] "" XXX
- SG_ UNKNOWN_M2_5 m2 : 47|8@0+ (1,0) [0|255] "" XXX
- SG_ UNKNOWN_M2_6 m2 : 55|8@0+ (1,0) [0|255] "" XXX
- SG_ UNKNOWN_M2_7 m2 : 63|8@0+ (1,0) [0|255] "" XXX
+ SG_ VIN_0_1 m0 : 15|8@0+ (1,0) [0|255] "" XXX
+ SG_ VIN_0_2 m0 : 23|8@0+ (1,0) [0|255] "" XXX
+ SG_ VIN_0_3 m0 : 31|8@0+ (1,0) [0|255] "" XXX
+ SG_ VIN_0_4 m0 : 39|8@0+ (1,0) [0|255] "" XXX
+ SG_ VIN_0_5 m0 : 47|8@0+ (1,0) [0|255] "" XXX
+ SG_ VIN_0_6 m0 : 55|8@0+ (1,0) [0|255] "" XXX
+ SG_ VIN_0_7 m0 : 63|8@0+ (1,0) [0|255] "" XXX
+ SG_ VIN_1_1 m1 : 15|8@0+ (1,0) [0|255] "" XXX
+ SG_ VIN_1_2 m1 : 23|8@0+ (1,0) [0|255] "" XXX
+ SG_ VIN_1_3 m1 : 31|8@0+ (1,0) [0|255] "" XXX
+ SG_ VIN_1_4 m1 : 39|8@0+ (1,0) [0|255] "" XXX
+ SG_ VIN_1_5 m1 : 47|8@0+ (1,0) [0|255] "" XXX
+ SG_ VIN_1_6 m1 : 55|8@0+ (1,0) [0|255] "" XXX
+ SG_ VIN_1_7 m1 : 63|8@0+ (1,0) [0|255] "" XXX
+ SG_ VIN_2_1 m2 : 15|8@0+ (1,0) [0|255] "" XXX
+ SG_ VIN_2_2 m2 : 23|8@0+ (1,0) [0|255] "" XXX
+ SG_ VIN_2_3 m2 : 31|8@0+ (1,0) [0|255] "" XXX
+ SG_ VIN_2_4 m2 : 39|8@0+ (1,0) [0|255] "" XXX
+ SG_ VIN_2_5 m2 : 47|8@0+ (1,0) [0|255] "" XXX
+ SG_ VIN_2_6 m2 : 55|8@0+ (1,0) [0|255] "" XXX
+ SG_ VIN_2_7 m2 : 63|8@0+ (1,0) [0|255] "" XXX
 
 BO_ 1047 ENGINE_5: 8 ENGINE
  SG_ INTAKE_AIR_TEMP : 23|11@0+ (1,-40) [-40|215] "degC" XXX
@@ -229,6 +229,9 @@ BO_ 1198 LKA_HUD_1: 8 CAMERA
 BO_ 1202 ENGINE_6: 8 ENGINE
  SG_ OIL_PRESSURE : 0|8@0+ (0.1,0) [0|25.5] "bar" XXX
  SG_ OIL_TEMP : 21|8@0+ (1,-40) [-40|215] "degC" XXX
+
+BO_ 1349 EXTERIOR_LIGHTS: 8 XXX
+ SG_ HEADLIGHTS_ON : 39|1@0+ (1,0) [0|1] "" XXX
 
 BO_ 1351 LKA_HUD_2: 8 CAMERA
  SG_ NEW_SIGNAL_1 : 51|3@0+ (1,0) [0|7] "" XXX
@@ -268,6 +271,8 @@ CM_ SG_ 282 NEW_SIGNAL_1 "smoothed yaw rate with low speed cutoff, maybe active 
 CM_ SG_ 502 HAPTIC_WARN_1 "correlates with steering wheel haptic";
 CM_ SG_ 502 HAPTIC_WARN_2 "correlates with steering wheel haptic";
 CM_ BO_ 1198 "Definite LKA activity, probably contains lane-line recognition and lane departure signals, indicator of LKA vs TJA, perhaps indicator of active assist in map-permitted areas";
+CM_ BO_ 1046 "chassis number in three parts of 7 characters, byte 1 to 7; the last four are 0";
+CM_ SG_ 1349 HEADLIGHTS_ON "one description by an owner, only ever seen as 0 in a recording";
 VAL_ 262 LKA_STATUS 0 "standby" 1 "lka_active";
 VAL_ 508 DAMPING_MODE 0 "mid" 1 "soft" 2 "firm";
 VAL_ 751 GEAR 0 "N" 1 "1" 2 "2" 3 "3" 4 "4" 5 "5" 6 "6" 7 "R" 8 "7" 9 "8" 10 "8" 15 "P";

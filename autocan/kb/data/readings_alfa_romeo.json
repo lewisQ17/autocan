@@ -1,0 +1,583 @@
+{
+ "schema": 1,
+ "byte_hints": [
+  {
+   "byte": 60,
+   "topic_nl": "alarmlichten bij harde remming, dagrijlicht als richtingaanwijzer",
+   "source": "https://www.giuliaforums.com/threads/desirable-proxi-configurations.59285/page-14"
+  },
+  {
+   "byte": 62,
+   "topic_nl": "verwarmde stoelen",
+   "source": "https://www.giuliaforums.com/threads/desirable-proxi-configurations.59285/page-14"
+  },
+  {
+   "byte": 72,
+   "topic_nl": "stoel naar achter bij het uitstappen: menu",
+   "source": "https://www.giuliaforums.com/threads/desirable-proxi-configurations.59285/page-14"
+  },
+  {
+   "byte": 75,
+   "topic_nl": "aantal onderhoudsbeurten",
+   "source": "https://www.giuliaforums.com/threads/desirable-proxi-configurations.59285/page-14"
+  },
+  {
+   "byte": 77,
+   "topic_nl": "luchtkwaliteitssensor",
+   "source": "https://www.giuliaforums.com/threads/desirable-proxi-configurations.59285/page-14"
+  },
+  {
+   "byte": 86,
+   "topic_nl": "soort cruisecontrol",
+   "source": "https://www.giuliaforums.com/threads/desirable-proxi-configurations.59285/page-14"
+  },
+  {
+   "byte": 101,
+   "topic_nl": "uitlaatgasreiniging met AdBlue",
+   "source": "https://www.giuliaforums.com/threads/desirable-proxi-configurations.59285/page-14"
+  },
+  {
+   "byte": 103,
+   "topic_nl": "actieve demping",
+   "source": "https://www.giuliaforums.com/threads/desirable-proxi-configurations.59285/page-14"
+  },
+  {
+   "byte": 108,
+   "topic_nl": "afstandsstart, twilight, tip-start",
+   "source": "https://www.giuliaforums.com/threads/desirable-proxi-configurations.59285/page-14"
+  },
+  {
+   "byte": 117,
+   "topic_nl": "hoelang de radio aan blijft",
+   "source": "https://www.giuliaforums.com/threads/desirable-proxi-configurations.59285/page-14"
+  },
+  {
+   "byte": 135,
+   "topic_nl": "logo in het instrumentenpaneel",
+   "source": "https://www.giuliaforums.com/threads/desirable-proxi-configurations.59285/page-14"
+  },
+  {
+   "byte": 144,
+   "topic_nl": "type regensensor",
+   "source": "https://www.giuliaforums.com/threads/desirable-proxi-configurations.59285/page-14"
+  },
+  {
+   "byte": 190,
+   "topic_nl": "menu voor dagrijlicht",
+   "source": "https://www.giuliaforums.com/threads/desirable-proxi-configurations.59285/page-14"
+  },
+  {
+   "byte": 74,
+   "topic_nl": "bit 3 is de stoel bij het uitstappen; bit 1 is volgens één bericht de schakelindicator",
+   "source": "https://www.giuliaforums.com/threads/desirable-proxi-configurations.59285/page-8"
+  },
+  {
+   "byte": 100,
+   "topic_nl": "verdeelbak en soort versnellingsbak, op auto's van voor modeljaar 2020",
+   "source": "https://www.giuliaforums.com/threads/vehicle-family-configuration-proxi-settings-lsd-etc.64086/"
+  },
+  {
+   "byte": 106,
+   "topic_nl": "lengte van dit blok",
+   "source": "https://www.giuliaforums.com/threads/desirable-proxi-configurations.59285/page-14"
+  },
+  {
+   "byte": 119,
+   "topic_nl": "claxon bij het vergrendelen; twee bronnen noemen andere waarden",
+   "source": "https://forum.clubalfa.it/threads/giulia-opzione-clacson-allavvio-remoto-nel-menu.133066/"
+  },
+  {
+   "byte": 121,
+   "topic_nl": "kompas op het dashboard of luidsprekers; de bronnen spreken elkaar tegen",
+   "source": "https://www.alfaowner.com/attachments/proxiconfig-pdf.1040419/"
+  },
+  {
+   "byte": 137,
+   "topic_nl": "schaal van de prestatiepagina (koppel of turbodruk)",
+   "source": "https://www.giuliaforums.com/threads/desirable-proxi-configurations.59285/page-14"
+  },
+  {
+   "byte": 139,
+   "topic_nl": "schaal van de prestatiepagina (koppel of turbodruk)",
+   "source": "https://www.giuliaforums.com/threads/desirable-proxi-configurations.59285/page-14"
+  },
+  {
+   "byte": 174,
+   "topic_nl": "statische bochtverlichting, volgens één vermoeden",
+   "source": "https://www.giuliaforums.com/threads/help-how-to-re-enable-static-bending-light-solved.58221/"
+  }
+ ],
+ "byte_readings": [
+  {
+   "byte": 31,
+   "mask": "40",
+   "name_nl": "Losse versterker van de fabriek",
+   "values": {
+    "40": "Ja",
+    "00": "Nee"
+   },
+   "confidence": "een_bron",
+   "source": "https://www.alfaowner.com/attachments/proxiconfig-pdf.1040419/"
+  },
+  {
+   "byte": 39,
+   "mask": "40",
+   "name_nl": "Versterkt motorgeluid in de auto",
+   "values": {
+    "40": "Aan",
+    "00": "Uit"
+   },
+   "confidence": "een_bron",
+   "source": "https://www.alfaowner.com/attachments/proxiconfig-pdf.1040419/"
+  },
+  {
+   "byte": 58,
+   "mask": "01",
+   "name_nl": "Start-stop",
+   "values": {
+    "01": "Aanwezig",
+    "00": "Niet aanwezig"
+   },
+   "confidence": "onbevestigd",
+   "source": "https://www.giuliaforums.com/threads/desirable-proxi-configurations.59285/page-14",
+   "note_nl": "Laat dit staan zoals het is. Iemand met ervaring op oudere modellen zegt dat de auto niet meer start als dit uit staat."
+  },
+  {
+   "byte": 59,
+   "mask": "04",
+   "name_nl": "Koplampsproeiers",
+   "values": {
+    "04": "Ja",
+    "00": "Nee"
+   },
+   "confidence": "meerdere_bronnen",
+   "source": "https://www.alfaowner.com/attachments/proxiconfig-pdf.1040419/"
+  },
+  {
+   "byte": 59,
+   "mask": "80",
+   "name_nl": "Mistlamp als bochtverlichting",
+   "values": {
+    "80": "Aan",
+    "00": "Uit"
+   },
+   "confidence": "een_bron",
+   "source": "https://www.giuliaforums.com/threads/desirable-proxi-configurations.59285/page-14"
+  },
+  {
+   "byte": 63,
+   "mask": "0f",
+   "name_nl": "Type accu",
+   "values": {
+    "01": "80 Ah, 680 A",
+    "02": "95 Ah, 800 A",
+    "03": "80 Ah, 680 A (diesel)",
+    "08": "H7, gewone accu",
+    "09": "H7, AGM",
+    "0a": "H8, gewone accu",
+    "0b": "H8, AGM"
+   },
+   "confidence": "een_bron",
+   "source": "https://giuliatech.com/t/multiecuscan-mes-settings-for-alfa-romeo-giulia-stelvio-popular-tweaks-list/80",
+   "note_nl": "Kies bij een nieuwe accu hetzelfde type. De auto laadt volgens dit type."
+  },
+  {
+   "byte": 63,
+   "mask": "80",
+   "name_nl": "Openen zonder sleutel in de hand",
+   "values": {
+    "80": "Ja",
+    "00": "Nee"
+   },
+   "confidence": "meerdere_bronnen",
+   "source": "https://www.giuliaforums.com/threads/desirable-proxi-configurations.59285/page-13"
+  },
+  {
+   "byte": 74,
+   "mask": "08",
+   "name_nl": "Stoel schuift naar achter bij het uitstappen",
+   "values": {
+    "08": "Aan",
+    "00": "Uit"
+   },
+   "confidence": "een_bron",
+   "source": "https://www.giuliaforums.com/threads/desirable-proxi-configurations.59285/page-11",
+   "note_nl": "Aanzetten lukte bij één eigenaar en niet bij twee andere."
+  },
+  {
+   "byte": 78,
+   "mask": "03",
+   "name_nl": "Standen van de luchtverdeling",
+   "values": {
+    "00": "7 standen",
+    "01": "5 standen"
+   },
+   "confidence": "een_bron",
+   "source": "https://forum.alfaholicy.org/en/threads/those-late-night-fun-with-proxi.174132/"
+  },
+  {
+   "byte": 87,
+   "mask": "c0",
+   "name_nl": "Remmen, eerste deel",
+   "values": {
+    "00": "305 mm",
+    "40": "Quadrifoglio, keramisch",
+    "80": "330 mm",
+    "c0": "Quadrifoglio, staal"
+   },
+   "confidence": "onbevestigd",
+   "source": "https://giuliatech.com/t/giulia-2-0-to-quadrifoglio-brake-upgrade-steel-rotors-parts-rear-calipers-proxi-alignment/225",
+   "note_nl": "Alleen om te lezen. Een verkeerde waarde past niet bij de remmen die erop zitten."
+  },
+  {
+   "byte": 90,
+   "mask": "ff",
+   "name_nl": "Uitvoering van de auto",
+   "values": {
+    "01": "Giulia, 2.2 diesel 150 pk, handgeschakeld, achterwielaandrijving, gewoon differentieel, Europa",
+    "02": "Giulia, 2.2 diesel 180 pk, handgeschakeld, achterwielaandrijving, gewoon differentieel, Europa",
+    "03": "Giulia, 2.2 diesel 180 pk, automaat, achterwielaandrijving, gewoon differentieel, Europa",
+    "04": "Giulia, 2.2 diesel 180 pk, automaat, achterwielaandrijving, gewoon differentieel, Azië en Australië",
+    "05": "Giulia, 2.2 diesel 180 pk, automaat, achterwielaandrijving, gewoon differentieel, Europa",
+    "06": "Giulia, 2.2 diesel 210 pk, automaat, vierwielaandrijving, gewoon differentieel, Europa",
+    "07": "Giulia, 2.0 benzine 280 pk, automaat, vierwielaandrijving, gewoon differentieel, Europa",
+    "08": "Giulia, 2.0 benzine 280 pk, automaat, vierwielaandrijving, gewoon differentieel, Noord-Amerika",
+    "09": "Giulia, 2.9 V6 510 pk, handgeschakeld, achterwielaandrijving, actief achterdifferentieel, Europa",
+    "0a": "Giulia, 2.9 V6 510 pk, handgeschakeld, achterwielaandrijving, actief achterdifferentieel, Noord-Amerika",
+    "0b": "Giulia, 2.9 V6 510 pk, automaat, achterwielaandrijving, actief achterdifferentieel, Europa",
+    "0c": "Giulia, 2.9 V6 510 pk, automaat, achterwielaandrijving, actief achterdifferentieel, Noord-Amerika",
+    "0d": "Giulia, 2.9 V6 510 pk, automaat, achterwielaandrijving, actief achterdifferentieel, Azië en Australië",
+    "0e": "Giulia, 2.0 benzine 200 pk, automaat, achterwielaandrijving, gewoon differentieel, Europa",
+    "0f": "Giulia, 2.0 benzine 200 pk, automaat, achterwielaandrijving, gewoon differentieel, Azië en Australië",
+    "10": "Giulia, 2.0 benzine 350 pk, automaat, vierwielaandrijving, sperdifferentieel, Noord-Amerika",
+    "11": "Giulia, 2.0 benzine 280 pk, automaat, achterwielaandrijving, gewoon differentieel, Europa",
+    "12": "Giulia, 2.0 benzine 280 pk, automaat, achterwielaandrijving, gewoon differentieel, Noord-Amerika",
+    "13": "Giulia, 2.2 diesel 180 pk, automaat, achterwielaandrijving, sperdifferentieel, Europa",
+    "17": "Giulia, 2.2 diesel 210 pk, automaat, achterwielaandrijving, gewoon differentieel, Azië en Australië",
+    "18": "Giulia, 2.2 diesel 210 pk, automaat, vierwielaandrijving, sperdifferentieel, Europa",
+    "19": "Giulia, 2.2 diesel 150 pk, automaat, achterwielaandrijving, gewoon differentieel, Europa",
+    "1a": "Giulia, 2.0 benzine 200 pk, automaat, achterwielaandrijving, sperdifferentieel, Azië en Australië",
+    "1d": "Stelvio, 2.2 diesel 180 pk, automaat, achterwielaandrijving, gewoon differentieel, Europa",
+    "1e": "Stelvio, 2.2 diesel 210 pk, automaat, vierwielaandrijving, gewoon differentieel, Azië en Australië",
+    "1f": "Stelvio, 2.2 diesel 180 pk, automaat, achterwielaandrijving, gewoon differentieel, Europa",
+    "20": "Stelvio, 2.2 diesel 210 pk, automaat, vierwielaandrijving, gewoon differentieel, Europa",
+    "21": "Stelvio, 2.2 diesel 150 pk, automaat, achterwielaandrijving, gewoon differentieel, Europa",
+    "22": "Stelvio, 2.0 benzine 280 pk, automaat, vierwielaandrijving, gewoon differentieel, Noord-Amerika",
+    "23": "Stelvio, 2.9 V6 510 pk, automaat, vierwielaandrijving, actief achterdifferentieel, Europa",
+    "24": "Stelvio, 2.9 V6 510 pk, automaat, vierwielaandrijving, actief achterdifferentieel, Noord-Amerika",
+    "25": "Stelvio, 2.9 V6 510 pk, automaat, vierwielaandrijving, actief achterdifferentieel, Azië en Australië",
+    "26": "Stelvio, 2.9 V6 510 pk, dubbele koppeling, vierwielaandrijving, actief achterdifferentieel, Europa",
+    "27": "Stelvio, 2.9 V6 510 pk, dubbele koppeling, vierwielaandrijving, actief achterdifferentieel, Noord-Amerika",
+    "28": "Stelvio, 2.9 V6 510 pk, dubbele koppeling, vierwielaandrijving, actief achterdifferentieel, Azië en Australië",
+    "29": "Stelvio, 2.0 benzine 350 pk, automaat, vierwielaandrijving, sperdifferentieel, Noord-Amerika",
+    "2a": "Stelvio, 2.0 benzine 200 pk, automaat, vierwielaandrijving, gewoon differentieel, Azië en Australië",
+    "2b": "Stelvio, 2.0 benzine 280 pk, automaat, vierwielaandrijving, gewoon differentieel, Azië en Australië",
+    "2c": "Stelvio, 2.0 benzine 280 pk, automaat, vierwielaandrijving, gewoon differentieel, Europa",
+    "2d": "Stelvio, 2.0 benzine 350 pk, automaat, vierwielaandrijving, sperdifferentieel, Azië en Australië",
+    "2e": "Stelvio, 2.2 diesel 180 pk, automaat, vierwielaandrijving, sperdifferentieel, Europa",
+    "2f": "Stelvio, 2.0 benzine 280 pk, automaat, achterwielaandrijving, gewoon differentieel, Noord-Amerika",
+    "30": "Stelvio, 2.2 diesel 150 pk, automaat, achterwielaandrijving, gewoon differentieel, Azië en Australië",
+    "31": "Stelvio, 2.2 diesel 180 pk, automaat, achterwielaandrijving, gewoon differentieel, Azië en Australië",
+    "32": "Giulia, 2.2 diesel 136 pk, handgeschakeld, achterwielaandrijving, gewoon differentieel, Europa",
+    "33": "Giulia, 2.2 diesel 180 pk, automaat, achterwielaandrijving, sperdifferentieel, Azië en Australië",
+    "34": "Giulia, 2.0 benzine 200 pk, automaat, achterwielaandrijving, sperdifferentieel, Europa",
+    "35": "Giulia, 2.0 benzine 280 pk, automaat, achterwielaandrijving, sperdifferentieel, Europa",
+    "37": "Giulia, 2.2 diesel 180 pk, automaat, achterwielaandrijving, sperdifferentieel, Europa",
+    "38": "Giulia, 2.2 diesel 150 pk, automaat, achterwielaandrijving, sperdifferentieel, Europa",
+    "39": "Giulia, 2.0 benzine 280 pk, automaat, vierwielaandrijving, sperdifferentieel, Europa",
+    "3a": "Giulia, 2.0 benzine 280 pk, automaat, achterwielaandrijving, sperdifferentieel, Noord-Amerika",
+    "3b": "Giulia, 2.2 diesel 136 pk, handgeschakeld, achterwielaandrijving, sperdifferentieel, Europa",
+    "3c": "Giulia, 2.2 diesel 136 pk, automaat, achterwielaandrijving, gewoon differentieel, Europa",
+    "3e": "Giulia, 2.2 diesel 150 pk, handgeschakeld, achterwielaandrijving, sperdifferentieel, Europa",
+    "3f": "Giulia, 2.2 diesel 180 pk, handgeschakeld, achterwielaandrijving, sperdifferentieel, Europa",
+    "40": "Giulia, 2.2 diesel 210 pk, automaat, achterwielaandrijving, sperdifferentieel, Azië en Australië",
+    "41": "Giulia, 2.0 benzine 280 pk, automaat, vierwielaandrijving, sperdifferentieel, Azië en Australië",
+    "42": "Giulia, 2.0 benzine 280 pk, automaat, vierwielaandrijving, gewoon differentieel, Azië en Australië",
+    "43": "Giulia, 2.0 benzine 280 pk, automaat, achterwielaandrijving, sperdifferentieel, Azië en Australië",
+    "44": "Giulia, 2.0 benzine 280 pk, automaat, achterwielaandrijving, gewoon differentieel, Azië en Australië",
+    "45": "Giulia, 2.0 benzine 280 pk, automaat, vierwielaandrijving, sperdifferentieel, Noord-Amerika",
+    "46": "Giulia, 2.0 benzine 350 pk, automaat, vierwielaandrijving, elektronisch sperdifferentieel, Noord-Amerika",
+    "47": "Giulia, 2.0 benzine 350 pk, automaat, vierwielaandrijving, gewoon differentieel, Noord-Amerika",
+    "48": "Giulia, 2.2 diesel 136 pk, automaat, achterwielaandrijving, sperdifferentieel, Europa",
+    "49": "Stelvio, 2.0 benzine 200 pk, automaat, vierwielaandrijving, gewoon differentieel, Europa",
+    "4a": "Stelvio, 2.0 benzine 200 pk, automaat, vierwielaandrijving, gewoon differentieel, Noord-Amerika",
+    "4b": "Stelvio, 2.0 benzine 350 pk, automaat, vierwielaandrijving, sperdifferentieel, Europa",
+    "4c": "Stelvio, 2.2 diesel 210 pk, automaat, achterwielaandrijving, gewoon differentieel, Azië en Australië",
+    "4d": "Stelvio, 2.0 benzine 280 pk, automaat, achterwielaandrijving, sperdifferentieel, Noord-Amerika",
+    "4e": "Stelvio, 2.2 diesel 210 pk, automaat, achterwielaandrijving, gewoon differentieel, Europa",
+    "4f": "Stelvio, 2.0 benzine 350 pk, automaat, vierwielaandrijving, elektronisch sperdifferentieel, Azië en Australië",
+    "50": "Stelvio, 2.0 benzine 350 pk, automaat, vierwielaandrijving, elektronisch sperdifferentieel, Europa",
+    "51": "Stelvio, 2.0 benzine 350 pk, automaat, vierwielaandrijving, elektronisch sperdifferentieel, Noord-Amerika",
+    "52": "Stelvio, 2.0 benzine 280 pk, automaat, vierwielaandrijving, sperdifferentieel, Europa",
+    "53": "Stelvio, 2.0 benzine 280 pk, automaat, vierwielaandrijving, sperdifferentieel, Azië en Australië",
+    "54": "Stelvio, 2.0 benzine 280 pk, automaat, vierwielaandrijving, sperdifferentieel, Noord-Amerika",
+    "55": "Stelvio, 2.0 benzine 200 pk, automaat, vierwielaandrijving, sperdifferentieel, Europa",
+    "56": "Stelvio, 2.0 benzine 200 pk, automaat, vierwielaandrijving, sperdifferentieel, Azië en Australië",
+    "57": "Stelvio, 2.0 benzine 200 pk, automaat, vierwielaandrijving, sperdifferentieel, Noord-Amerika",
+    "58": "Stelvio, 2.2 diesel 150 pk, automaat, achterwielaandrijving, sperdifferentieel, Azië en Australië",
+    "59": "Stelvio, 2.2 diesel 150 pk, automaat, achterwielaandrijving, sperdifferentieel, Europa",
+    "5a": "Stelvio, 2.2 diesel 180 pk, automaat, achterwielaandrijving, sperdifferentieel, Azië en Australië",
+    "5b": "Stelvio, 2.2 diesel 180 pk, automaat, achterwielaandrijving, sperdifferentieel, Europa",
+    "5c": "Stelvio, 2.2 diesel 210 pk, automaat, vierwielaandrijving, sperdifferentieel, Azië en Australië",
+    "5d": "Stelvio, 2.2 diesel 210 pk, automaat, vierwielaandrijving, sperdifferentieel, Europa",
+    "5e": "Stelvio, 2.2 diesel 210 pk, automaat, achterwielaandrijving, sperdifferentieel, Europa",
+    "5f": "Stelvio, 2.2 diesel 210 pk, automaat, achterwielaandrijving, sperdifferentieel, Azië en Australië"
+   },
+   "confidence": "meerdere_bronnen",
+   "source": "https://www.giuliaforums.com/threads/vehicle-family-configuration-proxi-settings-lsd-etc.64086/",
+   "note_nl": "De lijst loopt tot ongeveer modeljaar 2022; nieuwere codes kunnen ontbreken."
+  },
+  {
+   "byte": 107,
+   "mask": "ff",
+   "name_nl": "Land",
+   "values": {
+    "02": "Verenigde Staten",
+    "64": "Italië"
+   },
+   "confidence": "meerdere_bronnen",
+   "source": "https://forum.alfaholicy.org/en/threads/automatic-headlights-in-the-rain.166807/page-3",
+   "note_nl": "Een ander land kan de navigatiekaarten en het geheugen van de stoel laten wegvallen."
+  },
+  {
+   "byte": 115,
+   "mask": "08",
+   "name_nl": "Wifi in het multimediascherm",
+   "values": {
+    "08": "Ja",
+    "00": "Nee"
+   },
+   "confidence": "meerdere_bronnen",
+   "source": "https://www.giuliaforums.com/threads/desirable-proxi-configurations.59285/page-13"
+  },
+  {
+   "byte": 118,
+   "mask": "10",
+   "name_nl": "Parkeersensoren",
+   "values": {
+    "10": "Voor en achter",
+    "00": "Alleen achter, of geen"
+   },
+   "confidence": "meerdere_bronnen",
+   "source": "https://forum.alfaholicy.org/en/threads/connecting-the-front-parking-sensors.179196/"
+  },
+  {
+   "byte": 126,
+   "mask": "80",
+   "name_nl": "Paniekknop op de sleutel",
+   "values": {
+    "80": "Aan",
+    "00": "Uit"
+   },
+   "confidence": "meerdere_bronnen",
+   "source": "https://www.alfaowner.com/attachments/proxiconfig-pdf.1040419/"
+  },
+  {
+   "byte": 129,
+   "mask": "0f",
+   "name_nl": "Remmen, tweede deel",
+   "values": {
+    "01": "305 mm",
+    "02": "Stelvio diesel, 330 en 292 mm",
+    "03": "330 mm",
+    "04": "Quadrifoglio, staal",
+    "05": "Quadrifoglio, keramisch"
+   },
+   "confidence": "onbevestigd",
+   "source": "https://giuliatech.com/t/giulia-2-0-to-quadrifoglio-brake-upgrade-steel-rotors-parts-rear-calipers-proxi-alignment/225",
+   "note_nl": "Alleen om te lezen. Een verkeerde waarde past niet bij de remmen die erop zitten."
+  },
+  {
+   "byte": 132,
+   "mask": "01",
+   "name_nl": "Menu voor openen zonder sleutel",
+   "values": {
+    "01": "Zichtbaar",
+    "00": "Verborgen"
+   },
+   "confidence": "een_bron",
+   "source": "https://www.giuliaforums.com/threads/desirable-proxi-configurations.59285/page-13"
+  },
+  {
+   "byte": 132,
+   "mask": "02",
+   "name_nl": "Menu voor ontgrendelen op afstand",
+   "values": {
+    "02": "Zichtbaar",
+    "00": "Verborgen"
+   },
+   "confidence": "een_bron",
+   "source": "https://www.giuliaforums.com/threads/desirable-proxi-configurations.59285/page-13"
+  },
+  {
+   "byte": 156,
+   "mask": "10",
+   "name_nl": "Schakelpaddles",
+   "values": {
+    "00": "Europees: beide paddles samen is neutraal",
+    "10": "Amerikaans: paddles kiezen geen neutraal"
+   },
+   "confidence": "meerdere_bronnen",
+   "source": "https://www.alfaowner.com/attachments/proxiconfig-pdf.1040419/"
+  },
+  {
+   "byte": 157,
+   "mask": "01",
+   "name_nl": "CarPlay en Android Auto, eerste deel",
+   "values": {
+    "01": "Aan",
+    "00": "Uit"
+   },
+   "confidence": "meerdere_bronnen",
+   "source": "https://giuliatech.com/t/help-on-android-auto-enabling/147"
+  },
+  {
+   "byte": 161,
+   "mask": "03",
+   "name_nl": "CarPlay en Android Auto, tweede deel",
+   "values": {
+    "03": "Aan",
+    "00": "Uit"
+   },
+   "confidence": "meerdere_bronnen",
+   "source": "https://giuliatech.com/t/help-on-android-auto-enabling/147"
+  },
+  {
+   "byte": 163,
+   "mask": "18",
+   "name_nl": "Pagina met turbodruk en koppel",
+   "values": {
+    "18": "Aan",
+    "00": "Uit"
+   },
+   "confidence": "onbevestigd",
+   "source": "https://www.giuliaforums.com/threads/desirable-proxi-configurations.59285/page-4",
+   "note_nl": "De bronnen spreken elkaar hierover tegen."
+  },
+  {
+   "byte": 166,
+   "mask": "03",
+   "name_nl": "Waarschuwing bij vermoeidheid",
+   "values": {
+    "00": "Niet aanwezig",
+    "01": "Alleen een menu",
+    "02": "Alleen een melding",
+    "03": "Menu en melding"
+   },
+   "confidence": "een_bron",
+   "source": "https://www.alfaowner.com/attachments/proxiconfig-pdf.1040419/"
+  },
+  {
+   "byte": 166,
+   "mask": "30",
+   "name_nl": "Rijstrookhulp",
+   "values": {
+    "00": "Geen",
+    "10": "Alleen waarschuwen",
+    "20": "Waarschuwen en bijsturen",
+    "30": "Actief in de rijstrook houden"
+   },
+   "confidence": "meerdere_bronnen",
+   "source": "https://www.alfaowner.com/attachments/proxiconfig-pdf.1040419/",
+   "note_nl": "Stand \"actief\" wordt door nieuwere stuurbekrachtiging geweigerd."
+  },
+  {
+   "byte": 167,
+   "mask": "04",
+   "name_nl": "Koplampen aan met de ruitenwissers",
+   "values": {
+    "04": "Instelbaar",
+    "00": "Niet instelbaar"
+   },
+   "confidence": "een_bron",
+   "source": "https://forum.alfaholicy.org/en/threads/automatic-headlights-in-the-rain.166807/page-3"
+  },
+  {
+   "byte": 173,
+   "mask": "01",
+   "name_nl": "Dodehoekbewaking",
+   "values": {
+    "01": "Waarschuwt en stuurt bij",
+    "00": "Waarschuwt alleen"
+   },
+   "confidence": "meerdere_bronnen",
+   "source": "https://www.giuliaforums.com/threads/desirable-proxi-configurations.59285/page-13"
+  },
+  {
+   "byte": 217,
+   "mask": "08",
+   "name_nl": "Piep bij verkeersborden",
+   "values": {
+    "08": "Uit",
+    "00": "Aan"
+   },
+   "confidence": "een_bron",
+   "source": "https://www.giuliaforums.com/threads/desirable-proxi-configurations.59285/page-14",
+   "note_nl": "Niet wijzigen: bij de eigenaar die dit uitzette kon de camera zich niet meer kalibreren."
+  },
+  {
+   "byte": 88,
+   "mask": "ff",
+   "name_nl": "Rijstandknop (DNA)",
+   "values": {
+    "ac": "Gewoon (D, N en A)",
+    "b4": "Gewoon (D, N en A), gezien op een Stelvio",
+    "cc": "Met de stand Race, type 2",
+    "ec": "Met een sportstand, type 3",
+    "d4": "Met de stand Race, gezien op een Stelvio"
+   },
+   "confidence": "meerdere_bronnen",
+   "source": "https://www.alfaowner.com/attachments/proxiconfig-pdf.1040419/",
+   "note_nl": "Alleen om te lezen. In Race staan het stabiliteitssysteem en de botswaarschuwing uit."
+  },
+  {
+   "byte": 112,
+   "mask": "70",
+   "name_nl": "Geluid: wat het scherm aanstuurt",
+   "values": {
+    "00": "Luidsprekers zonder versterker",
+    "20": "Versterker van de fabriek",
+    "30": "Lijnuitgang",
+    "40": "Fijnere volumeregeling"
+   },
+   "confidence": "onbevestigd",
+   "source": "https://www.giuliaforums.com/threads/how-to-bypass-factory-etm-eq-and-enable-line-driver-mode-with-base-audio.61894/page-2",
+   "note_nl": "Een tweede bron leest deze byte net andersom."
+  },
+  {
+   "byte": 114,
+   "mask": "ff",
+   "name_nl": "Geluid: toonregeling van de fabriek",
+   "values": {
+    "70": "Gewoon",
+    "00": "Uit",
+    "72": "Voor 14 luidsprekers"
+   },
+   "confidence": "een_bron",
+   "source": "https://www.giuliaforums.com/threads/how-to-bypass-factory-etm-eq-and-enable-line-driver-mode-with-base-audio.61894/page-2"
+  },
+  {
+   "byte": 123,
+   "mask": "08",
+   "name_nl": "Waarschuwing als de sleutel niet in de auto is",
+   "values": {
+    "08": "Aan",
+    "00": "Uit"
+   },
+   "confidence": "onbevestigd",
+   "source": "https://www.giuliaforums.com/threads/desirable-proxi-configurations.59285/page-3"
+  },
+  {
+   "byte": 149,
+   "mask": "04",
+   "name_nl": "Statische bochtverlichting",
+   "values": {
+    "04": "Aan",
+    "00": "Uit"
+   },
+   "confidence": "onbevestigd",
+   "source": "https://www.giuliaforums.com/threads/help-how-to-re-enable-static-bending-light-solved.58221/",
+   "note_nl": "Bij één eigenaar klopte dit, bij minstens twee andere niet."
+  }
+ ]
+}

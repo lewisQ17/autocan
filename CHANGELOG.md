@@ -30,7 +30,9 @@ The first version that is meant to be complete: every screen does what it says, 
 - Linux: a `.deb`, an AppImage (also 64-bit ARM) and a container.
 - A button that looks for a newer version. By itself only after you switch that on.
 - Every address of the program documented, also as OpenAPI, and an example client.
-- Alfa Romeo Giulia and Stelvio: petrol values, problems, recalls, fluids, own fault codes, 23 bytes of settings explained.
+- Alfa Romeo Giulia and Stelvio: petrol and diesel values, problems, recalls, fluids and sizes, own fault codes, which computers the car has, the list of
+  messages from the manufacturer to its workshops, bytes of the settings explained. Checked again against handbooks and registers on 2027-01-02: 37 facts
+  corrected, among them a recall for the headlights that does not apply to the 2.0.
 - Map packs (.kp) and tuning projects (.ols) can be opened.
 
 ### Changed

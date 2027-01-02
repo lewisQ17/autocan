@@ -1,0 +1,49 @@
+{
+ "make": "Alfa Romeo",
+ "models": [
+  "Giulia",
+  "Stelvio"
+ ],
+ "collected": "2026-12-31",
+ "about": "Which computers a Giulia or Stelvio can have, on which bus (c = socket pins 6 and 14, ch = 12 and 13, bh = 3 and 11) and at which address 18DAxxF1. An address is only a hint unless sure is \"zeker\"; iso is what DID F1A5 is thought to answer. align: this computer took a copy of the settings block on a 2019 Giulia 2.0. None of it was checked on a car by AutoCAN, and nothing here ever decides whether something may be written.",
+ "sources": [
+  "https://github.com/tzebrowski/ObdGraphs/blob/main/app/src/main/assets/alfa_2_0_gme.properties",
+  "https://www.giuliaforums.com/threads/desirable-proxi-configurations.59285/page-14",
+  "https://www.multiecuscan.net/forum/viewtopic.php?t=9450",
+  "https://www.nhtsa.gov/nhtsa-datasets-and-apis"
+ ],
+ "modules": [
+  {"code": "ECM", "name_nl": "Motorcomputer", "bus": "c", "address": "10", "sure": "zeker", "iso": ["0001504218"], "when_nl": null, "engines": [], "models": ["Giulia", "Stelvio"], "years": null, "align": true},
+  {"code": "ECM2", "name_nl": "Tweede motorcomputer", "bus": "c", "address": null, "sure": null, "iso": [], "when_nl": null, "engines": ["2.9"], "models": ["Giulia", "Stelvio"], "years": null, "align": false},
+  {"code": "DCU", "name_nl": "AdBlue (SCR)", "bus": "c", "address": null, "sure": null, "iso": [], "when_nl": "Enkel bij een diesel met AdBlue.", "engines": ["2.2"], "models": ["Giulia", "Stelvio"], "years": null, "align": false},
+  {"code": "TCM", "name_nl": "Automatische versnellingsbak", "bus": "c", "address": "18", "sure": "zeker", "iso": ["000B50AA14"], "when_nl": "Niet bij een handbak.", "engines": [], "models": ["Giulia", "Stelvio"], "years": null, "align": true},
+  {"code": "ESM", "name_nl": "Keuzehendel van de automaat", "bus": "c", "address": "1F", "sure": "onzeker", "iso": ["001650B414"], "when_nl": "Niet bij een handbak.", "engines": [], "models": ["Giulia", "Stelvio"], "years": null, "align": true},
+  {"code": "BCM", "name_nl": "Carrosseriecomputer", "bus": "c", "address": "40", "sure": "zeker", "iso": ["0000505D14"], "when_nl": null, "engines": [], "models": ["Giulia", "Stelvio"], "years": null, "align": true},
+  {"code": "IPC", "name_nl": "Instrumentenpaneel", "bus": "c", "address": "60", "sure": "zeker", "iso": ["0003508B14", "0003602A21"], "when_nl": null, "engines": [], "models": ["Giulia", "Stelvio"], "years": null, "align": true},
+  {"code": "RFHUB", "name_nl": "Sleutelontvanger en bandendruk", "bus": "c", "address": "C7", "sure": "zeker", "iso": ["004150BE14"], "when_nl": null, "engines": [], "models": ["Giulia", "Stelvio"], "years": null, "align": true},
+  {"code": "DASM", "name_nl": "Radar vooraan", "bus": "c", "address": "06", "sure": "onzeker", "iso": ["0039501515"], "when_nl": "Enkel met botswaarschuwing of adaptieve cruisecontrol.", "engines": [], "models": ["Giulia", "Stelvio"], "years": null, "align": true},
+  {"code": "ABS", "name_nl": "Remmen en stabiliteit", "bus": "ch", "address": "28", "sure": "zeker", "iso": [], "when_nl": null, "engines": [], "models": ["Giulia", "Stelvio"], "years": null, "align": true},
+  {"code": "EPS", "name_nl": "Stuurbekrachtiging", "bus": "ch", "address": "2A", "sure": "waarschijnlijk", "iso": [], "when_nl": null, "engines": [], "models": ["Giulia", "Stelvio"], "years": null, "align": true},
+  {"code": "ORC", "name_nl": "Airbags", "bus": "ch", "address": "58", "sure": "waarschijnlijk", "iso": [], "when_nl": null, "engines": [], "models": ["Giulia", "Stelvio"], "years": null, "align": true},
+  {"code": "HALF", "name_nl": "Camera achter de voorruit", "bus": "ch", "address": "74", "sure": "onzeker", "iso": [], "when_nl": "Enkel met rijstrookwaarschuwing of rijhulp.", "engines": [], "models": ["Giulia", "Stelvio"], "years": null, "align": true},
+  {"code": "DTCM", "name_nl": "Vierwielaandrijving (Q4)", "bus": "ch", "address": "1A", "sure": "onzeker", "iso": ["0043509114"], "when_nl": "Enkel met Q4. De bronnen zijn het over het adres niet eens.", "engines": [], "models": ["Giulia", "Stelvio"], "years": null, "align": false},
+  {"code": "CDCM", "name_nl": "Rijstanden en demping", "bus": "ch", "address": "2B", "sure": "onzeker", "iso": [], "when_nl": "Enkel met instelbare demping of koppelverdeling.", "engines": [], "models": ["Giulia", "Stelvio"], "years": null, "align": true},
+  {"code": "ESL", "name_nl": "Stuurslot", "bus": "ch", "address": null, "sure": null, "iso": [], "when_nl": null, "engines": [], "models": ["Giulia", "Stelvio"], "years": null, "align": false},
+  {"code": "TVM", "name_nl": "Koppelverdeling achteraan", "bus": "ch", "address": null, "sure": null, "iso": [], "when_nl": null, "engines": ["2.9"], "models": ["Giulia", "Stelvio"], "years": null, "align": false},
+  {"code": "AAM", "name_nl": "Beweegbare spoiler vooraan", "bus": "ch", "address": null, "sure": null, "iso": [], "when_nl": null, "engines": ["2.9"], "models": ["Giulia"], "years": null, "align": false},
+  {"code": "PAM", "name_nl": "Parkeersensoren", "bus": "ch", "address": null, "sure": null, "iso": [], "when_nl": "Zit niet in elke auto.", "engines": [], "models": ["Giulia", "Stelvio"], "years": null, "align": true},
+  {"code": "AFLS", "name_nl": "Meedraaiende koplampen", "bus": "ch", "address": "70", "sure": "onzeker", "iso": [], "when_nl": "Zit niet in elke auto.", "engines": [], "models": ["Giulia", "Stelvio"], "years": null, "align": true},
+  {"code": "ETM", "name_nl": "Multimediascherm", "bus": "bh", "address": "80", "sure": "onzeker", "iso": [], "when_nl": null, "engines": [], "models": ["Giulia", "Stelvio"], "years": null, "align": true},
+  {"code": "EMCM", "name_nl": "Draaiknoppen op de middenconsole", "bus": "bh", "address": null, "sure": null, "iso": [], "when_nl": null, "engines": [], "models": ["Giulia", "Stelvio"], "years": null, "align": true},
+  {"code": "HVAC", "name_nl": "Klimaatregeling", "bus": "bh", "address": "98", "sure": "waarschijnlijk", "iso": [], "when_nl": null, "engines": [], "models": ["Giulia", "Stelvio"], "years": null, "align": true},
+  {"code": "AMP", "name_nl": "Versterker", "bus": "bh", "address": null, "sure": null, "iso": [], "when_nl": "Zit niet in elke auto.", "engines": [], "models": ["Giulia", "Stelvio"], "years": null, "align": true},
+  {"code": "TBM", "name_nl": "Box voor noodoproep en app", "bus": "bh", "address": null, "sure": null, "iso": [], "when_nl": "Zit niet in elke auto.", "engines": [], "models": ["Giulia", "Stelvio"], "years": null, "align": false},
+  {"code": "CSWM", "name_nl": "Verwarmde stoelen en stuur", "bus": "bh", "address": null, "sure": null, "iso": [], "when_nl": "Zit niet in elke auto.", "engines": [], "models": ["Giulia", "Stelvio"], "years": null, "align": true},
+  {"code": "CRSM", "name_nl": "Middelste achterbank en laders", "bus": "bh", "address": null, "sure": null, "iso": [], "when_nl": "Zit niet in elke auto.", "engines": [], "models": ["Giulia", "Stelvio"], "years": null, "align": false},
+  {"code": "LBSS", "name_nl": "Dodehoekradar links", "bus": "bh", "address": null, "sure": null, "iso": [], "when_nl": "Zit niet in elke auto.", "engines": [], "models": ["Giulia", "Stelvio"], "years": null, "align": true},
+  {"code": "RBSS", "name_nl": "Dodehoekradar rechts", "bus": "bh", "address": null, "sure": null, "iso": [], "when_nl": "Zit niet in elke auto.", "engines": [], "models": ["Giulia", "Stelvio"], "years": null, "align": true},
+  {"code": "TTM", "name_nl": "Trekhaak", "bus": "bh", "address": null, "sure": null, "iso": [], "when_nl": "Enkel met de trekhaak van de fabriek.", "engines": [], "models": ["Giulia", "Stelvio"], "years": null, "align": false},
+  {"code": "PLGM", "name_nl": "Elektrische achterklep", "bus": "bh", "address": "9A", "sure": "onzeker", "iso": [], "when_nl": "Zit niet in elke auto.", "engines": [], "models": ["Stelvio"], "years": null, "align": false},
+  {"code": "SGW", "name_nl": "Security Gateway", "bus": "c", "address": null, "sure": null, "iso": [], "when_nl": "Zit tussen de diagnosestekker en de rest. Hij antwoordt meestal niet zelf.", "engines": [], "models": ["Giulia", "Stelvio"], "years": [2018, 2099], "align": false}
+ ]
+}

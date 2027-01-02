@@ -1,6 +1,6 @@
 """Which computers this Giulia or Stelvio should have, which of them the last scan saw, and why the others were not seen.
 
-The list is kb/data/modules_giorgio.json in the own folder (ownfiles); without it nothing is said about missing computers. An address from it only helps to recognise a module that answered; it never decides whether something
+The list is kb/data/modules_giorgio.json; without it nothing is said about missing computers. An address from it only helps to recognise a module that answered; it never decides whether something
 may be written (that is the guard's work, on what the module says about itself)."""
 from __future__ import annotations
 

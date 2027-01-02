@@ -1,6 +1,6 @@
 """What is publicly known about one model: recalls, known problems, fluids and sizes, small jobs without a tool, and the meaning of its own
 fault codes (data/model_giorgio.json: Alfa Romeo Giulia and Stelvio, every item with its source), what only the dealer can do, and the list of
-messages of the manufacturer to its workshops (data/bulletins_giorgio.json, only when the person added it: see ownfiles).
+messages of the manufacturer to its workshops (data/bulletins_giorgio.json: numbers, dates, our own titles and the official address, never the document).
 
 The facts come from handbooks, from messages of the manufacturer to the US government and from the recall registers; the texts are our own.
 Rules: nothing is shown for another model; an item for one engine is left out when another engine is known, and keeps its `engines` label when
