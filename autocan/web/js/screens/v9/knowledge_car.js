@@ -1,14 +1,14 @@
 // Garage, in the card of one car: the maintenance scheme of the maker, own values (oil, tyres, bulbs) and recalls on request.
 // RecallLookup is also used by the purchase check. Going online happens only after the button that says what is sent.
 import { html, useState, useEffect } from '../../lib.js';
-import { api, get, post, put, attempt, errText, toast } from '../../api.js';
+import { api, get, post, put, del, attempt, errText, toast } from '../../api.js';
 import { Btn, AsyncBtn, ErrorNote, Field } from '../../ui.js';
 import { num, dateTime } from '../../format.js';
 import { t, tn } from '../../i18n.js';
 
 const V = '/api/v9/knowledge';
 const Fold = ({ title, n, children }) => html`<details class="disc-native"><summary class="small">${title}${n ? html` <span class="faint">(${n})</span>` : ''}</summary><div class="col" style="gap:12px;margin-top:10px">${children}</div></details>`;
-export const Sources = ({ list }) => html`<span class="tiny faint">${t('Bron')}: ${(list || []).map((s, i) => html`${i ? ', ' : ''}<a key=${s.url} href=${s.url} target="_blank" rel="noreferrer">${s.name}</a>`)}</span>`;
+export const Sources = ({ list }) => html`<span class="tiny faint">${t('Bron')}: ${(list || []).map((s, i) => html`${i ? ', ' : ''}${s.url ? html`<a key=${s.url} href=${s.url} target="_blank" rel="noreferrer">${s.name}</a>` : s.name}`)}</span>`;
 /** A button that picks a file: the browser's own file field cannot be translated. */
 const Pick = ({ label, accept, onChange }) => html`<label class="btn sm ghost" style="align-self:flex-start;cursor:pointer;position:relative;max-width:100%;height:auto;white-space:normal;text-align:left">${label}<input class="sr" type="file" accept=${accept} onChange=${onChange} /></label>`;
 const SOURCE = () => ({ rdw: t('Nederlands register (RDW)'), nhtsa: t('Amerikaans register (NHTSA)'), eu: t('Europees weekrapport (Safety Gate)') });
@@ -91,6 +91,36 @@ function OwnValues({ car, d, onSaved }) {
     <div class="row wrap" style="gap:8px"><${AsyncBtn} sm kind="primary" onClick=${save}>${t('Bewaar')}<//><${Btn} sm kind="ghost" onClick=${() => setEdit(false)}>${t('Annuleren')}<//></div>`;
 }
 
+const FACT = () => ({ specs: t('Een gegeven: maat, hoeveelheid, soort'), issues: t('Een gekend probleem'), do: t('Een klus zonder gereedschap'), intervals: t('Onderhoud op vaste tijden') });
+const NONE = { kind: 'specs', label_nl: '', value_nl: '', title_nl: '', what_nl: '', check_nl: '', steps: '', km: '', months: '', source: '', url: '', from_year: '', to_year: '' };
+
+/** Type one thing you know about this model. It stays on this computer until you share it yourself. */
+function AddFact({ car, onSaved }) {
+  const [f, setF] = useState(null);
+  if (!f) return html`<div><${Btn} sm icon="plus" onClick=${() => setF(NONE)}>${t('Iets toevoegen dat je weet')}<//></div>`;
+  const set = (k) => (e) => setF({ ...f, [k]: e.currentTarget.value });
+  const inp = (k, label, more = {}) => html`<${Field} label=${label}><input class="inp" maxlength="200" value=${f[k]} onInput=${set(k)} ...${more} /><//>`;
+  const area = (k, label) => html`<${Field} label=${label}><textarea class="inp" rows="3" maxlength=${k === 'steps' ? 3000 : 300} value=${f[k]} onInput=${set(k)}></textarea><//>`;
+  const ready = f.kind === 'specs' ? f.label_nl.trim() && f.value_nl.trim() : f.title_nl.trim() && (f.kind === 'issues' ? f.what_nl.trim() : f.kind === 'do' ? f.steps.trim() : Number(f.km) || Number(f.months));
+  const save = async () => {
+    const body = { ...f };
+    for (const k of ['km', 'months', 'from_year', 'to_year']) body[k] = Number(String(f[k]).replace(/[^\d]/g, '')) || null;
+    if (await attempt(() => post(`${V}/car/${encodeURIComponent(car.id)}/facts`, body), t('Opgeslagen.')) !== undefined) { setF(null); onSaved(); }
+  };
+  return html`<div class="col" style="gap:10px" data-add-fact>
+    <${Field} label=${t('Wat wil je toevoegen?')}><select class="inp" value=${f.kind} onChange=${set('kind')}>${Object.entries(FACT()).map(([k, v]) => html`<option key=${k} value=${k}>${v}</option>`)}</select><//>
+    ${f.kind === 'specs' && html`<div class="form-grid">${inp('label_nl', t('Wat is het?'), { placeholder: t('Bv. Motorolie, hoeveelheid') })}${inp('value_nl', t('Waarde'), { placeholder: t('Bv. 4,5 liter met filter') })}</div>`}
+    ${f.kind !== 'specs' && inp('title_nl', t('Titel'))}
+    ${f.kind === 'issues' && html`${area('what_nl', t('Wat gebeurt er?'))}${area('check_nl', t('Hoe kijk je het na, of wat hielp?'))}`}
+    ${f.kind === 'do' && area('steps', t('De stappen, één per regel'))}
+    ${f.kind === 'intervals' && html`<div class="form-grid">${inp('km', t('Om de hoeveel km?'), { inputmode: 'numeric' })}${inp('months', t('Om de hoeveel maanden?'), { inputmode: 'numeric' })}</div>`}
+    <div class="form-grid">${inp('from_year', t('Vanaf bouwjaar (mag leeg)'), { inputmode: 'numeric' })}${inp('to_year', t('Tot bouwjaar (mag leeg)'), { inputmode: 'numeric' })}
+      ${inp('source', t('Waar weet je het van?'), { placeholder: t('Bv. mijn boekje, bladzijde 212') })}${inp('url', t('Adres op internet (mag leeg)'), { placeholder: 'https://' })}</div>
+    <p class="small muted" style="margin:0">${t('Zet er geen naam, nummerplaat of chassisnummer in. Het blijft op deze computer tot je het zelf deelt.')}</p>
+    <div class="row wrap" style="gap:8px"><${AsyncBtn} sm kind="primary" disabled=${!ready} onClick=${save}>${t('Bewaar')}<//><${Btn} sm kind="ghost" onClick=${() => setF(null)}>${t('Annuleren')}<//></div>
+  </div>`;
+}
+
 /** Everything of this area about one car. `onChanged`: the maintenance list changed. */
 export function CarBook({ car, onChanged }) {
   const [d, setD] = useState(null);
@@ -105,13 +135,19 @@ export function CarBook({ car, onChanged }) {
     if (await attempt(() => post(`${V}/models`, body), t('Modelbestand geladen.')) !== undefined) load();
   };
   if (!d) return null;
+  const known = [...d.specs, ...d.issues, ...d.do];
+  const typed = [...known, ...d.intervals.filter((x) => x.typed)].some((x) => x.typed);
+  const drop = async (x) => { if (await attempt(() => del(`${V}/car/${encodeURIComponent(car.id)}/facts/${encodeURIComponent(x.id || '')}`), t('Verwijderd.')) !== undefined) load(); };
+  const gone = (x) => x.typed && x.id && html` <${Btn} sm kind="ghost" icon="trash" title=${t('Verwijderen')} onClick=${() => drop(x)} />`;
   return html`<div class="col" style="gap:8px">
     ${d.intervals.length > 0 && html`<${Fold} title=${t('Onderhoudsschema van de fabrikant')} n=${d.intervals.length}><${Scheme} car=${car} items=${d.intervals} onChanged=${onChanged} /><//>`}
-    ${d.specs.length + d.do.length > 0 && html`<${Fold} title=${t('Uit je eigen modelbestand')}>
-      ${d.specs.map((s, i) => html`<div class="small" key=${i}><span class="muted">${s.label_nl}:</span> ${s.value_nl} <${Sources} list=${s.sources} /></div>`)}
-      ${d.do.map((x, i) => html`<div class="small" key=${i}><b>${x.title_nl}</b><ol style="margin:0;padding-left:20px">${x.steps_nl.map((s, k) => html`<li key=${k}>${s}</li>`)}</ol><${Sources} list=${x.sources} /></div>`)}<//>`}
-    <${Fold} title=${t('Eigen gegevens: olie, banden, lampen')} n=${Object.keys(d.notes).length}><${OwnValues} car=${car} d=${d} onSaved=${(notes) => setD({ ...d, notes })} />
-      <${Pick} label=${t('Een gedeeld modelbestand laden')} accept=".json" onChange=${model} /><//>
+    <${Fold} title=${t('Wat jij en andere eigenaars weten')} n=${known.length}>
+      ${d.specs.map((s, i) => html`<div class="small" key=${i}><span class="muted">${s.label_nl}:</span> ${s.value_nl} <${Sources} list=${s.sources} />${gone(s)}</div>`)}
+      ${d.issues.map((x, i) => html`<div class="small" key=${i}><b>${x.title_nl}</b>${gone(x)}<div class="muted">${x.what_nl}</div>${x.check_nl && html`<div>${x.check_nl}</div>`}<${Sources} list=${x.sources} /></div>`)}
+      ${d.do.map((x, i) => html`<div class="small" key=${i}><b>${x.title_nl}</b>${gone(x)}<ol style="margin:0;padding-left:20px">${x.steps_nl.map((s, k) => html`<li key=${k}>${s}</li>`)}</ol><${Sources} list=${x.sources} /></div>`)}
+      <${AddFact} car=${car} onSaved=${load} />
+      <div class="row wrap" style="gap:12px">${typed && html`<a class="small" href=${`#bijdragen?soort=part&naam=${encodeURIComponent(`${d.car.make} ${d.car.model}`)}`}>${t('Deel wat jij toevoegde')}</a>`}<${Pick} label=${t('Een gedeeld modelbestand laden')} accept=".json" onChange=${model} /></div><//>
+    <${Fold} title=${t('Eigen gegevens: olie, banden, lampen')} n=${Object.keys(d.notes).length}><${OwnValues} car=${car} d=${d} onSaved=${(notes) => setD({ ...d, notes })} /><//>
     <${Fold} title=${t('Terugroepacties opzoeken')}><${RecallLookup} make=${d.car.make} model=${d.car.model} year=${d.car.year} /><//>
   </div>`;
 }

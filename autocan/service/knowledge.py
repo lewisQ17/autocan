@@ -20,13 +20,15 @@ from typing import Any, Callable
 from ..safejson import loads as safe_loads
 from ..i18n import t as _t
 from ..session.errors import BadRequest, NotFound
-from .community import INDEX_URL, Settings, http_get
+from .community import INDEX_URL, NotThere, Settings, http_get
 
 ROOT_URL = INDEX_URL.rsplit("/", 2)[0]                      # .../main/community
 CARS_FILE, PARTS_FILE = "kennis/index.json", "onderdelen/index.json"
+MORE_FILE = "onderdelen/meer.json"                          # kinds that version 1.0.0 does not know: it would refuse the whole first list
+MORE = ("carfacts",)
 MAX_CARS_BYTES, MAX_PARTS_BYTES, MAX_PART = 4 * 1024 * 1024, 512 * 1024, 128 * 1024
 MAX_CARS, MAX_ROWS, MAX_PARTS = 5000, 400, 1000
-PART_EXT = {"setting": "json", "script": "script", "carpack": "json", "dbc": "dbc", "checksum": "json"}   # code (method) only ships in a release
+PART_EXT = {"setting": "json", "script": "script", "carpack": "json", "dbc": "dbc", "checksum": "json", "carfacts": "json"}   # code (method) only ships in a release
 OUTCOMES = ("ok", "refused", "failed", "undone")
 
 _NAME = re.compile(r"[\w .,()+&'/-]{0,80}")                 # names of cars and modules: no markup, no address with a scheme
@@ -34,7 +36,7 @@ _WEB = re.compile(r"(?i)www\.|\.(com|net|org|io|ru|be|nl|xyz)\b|//")
 _HEX = {"settings_did": r"(0x[0-9A-F]{4})?", "address": r"0x[0-9A-F]{3,8}", "lock_address": r"(0x[0-9A-F]{3,8})?", "service": r"(0x[0-9A-F]{2})?",
         "id": r"(0x[0-9A-F]{4})?", "level": r"(0x[0-9A-F]{2})?", "nrc": r"([0-9A-F]{2})?"}
 _WHAT = re.compile(r"[a-z0-9_.-]{1,80}")
-_PATH = re.compile(r"(setting|script|carpack|dbc|checksum)/[a-z0-9-]{1,80}\.(json|script|dbc)")
+_PATH = re.compile(r"(setting|script|carpack|dbc|checksum|carfacts)/[a-z0-9-]{1,80}\.(json|script|dbc)")
 _SHA = re.compile(r"[0-9a-f]{64}")
 
 
@@ -91,6 +93,8 @@ def parse_cars(raw: bytes) -> list[dict]:
 def parse_parts(raw: bytes) -> list[dict]:
     out = []
     for p in _table(raw, "parts", MAX_PARTS):
+        if isinstance(p.get("what"), str) and _WHAT.fullmatch(p["what"]) and p["what"] not in (*PART_EXT, "method"):
+            continue                                            # a kind of a later version: leave it out, keep the rest
         if not (isinstance(p.get("path"), str) and _PATH.fullmatch(p["path"]) and p.get("what") == p["path"].split("/")[0]
                 and p["path"].endswith("." + PART_EXT[p["what"]]) and isinstance(p.get("sha256"), str) and _SHA.fullmatch(p["sha256"])
                 and all(isinstance(p.get(k), str) and len(p[k]) <= n for k, n in (("name", 80), ("about", 1000), ("make", 80), ("model", 80)))):
@@ -122,6 +126,10 @@ class Knowledge:
         """Blocking (run it in a thread). Both files or nothing."""
         d = {"cars": parse_cars(self._get(f"{ROOT_URL}/{CARS_FILE}", MAX_CARS_BYTES)),
              "parts": parse_parts(self._get(f"{ROOT_URL}/{PARTS_FILE}", MAX_PARTS_BYTES))}
+        try:
+            d["parts"] += parse_parts(self._get(f"{ROOT_URL}/{MORE_FILE}", MAX_PARTS_BYTES))
+        except NotThere:                                        # nobody shared one yet
+            pass
         from ..session.durable import write_text_durable
         self.path.parent.mkdir(parents=True, exist_ok=True)
         write_text_durable(self.path, json.dumps(d, ensure_ascii=False))

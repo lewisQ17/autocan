@@ -445,7 +445,7 @@ class FunctionsManager:
             summary = (f"Voor {car['make']} hebben we geen recepten in onze lijst. Dat betekent niet dat er niets bestaat; "
                        "het betekent dat wij er geen bron voor hebben. Zo'n recept verzinnen we niet.")
         else:
-            summary = (f"{counts['totaal']} mogelijkheden gevonden voor {car['make']}" + (f" {car['model']}" if car["model"] else "")
+            summary = (f"{counts['totaal']} {'mogelijkheid' if counts['totaal'] == 1 else 'mogelijkheden'} gevonden voor {car['make']}" + (f" {car['model']}" if car["model"] else "")
                        + (f". Van {counts['onbekend']} weten we niet of ze aan staan: dat kan pas na het uitlezen van de proxi "
                           "of door een uitlezing te plakken." if reads_in_car else
                           ". Dit zijn beschrijvingen met bron: AutoCAN legt uit wat er bestaat. Aanzetten kan AutoCAN voor dit merk nog niet, "

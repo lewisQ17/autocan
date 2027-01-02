@@ -60,6 +60,17 @@ On the first screen (*Home*) there is a card **New here? This is how you start**
 
 Does AutoCAN do something odd? *Help > Report a problem* makes a message that you read and post yourself. *Settings > Log > Save the log* gives a file without chassis numbers that you can add.
 
+## Learning, changing and sharing
+
+AutoCAN does not know everything about every car. What you find out, you can add yourself:
+
+- **Learn a setting** (*Functions*, at the bottom). Choose a computer of your car and have it read. Then change one thing in the car, for example in the menu, and
+  have it read again. AutoCAN shows what became different. You name it, and after that you can apply it or put it back. That only works standing still, with a
+  cable, and after a backup. AutoCAN never writes like this to the dashboard, the keys or the gateway.
+- **Tell what you know** (*Garage*, at your car, *What you and other owners know*): the amount of oil, a known problem, a job without tools.
+- **Scripts, car packs and signal files** you make or load at *Scripts* and *Discover*.
+- **Share** (*Share what works*): AutoCAN makes the text, you read it and post it on GitHub yourself. After approval everybody can add it.
+
 ## Watching on your phone
 
 Double-click **`start-telefoon`** (`.command`, `.bat` or `.sh`) instead of `start`. The home screen then shows an address and a pairing code. Open that address on your phone (it must be on the same Wi-Fi as your computer) and type the code once. Use this only on a Wi-Fi network you trust, never on a public network. If your computer is connected to the Wi-Fi of a Wi-Fi adapter, your phone usually cannot reach it.

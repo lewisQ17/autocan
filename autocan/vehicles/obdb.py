@@ -163,6 +163,8 @@ class ObdbBundle:
 
     def make_name(self, key: str) -> str:
         idx = self.index()
+        if key == "vauxhallopel":                     # the folder of both badges; the same car is an Opel outside the United Kingdom
+            return "Opel"
         if key in idx["makes"]:
             return idx["makes"][key]["name"]
         return idx.get("empty_models", {}).get(key, {}).get("name", key)

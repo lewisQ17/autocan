@@ -167,6 +167,7 @@ class EcuSpec:
     slow: bool = False                # sometimes answers 0x22 with responsePending first
     dids: dict[int, DidValue] = field(default_factory=dict)
     extended_only_dids: set[int] = field(default_factory=set)
+    settings: dict[int, bytearray] = field(default_factory=dict)        # settings blocks that 0x2E may change at standstill, e.g. {0x0600: ...}
     dtcs: list[Dtc] = field(default_factory=list)
     # OBD data (ECM / TCM)
     mode01: set[int] = field(default_factory=set)
@@ -675,6 +676,16 @@ class SimEcu:
             return b"\x54"
         if sid == 0x2E and self.car.proxi_enabled and (self.key == "BCM" or self.key in self.car.proxi_copies):
             return await self._uds_write_proxi(p)
+        if sid == 0x2E and int.from_bytes(p[1:3], "big") in self.spec.settings:
+            block = self.spec.settings[int.from_bytes(p[1:3], "big")]
+            if self.session != 3:
+                return neg(sid, NRC_SERVICE_NOT_IN_SESSION)
+            if len(p) - 3 != len(block):
+                return neg(sid, NRC_INCORRECT_LENGTH)
+            if self.st.speed_kmh > 0.5:
+                return neg(sid, NRC_CONDITIONS_NOT_CORRECT)
+            block[:] = p[3:]
+            return b"\x6e" + p[1:3]
         if sid == 0x27 and self.key == "BCM" and self.car.bcm_lock:
             return self._uds_security(p)
         if sid in WRITE_SERVICES:

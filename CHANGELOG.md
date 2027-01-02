@@ -5,6 +5,21 @@ What changed for somebody who uses AutoCAN. The form follows [Keep a Changelog](
 
 ## [Unreleased]
 
+### Added
+- Learn a setting on **any make**: AutoCAN reads a computer, you change one thing in the car, AutoCAN shows what became different. It remembers in which
+  computer it is, can apply it and put it back (a person, standing still, a cable, a backup first, read back after), and you can share it.
+- Type what you know about your car in the garage (sizes, known problems, jobs, maintenance) and share it in the same way.
+
+### Changed
+- On other makes than Alfa Romeo you can now change a value in a comfort computer yourself, with the same strict confirmation as for the other computers.
+- A list of shared things with a kind this version does not know is read anyway, without that kind.
+
+### Fixed
+- A full scan of a Volkswagen, Audi, Skoda, Seat or Cupra only found the engine and the gearbox; of a Renault, Dacia, Nissan, Peugeot or Citroën many
+  computers stayed unseen. They answer at addresses of their own, and those are asked now.
+- The first questions of a scan could run out when the program had only just started; they are asked again then.
+- Leaving a page with the 3D car very quickly could give an error on a slow computer.
+
 ## [1.0.0] - 2027-01-02
 
 The first version that is meant to be complete: every screen does what it says, and what it cannot do it says too.

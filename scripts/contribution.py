@@ -185,14 +185,23 @@ def approve_part(item: dict, community_dir: Path) -> str:
             json.loads(text)
         except (ValueError, RecursionError):
             raise Stop("dit is geen geldig JSON-bestand.") from None
+    if what == "carfacts":
+        from autocan.v9.knowledge.carbook import check_model
+        try:
+            text = json.dumps(check_model(json.loads(text)), ensure_ascii=False, indent=1) + "\n"
+        except Exception as e:  # noqa: BLE001
+            raise Stop(f"dit is geen goed modelbestand: {e}") from None
+        if hidden([text]) or contribute._KEY_RX.search(text) or community.redact(text)[1]:        # again: the file could hide it behind \\u codes
+            raise Stop("er staat nog iets in dat verborgen is of op een persoonlijk gegeven lijkt.")
     data = text.encode("utf-8")
     sha = hashlib.sha256(data).hexdigest()
+    lijst = "meer.json" if what in knowledge.MORE else "index.json"
     make, model = (clean(item["car"].get(k))[:80] for k in ("make", "model"))
     rel = f"{what}/{slug(make) or 'algemeen'}-{sha[:16]}.{knowledge.PART_EXT[what]}"
     try:
-        parts = knowledge.parse_parts((folder / "index.json").read_bytes())
+        parts = knowledge.parse_parts((folder / lijst).read_bytes())
     except Exception as e:  # noqa: BLE001
-        raise Stop(f"community/onderdelen/index.json is niet leesbaar: {e}") from None
+        raise Stop(f"community/onderdelen/{lijst} is niet leesbaar: {e}") from None
     if any(p["path"] == rel for p in parts):
         raise Stop("Dit onderdeel staat er al in.")
     parts.append({"what": what, "name": clean(d.get("name"))[:80], "about": clean(d.get("about"))[:1000], "make": make, "model": model,
@@ -202,7 +211,7 @@ def approve_part(item: dict, community_dir: Path) -> str:
     if len(data) > knowledge.MAX_PART or len(index) > knowledge.MAX_PARTS_BYTES:
         raise Stop("dit onderdeel of de lijst wordt te groot voor AutoCAN.")
     write(folder / rel, data, 0o644)
-    write(folder / "index.json", index, 0o644)
+    write(folder / lijst, index, 0o644)
     return f"community/onderdelen/{rel}"
 
 

@@ -12,6 +12,7 @@ from aiohttp.test_utils import TestClient, TestServer
 
 from autocan.server.app import UI_HEADER, UI_TOKEN_KEY, _UI_ONLY_V7, error_mw
 from autocan.service import community as cm, knowledge as kn
+from autocan.service.community import NotThere
 from autocan.session.errors import BadRequest
 
 UI = {UI_HEADER: "t-know", "Origin": "http://127.0.0.1"}
@@ -34,6 +35,8 @@ async def env(tmp_path):
     def get(url, limit):
         assert url.startswith(kn.ROOT_URL + "/")
         asked.append(url[len(kn.ROOT_URL) + 1:])
+        if asked[-1] == "onderdelen/meer.json" and asked[-1] not in files:
+            raise NotThere("weg")
         return files[asked[-1]]
 
     session = SimpleNamespace(home=tmp_path, vehicle={"ecus": [{"tx_id": 0x18DA10F1}]},

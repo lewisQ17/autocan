@@ -582,6 +582,15 @@ export class Car3DScene {
     for (const f of this.offs || []) { try { f(); } catch { /* gone already */ } }
     if (this.ro) this.ro.disconnect(); if (this.io) this.io.disconnect(); if (this.mo) this.mo.disconnect();
     this.controls.dispose();
+    this.canvas.remove();
+    for (const el of this.badgeEls.values()) el.remove();
+    if (this.tagEl) this.tagEl.remove(); if (this.offEl) this.offEl.remove();
+    // three.js keeps asking every 10 ms whether the shaders are ready, and trips over a material that is gone: let it finish first, unless the card itself is gone
+    const free = () => this.free();
+    if (this.renderer.getContext().isContextLost()) free(); else this.compiled.then(free, free);
+  }
+
+  free() {
     const seen = new Set();
     this.scene.traverse((o) => {
       if (o.geometry && !seen.has(o.geometry)) { seen.add(o.geometry); o.geometry.dispose(); }
@@ -593,8 +602,5 @@ export class Car3DScene {
     if (this.envRT) this.envRT.dispose();
     this.renderer.dispose();
     try { this.renderer.forceContextLoss(); } catch { /* already lost */ }
-    this.canvas.remove();
-    for (const el of this.badgeEls.values()) el.remove();
-    if (this.tagEl) this.tagEl.remove(); if (this.offEl) this.offEl.remove();
   }
 }

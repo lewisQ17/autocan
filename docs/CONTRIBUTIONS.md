@@ -13,7 +13,7 @@ Too big for one post (about 60,000 characters)? Send a pull request. For recipes
 
 **What can be in it:** make, model and year of the car, engine, date, AutoCAN version and operating system, with: whether a function worked,
 which modules answered and their software and part numbers, something that is still locked and what you wanted to do there, a recipe, something
-you made (setting, script, car pack, DBC, checksum definition, flash method), an idea, or an error in AutoCAN (its kind and place in the code).
+you made (setting, script, car pack, DBC, checksum definition, flash method, facts about a car), an idea, or an error in AutoCAN (its kind and place in the code).
 
 **Never:** chassis numbers (VIN), serial numbers, number plates, names, places, key files, seed/key algorithms, PINs, passwords, immobiliser
 data, manufacturer firmware or full dumps. AutoCAN removes what it recognises. It cannot recognise everything in text you type yourself, so read it.
@@ -37,7 +37,7 @@ Whoever switched on *Share what works* > *What others learned* fetches this from
 | Folder | What |
 |---|---|
 | `community/kennis/` | per make and model: for how many people a function worked, which modules answer where, what is still locked |
-| `community/onderdelen/` | building blocks: settings, scripts, car packs, DBC, checksum definitions |
+| `community/onderdelen/` | building blocks: settings, scripts, car packs, DBC, checksum definitions (`index.json`), and what owners know about a car (`meer.json`: version 1.0.0 refuses a list with a kind it does not know, so new kinds go there) |
 | `community/recipes/` | recipes; they arrive as "unconfirmed" |
 | `community/bijdragen/` | the counted answers behind `kennis`, one file per issue, without part numbers or free text |
 
@@ -58,7 +58,7 @@ One JSON text in the first field of the form, unchanged:
 | `car` | `modules` (`name`, `address`, `ident` of `did` and `value`; never F190 or F18C), `settings_did` |
 | `lock` | `module`, `address`, `service`, `id`, `level`, `nrc`, `want` |
 | `recipe` | `pack` (an autocan-recipes pack) |
-| `part` | `what` (setting, script, carpack, dbc, checksum, method), `name`, `about`, `text` (list of lines), `own_work` (must be true) |
+| `part` | `what` (setting, script, carpack, dbc, checksum, method, carfacts), `name`, `about`, `text` (list of lines), `own_work` (must be true) |
 | `idea` | `text` |
 | `error` | `where`, `text` |
 

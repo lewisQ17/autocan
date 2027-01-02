@@ -7,9 +7,9 @@ import { t, tn } from '../../i18n.js';
 import { api, useGet, Err, useAction } from './common.js';
 
 const P = '/api/v7/community/knowledge';
-const WHAT = () => ({ setting: t('Geleerde instelling'), script: t('Script'), carpack: t('Autopakket'), dbc: t('CAN-databank (DBC)'), checksum: t('Controlesom') });
+const WHAT = () => ({ setting: t('Geleerde instelling'), script: t('Script'), carpack: t('Autopakket'), dbc: t('CAN-databank (DBC)'), carfacts: t('Kennis over een auto'), checksum: t('Controlesom') });
 // The same import as for a file from disk, so the same checks. A checksum definition needs your own images first: only as a file.
-const IMPORT = { setting: '/api/functions/learned/import', script: '/api/scripts/upload', carpack: '/api/packs/upload', dbc: '/api/dbc/load' };
+const IMPORT = { setting: '/api/functions/learned/import', script: '/api/scripts/upload', carpack: '/api/packs/upload', dbc: '/api/dbc/load', carfacts: '/api/v9/knowledge/models' };
 const people = (n) => tn('{n} mens', '{n} mensen', n);
 
 function outcome(f) {
@@ -46,6 +46,7 @@ export function Learned({ know, busy }) {
     const r = await api.post(`${P}/part`, { path: p.path });
     const file = new File([r.text], r.filename, { type: 'text/plain' });
     if (save) { saveBlob(file, r.filename); return; }
+    if (p.what === 'carfacts') { await api.post(IMPORT.carfacts, JSON.parse(r.text)); setNote(t('{naam} is toegevoegd. Je vindt het in de garage, bij een auto van dit model.', { naam: p.name })); return; }
     const form = new FormData(); form.append('file', file);
     const done = await call(IMPORT[p.what], { method: 'POST', form, timeout: 60000 });
     setNote((done && done.summary_nl) || t('{naam} is toegevoegd.', { naam: p.name }));

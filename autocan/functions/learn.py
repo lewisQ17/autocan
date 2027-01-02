@@ -81,7 +81,7 @@ def _bit_list(mask: int) -> list[int]:
     return [b for b in range(8) if mask & (1 << b)]
 
 
-def diff_dumps(before: Any, after: Any, index_base: Any = None) -> dict:
+def diff_dumps(before: Any, after: Any, index_base: Any = None, *, from_car: bool = False) -> dict:
     """Compare two proxi dumps (hex text). Byte indexes are 0-based; `byte_no` follows the proven or chosen numbering.
 
     Returns {identical, length, before_sha256, after_sha256, index_base, changes: [...], warnings: [...], summary_nl}.
@@ -96,7 +96,9 @@ def diff_dumps(before: Any, after: Any, index_base: Any = None) -> dict:
     base_a = px.resolve_index_base(a, index_base)
     base_b = px.resolve_index_base(b, index_base)
     base = base_a["base"]
-    if index_base is None and base_a["base"] != base_b["base"]:
+    if from_car and index_base is None and base is None and base_b["base"] is None:
+        base = 0                                 # AutoCAN read the block itself: the place is what counts, there is no numbering of somebody else to match
+    elif index_base is None and base_a["base"] != base_b["base"]:
         base = None
         warnings.append("De twee uitlezingen geven niet dezelfde aanwijzing voor de bytenummering: AutoCAN kiest er geen.")
     method = base_a["method"] if base is not None else None
@@ -154,6 +156,61 @@ def _valid_change(c: Any) -> dict | None:
     return {"index0": i, "byte_no_als_0": i, "byte_no_als_1": i + 1, "before": f"{xv:02X}", "after": f"{yv:02X}",
             "before_bits": px.bits_text(xv), "after_bits": px.bits_text(yv), "changed_bits": _bit_list(xor),
             "bits_set": _bit_list(xor & yv), "bits_cleared": _bit_list(xor & xv)}
+
+
+def _sound(rec: Any) -> bool:
+    """A stored recipe whose parts are what the rest of the program takes them for; a damaged or edited file is left out."""
+    return (isinstance(rec, dict) and isinstance(rec.get("name"), str) and isinstance(rec.get("changes"), list) and all(isinstance(c, dict) for c in rec["changes"])
+            and all(isinstance(rec.get(k) or {}, dict) for k in ("car", "dumps", "index_base", "where"))
+            and isinstance(rec.get("provenance"), str) and isinstance(rec.get("learned_at") or "", str)
+            and all(isinstance((rec.get("car") or {}).get(k) or "", str) for k in ("make", "model")))
+
+
+def clean_where(w: Any) -> dict | None:
+    """Which module and which number: an address on the bus, never anything of one particular car. None when a part of it is not right."""
+    from ..service.roles import role_of
+    if not isinstance(w, dict):
+        return None
+    ids = [w.get(k) for k in ("tx_id", "rx_id", "did")]
+    ext = w.get("extended") is True
+    if any(type(v) is not int for v in ids) or not all(0 < v <= (0x1FFFFFFF if ext else 0x7FF) for v in ids[:2]) or not 0 < ids[2] <= 0xFFFF:
+        return None
+    if 0xF180 <= ids[2] <= 0xF19F:
+        return None
+    module = _clean(w.get("module"), 60)
+    bus = w.get("bus")
+    part = w.get("part")
+    return {**({"part": part} if isinstance(part, str) and re.fullmatch(r"[A-Z0-9]{4,24}", part) else {}), "module": module, "role": role_of({"name": module, "tx_id": ids[0], "rx_id": ids[1], "extended": ext}), "tx_id": ids[0], "rx_id": ids[1],
+            "extended": ext, "bus": bus if type(bus) is int and 0 <= bus <= 15 else 0, "did": ids[2]}
+
+
+def part_family(number: Any) -> str:
+    """5Q0 937 084 AB -> 5Q0937084: the part without its version letters. Says which kind of computer it is, never which copy."""
+    s = re.sub(r"[^A-Z0-9]", "", str(number or "").upper())
+    return re.sub(r"(?<=\d)[A-Z]{1,3}$", "", s) if 4 <= len(s) <= 24 else ""
+
+
+def setting_state(changes: list[dict], block: bytes, length: int | None, *, whole: bool = False) -> str:
+    """Where the block stands for this setting: "na" (as after the change), "voor" (as before it), or "anders" (not recognised: nothing may be written).
+    `whole`: the other bits of a changed byte have to fit as well, for what was learned on another car."""
+    if (length is not None and len(block) != length) or any(c["index0"] >= len(block) for c in changes):
+        return "anders"
+    sides = []
+    for c in changes:
+        a, b, now = int(c["before"], 16), int(c["after"], 16), block[c["index0"]]
+        mask = 0xFF if whole else a ^ b
+        sides.append("voor" if now & mask == a & mask else "na" if now & mask == b & mask else "anders")
+    return sides[0] if len(set(sides)) == 1 else "anders"
+
+
+def setting_changes(changes: list[dict], want: str) -> list[dict]:
+    """Only the bits that changed, to the side that is wanted: [{index, mask, value}] for CodingManager.plan_critical."""
+    out = []
+    for c in changes:
+        a, b = int(c["before"], 16), int(c["after"], 16)
+        mask = a ^ b
+        out.append({"index": c["index0"], "mask": mask, "value": (b if want == "na" else a) & mask})
+    return out
 
 
 class LearnStore:
@@ -218,7 +275,7 @@ class LearnStore:
             except (OSError, ValueError):
                 log.warning("geleerd recept onleesbaar: %s", p.name)
                 continue
-            if isinstance(rec, dict) and ID_RE.match(str(rec.get("id"))) and isinstance(rec.get("changes"), list):
+            if _sound(rec) and ID_RE.match(str(rec.get("id"))):
                 out.append(self._check_sig(rec))
         return out
 
@@ -240,7 +297,9 @@ class LearnStore:
         mine = rec.get("vin_hash") is not None and rec.get("vin_hash") == self._vin_hash()
         out["fits"] = self._fits(rec, car or {}, mine)
         out["same_vin"] = bool(mine)
-        out["can_apply"] = "nee"          # learned recipes only describe bytes; writing is the human coding flow
+        # A recipe that knows its module and number can be put on or back by a person, on the same model (functions/own.py); others only describe bytes.
+        trusted = rec.get("signature_ok") is not False and (rec.get("provenance") == PROV_IMPORTED or rec.get("human_confirmed") is True)
+        out["can_apply"] = "ja" if trusted and rec.get("where") and out["fits"] != "model_onbekend_of_anders" else "nee"
         out["safety_note_nl"] = SAFETY_NOTE_NL
         if rec.get("provenance") == PROV_IMPORTED:
             out["warning_nl"] = UNVERIFIED_NL
@@ -266,22 +325,32 @@ class LearnStore:
         n_imp = sum(1 for r in recs if r["provenance"] == PROV_IMPORTED)
         return {"items": recs, "count": len(recs), "imported": n_imp,
                 "summary_nl": (f"{len(recs)} geleerd(e) recept(en), waarvan {n_imp} van anderen (niet geverifieerd)." if recs
-                               else "Je hebt nog niets geleerd. Lees de proxi twee keer uit, met één gewijzigde instelling ertussen."),
-                "note_nl": ("Geleerde recepten beschrijven alleen bytes. Ze schrijven niets naar de auto en zijn niet op een echte auto "
+                               else "Je hebt nog niets geleerd. Lees een computer twee keer uit, met één gewijzigde instelling ertussen."),
+                "note_nl": ("Een geleerd recept beschrijft wat er veranderde. Het schrijft nooit vanzelf iets naar de auto en is niet op een echte auto "
                             "uitgeprobeerd door AutoCAN.")}
 
     def get(self, rid: str, car: dict | None = None) -> dict:
         p = self._path(rid)
         try:
             rec = safe_loads(p.read_text("utf-8"))
-            if not isinstance(rec, dict):
+            if not _sound(rec):
                 raise ValueError("geen recept")
             return self._public(self._check_sig(rec), car)
         except (OSError, ValueError) as e:
             raise NotFound("Dit geleerde recept bestaat niet.") from e
 
     # ---- write --------------------------------------------------------------------------------------------
-    def store(self, body: dict, *, human: bool = False, car: dict | None = None) -> dict:
+    def raw(self, rid: str) -> dict:
+        """One recipe as it is stored, its signature checked."""
+        try:
+            rec = safe_loads(self._path(rid).read_text("utf-8"))
+        except (OSError, ValueError) as e:
+            raise NotFound("Dit geleerde recept bestaat niet.") from e
+        if not _sound(rec) or not all(_valid_change(c) for c in rec["changes"]):
+            raise NotFound("Dit geleerde recept bestaat niet.")
+        return self._check_sig(rec)
+
+    def store(self, body: dict, *, human: bool = False, car: dict | None = None, where: dict | None = None) -> dict:
         """Store a learned recipe from two dumps and a name. An agent (human=False) can only leave a draft (status concept);
         a human stores it as confirmed. Both dumps are required again so the hashes and the changes are computed here, not
         trusted from the caller."""
@@ -290,7 +359,7 @@ class LearnStore:
         name = _clean(body.get("name"), 120)
         if len(name) < 3:
             raise BadRequest("Geef de wijziging een naam, bijvoorbeeld 'Achterruitverwarming nazorg aan'. Dat is wat jij zelf veranderde.")
-        d = diff_dumps(body.get("before"), body.get("after"), body.get("index_base"))
+        d = diff_dumps(body.get("before"), body.get("after"), body.get("index_base"), from_car=bool(where))
         changes = d["changes"]
         if not changes:
             raise BadRequest(NO_DIFF_NL)
@@ -321,6 +390,8 @@ class LearnStore:
             "changes": [dict(ch) for ch in changes],
             "safety": "onbekend", "apply_mode": "none",
         }
+        if human and clean_where(where):         # an agent's draft only describes bytes
+            rec["where"] = clean_where(where)
         exists = (self.dir / f"{rid}.json").exists()
         if exists:
             try:
@@ -419,7 +490,9 @@ class LearnStore:
         base = ib.get("base") if ib.get("base") in (0, 1) and not isinstance(ib.get("base"), bool) else None
         for c in changes:
             c["byte_no"] = None             # a byte number from someone else's file is not proven here: only index0 is kept
+        where = clean_where(raw.get("where"))
         return {
+            **({"where": where} if where else {}),
             "format": FORMAT, "version": VERSION, "id": self._rec_id(name, shas, changes), "name": name,
             "note": _clean(raw.get("note"), 600), "status": STATUS_IMPORTED, "human_confirmed": False,
             "provenance": PROV_IMPORTED, "learned_at": _iso(self._clock()),

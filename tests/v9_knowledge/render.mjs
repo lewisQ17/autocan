@@ -32,9 +32,10 @@ const car = await load('knowledge_car.js');
 const hit = { total: 1, errors: ['NHTSA'], items: [{ source: 'rdw', id: 'NL1', date: '2020-01-15', text: 'Airbag', lang: 'nl', risk: '', url: 'https://x' }] };
 const rec = show(car.RecallLookup, { make: 'Opel', model: 'Astra', year: 2014 }, [{ make: 'Opel', model: 'Astra', year: 2014 }, hit, null]);
 for (const x of ['chassisnummer en nummerplaat worden nooit verstuurd', 'alleen de dealer', 'Airbag', 'Niet bereikbaar: NHTSA']) assert.ok(rec.includes(x), x);
-const d = { car: { make: 'Opel' }, fields: [{ id: 'oil', label_nl: 'Motorolie', example: '' }], notes: { oil: '0W-20' }, specs: [], do: [], intervals: [{ title_nl: 'Olie', km: 30000, months: 12, sources: [], engine_nl: '1.4' }] };
+const d = { car: { make: 'Opel' }, fields: [{ id: 'oil', label_nl: 'Motorolie', example: '' }], notes: { oil: '0W-20' }, do: [], issues: [{ id: 'b', title_nl: 'Piept', what_nl: 'Bij regen', check_nl: '', sources: [], typed: true }],
+  specs: [{ id: 'a', label_nl: 'Banden', value_nl: '16 duim', sources: [{ name: 'mijn boekje', url: '' }], typed: true }], intervals: [{ title_nl: 'Olie', km: 30000, months: 12, sources: [], engine_nl: '1.4' }] };
 const book = show(car.CarBook, { car: { id: 'x' } }, [d]);
-for (const x of ['Neem over', 'om de 30000 km', '0W-20', 'Terugroepacties opzoeken']) assert.ok(book.includes(x), x);
+for (const x of ['Neem over', 'om de 30000 km', '0W-20', 'Terugroepacties opzoeken', '16 duim', 'mijn boekje', 'Piept', 'Iets toevoegen dat je weet', 'Deel wat jij toevoegde']) assert.ok(book.includes(x), x);
 
 const flow = await load('knowledge_flow.js');
 const v = { run: 'r', flow: { title_nl: 'De motor mist' }, kind: 'ask', text_nl: 'Knippert het lampje?', options: [{ id: 'yes', text_nl: 'Ja' }], trail: [{ text_nl: 'Spanning', answer_nl: 'Gemeten', values: [{ label_nl: 'Accu', text: '12,4 V' }] }] };

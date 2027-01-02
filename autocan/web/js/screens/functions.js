@@ -261,6 +261,7 @@ function FunctionRow({ fn, onChanged, hideStatus = false }) {
         ${(fn.warnings_nl || []).length > 0 && html`<${Note} level="warn" title=${t('Let op')}><ul>${fn.warnings_nl.map((w, i) => html`<li key=${i}>${plainWords(w, expert)}</li>`)}</ul><//>`}
         ${fn.safety_relevant && html`<${Note} level="crit" title=${t('Raakt je veiligheid')}>${t('Wijzigen vraagt een extra bevestiging. Programma\'s van buitenaf mogen dit nooit.')}<//>`}
         <div><h4>${t('Kan AutoCAN dit?')}</h4><p>${plainWords(canText, expert)}</p>
+          ${fn.can_apply !== 'ja' && !fn.safety_relevant && html`<p class="small"><a href=${`#functions?leer=${encodeURIComponent(fn.name_nl)}`}>${t('Leer dit zelf op jouw auto')}</a></p>`}
           ${needs.length > 0 && html`<ul class="small muted" style="margin:6px 0 0;padding-left:18px">${needs.map((n, i) => html`<li key=${i}>${plainWords(n, expert)}</li>`)}</ul>`}
         </div>
         ${applyInfo.button && html`<${Note} level="info" title=${t('Zo doe je het veilig')} icon="shield"><ul>
@@ -600,7 +601,7 @@ export function FunctionsScreen() {
     && (!term || `${f.name_nl} ${f.what_nl || ''} ${catName(f.category)}`.toLowerCase().includes(term)));
   const cats = [...new Set(shown.map((f) => f.category || 'overig'))];
   const car = data && data.car;
-  const modelNeeded = all.some((f) => f.apply && f.apply.stage === 'kies_model');
+  const modelNeeded = all.some((f) => f.apply && f.apply.stage === 'kies_model') || !!(car && car.make && !car.model);      // without it nobody can say a shared setting fits
   const modelHints = [...new Set(all.flatMap((f) => (f.apply && f.apply.models) || []))];
   const carName = typeof car === 'string' ? car : car && [car.make, car.model, car.year].filter(Boolean).join(' ');
   const knownMake = car && typeof car === 'object' && car.make ? makeLabel(car.make) : (typeof car === 'string' ? car : null);
@@ -623,7 +624,7 @@ export function FunctionsScreen() {
         ${!pick.make && modelNeeded && html`<${ModelCard} suggestions=${modelHints} onSaved=${load} />`}
         ${!pick.make && !modelNeeded && car && car.model && html`<${ModelCard} compact suggestions=${modelHints} current=${car.model} onSaved=${load} />`}
         ${pick.make && html`<${Note} level="info" title=${t('Je bekijkt {makeLabel}', { makeLabel: makeLabel(pick.make) })}>${t('Dit is een lijst om te bekijken. Je kiest zelf een merk, dus AutoCAN weet niet of het bij je auto past: wijzigen kan alleen voor de auto die verbonden is.')}<//>`}
-        ${!all.length && car && car.make ? html`<${Empty} icon="wrench" title=${t('Nog geen functies voor {make}', { make: car.make })}>${t('Voor jouw merk hebben we nog geen uitleg met een bron, en we verzinnen er geen. Kies hierboven een ander merk om te kijken wat daar bestaat. Foutcodes, Alle waarden, ritten en export werken gewoon.')}<//>`
+        ${!all.length && car && car.make ? html`<${Empty} icon="wrench" title=${t('Nog geen functies voor {make}', { make: car.make })}>${t('Voor jouw merk hebben we nog geen uitleg met een bron, en we verzinnen er geen. Hieronder kun je zelf leren wat een instelling in jouw auto doet. Foutcodes, Alle waarden, ritten en export werken gewoon.')}<//>`
           : !all.length ? html`<${Empty} icon="wrench" title=${t('Nog niets bekend')} action=${emptyAction}>${connected ? t('AutoCAN weet nog niet welke auto dit is. Lees je auto een keer uit, dat verandert niets.') : t('Hier zie je welke functies je auto heeft en of ze aan staan. Verbind eerst je auto, of kies hierboven een merk om te bekijken.')}<//>
           ${scanning && html`<${JobCard} job=${scanJob} title=${t('Auto uitlezen')} />`}`
           : html`<div class="col" style="gap:10px">

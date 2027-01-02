@@ -137,6 +137,26 @@ def address_byte_tx(make: str | None) -> int | None:
     return 0x750 if any(w in m for w in ("TOYOTA", "LEXUS", "DAIHATSU", "SCION")) else None
 
 
+# Where the modules of a make answer, when that is not request id + 8: (makes, [(first request id, last, offset)]).
+# +6A and +20, -20: opendbc (MIT), car/volkswagen, car/nissan and car/psa values.py (VOLKSWAGEN_RX_OFFSET, NISSAN_RX_OFFSET, rx_offset=-0x20). +20 for
+# Renault: 56 of the 101 eleven-bit pairs in the address table of ddt4all. -100 and -20 for Peugeot and Citroën: 81 and 58 pairs in the ECU list
+# of arduino-psa-diag. Facts only, nothing of these programs is in here.
+_REPLY = (
+    (("VOLKSWAGEN", "AUDI", "SKODA", "ŠKODA", "SEAT", "CUPRA", "PORSCHE", "LAMBORGHINI", "BENTLEY"), ((0x700, 0x795, 0x6A),)),
+    (("RENAULT", "DACIA", "ALPINE", "NISSAN", "INFINITI"), ((0x700, 0x7DE, 0x20),)),
+    (("PEUGEOT", "CITRO", "DS AUTO"), ((0x740, 0x77F, -0x100), (0x730, 0x73F, -0x20), (0x6A0, 0x6BF, -0x20))),
+    (("OPEL", "VAUXHALL"), ((0x740, 0x77F, -0x100), (0x730, 0x73F, -0x20))),          # since 2017 on the same base; 6A0-6BF is ordinary traffic on older ones
+)
+
+
+def reply_rules(make: str | None) -> tuple[tuple[int, int, int], ...]:
+    """(first, last, offset) of request ids whose answer is not at +8 on this make. An unknown make gets the rules inside the range that is asked anyway."""
+    m = (make or "").upper()
+    if not m:
+        return ((0x700, 0x795, 0x6A), (0x700, 0x7DE, 0x20), (0x740, 0x77F, -0x100))
+    return next((rules for makes, rules in _REPLY if any(w in m for w in makes)), ())
+
+
 async def _discover_logical(adapter: Adapter, progress: ProgressFn | None) -> list[dict]:
     """DoIP: no CAN ids but logical addresses. First everybody at once, then one by one what the adapter thinks is likely; an
     unknown address is normally refused at once, and then a much wider range costs little."""
@@ -200,8 +220,10 @@ async def discover_ecus(adapter: Adapter, buses=(0,), include_29bit: bool = True
         return await _identify(adapter, await _discover_logical(adapter, progress), progress)
     found: dict[tuple[int, int, bool, int | None], dict] = {}
     plan: list[tuple[int, int, bool, int | None]] = []
-    shared = address_byte_tx(make)
+    shared, rules = address_byte_tx(make), reply_rules(make)
+    elsewhere = [(t, t + off) for lo, hi, off in rules for t in range(lo, hi + 1) if t != shared and not 0x7DF <= t <= 0x7EF]
     for bus in buses:
+        plan += [(bus, t, False, None, rx) for t, rx in elsewhere]
         plan += [(bus, t, False, None) for t in _tx_ids_11() if t != shared]
         if shared is not None:
             plan += [(bus, shared, False, a) for a in range(0x100) if a != shared & 0xFF]
@@ -225,8 +247,8 @@ async def discover_ecus(adapter: Adapter, buses=(0,), include_29bit: bool = True
         for ext in ([False, True] if include_29bit else [False]):
             try:
                 for r in await adapter.request(DiagRequest(b"\x3e\x00", None, None, ext, bus, 0.15, True)):
-                    if r.rx_id is None:
-                        continue
+                    if r.rx_id is None or (rules and not ext and not 0x7E8 <= r.rx_id <= 0x7EF):
+                        continue                             # which request id belongs to it is not sure on this make: the questions one by one find it
                     tx = (r.rx_id - 8) if not ext else physical_response_id(r.rx_id, True)
                     hit(bus, tx, r.rx_id, ext)
             except NotConnected:
@@ -236,28 +258,61 @@ async def discover_ecus(adapter: Adapter, buses=(0,), include_29bit: bool = True
     done += 1
 
     sem = asyncio.Semaphore(max(1, concurrency))
+    # 0x70E + 6A and 0x770 + 8 wait for the same answer: one at a time, and an answer id that already belongs to a module is not asked for again
+    waits: dict[tuple[int, int], asyncio.Lock] = {}
+    taken = {(e["bus"], e["rx_id"]) for e in found.values() if not e["extended"]}
 
-    async def probe(bus: int, tx: int, ext: bool, address: int | None) -> None:
+    async def probe(bus: int, tx: int, ext: bool, address: int | None, rx: int | None = None) -> None:
+        if not rules or ext or address is not None:
+            return await ask(bus, tx, ext, address, rx)
+        answer = (bus, rx if rx is not None else tx + 8)
+        async with waits.setdefault(answer, asyncio.Lock()):
+            before = len(found)
+            await ask(bus, tx, ext, address, rx, skip=answer in taken)
+            if len(found) != before and (bus, tx, ext, address) in found:
+                taken.add((bus, found[bus, tx, ext, address]["rx_id"]))
+
+    # A busy computer can run out a question of 80 ms before it even looked at the answer. `stalls` counts the moments the program itself stood still.
+    stalls = 0
+
+    async def watch() -> None:
+        nonlocal stalls
+        loop = asyncio.get_running_loop()
+        while True:
+            t = loop.time()
+            await asyncio.sleep(0.01)
+            if loop.time() - t > 0.01 + probe_timeout / 3:
+                stalls += 1
+
+    async def ask(bus: int, tx: int, ext: bool, address: int | None, rx: int | None = None, skip: bool = False) -> None:
         nonlocal done
         async with sem:
-            if (bus, tx, ext, address) not in found:
-                try:
-                    resps = await adapter.request(DiagRequest(b"\x3e\x00", tx, None, ext, bus, probe_timeout, False, address))
-                    if resps:
-                        hit(bus, tx, resps[0].rx_id, ext, address)
-                except NotConnected:
-                    raise
-                except AdapterError:
-                    pass
+            if not skip and (bus, tx, ext, address) not in found:
+                for last in (False, True):
+                    stood = stalls
+                    try:
+                        resps = await adapter.request(DiagRequest(b"\x3e\x00", tx, rx, ext, bus, probe_timeout, False, address))
+                        if resps:
+                            hit(bus, tx, resps[0].rx_id if resps[0].rx_id is not None else rx, ext, address)
+                        break
+                    except NotConnected:
+                        raise
+                    except AdapterError:
+                        await asyncio.sleep(0)                   # let watch() notice
+                        if last or stalls == stood:
+                            break
             done += 1
             if done % 16 == 0:
                 await _report(progress, 0.8 * done / total,
                               f"Modules zoeken: {done}/{total} adressen, {len(found)} gevonden")
 
+    watcher = asyncio.ensure_future(watch())
+    await asyncio.sleep(0)                                       # it has to run before the first question goes out
     tasks = [asyncio.ensure_future(probe(*p)) for p in plan]
     try:
         await asyncio.gather(*tasks)
     finally:
+        tasks.append(watcher)
         for t in tasks:
             t.cancel()
         await asyncio.gather(*tasks, return_exceptions=True)

@@ -31,7 +31,7 @@ log = logging.getLogger("autocan.contribute")
 
 SCHEMA = 2                           # 1 was the short-lived version with a receiver
 KINDS = ("result", "recipe", "car", "part", "lock", "idea", "error")
-PARTS = ("setting", "script", "carpack", "dbc", "checksum", "method")
+PARTS = ("setting", "script", "carpack", "dbc", "checksum", "method", "carfacts")
 TICK_S = 5 * 60
 MAX_WAITING = 200
 MAX_POST = 60_000                    # characters; GitHub takes 65536 in one issue
@@ -399,6 +399,9 @@ class Contributor:
         for r in ex["recipes"]:                          # each in the form that "inlezen" takes, so another owner can use it as it is
             one = {k: ex[k] for k in ("format", "version")} | {"count": 1, "recipes": [r]}
             add("setting", r.get("name") or r.get("id"), json.dumps(one, ensure_ascii=False, indent=1))
+        from ..v9.knowledge.carbook import CarBook
+        for f in CarBook(home).own_files():
+            add("carfacts", f"{f['make']} {', '.join(f['models'])}", json.dumps(f, ensure_ascii=False, indent=1))
         from ..tune.owner import _folder
         for what, folder, pattern in (("dbc", home / "dbc", "*.dbc"), ("method", _folder(home, "methods"), "*.py"),
                                       ("checksum", _folder(home, "checksum_defs"), "*.json")):

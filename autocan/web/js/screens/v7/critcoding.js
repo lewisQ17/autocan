@@ -9,7 +9,7 @@ import { api, Err, useAction, Sec, CriticalDialog } from './common.js';
 const HEX = /^[0-9a-f]+$/i;
 const neverNl = () => t('Blijft altijd dicht: de startonderbreker, de sleutelmodule en keyless, de gateway, het chassisnummer en het serienummer.');
 
-export function CriticalCoding({ mod }) {
+export function CriticalCoding({ mod, own }) {
   const act = useAction();
   const [f, setF] = useState({ did: '', value: '' });
   const [plan, setPlan] = useState(null);
@@ -33,8 +33,8 @@ export function CriticalCoding({ mod }) {
     if (dlg === 'apply') setPlan(null);
     loadBackups();
   });
-  return html`<div class="v6-pane v7" data-critical-coding><${Sec} title=${t('Coderen (rijkritisch)')}><span>${mod.name}</span></${Sec}>
-    <div class="b-note warn"><p><b>${t('Rijkritisch.')}</b> ${t('Dit is jouw auto en jouw risico, maar alleen jij als mens kan dit starten. Je moet de modulenaam typen, de auto staat stil, de accu is goed en de adapter zit met een kabel vast. AutoCAN maakt eerst een back-up, leest daarna terug en kan het ongedaan maken. Wat de bytes betekenen weet AutoCAN niet. Niets hiervan is op een echte auto getest.')}</p></div>
+  return html`<div class="v6-pane v7" data-critical-coding><${Sec} title=${own ? t('Zelf een waarde veranderen') : t('Coderen (rijkritisch)')}><span>${mod.name}</span></${Sec}>
+    <div class="b-note warn"><p>${own ? null : html`<b>${t('Rijkritisch.')}</b> `}${t('Dit is jouw auto en jouw risico, maar alleen jij als mens kan dit starten. Je moet de modulenaam typen, de auto staat stil, de accu is goed en de adapter zit met een kabel vast. AutoCAN maakt eerst een back-up, leest daarna terug en kan het ongedaan maken. Wat de bytes betekenen weet AutoCAN niet. Niets hiervan is op een echte auto getest.')}</p></div>
     <p class="d">${neverNl()}</p>
     <${Err} e=${act.err} />
     <div class="b-ff v6t-form">
@@ -50,7 +50,7 @@ export function CriticalCoding({ mod }) {
       ${done.kind === 'apply' ? html`<div class="row v7-row"><button class="b-btn" disabled=${act.busy} onClick=${() => { setTarget(done.backup_id); setDlg('restore'); }}>${t('Terugzetten\u2026')}</button></div>` : null}` : null}
     ${older.length ? html`<${Sec} title=${t('Back-ups van deze module')} /><ul class="v7-backups">${older.map((b) => html`<li key=${b.id}><span class="grow">${dateTime(b.created)} · DID <span class="m">${Number(b.did).toString(16).toUpperCase().padStart(4, '0')}</span>${b.reason ? ` · ${b.reason}` : ''}</span>
       <button class="b-btn" disabled=${act.busy} onClick=${() => { setTarget(b.id); setDlg('restore'); }}>${t('Terugzetten\u2026')}</button></li>`)}</ul>` : null}
-    <${CriticalDialog} open=${!!dlg} module=${mod.name} busy=${act.busy} what_nl=${dlg === 'restore' ? t('Je zet de oude waarde terug.') : t('Je schrijft een nieuwe waarde.')}
+    <${CriticalDialog} open=${!!dlg} own=${own} module=${mod.name} busy=${act.busy} what_nl=${dlg === 'restore' ? t('Je zet de oude waarde terug.') : t('Je schrijft een nieuwe waarde.')}
       onCancel=${() => setDlg(null)} onConfirm=${go} />
   </div>`;
 }

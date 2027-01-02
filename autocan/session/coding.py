@@ -387,7 +387,7 @@ class CodingManager:
         for folder in sorted(p for p in self._dir.iterdir() if p.is_dir()):
             for it in self._list_folder(folder):
                 out.append({k: it.get(k) for k in ("id", "vin", "did", "reason", "created", "ecu", "sha256")} | {"length": len(it.get("hex", "")) // 2,
-                                 "critical": self._guard.is_critical_coding_module(it.get("ecu") or {})})
+                                 "critical": self._guard.is_critical_coding_module(it.get("ecu") or {}) or ("index_base" not in it and self._own_car() is True)})
         return sorted(out, key=lambda i: i["created"] or 0, reverse=True)
 
     def backup_export(self, backup_id: Any) -> dict:
@@ -579,9 +579,10 @@ class CodingManager:
         ecu = self._ecu(ecu_key)
         d = self._did(did)
         cls, why = self._guard._coding_class(ecu)
-        if cls == "carrosserie":
-            raise Blocked(_t("Dit is een carrosserie- of comfortmodule: gebruik daarvoor de gewone codering (Functies of Coderen)."))
-        if cls != "rijkritisch":
+        own = cls == "carrosserie"
+        if own:
+            self._own_allowed(ecu, d)
+        elif cls != "rijkritisch":
             raise Blocked(why)
         self._guard.check_module_allowed(ecu, critical_human=True)
         self._critical_did(d)
@@ -617,18 +618,49 @@ class CodingManager:
         self._prune_plans()
         plan_id = uuid.uuid4().hex[:12]
         self._plans[plan_id] = {"ecu_key": ecu_key, "did": d, "before": before, "after": after, "created": self._clock(),
-                                "index_base": None, "critical": True, "module_nl": label}
+                                "index_base": None, "critical": True, "own": own, "module_nl": label}
         return {"plan_id": plan_id, "ecu": ecu_key, "did": d, "diff": diff, "warnings": warnings,
                 "current_hex": before.hex(" "), "new_hex": after.hex(" "),
                 "summary_nl": (f"Nummer {d:04X} op '{label}': {len(diff)} byte(s) anders. Er is nog niets geschreven."
                                if diff else "Deze wijziging verandert niets: de bytes staan al zo."),
-                "critical": {"module_nl": label,
-                             "confirm_nl": f"Ik weet dat '{label}' rijkritisch is. Ik doe dit zelf, op eigen risico, aan mijn eigen "
+                "critical": {"module_nl": label, "own": own,
+                             "confirm_nl": (f"Ik weet wat ik in '{label}' verander. " if own else f"Ik weet dat '{label}' rijkritisch is. ") + "Ik doe dit zelf, op eigen risico, aan mijn eigen "
                                            "auto: stilstaand, motor uit, adapter met kabel en accu minstens 12,2 V of een lader.",
                              "needs": ["mens", "stilstand", "motor_uit", "kabel", "accu_of_lader", "noodstop_uit",
                                        "tweede_bevestiging"]},
                 "after_steps": ["Lees de foutcodes van deze module en wis ze alleen als je weet waarom ze er staan.",
                                 "Rijd pas weg als alles normaal reageert. Twijfel: zet de back-up terug."]}
+
+    def _own_allowed(self, ecu: dict, d: int) -> None:
+        """Own bytes on a body or comfort module (docs/V7.md section 2): only where the built-in catalogue says nothing. On the car the catalogue was
+        written for, its rules (forbidden bytes, numbering) stay the only way in; of an unknown car nobody can say which of the two it is."""
+        from ..service.forbidden import step_problem
+        from ..service.roles import names_role, role_of
+        mine = self._own_car()
+        if mine is None:
+            raise Blocked(_t("AutoCAN kent het chassisnummer van deze auto nog niet. Scan je auto eerst."))
+        if not mine:
+            raise Blocked(_t("Dit is een carrosserie- of comfortmodule: gebruik daarvoor de gewone codering (Functies of Coderen)."))
+        # one box can be both ("KOMBI BODY"): anything that also calls itself a dashboard counts as one, because the odometer may be in it
+        role = "ipc" if names_role(ecu, "ipc") else role_of(ecu)
+        why = step_problem({"type": "write", "did": f"0x{d:04X}", "backup": True}, role, learned=True)
+        if why:
+            raise Blocked(why)
+
+    def _own_car(self) -> bool | None:
+        """True: a car the catalogue and the recipes say nothing about. False: a Giulia, or a Stelvio (same settings block, functions/recipes.py)."""
+        applies = self.catalog_applies()
+        if applies is False and str(self._make() or "").strip().lower().startswith("alfa"):
+            try:
+                return not str(self._model() or "").strip().lower().startswith("stelvio")
+            except Exception:  # noqa: BLE001 - an unreadable model is an unknown model
+                return None
+        return None if applies is None else not applies
+
+    def _own_restore(self, ecu: dict, item: dict) -> bool:
+        """A backup of a comfort module on a car the catalogue is not about: the catalogue's byte numbers say nothing there, so the way back is the
+        same as the way in (a person, the module's name, a cable). A backup of a recipe write keeps its own, older way back."""
+        return "index_base" not in item and self._own_car() is True and self._guard._coding_class(ecu)[0] == "carrosserie"
 
     @staticmethod
     def _names_module(value: Any, label: str) -> bool:
@@ -640,8 +672,12 @@ class CodingManager:
         if human is not True:
             raise Blocked(CRITICAL_AGENT_NL)
         label = str(ecu.get("name") or ecu.get("key") or "module")
+        own = self._guard._coding_class(ecu)[0] == "carrosserie"
         if not self._names_module(critical_confirm, label):
-            raise Blocked(f"'{label}' is rijkritisch. " + CRITICAL_CONFIRM_NL)
+            raise Blocked(_t("Typ de naam van de module ('{naam}') om te bevestigen dat je haar wil veranderen.", naam=label) if own
+                          else f"'{label}' is rijkritisch. " + CRITICAL_CONFIRM_NL)
+        if own and wired is not True:            # the guard asks this only for a drive-critical module
+            raise Blocked(_t("Een eigen waarde schrijven gebeurt alleen via een adapter met kabel, niet draadloos."))
         self._guard.check_coding(ecu, self._battery(), charger, critical_human=True, wired=wired)
 
     def _critical_log_path(self) -> Path:
@@ -924,7 +960,7 @@ class CodingManager:
         if (ecu.get("tx_id"), bool(ecu.get("extended"))) != (saved.get("tx_id"), bool(saved.get("extended"))):
             raise Blocked(_t("Deze back-up hoort bij een andere module en wordt niet teruggezet."))
         charger = charger_connected is True
-        critical = self._guard.is_critical_coding_module(ecu)
+        critical = self._guard.is_critical_coding_module(ecu) or self._own_restore(ecu, item)
         if critical:
             if agent:
                 raise Blocked(CRITICAL_AGENT_NL)
@@ -952,14 +988,21 @@ class CodingManager:
             recorded = item.get("index_base")
             if critical:
                 # the way back of v7: any byte AutoCAN itself backed up on this computer (MAC checked), never a VIN change
+                if self._own_restore(ecu, item):
+                    self._own_allowed(ecu, did)
                 self._critical_did(did)
                 self._check_vin_untouched(current, target)
             else:
-                self._check_restore_diff(current, target, agent=agent, bit_fields=self._bit_fields,
-                                         bases=(recorded,) if recorded in (0, 1) else None)
+                try:
+                    self._check_restore_diff(current, target, agent=agent, bit_fields=self._bit_fields,
+                                             bases=(recorded,) if recorded in (0, 1) else None)
+                except Blocked as e:
+                    if recorded is None and not agent and self._own_car() is None:   # perhaps a value of your own on another make: a scan then opens the strict way back
+                        raise Blocked(f'{e} {_t("AutoCAN kent het chassisnummer van deze auto nog niet. Scan je auto eerst.")}') from None
+                    raise
             if agent:
                 self._check_agent_restore_block(str(saved.get("key")), did)
-            pre = self._backup(ecu, did, current, reason="voor terugzetten")
+            pre = self._backup(ecu, did, current, reason="voor terugzetten", index_base=recorded if recorded in (0, 1) else None)
             result = await self._write_verified(ecu, did, target, current, charger, critical_wired=wired if critical else None)
             self._journal_close()
         if critical:

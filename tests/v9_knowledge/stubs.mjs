@@ -5,7 +5,7 @@ const STUBS = {
     export const useState = (v) => [globalThis.states.length ? globalThis.states.shift() : typeof v === 'function' ? v() : v, () => {}];
     export const useEffect = () => {}; export const useRef = (v) => ({ current: v });`,
   'store.js': `export const useStore = (s, sel = (x) => x) => sel(s.get());`,
-  'api.js': `const never = () => new Promise(() => {}); export const api = never, get = never, post = never, put = never; export const appState = { get: () => ({ conn: { state: 'connected' } }) };
+  'api.js': `const never = () => new Promise(() => {}); export const api = never, get = never, post = never, put = never, del = never; export const appState = { get: () => ({ conn: { state: 'connected' } }) };
     export const toast = () => {}, errText = String, attempt = async (f) => f();`,
   'ui.js': `const pass = (p) => [p.title, p.summary, p.label, p.sub, p.children, p.options && p.options.map((o) => o.label)];
     export const Card = pass, Btn = pass, AsyncBtn = pass, Disclosure = pass, Field = pass, Seg = pass, Status = pass, Empty = pass, SearchInput = pass, ErrorNote = pass;`,

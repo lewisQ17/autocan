@@ -228,12 +228,15 @@ Functions of the car and recipes.
 | DELETE | `/api/functions/block` |  |  | h |
 | POST | `/api/functions/block/confirm` |  |  | h |
 | GET | `/api/functions/learned` |  |  |  |
-| POST | `/api/functions/learned` |  |  | h |
+| POST | `/api/functions/learned` |  | `where` | h |
 | POST | `/api/functions/learned/diff` |  | `before`, `after`, `index_base` |  |
 | GET | `/api/functions/learned/export` | `ids` |  |  |
+| POST | `/api/functions/learned/hunt` |  | `ecu`, `step`, `how` | H |
 | POST | `/api/functions/learned/import` |  |  | h |
 | GET | `/api/functions/learned/{id}` |  |  |  |
 | DELETE | `/api/functions/learned/{id}` |  |  | h |
+| POST | `/api/functions/learned/{id}/plan` |  | `want` | H |
+| POST | `/api/functions/learned/{id}/state` |  |  |  |
 | GET | `/api/functions/proxi` |  |  |  |
 | DELETE | `/api/functions/proxi` |  |  |  |
 | POST | `/api/functions/proxi/import` |  | `hex`, `text`, `index_base` |  |
@@ -1394,6 +1397,8 @@ Knowledge of the make, lamps, symptoms, repair.
 | GET | `/api/v9/knowledge/adas` |  |  |  |
 | PUT | `/api/v9/knowledge/adas` |  |  | H |
 | GET | `/api/v9/knowledge/car/{id}` |  |  |  |
+| POST | `/api/v9/knowledge/car/{id}/facts` |  |  | H |
+| DELETE | `/api/v9/knowledge/car/{id}/facts/{fact}` |  |  | H |
 | PUT | `/api/v9/knowledge/car/{id}/notes` |  |  | H |
 | POST | `/api/v9/knowledge/flow` |  |  | H |
 | POST | `/api/v9/knowledge/flow/{run}` |  |  | H |

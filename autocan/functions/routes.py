@@ -264,10 +264,37 @@ def add_routes(app: web.Application, session: Any, manager: FunctionsManager | N
     async def h_learned_diff(r: web.Request) -> web.Response:
         from .learn import diff_dumps
         body = await body_json(r)
-        return ok(diff_dumps(body.get("before"), body.get("after"), body.get("index_base")))
+        return ok(diff_dumps(body.get("before"), body.get("after"), body.get("index_base"), from_car=bool(body.get("where"))))
 
     async def h_learned_store(r: web.Request) -> web.Response:
-        return ok(learn_store().store(await body_json(r), human=is_human(r), car=mgr.car()))
+        body = await body_json(r)
+        return ok(learn_store().store(body, human=is_human(r), car=mgr.car(), where=own.where(body["where"]) if body.get("where") else None))
+
+    from .own import Hunt, OwnSettings
+    hunt, own = Hunt(session), OwnSettings(session, learn_store, mgr.car)
+
+    def human_only(r: web.Request) -> None:
+        if not is_human(r):
+            raise Blocked(HUMAN_ONLY_NL)
+
+    async def h_hunt(r: web.Request) -> web.Response:
+        """{ecu, step: before|keep|after, how?}: read everything, change one thing in the car, see what became different."""
+        human_only(r)
+        body = await body_json(r)
+        key, step = str(body.get("ecu") or ""), body.get("step")
+        if step == "before":
+            return ok(hunt.start_before(key, body.get("how", "snel")))
+        if step == "keep":
+            return ok(hunt.keep_before(key))
+        if step == "after":
+            return ok(hunt.after(key))
+        raise BadRequest("step: before, keep of after.")
+
+    async def h_learned_state(r: web.Request) -> web.Response:
+        return ok(await own.state(r.match_info["id"]))
+
+    async def h_learned_plan(r: web.Request) -> web.Response:
+        return ok(await own.plan(r.match_info["id"], (await body_json(r)).get("want"), human=is_human(r)))
 
     async def h_learned_export(r: web.Request) -> web.Response:
         ids = [i for i in (r.query.get("ids") or "").split(",") if i] or None
@@ -299,7 +326,10 @@ def add_routes(app: web.Application, session: Any, manager: FunctionsManager | N
     app.router.add_post("/api/functions/learned/diff", h_learned_diff)
     app.router.add_get("/api/functions/learned/export", h_learned_export)
     app.router.add_post("/api/functions/learned/import", h_learned_import)
+    app.router.add_post("/api/functions/learned/hunt", h_hunt)
     app.router.add_get("/api/functions/learned/{id}", h_learned_get)
+    app.router.add_post("/api/functions/learned/{id}/state", h_learned_state)
+    app.router.add_post("/api/functions/learned/{id}/plan", h_learned_plan)
     app.router.add_delete("/api/functions/learned/{id}", h_learned_delete)
     app.router.add_get("/api/functions/proxi", h_view)
     app.router.add_delete("/api/functions/proxi", h_clear)

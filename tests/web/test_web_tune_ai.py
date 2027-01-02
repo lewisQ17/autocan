@@ -66,12 +66,13 @@ def test_ai_screens_never_apply_through_an_agent_route_and_keep_the_human_apply(
     assert "/api/agent/proposals" not in src
 
 
-def test_learn_flow_is_wired_in_functions_and_never_writes():
+def test_learn_flow_is_wired_in_functions_and_writes_only_the_strict_way():
     fl = _src("js", "screens", "functionslearn.js")
     for path in ("/api/functions/learned/diff", "/api/functions/learned", "/api/functions/learned/export", "/api/functions/learned/import"):
         assert path in fl, path
     assert "LearnCard" in _src("js", "screens", "functions.js")
-    for bad in ("/api/coding", "/api/uds", "securityAccess"):
+    assert fl.count("/api/coding/critical/apply") == 1 == fl.count("/api/coding/read") and fl.count("/api/coding") == 2 and "critical_confirm" in fl and "CriticalDialog" in fl
+    for bad in ("/api/uds", "securityAccess"):
         assert bad not in fl
 
 

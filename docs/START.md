@@ -66,6 +66,17 @@ Op het eerste scherm (*Thuis*) staat een kaart **Nieuw hier? Zo begin je** met t
 Doet AutoCAN iets raars? *Help > Probleem melden* maakt een bericht dat je zelf naleest en plaatst. *Instellingen > Logboek > Logboek opslaan*
 geeft een bestand zonder chassisnummers dat je erbij kunt voegen.
 
+## Iets leren, aanpassen en delen
+
+AutoCAN weet niet alles van elke auto. Wat jij ontdekt, kun je zelf toevoegen:
+
+- **Een instelling leren** (*Functies*, onderaan). Kies een computer van je auto en laat hem uitlezen. Verander daarna één ding in de auto, bijvoorbeeld in
+  het menu, en laat opnieuw lezen. AutoCAN toont wat er anders werd. Je geeft het een naam, en kunt het daarna toepassen of terugzetten. Dat kan alleen
+  stilstaand, met een kabel, en na een back-up. In het dashboard, de sleutels en de gateway schrijft AutoCAN zo nooit.
+- **Vertellen wat je weet** (*Garage*, bij je auto, *Wat jij en andere eigenaars weten*): oliehoeveelheid, een gekend probleem, een klus zonder gereedschap.
+- **Scripts, autopakketten en signaalbestanden** maak of laad je bij *Scripts* en *Ontdekken*.
+- **Delen** (*Deel wat werkt*): AutoCAN maakt de tekst, jij leest ze na en plaatst ze zelf op GitHub. Na goedkeuring kan iedereen het toevoegen.
+
 ## Op je telefoon meekijken
 
 Dubbelklik **`start-telefoon`** (`.command`, `.bat` of `.sh`) in plaats van `start`. Op *Thuis* verschijnt dan een adres en een koppelcode.

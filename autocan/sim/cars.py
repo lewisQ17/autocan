@@ -138,8 +138,9 @@ def _golf(car: "VirtualCar") -> list[EcuSpec]:
              hw="SIMHW-GW", sw="SIM GW 5.1", system="GATEWAY SIMULATIE", latency=0.006,
              dtcs=[Dtc("U0121", 0x87, ST_PENDING | ST_TFSLC, emission=False)]),
         _uds("BCM", "Centrale elektronica (simulatie)", t, tx11=0x70E, rx11=0x778, ext=False, part="SIM5Q0937084",
-             hw="SIMHW-BCM", sw="SIM BCM 6.2", system="BODYCOMPUTER SIMULATIE", dids=_bcm_dids(), latency=0.012,
-             fc_bs=4, fc_stmin=10),
+             hw="SIMHW-BCM", sw="SIM BCM 6.2", system="BODYCOMPUTER SIMULATIE", latency=0.012, fc_bs=4, fc_stmin=10,
+             dids={**_bcm_dids(), 0x0600: lambda e: bytes(e.spec.settings[0x0600])},
+             settings={0x0600: bytearray.fromhex("3A004C1200800000F1200000000000000040")}),          # invented; lets somebody practise learning a setting
     ]
 
 

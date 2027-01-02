@@ -155,6 +155,7 @@ def test_command_year_filter_applies_only_with_a_known_year():
 
 def test_make_matching_handles_vin_style_names():
     assert B.find_make("Alfa Romeo") == "alfaromeo" and B.find_make("Fiat (Brazilië)") == "fiat"
+    assert B.make_name("vauxhallopel") == "Opel"
     assert B.find_make("Opel / Vauxhall") == "vauxhallopel" and B.find_make("Škoda") == "skoda"
     assert B.find_make("Chrysler / Jeep / Dodge") == "chrysler" and B.find_make("Banana Motors") is None
     assert B.find_model("jeep", "grand cherokee")[0] == "Grand Cherokee"

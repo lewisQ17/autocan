@@ -88,6 +88,12 @@ def add_routes(app: web.Application, session: Any, tune_mgr: Any) -> None:
         return {"notes": book.set_notes(cid, b)}
     change("/car/{id}/notes", car_notes, "PUT")
     change("/models", lambda r, b: book.add_model(b))
+    change("/car/{id}/facts", lambda r, b: book.add_fact(car(r), b))
+
+    def fact_delete(r: web.Request, b: dict) -> dict:
+        book.drop_fact(r.match_info["fact"])
+        return {"ok": True}
+    change("/car/{id}/facts/{fact}", fact_delete, "DELETE")
 
     def model_delete(r: web.Request, b: dict) -> dict:
         book.delete_model(r.match_info["name"])

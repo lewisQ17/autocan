@@ -402,6 +402,10 @@ def opener() -> urllib.request.OpenerDirector:
     return urllib.request.build_opener(_NoRedirect, urllib.request.HTTPSHandler(context=tls_context()))
 
 
+class NotThere(BadRequest):
+    """The file is not in the repository (404)."""
+
+
 def http_get(url: str, max_bytes: int, *, allow_test_http: bool = False, timeout: float = FETCH_TIMEOUT_S) -> bytes:
     """Blocking GET. HTTPS only and only from ALLOWED_HOSTS; no redirects; body size capped. (`allow_test_http` exists for the
     fake server of the tests only and is never passed by a route.)"""
@@ -421,6 +425,8 @@ def http_get(url: str, max_bytes: int, *, allow_test_http: bool = False, timeout
                 raise BadRequest(_t("Een bestand van de gemeenschap is te groot."))
             body = resp.read(max_bytes + 1)
     except urllib.error.HTTPError as e:
+        if e.code == 404:
+            raise NotThere(_t("Dit bestand staat niet (meer) op GitHub.")) from None
         raise BadRequest(_t("GitHub antwoordde met een fout ({code}).", code=e.code)) from None
     except (urllib.error.URLError, OSError, ValueError):
         raise BadRequest(_t("GitHub is nu niet bereikbaar.")) from None

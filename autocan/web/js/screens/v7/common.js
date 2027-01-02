@@ -22,7 +22,8 @@ export const sameName = (typed, name) => {
  * type the module's name. The first confirmation (checkbox in the wizard, "bevestigen" in coding) stays; this one is on top of it.
  * onConfirm(typedName) is called only when the typed text matches `module`.
  */
-export function CriticalDialog({ open, module, what_nl, busy, onCancel, onConfirm }) {
+export function CriticalDialog({ open, module, what_nl, busy, own, onCancel, onConfirm }) {
+  const head = own ? t('Even bevestigen') : t('Rijkritisch: tweede bevestiging');
   const [typed, setTyped] = useState('');
   const [tick, setTick] = useState({ still: false, power: false, wired: false });
   const ref = useRef(null);
@@ -31,10 +32,10 @@ export function CriticalDialog({ open, module, what_nl, busy, onCancel, onConfir
   const all = tick.still && tick.power && tick.wired;
   const ready = all && sameName(typed, module) && !busy;
   const box = (k, text) => html`<label class="b-field v6-check"><input type="checkbox" checked=${tick[k]} onChange=${(e) => setTick({ ...tick, [k]: e.currentTarget.checked })} /><span>${text}</span></label>`;
-  return html`<${Sheet} open=${open} onClose=${onCancel} label=${t('Rijkritisch: tweede bevestiging')}>
+  return html`<${Sheet} open=${open} onClose=${onCancel} label=${head}>
     <div class="v7-crit" data-critical-dialog>
-      <h2>${t('Rijkritisch: tweede bevestiging')}</h2>
-      <p><b>${module}</b> ${t('is een rijkritische module.')} ${what_nl || t('Je gaat iets in deze module wijzigen.')}${' '}${t('Een fout kan de auto onrijdbaar maken of de veiligheidssystemen aantasten.')}</p>
+      <h2>${head}</h2>
+      <p><b>${module}</b>${own ? '. ' : ` ${t('is een rijkritische module.')} `}${what_nl || t('Je gaat iets in deze module wijzigen.')}${' '}${own ? t('Gaat het mis, dan kan een functie in de auto niet meer werken tot je de back-up terugzet.') : t('Een fout kan de auto onrijdbaar maken of de veiligheidssystemen aantasten.')}</p>
       <div class="b-note warn"><p>${t('AutoCAN maakt eerst een back-up, leest achteraf terug en bewaart een weg terug. Wat de bytes betekenen weet AutoCAN niet: dat moet jij weten. Niets hiervan is op een echte auto getest.')}</p></div>
       ${box('still', t('De auto staat stil en blijft stilstaan.'))}
       ${box('power', t('De accu is vol of er hangt een lader aan.'))}

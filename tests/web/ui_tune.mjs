@@ -329,6 +329,7 @@ for (const mode of ['eenvoudig', 'expert']) {
   const { ctx, page, go } = await open(mode);
   await go('functions');
   await page.waitForSelector('#fn-learn');
+  await page.click('#fn-learn button:has-text("Zelf twee uitlezingen plakken")');
   await page.fill('textarea[aria-label="Uitlezing van voor de wijziging"]', '4F 55 54 00 10 20');
   await page.fill('textarea[aria-label="Uitlezing van na de wijziging"]', '4F 55 54 00 30 20');
   await page.click('#fn-learn button:has-text("Vergelijk")');

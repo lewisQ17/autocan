@@ -177,9 +177,32 @@ async def test_keys_immobilizer_gateway_never(env, key):
         await env.mgr.plan_critical(key, DID, CH, human=True)
 
 
-async def test_body_module_uses_the_normal_coding_path(env):
+async def test_body_module_of_the_catalogue_car_uses_the_normal_coding_path(env):
+    with pytest.raises(Blocked, match="Scan je auto eerst"):                 # not known yet: nobody can say which rules hold
+        await env.mgr.plan_critical("740", DID, CH, human=True)
+    env.mgr._make, env.mgr._model = lambda: "Alfa Romeo", lambda: "Giulia"
     with pytest.raises(Blocked, match="carrosserie|gewone"):
         await env.mgr.plan_critical("740", DID, CH, human=True)
+
+
+async def test_body_module_of_another_make_has_the_same_strict_way_in_and_back(env):
+    env.mgr._make, env.mgr._model = lambda: "Volkswagen", lambda: "Golf"
+    with pytest.raises(Blocked):
+        await env.mgr.plan_critical("740", DID, CH)                  # not a person
+    p = await _plan(env, key="740")
+    assert "rijkritisch" not in p["critical"]["confirm_nl"] and p["critical"]["own"]
+    for kw in ({"critical_confirm": "Bodycomputer", "wired": None}, {"critical_confirm": "x", "wired": True}):
+        with pytest.raises(Blocked):
+            await env.mgr.apply(p["plan_id"], True, False, human=True, **kw)
+    assert env.writes() == []
+    r = await env.mgr.apply(p["plan_id"], True, False, human=True, critical_confirm="bodycomputer", wired=True)
+    assert r["ok"] and env.ad.dids[DID] == bytes([0x01, 0x22, 0x03, 0x04])
+    with pytest.raises(Blocked):
+        await env.mgr.restore(r["backup"], True, False, agent=True)
+    with pytest.raises(Blocked):
+        await env.mgr.restore(r["backup"], True, False)
+    back = await env.mgr.restore(r["backup"], True, False, human=True, critical_confirm="Bodycomputer", wired=True)
+    assert back["ok"] and env.ad.dids[DID] == bytes([0x01, 0x02, 0x03, 0x04])
 
 
 @pytest.mark.parametrize("did", [0xF190, 0xF18C, 0xF1A0, 0xF187])
@@ -235,3 +258,31 @@ async def test_guard_api(env):
     env.guard.check_coding(ECM, 12.6, False, critical_human=True, wired=True)
     with pytest.raises(Blocked):
         env.guard.check_coding(ECM, 12.6, False)
+
+
+@pytest.mark.parametrize("name", ["KOMBI BODY", "BODYCOMPUTER INSTRUMENT CLUSTER"])
+async def test_a_box_that_is_also_the_dashboard_is_never_written(env, monkeypatch, name):
+    env.mgr._make, env.mgr._model = lambda: "Volkswagen", lambda: "Golf"
+    monkeypatch.setitem(BCM["identification"][0], "value", name)
+    with pytest.raises(Blocked):
+        await env.mgr.plan_critical("740", DID, CH, human=True)
+
+
+async def test_undo_on_the_stelvio_stays_the_ordinary_one(env):
+    env.mgr._make, env.mgr._model = lambda: "Alfa Romeo", lambda: "Stelvio"
+    assert env.mgr._own_car() is False and env.mgr._own_restore(BCM, {}) is False
+    with pytest.raises(Blocked, match="gewone"):
+        await env.mgr.plan_critical("740", DID, CH, human=True)
+    env.mgr._make, env.mgr._model = lambda: "Alfa Romeo", lambda: "Giulietta"
+    assert env.mgr._own_car() is True and env.mgr._own_restore(BCM, {}) is True and env.mgr._own_restore(BCM, {"index_base": 0}) is False
+
+
+async def test_way_back_when_the_make_is_forgotten_says_what_to_do(env):
+    env.mgr._make, env.mgr._model = lambda: "Volkswagen", lambda: "Golf"
+    p = await _plan(env, key="740")
+    r = await env.mgr.apply(p["plan_id"], True, False, human=True, critical_confirm="Bodycomputer", wired=True)
+    env.mgr._make = lambda: None
+    with pytest.raises(Blocked, match="Scan je auto eerst"):
+        await env.mgr.restore(r["backup"], True, False, human=True, critical_confirm="Bodycomputer", wired=True)
+    env.mgr._make = lambda: "Volkswagen"
+    assert (await env.mgr.restore(r["backup"], True, False, human=True, critical_confirm="Bodycomputer", wired=True))["ok"]

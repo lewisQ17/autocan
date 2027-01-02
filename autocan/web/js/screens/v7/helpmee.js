@@ -1,13 +1,13 @@
 // Help mee: deel wat je leert in de openbare GitHub-repository, zodat het voor elke auto beter wordt. Backend: autocan/service/contribute.py.
 // AutoCAN verstuurt zelf niets: het houdt een lijst bij op deze computer en maakt er de tekst van een GitHub-bericht van. Jij plaatst het.
-import { html, useState } from '../../lib.js';
+import { html, useState, useEffect } from '../../lib.js';
 import { hashParam } from '../../nav.js';
 import { t, tn } from '../../i18n.js';
 import { api, useGet, Sec, Err, useAction, copyText } from './common.js';
 
 const P = '/api/v7/community/contribute';
 const KIND = () => ({ result: t('Uitslag van een functie'), recipe: t('Recept'), car: t('Modules van je auto'), part: t('Bouwsteen'), lock: t('Zit nog op slot'), idea: t('Idee of probleem'), error: t('Fout in AutoCAN') });
-const WHAT = () => ({ setting: t('Geleerde instelling'), script: t('Script'), carpack: t('Autopakket'), dbc: t('CAN-databank (DBC)'), checksum: t('Controlesom'), method: t('Flashmethode (code)') });
+const WHAT = () => ({ setting: t('Geleerde instelling'), script: t('Script'), carpack: t('Autopakket'), dbc: t('CAN-databank (DBC)'), carfacts: t('Kennis over een auto'), checksum: t('Controlesom'), method: t('Flashmethode (code)') });
 const NEVER = () => t('Nooit: chassisnummer, serienummers, nummerplaat, naam, plaats, sleutels, pincodes of volledige kopieën van een module.');
 
 /** The one-time question on Thuis. Two equal answers; either one makes it go away for good. */
@@ -35,12 +35,17 @@ const EMPTY = { kind: 'lock', lock: LOCK, idea: '', part: { what: 'setting', nam
 export function HelpMee({ recipes }) {
   const st = useGet(P);
   const act = useAction();
-  const [f, setF] = useState(() => ({ ...EMPTY, lock: { ...LOCK, want: (hashParam('wil') || '').slice(0, 1000) }, ...(hashParam('soort') === 'idea' ? { kind: 'idea' } : {}) }));   // #bijdragen?wil=...: from "AutoCAN kan dit nog niet"
+  const [f, setF] = useState(() => ({ ...EMPTY, lock: { ...LOCK, want: (hashParam('wil') || '').slice(0, 1000) }, ...(['idea', 'part'].includes(hashParam('soort')) ? { kind: hashParam('soort') } : {}) }));   // #bijdragen?wil=...: from "AutoCAN kan dit nog niet"
   const [parts, setParts] = useState(null);
   const [pre, setPre] = useState(null);
   const [note, setNote] = useState(null);
   const [post, setPost] = useState(null);
   const s = st.data;
+  const wanted = hashParam('naam');              // #bijdragen?soort=part&naam=...: from "Deel dit"
+  useEffect(() => {
+    if (hashParam('soort') !== 'part') return;
+    api.get(`${P}/parts`).then((r) => { setParts(r.parts); const p = wanted && r.parts.find((x) => x.name === wanted); if (p) setF((o) => ({ ...o, part: { ...o.part, ...p } })); }, () => {});
+  }, []);
   const change = (patch) => { setF({ ...f, ...patch }); setPre(null); setNote(null); };
   const lock = (k) => (e) => change({ lock: { ...f.lock, [k]: e.currentTarget.value.trim() === '' ? '' : e.currentTarget.value } });
   const part = (k) => (e) => change({ part: { ...f.part, [k]: e.currentTarget.value } });

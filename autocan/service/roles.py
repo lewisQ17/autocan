@@ -47,6 +47,14 @@ def _f197(ecu: dict) -> str | None:
     return None
 
 
+def names_role(ecu: Any, role: str) -> bool:
+    """Does any of its names fit this role? role_of() gives the first that fits; a combined module can be more than one thing."""
+    if not isinstance(ecu, dict):
+        return False
+    text = f" {_tokens(_f197(ecu))} {_tokens(ecu.get('name'))} "
+    return any(r == role and rx.search(text) for r, rx in _PATTERNS)
+
+
 def role_of(ecu: Any) -> str | None:
     """The role from the name the module reports (F197) and its display name; then the standard OBD addresses."""
     if not isinstance(ecu, dict):
